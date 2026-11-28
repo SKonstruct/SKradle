@@ -2135,6 +2135,18 @@ URL du contenu : %4</translation>
         <translation>Les améliorations graphiques nécessitent Java 24 ou plus récent avec le module java.instrument. Aucun n&apos;a été trouvé, le jeu démarre donc sans elles. L&apos;environnement d&apos;exécution propre au jeu ne peut pas les charger.</translation>
     </message>
     <message>
+        <source>Downloading the graphics agent…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No graphics agent has been published yet, so these options are saved and take effect once it is.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not download the graphics agent. It is tried again the next time this page opens.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>A suitable Java was found, but the graphics agent is not installed yet, so these options are saved and take effect once it is.</source>
         <translation>Un Java approprié a été trouvé, mais l&apos;agent graphique n&apos;est pas encore installé ; ces options sont donc enregistrées et prendront effet dès qu&apos;il le sera.</translation>
     </message>
@@ -2387,6 +2399,26 @@ URL du contenu : %4</translation>
         <translation>Remet le jeu dans son état d&apos;origine, sans aucune modification : les changements de chaque mod et les fichiers ajoutés par les mods sont supprimés, et les fichiers libres du jeu sont reconstruits à partir de ses propres données. Fonctionne hors ligne et ne télécharge rien. Votre dossier de mods et vos paramètres sont conservés, et vos mods seront appliqués à nouveau au prochain lancement.</translation>
     </message>
     <message>
+        <source>Reset to default</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shader effects</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Experimental. Ambient occlusion, bloom and colour grading on the 3D scene. Costs some GPU time.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Frames per second that frame generation aims for. By default, the screen&apos;s own refresh rate.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Screen refresh rate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>This puts the game in %1 back to its original state: the changes of every mod are removed and the game&apos;s loose files are rebuilt from its own data. Nothing is downloaded. Your mods folder and your settings are not touched, and your mods are applied again the next time you launch.</source>
         <translation>Cette action remet le jeu dans %1 à son état d&apos;origine : les modifications de chaque mod sont supprimées et les fichiers libres du jeu sont reconstruits à partir de ses propres données. Rien n&apos;est téléchargé. Votre dossier de mods et vos paramètres ne sont pas modifiés, et vos mods seront appliqués à nouveau au prochain lancement.</translation>
     </message>
@@ -2461,10 +2493,6 @@ URL du contenu : %4</translation>
     <message>
         <source>Frame cap</source>
         <translation>Limite de fréquence d&apos;images</translation>
-    </message>
-    <message>
-        <source>Frames per second that frame generation aims for.</source>
-        <translation>Images par seconde que la génération d&apos;images vise à atteindre.</translation>
     </message>
     <message>
         <source>Discord Rich Presence</source>

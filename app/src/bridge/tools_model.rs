@@ -168,7 +168,7 @@ fn fixture_snapshot(has_game: bool) -> Snapshot {
 }
 
 fn agent_jar() -> Option<PathBuf> {
-    dirs::data_dir().map(|d| d.join("SKradle").join("skgfx").join("skgfx-agent.jar"))
+    Some(tools::agent_dir().join("skgfx-agent.jar"))
 }
 
 fn snapshot(path: &str, java_override: &str) -> Snapshot {

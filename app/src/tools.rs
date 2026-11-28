@@ -119,6 +119,14 @@ pub fn java_info(machine: &Machine, game_root: &Path, java_override: &str) -> Ja
     }
 }
 
+/// Where the graphics agent (`skgfx-agent.jar`) lives.
+pub fn agent_dir() -> PathBuf {
+    dirs::data_dir()
+        .unwrap_or_else(|| PathBuf::from("."))
+        .join("SKradle")
+        .join("skgfx")
+}
+
 /// Where the downloaded editors pack lives.
 pub fn pack_dir() -> PathBuf {
     dirs::data_dir()

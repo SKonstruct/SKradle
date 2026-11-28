@@ -2112,6 +2112,18 @@ Content URL: %4</source>
         <translation>图形增强功能需要带有java.instrument模块的Java 24或更高版本。由于未找到符合条件的Java，游戏将在不启用增强的情况下启动。游戏自带的运行时无法加载它们。</translation>
     </message>
     <message>
+        <source>Downloading the graphics agent…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No graphics agent has been published yet, so these options are saved and take effect once it is.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not download the graphics agent. It is tried again the next time this page opens.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>A suitable Java was found, but the graphics agent is not installed yet, so these options are saved and take effect once it is.</source>
         <translation>已找到合适的Java，但图形代理尚未安装，因此这些选项已保存，并将在安装后生效。</translation>
     </message>
@@ -2364,6 +2376,26 @@ Content URL: %4</source>
         <translation>将游戏恢复为未修改的原始状态：移除所有模组的更改以及模组添加的文件，并根据游戏自身数据重建散装文件。可离线执行且不会下载任何内容。你的模组文件夹和设置均会保留，并在下次启动时重新应用模组。</translation>
     </message>
     <message>
+        <source>Reset to default</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shader effects</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Experimental. Ambient occlusion, bloom and colour grading on the 3D scene. Costs some GPU time.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Frames per second that frame generation aims for. By default, the screen&apos;s own refresh rate.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Screen refresh rate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>This puts the game in %1 back to its original state: the changes of every mod are removed and the game&apos;s loose files are rebuilt from its own data. Nothing is downloaded. Your mods folder and your settings are not touched, and your mods are applied again the next time you launch.</source>
         <translation>此操作会将%1中的游戏恢复到初始状态：移除所有模组的更改，并从游戏自身数据重建其散文件。不会下载任何内容，也不会改动你的模组文件夹和设置；下次启动时将重新应用模组。</translation>
     </message>
@@ -2438,10 +2470,6 @@ Content URL: %4</source>
     <message>
         <source>Frame cap</source>
         <translation>帧率上限</translation>
-    </message>
-    <message>
-        <source>Frames per second that frame generation aims for.</source>
-        <translation>帧生成所瞄准的每秒帧数。</translation>
     </message>
     <message>
         <source>Discord Rich Presence</source>

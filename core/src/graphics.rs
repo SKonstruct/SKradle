@@ -18,6 +18,8 @@ pub struct GraphicsSettings {
     pub sharpening_percent: u32,
     /// Draw the HUD in its own full-resolution layer.
     pub sharp_hud: bool,
+    /// Post-processing of the 3D scene (the agent's `balanced` preset).
+    pub shader_effects: bool,
     /// Show the agent's FPS counter (it is on by default in the agent, so only "off" is sent).
     pub show_fps: bool,
     /// Frame generation (experimental, adaptive mode).
@@ -52,6 +54,9 @@ pub fn agent_args(agent_jar: &Path, settings: &GraphicsSettings) -> Vec<String> 
     if settings.sharp_hud {
         args.push("-Dskgfx.hudsplit=true".to_owned());
     }
+    if settings.shader_effects {
+        args.push("-Dskgfx.preset=balanced".to_owned());
+    }
     if !settings.show_fps {
         args.push("-Dskgfx.counter=false".to_owned());
     }
@@ -75,6 +80,7 @@ mod tests {
             render_scale_percent: 100,
             sharpening_percent: 0,
             sharp_hud: false,
+            shader_effects: false,
             show_fps: true,
             frame_generation: false,
             target_fps: 120,
@@ -115,6 +121,7 @@ mod tests {
             render_scale_percent: 150,
             sharpening_percent: 40,
             sharp_hud: true,
+            shader_effects: true,
             show_fps: false,
             frame_generation: true,
             target_fps: 144,
@@ -125,6 +132,7 @@ mod tests {
             "-Dskgfx.scale=1.5",
             "-Dskgfx.sharpen=0.4",
             "-Dskgfx.hudsplit=true",
+            "-Dskgfx.preset=balanced",
             "-Dskgfx.counter=false",
             "-Dskgfx.fg=true",
             "-Dskgfx.fg.target=144",
@@ -139,6 +147,7 @@ mod tests {
             render_scale_percent: 5000,
             sharpening_percent: 900,
             sharp_hud: false,
+            shader_effects: false,
             show_fps: true,
             frame_generation: true,
             target_fps: 99_999,

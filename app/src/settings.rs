@@ -18,6 +18,8 @@ use serde_json::{Map, Value};
 /// page offers the machine's own memory (see `launch::memory::slider_range`).
 pub const MEMORY_MIN: u32 = 512;
 pub const MEMORY_MAX: u32 = 262_144;
+/// The frame cap that means "the screen's own refresh rate" (the agent's `skgfx.fg.target=0`): the default.
+pub const SCREEN_FPS: u32 = 0;
 pub const FPS_MIN: u32 = 30;
 pub const FPS_MAX: u32 = 360;
 
@@ -130,6 +132,8 @@ pub struct Settings {
     pub sharpening: u32,
     pub anti_aliasing: u32,
     pub sharp_hud: bool,
+    /// Post-processing of the 3D scene (the agent's `balanced` preset: ambient occlusion, bloom, colour grading).
+    pub shader_effects: bool,
     pub show_fps: bool,
     pub frame_gen_mode: u32,
     pub target_fps: u32,
@@ -161,12 +165,13 @@ impl Default for Settings {
             skipped_update: None,
             graphics_enabled: false,
             render_scale: 100,
-            sharpening: 40,
+            sharpening: 0,
             anti_aliasing: 1,
             sharp_hud: true,
-            show_fps: false,
+            shader_effects: false,
+            show_fps: true,
             frame_gen_mode: 0,
-            target_fps: 120,
+            target_fps: SCREEN_FPS,
             extra: Map::new(),
         }
     }
@@ -198,6 +203,7 @@ const KNOWN_KEYS: &[&str] = &[
     "sharpening",
     "antiAliasing",
     "sharpHud",
+    "shaderEffects",
     "showFps",
     "frameGenMode",
     "targetFps",
@@ -250,6 +256,7 @@ impl Settings {
             sharpening: get(map, "sharpening").unwrap_or(d.sharpening),
             anti_aliasing: get(map, "antiAliasing").unwrap_or(d.anti_aliasing),
             sharp_hud: get(map, "sharpHud").unwrap_or(d.sharp_hud),
+            shader_effects: get(map, "shaderEffects").unwrap_or(d.shader_effects),
             show_fps: get(map, "showFps").unwrap_or(d.show_fps),
             frame_gen_mode: get(map, "frameGenMode").unwrap_or(d.frame_gen_mode),
             target_fps: get(map, "targetFps").unwrap_or(d.target_fps),
@@ -270,7 +277,9 @@ impl Settings {
         self.sharpening = self.sharpening.min(100);
         self.anti_aliasing = self.anti_aliasing.min(2);
         self.frame_gen_mode = self.frame_gen_mode.min(1);
-        self.target_fps = self.target_fps.clamp(FPS_MIN, FPS_MAX);
+        if self.target_fps != SCREEN_FPS {
+            self.target_fps = self.target_fps.clamp(FPS_MIN, FPS_MAX);
+        }
         if self.language.is_empty() || self.language.len() > 16 {
             self.language = "system".to_owned();
         }
@@ -309,6 +318,7 @@ impl Settings {
         put("sharpening", Value::from(self.sharpening));
         put("antiAliasing", Value::from(self.anti_aliasing));
         put("sharpHud", Value::from(self.sharp_hud));
+        put("shaderEffects", Value::from(self.shader_effects));
         put("showFps", Value::from(self.show_fps));
         put("frameGenMode", Value::from(self.frame_gen_mode));
         put("targetFps", Value::from(self.target_fps));
@@ -723,6 +733,24 @@ mod tests {
         assert_eq!(s.theme, Theme::System);
         let low = Settings::from_map(json!({"memoryMb": 1}).as_object().unwrap());
         assert_eq!(low.memory_mb, Some(MEMORY_MIN));
+    }
+
+    #[test]
+    fn the_graphics_defaults_are_plain() {
+        let d = Settings::default();
+        assert_eq!((d.render_scale, d.sharpening), (100, 0));
+        assert!(d.show_fps, "the FPS counter is on by default");
+        assert!(!d.shader_effects, "shader effects are off by default");
+        assert_eq!(d.frame_gen_mode, 0, "frame generation is off by default");
+        assert_eq!(
+            d.target_fps, SCREEN_FPS,
+            "the frame cap is the screen's refresh rate"
+        );
+        // 0 survives loading; a real cap is still held to its range.
+        let screen = Settings::from_map(json!({"targetFps": 0}).as_object().unwrap());
+        assert_eq!(screen.target_fps, SCREEN_FPS);
+        let low = Settings::from_map(json!({"targetFps": 5}).as_object().unwrap());
+        assert_eq!(low.target_fps, FPS_MIN);
     }
 
     #[test]

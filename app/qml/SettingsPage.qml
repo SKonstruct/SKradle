@@ -44,10 +44,11 @@ Item {
         currentSection = cur
     }
 
-    Component.onCompleted: refreshTools()
-    onVisibleChanged: if (visible) refreshTools()
+    Component.onCompleted: { refreshTools(); GraphicsAgent.check(Settings.graphicsEnabled) }
+    onVisibleChanged: if (visible) { refreshTools(); GraphicsAgent.check(Settings.graphicsEnabled) }
     Connections { target: GameModel; function onSelectedPathChanged() { page.refreshTools() } }
-    Connections { target: Settings; function onJavaPathChanged() { page.refreshTools() } }
+    Connections { target: Settings; function onJavaPathChanged() { page.refreshTools() } function onGraphicsEnabledChanged() { GraphicsAgent.check(Settings.graphicsEnabled) } }
+    Connections { target: GraphicsAgent; function onStateChanged() { page.refreshTools() } }
     Connections {
         target: GameTools
         function onNoticeSerialChanged() {
@@ -134,6 +135,13 @@ Item {
         ? qsTr("Off: the game starts with its own Java and no graphics agent, as the game ships. Turn it on to use the options below; they need Java 24 or newer with the java.instrument module.")
         : !GameTools.agentJavaOk
         ? qsTr("Graphics enhancements need Java 24 or newer with the java.instrument module. None was found, so the game starts without them. The game's own runtime cannot load them.")
+        : GraphicsAgent.state === "checking" || GraphicsAgent.state === "downloading"
+            ? qsTr("Downloading the graphics agent\u2026")
+        : !GameTools.agentInstalled && GraphicsAgent.state === "error"
+            ? (GraphicsAgent.reason === "unpublished" ? qsTr("No graphics agent has been published yet, so these options are saved and take effect once it is.")
+               : GraphicsAgent.reason === "ratelimit" ? qsTr("GitHub is limiting requests from this connection. Try again in about an hour.")
+               : GraphicsAgent.reason === "offline" ? qsTr("Could not reach GitHub. Check your internet connection and try again.")
+               : qsTr("Could not download the graphics agent. It is tried again the next time this page opens."))
         : !GameTools.agentInstalled
             ? qsTr("A suitable Java was found, but the graphics agent is not installed yet, so these options are saved and take effect once it is.")
             : qsTr("A suitable Java and the graphics agent were found. These options apply the next time the game starts.")
@@ -461,6 +469,7 @@ Item {
                                 Accessible.name: qsTr("Render scale")
                             }
                             Txt { Layout.preferredWidth: Theme.s12; horizontalAlignment: Text.AlignRight; text: Math.round(scale.value) + "%"; numeric: true; wrapMode: Text.NoWrap }
+                            IconButton { glyph: "undo"; size: "sm"; tip: qsTr("Reset to default"); enabled: Settings.renderScale !== 100; onClicked: Settings.renderScale = 100 }
                         }
                         Sep {}
                         SettingRow {
@@ -472,12 +481,19 @@ Item {
                                 Accessible.name: qsTr("Sharpening")
                             }
                             Txt { Layout.preferredWidth: Theme.s12; horizontalAlignment: Text.AlignRight; text: Math.round(sharp.value); numeric: true; wrapMode: Text.NoWrap }
+                            IconButton { glyph: "undo"; size: "sm"; tip: qsTr("Reset to default"); enabled: Settings.sharpening !== 0; onClicked: Settings.sharpening = 0 }
                         }
                         Sep {}
                         SettingRow {
                             label: qsTr("Sharp HUD"); hint: qsTr("Draw the interface at full resolution.")
                             Item { Layout.fillWidth: true }
                             SSwitch { checked: Settings.sharpHud; onToggled: Settings.sharpHud = checked; Accessible.name: qsTr("Sharp HUD") }
+                        }
+                        Sep {}
+                        SettingRow {
+                            label: qsTr("Shader effects"); hint: qsTr("Experimental. Ambient occlusion, bloom and colour grading on the 3D scene. Costs some GPU time.")
+                            Item { Layout.fillWidth: true }
+                            SSwitch { checked: Settings.shaderEffects; onToggled: Settings.shaderEffects = checked; Accessible.name: qsTr("Shader effects") }
                         }
                         Sep {}
                         SettingRow {
@@ -493,15 +509,19 @@ Item {
                         }
                         Sep {}
                         SettingRow {
-                            label: qsTr("Frame cap"); hint: qsTr("Frames per second that frame generation aims for.")
+                            label: qsTr("Frame cap"); hint: qsTr("Frames per second that frame generation aims for. By default, the screen's own refresh rate.")
                             Item { Layout.fillWidth: true }
                             SSpinBox {
-                                from: 30; to: 360; editable: true
+                                from: 0; to: 360; editable: true
                                 enabled: Settings.frameGenMode === 1
-                                onValueModified: Settings.targetFps = value
+                                // 0 is "the screen's refresh rate"; nothing between 1 and 29 is a frame cap.
+                                textFromValue: function(v) { return v === 0 ? qsTr("Screen refresh rate") : String(v) }
+                                valueFromText: function(t) { const n = parseInt(t); return isNaN(n) ? 0 : n }
+                                onValueModified: Settings.targetFps = value < 30 ? (Settings.targetFps >= 30 ? 0 : (value > 0 ? 30 : 0)) : value
                                 Binding on value { value: Settings.targetFps }
                                 Accessible.name: qsTr("Frame cap")
                             }
+                            IconButton { glyph: "undo"; size: "sm"; tip: qsTr("Reset to default"); enabled: Settings.frameGenMode === 1 && Settings.targetFps !== 0; onClicked: Settings.targetFps = 0 }
                         }
                     }
                 }

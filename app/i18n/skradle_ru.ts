@@ -2155,6 +2155,18 @@ URL контента: %4</translation>
         <translation>Для улучшений графики требуется Java 24 или новее с модулем java.instrument. Подходящая версия не найдена, поэтому игра запускается без них. Собственная среда выполнения игры не может их загрузить.</translation>
     </message>
     <message>
+        <source>Downloading the graphics agent…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No graphics agent has been published yet, so these options are saved and take effect once it is.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not download the graphics agent. It is tried again the next time this page opens.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>A suitable Java was found, but the graphics agent is not installed yet, so these options are saved and take effect once it is.</source>
         <translation>Подходящая Java найдена, но графический агент ещё не установлен. Эти параметры сохранены и вступят в силу после его установки.</translation>
     </message>
@@ -2407,6 +2419,26 @@ URL контента: %4</translation>
         <translation>Возвращает игру в исходное, неизменённое состояние: все изменения и добавленные модами файлы удаляются, а отдельные файлы игры пересобираются из её собственных данных. Работает офлайн и ничего не скачивает. Ваша папка с модами и настройки сохраняются, а моды будут снова применены при следующем запуске.</translation>
     </message>
     <message>
+        <source>Reset to default</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shader effects</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Experimental. Ambient occlusion, bloom and colour grading on the 3D scene. Costs some GPU time.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Frames per second that frame generation aims for. By default, the screen&apos;s own refresh rate.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Screen refresh rate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>This puts the game in %1 back to its original state: the changes of every mod are removed and the game&apos;s loose files are rebuilt from its own data. Nothing is downloaded. Your mods folder and your settings are not touched, and your mods are applied again the next time you launch.</source>
         <translation>Это вернёт игру в %1 в исходное состояние: изменения всех модов будут удалены, а отдельные файлы игры пересобраны из её собственных данных. Ничего не будет скачиваться. Ваша папка с модами и ваши настройки останутся нетронутыми, а моды будут снова применены при следующем запуске.</translation>
     </message>
@@ -2481,10 +2513,6 @@ URL контента: %4</translation>
     <message>
         <source>Frame cap</source>
         <translation>Ограничение частоты кадров</translation>
-    </message>
-    <message>
-        <source>Frames per second that frame generation aims for.</source>
-        <translation>Количество кадров в секунду, к которому стремится генерация кадров.</translation>
     </message>
     <message>
         <source>Discord Rich Presence</source>

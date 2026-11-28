@@ -136,7 +136,7 @@ to its default; a file that is not a JSON object is moved to `settings.json.corr
 atomic (temporary file, then rename) and coalesced. The memory limit is `null` until the player changes it: until then
 the game's own `-Xmx` in `extra.txt` is shown and left alone. When set, it is written to the game's `extra.txt`
 (`-Xmx`, and `-Xms` lowered to fit) before launching. The Graphics page values are stored (and used only while "Enable graphics enhancements" is on, off by default) but **the game does not read
-them unless the graphics agent is installed (see below; `TODO(graphics)` for downloading it).
+them unless the graphics agent is installed (see below).
 
 ### Launching and the updater's progress
 
@@ -154,7 +154,7 @@ the game needs an update. Planner warnings and mod notes go to standard error fo
 Where the inputs come from: the selected server from `servers.json` in the config folder (none is Official; written by the Servers page, `servers.rs`), the player's mods from `<data dir>/SKradle/mods` (no folder, no mods), the
 graphics agent from `<data dir>/SKradle/skgfx/skgfx-agent.jar` (no file, no graphics enhancements; the Graphics page
 values become `-Dskgfx.*` arguments through `skradle_core::graphics`; the anti-aliasing choice has no agent property
-and is not used; **nothing downloads the agent yet**, `TODO(graphics)`), and "an update is pending" from the game's
+and is not used; with the graphics enhancements on, `skradle_core::agent` downloads the newest `skgfx` GitHub release's `skgfx-agent.jar` (checked against GitHub's SHA-256 digest of the asset) and keeps it current, and leaves a jar placed by hand alone), and "an update is pending" from the game's
 newest `getdown.txt` (fetched with short timeouts; offline counts as no update).
 
 What the game's updater (`getdown-pro.jar`, read in the installed game's classes; **it was not run in tests**) shows:

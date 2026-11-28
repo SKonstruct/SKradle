@@ -10,6 +10,7 @@ pub mod editor_pack_model;
 pub mod feed_model;
 pub mod game_model;
 pub mod glue;
+pub mod graphics_agent_model;
 pub mod launch_model;
 pub mod logs_model;
 pub mod mods_model;

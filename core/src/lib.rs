@@ -1,5 +1,6 @@
 //! SKradle core: the launcher's logic, with no UI and no Qt dependency.
 
+pub mod agent;
 pub mod bounded;
 pub mod changelog;
 pub mod digest;

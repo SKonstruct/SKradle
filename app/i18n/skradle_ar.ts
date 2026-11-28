@@ -2215,6 +2215,18 @@ Content URL: %4</source>
         <translation>تتطلب تحسينات الرسوميات Java 24 أو أحدث مع وحدة java.instrument. لم يُعثر على أي منها، لذا ستبدأ اللعبة بدونها. لا تستطيع بيئة التشغيل الخاصة باللعبة تحميلها.</translation>
     </message>
     <message>
+        <source>Downloading the graphics agent…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No graphics agent has been published yet, so these options are saved and take effect once it is.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not download the graphics agent. It is tried again the next time this page opens.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>A suitable Java was found, but the graphics agent is not installed yet, so these options are saved and take effect once it is.</source>
         <translation>تم العثور على إصدار Java مناسب، لكن وكيل الرسوميات غير مثبّت بعد، لذا تُحفظ هذه الخيارات وتصبح سارية فور تثبيته.</translation>
     </message>
@@ -2467,6 +2479,26 @@ Content URL: %4</source>
         <translation>يعيد اللعبة إلى حالتها الأصلية غير المعدّلة: تُزال تغييرات كل تعديل والملفات التي أضافتها التعديلات، ويُعاد بناء ملفات اللعبة المفكوكة من بياناتها الخاصة. يعمل دون اتصال ولا ينزّل شيئًا. يبقى مجلد التعديلات والإعدادات كما هما، وتُطبق تعديلاتك مجددًا في المرة القادمة التي تشغّل فيها اللعبة.</translation>
     </message>
     <message>
+        <source>Reset to default</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shader effects</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Experimental. Ambient occlusion, bloom and colour grading on the 3D scene. Costs some GPU time.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Frames per second that frame generation aims for. By default, the screen&apos;s own refresh rate.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Screen refresh rate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>This puts the game in %1 back to its original state: the changes of every mod are removed and the game&apos;s loose files are rebuilt from its own data. Nothing is downloaded. Your mods folder and your settings are not touched, and your mods are applied again the next time you launch.</source>
         <translation>يعيد هذا الإجراء اللعبة في %1 إلى حالتها الأصلية: تُزال تغييرات جميع التعديلات وتُعاد بناء ملفات اللعبة المنفصلة من بياناتها الخاصة. لن يتم تنزيل أي شيء. لن يتأثر مجلد التعديلات أو إعداداتك، وستُطبَّق تعديلاتك مرة أخرى في المرة القادمة التي تشغّل فيها اللعبة.</translation>
     </message>
@@ -2541,10 +2573,6 @@ Content URL: %4</source>
     <message>
         <source>Frame cap</source>
         <translation>حد الإطارات</translation>
-    </message>
-    <message>
-        <source>Frames per second that frame generation aims for.</source>
-        <translation>عدد الإطارات في الثانية الذي يستهدفه توليد الإطارات.</translation>
     </message>
     <message>
         <source>Discord Rich Presence</source>

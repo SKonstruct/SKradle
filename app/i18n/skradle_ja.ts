@@ -2115,6 +2115,18 @@ Content URL: %4</source>
         <translation>グラフィック拡張機能にはjava.instrumentモジュールを備えたJava 24以降が必要です。見つからなかったため、拡張機能なしでゲームを起動します。ゲーム独自のランタイムでは読み込めません。</translation>
     </message>
     <message>
+        <source>Downloading the graphics agent…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No graphics agent has been published yet, so these options are saved and take effect once it is.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not download the graphics agent. It is tried again the next time this page opens.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>A suitable Java was found, but the graphics agent is not installed yet, so these options are saved and take effect once it is.</source>
         <translation>適切なJavaが見つかりましたが、グラフィックエージェントがまだインストールされていません。これらの設定は保存され、インストール後に有効になります。</translation>
     </message>
@@ -2367,6 +2379,26 @@ Content URL: %4</source>
         <translation>ゲームを未変更の元の状態に戻します。すべてのModによる変更とModが追加したファイルが削除され、ゲームの個別ファイルがゲーム自身のデータから再構築されます。オフラインで動作し、何もダウンロードしません。Modフォルダーと設定は保持され、次回起動時にModが再び適用されます。</translation>
     </message>
     <message>
+        <source>Reset to default</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shader effects</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Experimental. Ambient occlusion, bloom and colour grading on the 3D scene. Costs some GPU time.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Frames per second that frame generation aims for. By default, the screen&apos;s own refresh rate.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Screen refresh rate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>This puts the game in %1 back to its original state: the changes of every mod are removed and the game&apos;s loose files are rebuilt from its own data. Nothing is downloaded. Your mods folder and your settings are not touched, and your mods are applied again the next time you launch.</source>
         <translation>%1内のゲームを元の状態に戻します。すべてのModによる変更が削除され、ゲームの個別ファイルがゲーム自身のデータから再構築されます。何もダウンロードされません。Modフォルダーと設定には一切触れず、次回起動時にModが再び適用されます。</translation>
     </message>
@@ -2441,10 +2473,6 @@ Content URL: %4</source>
     <message>
         <source>Frame cap</source>
         <translation>フレーム上限</translation>
-    </message>
-    <message>
-        <source>Frames per second that frame generation aims for.</source>
-        <translation>フレーム生成が目標とする1秒あたりのフレーム数です。</translation>
     </message>
     <message>
         <source>Discord Rich Presence</source>

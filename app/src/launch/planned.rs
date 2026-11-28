@@ -10,7 +10,7 @@
 //!   means Official),
 //! - the player's mods: `<data dir>/SKradle/mods` (no folder means nothing to apply),
 //! - the graphics agent: `<data dir>/SKradle/skgfx/skgfx-agent.jar` (no file means graphics enhancements are off).
-//!   TODO(graphics): downloading the agent is not built yet (it needs the release pipeline of the `skgfx` repository).
+//!   Downloaded and kept current by `skradle_core::agent` from the `skgfx` GitHub releases while the graphics switch is on.
 
 use std::path::{Path, PathBuf};
 
@@ -117,6 +117,7 @@ fn graphics_settings(settings: &Settings) -> GraphicsSettings {
         render_scale_percent: settings.render_scale,
         sharpening_percent: settings.sharpening,
         sharp_hud: settings.sharp_hud,
+        shader_effects: settings.shader_effects,
         show_fps: settings.show_fps,
         frame_generation: settings.frame_gen_mode == 1,
         target_fps: settings.target_fps,

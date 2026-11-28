@@ -9,6 +9,11 @@ history has the rest.
 
 ### Added
 
+- **Graphics agent download**: with Settings > Graphics > Enable graphics enhancements on, SKradle downloads the newest
+  `skgfx` release's agent jar (verified against GitHub's SHA-256 of the file) and keeps it up to date by itself, silently;
+  until a release exists the page says so. A jar placed by hand (`scripts/agent.sh`) is never replaced. Reset buttons
+  next to Render scale, Sharpening and Frame cap; the defaults are 100 %, 0 %, the FPS counter on, frame generation off
+  and a frame cap of the screen's own refresh rate.
 - **Launcher app** (Qt Quick, one look on every OS) with five pages: **Home**, **Servers**, **Mods**, **Tools** and **Settings**;
   light and dark theme; reduced-motion setting; English with a translation catalogue and a pseudo-language for layout
   testing; the launch, mod and folder error sentences are translatable too.

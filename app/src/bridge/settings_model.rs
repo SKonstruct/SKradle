@@ -38,6 +38,7 @@ pub mod qobject {
         #[qproperty(i32, sharpening)]
         #[qproperty(i32, anti_aliasing, cxx_name = "antiAliasing")]
         #[qproperty(bool, sharp_hud, cxx_name = "sharpHud")]
+        #[qproperty(bool, shader_effects, cxx_name = "shaderEffects")]
         #[qproperty(bool, show_fps, cxx_name = "showFps")]
         #[qproperty(i32, frame_gen_mode, cxx_name = "frameGenMode")]
         #[qproperty(i32, target_fps, cxx_name = "targetFps")]
@@ -78,6 +79,7 @@ pub struct SettingsRust {
     sharpening: i32,
     anti_aliasing: i32,
     sharp_hud: bool,
+    shader_effects: bool,
     show_fps: bool,
     frame_gen_mode: i32,
     target_fps: i32,
@@ -112,6 +114,7 @@ impl Default for SettingsRust {
             sharpening: d.sharpening as i32,
             anti_aliasing: d.anti_aliasing as i32,
             sharp_hud: d.sharp_hud,
+            shader_effects: d.shader_effects,
             show_fps: d.show_fps,
             frame_gen_mode: d.frame_gen_mode as i32,
             target_fps: d.target_fps as i32,
@@ -165,6 +168,7 @@ impl qobject::Settings {
         self.as_mut().set_sharpening(s.sharpening as i32);
         self.as_mut().set_anti_aliasing(s.anti_aliasing as i32);
         self.as_mut().set_sharp_hud(s.sharp_hud);
+        self.as_mut().set_shader_effects(s.shader_effects);
         self.as_mut().set_show_fps(s.show_fps);
         self.as_mut().set_frame_gen_mode(s.frame_gen_mode as i32);
         self.as_mut().set_target_fps(s.target_fps as i32);
@@ -196,6 +200,7 @@ impl qobject::Settings {
         let sharpening = unsigned(*self.sharpening());
         let anti_aliasing = unsigned(*self.anti_aliasing());
         let sharp_hud = *self.sharp_hud();
+        let shader_effects = *self.shader_effects();
         let show_fps = *self.show_fps();
         let frame_gen_mode = unsigned(*self.frame_gen_mode());
         let target_fps = unsigned(*self.target_fps());
@@ -226,6 +231,7 @@ impl qobject::Settings {
             s.sharpening = sharpening;
             s.anti_aliasing = anti_aliasing;
             s.sharp_hud = sharp_hud;
+            s.shader_effects = shader_effects;
             s.show_fps = show_fps;
             s.frame_gen_mode = frame_gen_mode;
             s.target_fps = target_fps;
@@ -299,6 +305,9 @@ impl Initialize for qobject::Settings {
             .on_anti_aliasing_changed(|q| q.push())
             .release();
         self.as_mut().on_sharp_hud_changed(|q| q.push()).release();
+        self.as_mut()
+            .on_shader_effects_changed(|q| q.push())
+            .release();
         self.as_mut().on_show_fps_changed(|q| q.push()).release();
         self.as_mut()
             .on_frame_gen_mode_changed(|q| q.push())
