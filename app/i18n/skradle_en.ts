@@ -1231,7 +1231,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Install modpack</source>
+        <source>Install SirDank’s Modpack</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2112,10 +2112,6 @@ Content URL: %4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Graphics enhancements need Java 24 or newer with the java.instrument module. None was found, so the game starts without them. The game&apos;s own runtime cannot load them.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Downloading the graphics agent…</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2272,15 +2268,11 @@ Content URL: %4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Experimental. Ambient occlusion, bloom and colour grading on the 3D scene. Costs some GPU time.</source>
+        <source>Experimental. Ambient occlusion, bloom and colour grading on the 3D scene.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Frames per second that frame generation aims for. By default, the screen&apos;s own refresh rate.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Screen refresh rate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2301,6 +2293,30 @@ Content URL: %4</source>
     </message>
     <message>
         <source>Could not open the folder. Check that it still exists.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Downloading Java… %1%</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Installing Java…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The download server is limiting requests from this connection. Try again later.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not reach the download server. Check your internet connection and try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not download Java. Try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Graphics enhancements need Java 24 or newer with the java.instrument module. None was found, so the game starts without them. The game&apos;s own runtime cannot load them. SKradle can download one for you.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2421,6 +2437,18 @@ Content URL: %4</source>
     </message>
     <message>
         <source>The game is starting or running. Close it to change game files.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Download Java</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Download Java for the graphics enhancements</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2564,6 +2592,14 @@ Content URL: %4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Download Java?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The graphics enhancements need Java 25, and none was found on this computer. SKradle can download it now: about 50 MB from Eclipse Adoptium (Temurin), kept in SKradle&apos;s own folder and used only for the game. Nothing else on this computer is changed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Reset game files?</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2660,10 +2696,6 @@ Content URL: %4</source>
     </message>
     <message>
         <source>Looking for the editors…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Downloaded (build %1). SKradle keeps them up to date by itself.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2820,6 +2852,18 @@ Content URL: %4</source>
     </message>
     <message>
         <source>Scene editor, Silverweave, Model Viewer, Particle Editor, Interface Tester and datdec</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Updating the editors… %1%</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Looking for a newer version of the editors…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Downloaded (build %1). They are brought up to date when you open one.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

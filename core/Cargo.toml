@@ -23,6 +23,9 @@ ed25519-dalek = "3.0.0"
 regex = { version = "1.13.1", default-features = false, features = ["std", "unicode-case", "unicode-perl"] }
 # OS random source for the generated WebUI admin password (MIT OR Apache-2.0; already in the build through zip).
 getrandom = "0.4"
+# Unpacking the downloaded Java runtime (.tar.gz on macOS and Linux). No extended attributes.
+tar = { version = "0.4", default-features = false }
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
 
 [dev-dependencies]
 tempfile = "3"

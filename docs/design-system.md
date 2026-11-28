@@ -75,7 +75,7 @@ Pink fill only on the one `primary` of a region; never a pink wash or gradient o
 ## Copy
 
 Sentence case everywhere. Short strings have no final period; paragraphs keep theirs. Errors say what failed, why, and what to do; raw
-library or engine text never is the message (log it, or put it under "Details"). Buttons are verb + object ("Install modpack", "Back up and restore").
+library or engine text never is the message (log it, or put it under "Details"). Buttons are verb + object ("Install SirDank's Modpack", "Back up and restore").
 An ellipsis on a button only when it opens a dialog or picker. Shortcut hints go through `ModsText.cmdKey`. Empty states give the next action.
 
 ## Never

@@ -1231,8 +1231,8 @@
         <translation>Tentar modpack novamente</translation>
     </message>
     <message>
-        <source>Install modpack</source>
-        <translation>Instalar modpack</translation>
+        <source>Install SirDank’s Modpack</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>SirDank’s Modpack: %1</source>
@@ -2127,12 +2127,28 @@ URL do conteúdo: %4</translation>
         <translation>Não foi possível verificar se há atualizações. Tente novamente.</translation>
     </message>
     <message>
-        <source>Off: the game starts with its own Java and no graphics agent, as the game ships. Turn it on to use the options below; they need Java 24 or newer with the java.instrument module.</source>
-        <translation>Desativado: o jogo inicia com seu próprio Java e sem agente gráfico, como o jogo é fornecido. Ative-o para usar as opções abaixo; elas precisam do Java 24 ou mais recente com o módulo java.instrument.</translation>
+        <source>Downloading Java… %1%</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Graphics enhancements need Java 24 or newer with the java.instrument module. None was found, so the game starts without them. The game&apos;s own runtime cannot load them.</source>
-        <translation>Melhorias gráficas precisam do Java 24 ou mais recente com o módulo java.instrument. Nenhum foi encontrado, então o jogo inicia sem elas. O próprio ambiente de execução do jogo não pode carregá-las.</translation>
+        <source>Installing Java…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The download server is limiting requests from this connection. Try again later.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not reach the download server. Check your internet connection and try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not download Java. Try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Off: the game starts with its own Java and no graphics agent, as the game ships. Turn it on to use the options below; they need Java 24 or newer with the java.instrument module.</source>
+        <translation>Desativado: o jogo inicia com seu próprio Java e sem agente gráfico, como o jogo é fornecido. Ative-o para usar as opções abaixo; elas precisam do Java 24 ou mais recente com o módulo java.instrument.</translation>
     </message>
     <message>
         <source>Downloading the graphics agent…</source>
@@ -2399,6 +2415,18 @@ URL do conteúdo: %4</translation>
         <translation>Restaura o jogo ao seu estado original e sem modificações: todas as alterações de mods e os arquivos adicionados por eles são removidos, e os arquivos soltos do jogo são reconstruídos a partir dos seus próprios dados. Funciona offline e não baixa nada. Sua pasta de mods e suas configurações são mantidas, e seus mods serão aplicados novamente na próxima vez que você iniciar.</translation>
     </message>
     <message>
+        <source>Try again</source>
+        <translation type="unfinished">Tentar novamente</translation>
+    </message>
+    <message>
+        <source>Download Java</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Download Java for the graphics enhancements</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Reset to default</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2407,15 +2435,11 @@ URL do conteúdo: %4</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Experimental. Ambient occlusion, bloom and colour grading on the 3D scene. Costs some GPU time.</source>
+        <source>Experimental. Ambient occlusion, bloom and colour grading on the 3D scene.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Frames per second that frame generation aims for. By default, the screen&apos;s own refresh rate.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Screen refresh rate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2425,6 +2449,10 @@ URL do conteúdo: %4</translation>
     <message>
         <source>File purging</source>
         <translation>Purga de arquivos</translation>
+    </message>
+    <message>
+        <source>Graphics enhancements need Java 24 or newer with the java.instrument module. None was found, so the game starts without them. The game&apos;s own runtime cannot load them. SKradle can download one for you.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Reset game files</source>
@@ -2567,6 +2595,14 @@ URL do conteúdo: %4</translation>
         <translation>Escolha a pasta do Spiral Knights</translation>
     </message>
     <message>
+        <source>Download Java?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The graphics enhancements need Java 25, and none was found on this computer. SKradle can download it now: about 50 MB from Eclipse Adoptium (Temurin), kept in SKradle&apos;s own folder and used only for the game. Nothing else on this computer is changed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Reset game files?</source>
         <translation>Redefinir arquivos do jogo?</translation>
     </message>
@@ -2686,10 +2722,6 @@ URL do conteúdo: %4</translation>
         <translation>Procurando os editores…</translation>
     </message>
     <message>
-        <source>Downloaded (build %1). SKradle keeps them up to date by itself.</source>
-        <translation>Baixado (build %1). O SKradle os mantém atualizados por conta própria.</translation>
-    </message>
-    <message>
         <source>The editors have not been published yet. Try again later.</source>
         <translation>Os editores ainda não foram publicados. Tente novamente mais tarde.</translation>
     </message>
@@ -2724,6 +2756,18 @@ URL do conteúdo: %4</translation>
     <message>
         <source>Look through the Spiral Knights gate maps. A fork of a community viewer, run by SirDank.</source>
         <translation>Explore os mapas de Gate do Spiral Knights. Um fork de um visualizador da comunidade, mantido por SirDank.</translation>
+    </message>
+    <message>
+        <source>Updating the editors… %1%</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Looking for a newer version of the editors…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Downloaded (build %1). They are brought up to date when you open one.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Open-source tools by Three Rings (Clyde), spiralview and datdec, downloaded once (about 25 MB) and kept up to date.</source>

@@ -36,7 +36,7 @@ RowLayout {
             : root.st === "checking" ? qsTr("Checking modpack…")
             : root.st === "syncing" ? qsTr("Downloading %1 of %2").arg(ModsModel.packCurrent).arg(ModsModel.packTotal)
             : root.st === "error" ? qsTr("Try modpack again")
-            : qsTr("Install modpack")
+            : qsTr("Install SirDank’s Modpack")
         highlighted: root.st === "update"
         enabled: root.usable && !ModsModel.busy && root.st !== "checking" && root.st !== "syncing"
         Accessible.name: qsTr("SirDank’s Modpack: %1").arg(root.status)

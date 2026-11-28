@@ -28,12 +28,30 @@ Item {
         if (name === "community") Qt.callLater(() => { const v = list.scroller; v.contentY = Math.max(0, v.contentHeight - v.height) })
     }
 
+    // The editor the player asked for while the editors were being brought up to date: it starts when that is done.
+    property int pendingEditor: -1
+    readonly property bool editorsBusy: EditorPack.state === "updating" || EditorPack.state === "downloading" || EditorPack.state === "checking"
+    function openEditor(i) {
+        if (EditorPack.state === "ready") { pendingEditor = i; EditorPack.update() }
+        else GameTools.launchEditor(i, GameModel.selectedPath)
+    }
+
     Component.onCompleted: { refreshTools(); EditorPack.check() }
     onVisibleChanged: { if (visible) refreshTools(); else webTool = "" }
     Connections { target: GameModel; function onSelectedPathChanged() { page.refreshTools() } }
     Connections { target: Settings; function onJavaPathChanged() { page.refreshTools() } }
     // A finished download (or an update of the editors) changes which of them can start.
-    Connections { target: EditorPack; function onStateChanged() { if (EditorPack.state === "ready" || EditorPack.state === "none") page.refreshTools() } }
+    Connections {
+        target: EditorPack
+        function onStateChanged() {
+            if (EditorPack.state === "ready" || EditorPack.state === "none") page.refreshTools()
+            if (page.pendingEditor >= 0 && !page.editorsBusy) {
+                const i = page.pendingEditor
+                page.pendingEditor = -1
+                if (EditorPack.state === "ready") GameTools.launchEditor(i, GameModel.selectedPath)
+            }
+        }
+    }
     Connections {
         target: GameTools
         function onNoticeSerialChanged() {
@@ -101,9 +119,10 @@ Item {
             title: qsTr("Game editors")
             SettingRow {
                 label: qsTr("Scene editor, Silverweave, Model Viewer, Particle Editor, Interface Tester and datdec")
-                hint: EditorPack.state === "downloading" ? qsTr("Downloading… %1%").arg(Math.round(EditorPack.progress * 100))
+                hint: EditorPack.state === "downloading" ? (EditorPack.automatic ? qsTr("Updating the editors… %1%") : qsTr("Downloading… %1%")).arg(Math.round(EditorPack.progress * 100))
+                    : EditorPack.state === "updating" ? qsTr("Looking for a newer version of the editors…")
                     : EditorPack.state === "checking" ? qsTr("Looking for the editors…")
-                    : EditorPack.state === "ready" ? qsTr("Downloaded (build %1). SKradle keeps them up to date by itself.").arg(EditorPack.build)
+                    : EditorPack.state === "ready" ? qsTr("Downloaded (build %1). They are brought up to date when you open one.").arg(EditorPack.build)
                     : EditorPack.state === "error" ? (EditorPack.reason === "unpublished" ? qsTr("The editors have not been published yet. Try again later.")
                         : EditorPack.reason === "ratelimit" ? qsTr("GitHub is limiting requests from this connection. Try again in about an hour.")
                         : EditorPack.reason === "offline" ? qsTr("Could not reach GitHub. Check the connection and try again.")
@@ -153,9 +172,9 @@ Item {
                             // the tool's own icon where there is one (datdec has none)
                             iconSource: tool.modelData.icon !== "" ? "qrc:/qt/qml/com/skradle/app/toolicons/" + tool.modelData.icon + ".png" : ""
                             glyph: tool.modelData.icon !== "" ? "" : "tools"
-                            enabled: tool.blocker === ""
+                            enabled: tool.blocker === "" && !page.editorsBusy && page.pendingEditor < 0
                             Accessible.name: qsTr("Open %1").arg(tool.modelData.label)
-                            onClicked: GameTools.launchEditor(tool.index, GameModel.selectedPath)
+                            onClicked: page.openEditor(tool.index)
                         }
                     }
                 }

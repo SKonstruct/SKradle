@@ -354,4 +354,14 @@ mod tests {
             Status::UpToDate
         );
     }
+
+    /// Reads the real release listing (network, api.github.com only) and downloads nothing.
+    #[test]
+    #[ignore = "needs network access to api.github.com"]
+    fn the_real_listing_offers_a_release() {
+        let latest = fetch_latest(&Client::new())
+            .unwrap()
+            .expect("a published release");
+        println!("{} {} bytes {}", latest.tag, latest.size, latest.sha256);
+    }
 }

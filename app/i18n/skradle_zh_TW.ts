@@ -1213,8 +1213,8 @@
         <translation>重試模組包</translation>
     </message>
     <message>
-        <source>Install modpack</source>
-        <translation>安裝模組包</translation>
+        <source>Install SirDank’s Modpack</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>SirDank’s Modpack: %1</source>
@@ -2104,12 +2104,28 @@ Content URL: %4</source>
         <translation>無法檢查更新。請再試一次。</translation>
     </message>
     <message>
-        <source>Off: the game starts with its own Java and no graphics agent, as the game ships. Turn it on to use the options below; they need Java 24 or newer with the java.instrument module.</source>
-        <translation>關閉：遊戲會依預設方式使用內建Java啟動，且不載入圖形代理程式。開啟即可使用下方選項；這些選項需要配備java.instrument模組的Java 24或更新版本。</translation>
+        <source>Downloading Java… %1%</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Graphics enhancements need Java 24 or newer with the java.instrument module. None was found, so the game starts without them. The game&apos;s own runtime cannot load them.</source>
-        <translation>圖形強化功能需要配備java.instrument模組的Java 24或更新版本。由於找不到符合的版本，遊戲啟動時將不啟用這些功能。遊戲內建的執行環境無法載入它們。</translation>
+        <source>Installing Java…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The download server is limiting requests from this connection. Try again later.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not reach the download server. Check your internet connection and try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not download Java. Try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Off: the game starts with its own Java and no graphics agent, as the game ships. Turn it on to use the options below; they need Java 24 or newer with the java.instrument module.</source>
+        <translation>關閉：遊戲會依預設方式使用內建Java啟動，且不載入圖形代理程式。開啟即可使用下方選項；這些選項需要配備java.instrument模組的Java 24或更新版本。</translation>
     </message>
     <message>
         <source>Downloading the graphics agent…</source>
@@ -2376,6 +2392,18 @@ Content URL: %4</source>
         <translation>將遊戲還原為未經修改的原始狀態：移除所有模組的變更與新增的檔案，並從遊戲自身資料重建其散裝檔案。此操作可離線執行且不會下載任何內容。您的模組資料夾與設定皆會保留，下次啟動遊戲時仍會重新套用您的模組。</translation>
     </message>
     <message>
+        <source>Try again</source>
+        <translation type="unfinished">再試一次</translation>
+    </message>
+    <message>
+        <source>Download Java</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Download Java for the graphics enhancements</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Reset to default</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2384,15 +2412,11 @@ Content URL: %4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Experimental. Ambient occlusion, bloom and colour grading on the 3D scene. Costs some GPU time.</source>
+        <source>Experimental. Ambient occlusion, bloom and colour grading on the 3D scene.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Frames per second that frame generation aims for. By default, the screen&apos;s own refresh rate.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Screen refresh rate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2402,6 +2426,10 @@ Content URL: %4</source>
     <message>
         <source>File purging</source>
         <translation>檔案清理</translation>
+    </message>
+    <message>
+        <source>Graphics enhancements need Java 24 or newer with the java.instrument module. None was found, so the game starts without them. The game&apos;s own runtime cannot load them. SKradle can download one for you.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Reset game files</source>
@@ -2544,6 +2572,14 @@ Content URL: %4</source>
         <translation>選擇Spiral Knights資料夾</translation>
     </message>
     <message>
+        <source>Download Java?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The graphics enhancements need Java 25, and none was found on this computer. SKradle can download it now: about 50 MB from Eclipse Adoptium (Temurin), kept in SKradle&apos;s own folder and used only for the game. Nothing else on this computer is changed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Reset game files?</source>
         <translation>確定要重設遊戲檔案嗎？</translation>
     </message>
@@ -2662,10 +2698,6 @@ Content URL: %4</source>
         <translation>正在尋找編輯器…</translation>
     </message>
     <message>
-        <source>Downloaded (build %1). SKradle keeps them up to date by itself.</source>
-        <translation>已下載（建置版本%1）。SKradle會自動為您保持最新狀態。</translation>
-    </message>
-    <message>
         <source>The editors have not been published yet. Try again later.</source>
         <translation>編輯器尚未發布。請稍後再試。</translation>
     </message>
@@ -2700,6 +2732,18 @@ Content URL: %4</source>
     <message>
         <source>Look through the Spiral Knights gate maps. A fork of a community viewer, run by SirDank.</source>
         <translation>瀏覽Spiral Knights的Gate地圖。由SirDank維護的社群檢視器分支。</translation>
+    </message>
+    <message>
+        <source>Updating the editors… %1%</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Looking for a newer version of the editors…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Downloaded (build %1). They are brought up to date when you open one.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Open-source tools by Three Rings (Clyde), spiralview and datdec, downloaded once (about 25 MB) and kept up to date.</source>

@@ -1,6 +1,7 @@
 //! `EditorPack` (QML singleton): the downloadable editors (Silverweave, Model Viewer, Particle Editor, Interface
-//! Tester). It says whether they are on this computer, downloads them on request, and keeps an installed pack at the
-//! newest published build by itself. All network work runs on worker threads. See `skradle_core::editor_pack`.
+//! Tester). It says whether they are on this computer, downloads them on request, and brings an installed pack to the
+//! newest published build, but only when the player is about to open an editor (`update`): nothing looks at the network
+//! when the Tools page opens. All network work runs on worker threads. See `skradle_core::editor_pack`.
 
 #[cxx_qt::bridge]
 pub mod qobject {
@@ -13,7 +14,8 @@ pub mod qobject {
         #[qobject]
         #[qml_element]
         #[qml_singleton]
-        /// "idle" (not looked at yet), "checking", "none" (not downloaded), "ready", "downloading" or "error".
+        /// "idle" (not looked at yet), "checking", "none" (not downloaded), "ready", "updating" (looking for a newer
+        /// build of an installed pack), "downloading" or "error".
         #[qproperty(QString, state, READ, WRITE, NOTIFY)]
         /// The installed build (`c488ba2-1.2.1-9bd80dc`), "" when none.
         #[qproperty(QString, build, READ, WRITE, NOTIFY)]
@@ -28,10 +30,15 @@ pub mod qobject {
         #[qproperty(bool, automatic, READ, WRITE, NOTIFY)]
         type EditorPack = super::EditorPackRust;
 
-        /// Looks at the disk, then (at most every half hour) at the published build; an installed pack that is
-        /// behind is updated at once, without being asked.
+        /// Looks at the disk only (no network): is a pack installed, and which build.
         #[qinvokable]
         fn check(self: Pin<&mut EditorPack>);
+
+        /// Asks for the published build and, when an installed pack is behind, downloads it (state "updating", then
+        /// "downloading" with `automatic` set, then "ready"). A failure is silent: the installed pack keeps working.
+        /// Does nothing when no pack is installed or one of these is already under way.
+        #[qinvokable]
+        fn update(self: Pin<&mut EditorPack>);
 
         /// Downloads the editors (about 25 MB).
         #[qinvokable]
@@ -42,10 +49,7 @@ pub mod qobject {
 }
 
 use core::pin::Pin;
-use std::sync::Mutex;
-use std::time::{Duration, Instant};
-
-use cxx_qt::{CxxQtThread, CxxQtType, Threading};
+use cxx_qt::{CxxQtThread, Threading};
 use cxx_qt_lib::QString;
 use skradle_core::editor_pack::{self, Installed, Manifest, PackError, Status};
 use skradle_core::net::{Client, NetError};
@@ -55,10 +59,6 @@ use crate::tools;
 
 /// The Java the pack needs until a manifest says otherwise (spiralview is built for Java 25).
 const DEFAULT_JAVA_MIN: i32 = 25;
-const CHECK_EVERY: Duration = Duration::from_secs(30 * 60);
-
-static LAST_CHECK: Mutex<Option<Instant>> = Mutex::new(None);
-
 pub struct EditorPackRust {
     state: QString,
     build: QString,
@@ -66,8 +66,6 @@ pub struct EditorPackRust {
     reason: QString,
     java_min: i32,
     automatic: bool,
-    /// The published manifest, once seen.
-    published: Option<Manifest>,
 }
 
 impl Default for EditorPackRust {
@@ -79,7 +77,6 @@ impl Default for EditorPackRust {
             reason: QString::default(),
             java_min: DEFAULT_JAVA_MIN,
             automatic: false,
-            published: None,
         }
     }
 }
@@ -186,61 +183,50 @@ impl qobject::EditorPack {
             return;
         }
         let state = self.state().to_string();
-        if state == "checking" || state == "downloading" {
+        if matches!(state.as_str(), "checking" | "updating" | "downloading") {
             return;
         }
-        let on_disk = editor_pack::installed(&tools::pack_dir());
-        match &on_disk {
-            Some(installed) => self.as_mut().show_installed(installed),
-            None => self.as_mut().set_state(QString::from("none")),
+        match editor_pack::installed(&tools::pack_dir()) {
+            Some(installed) => self.show_installed(&installed),
+            None => self.set_state(QString::from("none")),
         }
-        {
-            let mut last = LAST_CHECK.lock().unwrap_or_else(|e| e.into_inner());
-            if last.is_some_and(|t| t.elapsed() < CHECK_EVERY) {
-                return;
-            }
-            *last = Some(Instant::now());
+    }
+
+    pub fn update(mut self: Pin<&mut Self>) {
+        if crate::options::get().is_test_run() || self.state().to_string() != "ready" {
+            return;
         }
-        let was_ready = on_disk.is_some();
-        let settled = if was_ready { "ready" } else { "none" };
-        if !was_ready {
-            self.as_mut().set_state(QString::from("checking"));
-        }
+        self.as_mut().set_state(QString::from("updating"));
         let worker: Thread = self.qt_thread();
         let spawned = std::thread::Builder::new()
             .name("skradle-editors-check".into())
             .spawn(move || {
                 let result = editor_pack::fetch_manifest(&Client::new());
-                let _ = worker.queue(move |mut m| match result {
-                    Ok(manifest) => {
-                        let disk = editor_pack::installed(&tools::pack_dir());
-                        match editor_pack::status(disk.as_ref(), &manifest) {
-                            Status::NotInstalled => {
-                                m.as_mut().set_java_min(java_min_of(&manifest));
-                                m.as_mut().rust_mut().published = Some(manifest);
-                                m.set_state(QString::from("none"));
+                let _ = worker.queue(move |mut m| {
+                    let disk = editor_pack::installed(&tools::pack_dir());
+                    match result {
+                        Ok(manifest)
+                            if editor_pack::status(disk.as_ref(), &manifest)
+                                == Status::UpdateAvailable =>
+                        {
+                            m.as_mut().set_automatic(true);
+                            m.start_download(Some(manifest));
+                        }
+                        other => {
+                            // Up to date, offline or not published: what is on disk keeps working, silently.
+                            if let Err(e) = other {
+                                eprintln!("skradle: editors: {e}");
                             }
-                            Status::UpToDate => {
-                                if let Some(installed) = disk {
-                                    m.show_installed(&installed);
-                                }
-                            }
-                            Status::UpdateAvailable => {
-                                // Always the newest build: an installed pack updates by itself.
-                                m.as_mut().set_automatic(true);
-                                m.start_download(Some(manifest));
+                            match disk {
+                                Some(installed) => m.show_installed(&installed),
+                                None => m.set_state(QString::from("none")),
                             }
                         }
-                    }
-                    Err(e) => {
-                        // Offline or not published yet: what is on disk keeps working, and nothing is shown.
-                        eprintln!("skradle: editors: {e}");
-                        m.set_state(QString::from(settled));
                     }
                 });
             });
         if spawned.is_err() {
-            self.set_state(QString::from(settled));
+            self.set_state(QString::from("ready"));
         }
     }
 
@@ -248,8 +234,7 @@ impl qobject::EditorPack {
         if crate::options::get().is_test_run() {
             return;
         }
-        let published = self.published.clone();
-        self.start_download(published);
+        self.start_download(None);
     }
 }
 

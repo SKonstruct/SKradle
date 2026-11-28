@@ -48,7 +48,12 @@ Item {
     onVisibleChanged: if (visible) { refreshTools(); GraphicsAgent.check(Settings.graphicsEnabled) }
     Connections { target: GameModel; function onSelectedPathChanged() { page.refreshTools() } }
     Connections { target: Settings; function onJavaPathChanged() { page.refreshTools() } function onGraphicsEnabledChanged() { GraphicsAgent.check(Settings.graphicsEnabled) } }
-    Connections { target: GraphicsAgent; function onStateChanged() { page.refreshTools() } }
+    Connections {
+        target: GraphicsAgent
+        function onStateChanged() { page.refreshTools() }
+        // A downloaded Java changes whether the agent can run.
+        function onJavaStateChanged() { if (GraphicsAgent.javaState === "ready") page.refreshTools() }
+    }
     Connections {
         target: GameTools
         function onNoticeSerialChanged() {
@@ -131,10 +136,21 @@ Item {
         if (r === "checksum") return qsTr("The download did not match its checksum and was discarded. Try again.")
         return UpdateModel.failedDuring === "download" ? qsTr("Could not download the update. Try again.") : qsTr("Could not check for updates. Try again.")
     }
+    // The refresh rate of the screen SKradle is on, which is what the frame cap follows by default.
+    readonly property int screenHz: Screen.refreshRate > 0 ? Math.round(Screen.refreshRate) : 60
+    readonly property bool javaBusy: GraphicsAgent.javaState === "downloading" || GraphicsAgent.javaState === "installing"
+    readonly property string javaDownloadLine: GraphicsAgent.javaState === "downloading" ? qsTr("Downloading Java… %1%").arg(Math.round(GraphicsAgent.javaProgress * 100))
+        : GraphicsAgent.javaState === "installing" ? qsTr("Installing Java…")
+        : GraphicsAgent.javaState === "error" ? (GraphicsAgent.javaReason === "ratelimit" ? qsTr("The download server is limiting requests from this connection. Try again later.")
+            : GraphicsAgent.javaReason === "offline" ? qsTr("Could not reach the download server. Check your internet connection and try again.")
+            : GraphicsAgent.javaReason === "checksum" ? qsTr("The download did not match its checksum and was discarded. Try again.")
+            : qsTr("Could not download Java. Try again."))
+        : ""
     readonly property string agentLine: !Settings.graphicsEnabled
         ? qsTr("Off: the game starts with its own Java and no graphics agent, as the game ships. Turn it on to use the options below; they need Java 24 or newer with the java.instrument module.")
+        : page.javaDownloadLine !== "" ? page.javaDownloadLine
         : !GameTools.agentJavaOk
-        ? qsTr("Graphics enhancements need Java 24 or newer with the java.instrument module. None was found, so the game starts without them. The game's own runtime cannot load them.")
+        ? qsTr("Graphics enhancements need Java 24 or newer with the java.instrument module. None was found, so the game starts without them. The game's own runtime cannot load them. SKradle can download one for you.")
         : GraphicsAgent.state === "checking" || GraphicsAgent.state === "downloading"
             ? qsTr("Downloading the graphics agent\u2026")
         : !GameTools.agentInstalled && GraphicsAgent.state === "error"
@@ -449,9 +465,24 @@ Item {
                     SettingRow {
                         label: qsTr("Enable graphics enhancements"); hint: qsTr("Adds SKradle's graphics agent to the game. Off by default.")
                         Item { Layout.fillWidth: true }
-                        SSwitch { checked: Settings.graphicsEnabled; onToggled: Settings.graphicsEnabled = checked; Accessible.name: qsTr("Enable graphics enhancements") }
+                        SSwitch {
+                            checked: Settings.graphicsEnabled
+                            onToggled: { Settings.graphicsEnabled = checked; if (checked && !GameTools.agentJavaOk && !page.javaBusy) javaDownloadDialog.open() }
+                            Accessible.name: qsTr("Enable graphics enhancements")
+                        }
                     }
                     Notice { text: page.agentLine; warn: Settings.graphicsEnabled && !GameTools.agentJavaOk }
+                    RowLayout {
+                        visible: Settings.graphicsEnabled && !GameTools.agentJavaOk && !page.javaBusy
+                        Layout.fillWidth: true; Layout.leftMargin: Theme.padCard; Layout.rightMargin: Theme.padCard; Layout.bottomMargin: Theme.s2
+                        Item { Layout.fillWidth: true }
+                        SButton {
+                            text: GraphicsAgent.javaState === "error" ? qsTr("Try again") : qsTr("Download Java")
+                            glyph: "download"
+                            Accessible.name: qsTr("Download Java for the graphics enhancements")
+                            onClicked: javaDownloadDialog.open()
+                        }
+                    }
                     Notice { visible: LaunchModel.state === "running"; warn: true; text: qsTr("The game is running. Close it to change rendering options.") }
                     ColumnLayout {
                         Layout.fillWidth: true
@@ -491,7 +522,7 @@ Item {
                         }
                         Sep {}
                         SettingRow {
-                            label: qsTr("Shader effects"); hint: qsTr("Experimental. Ambient occlusion, bloom and colour grading on the 3D scene. Costs some GPU time.")
+                            label: qsTr("Shader effects"); hint: qsTr("Experimental. Ambient occlusion, bloom and colour grading on the 3D scene.")
                             Item { Layout.fillWidth: true }
                             SSwitch { checked: Settings.shaderEffects; onToggled: Settings.shaderEffects = checked; Accessible.name: qsTr("Shader effects") }
                         }
@@ -512,13 +543,12 @@ Item {
                             label: qsTr("Frame cap"); hint: qsTr("Frames per second that frame generation aims for. By default, the screen's own refresh rate.")
                             Item { Layout.fillWidth: true }
                             SSpinBox {
-                                from: 0; to: 360; editable: true
+                                from: 30; to: 360; editable: true
                                 enabled: Settings.frameGenMode === 1
-                                // 0 is "the screen's refresh rate"; nothing between 1 and 29 is a frame cap.
-                                textFromValue: function(v) { return v === 0 ? qsTr("Screen refresh rate") : String(v) }
-                                valueFromText: function(t) { const n = parseInt(t); return isNaN(n) ? 0 : n }
-                                onValueModified: Settings.targetFps = value < 30 ? (Settings.targetFps >= 30 ? 0 : (value > 0 ? 30 : 0)) : value
-                                Binding on value { value: Settings.targetFps }
+                                // The setting 0 follows the screen: the box shows that screen's own rate (120 on a 120 Hz screen),
+                                // and choosing exactly that rate puts the setting back to "follow the screen".
+                                onValueModified: Settings.targetFps = value === page.screenHz ? 0 : value
+                                Binding on value { value: Settings.targetFps === 0 ? page.screenHz : Settings.targetFps }
                                 Accessible.name: qsTr("Frame cap")
                             }
                             IconButton { glyph: "undo"; size: "sm"; tip: qsTr("Reset to default"); enabled: Settings.frameGenMode === 1 && Settings.targetFps !== 0; onClicked: Settings.targetFps = 0 }
@@ -623,6 +653,13 @@ Item {
         id: folderDialog
         title: qsTr("Choose the Spiral Knights folder")
         onAccepted: GameModel.addCustomFolder(selectedFolder)
+    }
+    ConfirmDialog {
+        id: javaDownloadDialog
+        title: qsTr("Download Java?")
+        message: qsTr("The graphics enhancements need Java 25, and none was found on this computer. SKradle can download it now: about 50 MB from Eclipse Adoptium (Temurin), kept in SKradle's own folder and used only for the game. Nothing else on this computer is changed.")
+        confirmText: qsTr("Download Java")
+        onConfirmed: GraphicsAgent.installJava()
     }
     ConfirmDialog {
         id: resetDialog

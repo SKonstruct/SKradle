@@ -1213,8 +1213,8 @@
         <translation>Modパックを再試行</translation>
     </message>
     <message>
-        <source>Install modpack</source>
-        <translation>Modパックをインストール</translation>
+        <source>Install SirDank’s Modpack</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>SirDank’s Modpack: %1</source>
@@ -2107,12 +2107,28 @@ Content URL: %4</source>
         <translation>アップデートを確認できませんでした。もう一度お試しください。</translation>
     </message>
     <message>
-        <source>Off: the game starts with its own Java and no graphics agent, as the game ships. Turn it on to use the options below; they need Java 24 or newer with the java.instrument module.</source>
-        <translation>オフ：ゲームに付属するJavaを使用し、グラフィックエージェントなしでそのまま起動します。以下のオプションを使用するにはオンにしてください（java.instrumentモジュールを備えたJava 24以降が必要です）。</translation>
+        <source>Downloading Java… %1%</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Graphics enhancements need Java 24 or newer with the java.instrument module. None was found, so the game starts without them. The game&apos;s own runtime cannot load them.</source>
-        <translation>グラフィック拡張機能にはjava.instrumentモジュールを備えたJava 24以降が必要です。見つからなかったため、拡張機能なしでゲームを起動します。ゲーム独自のランタイムでは読み込めません。</translation>
+        <source>Installing Java…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The download server is limiting requests from this connection. Try again later.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not reach the download server. Check your internet connection and try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not download Java. Try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Off: the game starts with its own Java and no graphics agent, as the game ships. Turn it on to use the options below; they need Java 24 or newer with the java.instrument module.</source>
+        <translation>オフ：ゲームに付属するJavaを使用し、グラフィックエージェントなしでそのまま起動します。以下のオプションを使用するにはオンにしてください（java.instrumentモジュールを備えたJava 24以降が必要です）。</translation>
     </message>
     <message>
         <source>Downloading the graphics agent…</source>
@@ -2379,6 +2395,18 @@ Content URL: %4</source>
         <translation>ゲームを未変更の元の状態に戻します。すべてのModによる変更とModが追加したファイルが削除され、ゲームの個別ファイルがゲーム自身のデータから再構築されます。オフラインで動作し、何もダウンロードしません。Modフォルダーと設定は保持され、次回起動時にModが再び適用されます。</translation>
     </message>
     <message>
+        <source>Try again</source>
+        <translation type="unfinished">再試行</translation>
+    </message>
+    <message>
+        <source>Download Java</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Download Java for the graphics enhancements</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Reset to default</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2387,15 +2415,11 @@ Content URL: %4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Experimental. Ambient occlusion, bloom and colour grading on the 3D scene. Costs some GPU time.</source>
+        <source>Experimental. Ambient occlusion, bloom and colour grading on the 3D scene.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Frames per second that frame generation aims for. By default, the screen&apos;s own refresh rate.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Screen refresh rate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2405,6 +2429,10 @@ Content URL: %4</source>
     <message>
         <source>File purging</source>
         <translation>ファイルパージ</translation>
+    </message>
+    <message>
+        <source>Graphics enhancements need Java 24 or newer with the java.instrument module. None was found, so the game starts without them. The game&apos;s own runtime cannot load them. SKradle can download one for you.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Reset game files</source>
@@ -2547,6 +2575,14 @@ Content URL: %4</source>
         <translation>Spiral Knightsのフォルダを選択</translation>
     </message>
     <message>
+        <source>Download Java?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The graphics enhancements need Java 25, and none was found on this computer. SKradle can download it now: about 50 MB from Eclipse Adoptium (Temurin), kept in SKradle&apos;s own folder and used only for the game. Nothing else on this computer is changed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Reset game files?</source>
         <translation>ゲームファイルをリセットしますか？</translation>
     </message>
@@ -2665,10 +2701,6 @@ Content URL: %4</source>
         <translation>エディタを検索中…</translation>
     </message>
     <message>
-        <source>Downloaded (build %1). SKradle keeps them up to date by itself.</source>
-        <translation>ダウンロード完了（ビルド%1）。SKradleが自動的に最新の状態に保ちます。</translation>
-    </message>
-    <message>
         <source>The editors have not been published yet. Try again later.</source>
         <translation>エディタはまだ公開されていません。後でもう一度お試しください。</translation>
     </message>
@@ -2703,6 +2735,18 @@ Content URL: %4</source>
     <message>
         <source>Look through the Spiral Knights gate maps. A fork of a community viewer, run by SirDank.</source>
         <translation>Spiral KnightsのGateマップを閲覧します。コミュニティ製ビューアのフォークで、SirDankが運営しています。</translation>
+    </message>
+    <message>
+        <source>Updating the editors… %1%</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Looking for a newer version of the editors…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Downloaded (build %1). They are brought up to date when you open one.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Open-source tools by Three Rings (Clyde), spiralview and datdec, downloaded once (about 25 MB) and kept up to date.</source>

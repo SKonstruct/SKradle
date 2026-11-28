@@ -15,6 +15,7 @@ pub mod graphics;
 pub mod index;
 pub mod install;
 pub mod jar;
+pub mod javadl;
 pub mod launch;
 pub mod live_events;
 pub mod log;

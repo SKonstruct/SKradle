@@ -132,7 +132,7 @@ pub struct Settings {
     pub sharpening: u32,
     pub anti_aliasing: u32,
     pub sharp_hud: bool,
-    /// Post-processing of the 3D scene (the agent's `balanced` preset: ambient occlusion, bloom, colour grading).
+    /// Post-processing of the 3D scene (ambient occlusion, bloom, colour grading). Off by default.
     pub shader_effects: bool,
     pub show_fps: bool,
     pub frame_gen_mode: u32,
@@ -741,6 +741,8 @@ mod tests {
         assert_eq!((d.render_scale, d.sharpening), (100, 0));
         assert!(d.show_fps, "the FPS counter is on by default");
         assert!(!d.shader_effects, "shader effects are off by default");
+        let s = Settings::from_map(json!({"shaderEffects": true}).as_object().unwrap());
+        assert!(s.shader_effects);
         assert_eq!(d.frame_gen_mode, 0, "frame generation is off by default");
         assert_eq!(
             d.target_fps, SCREEN_FPS,
