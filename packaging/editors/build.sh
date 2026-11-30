@@ -16,7 +16,8 @@ SPIRALVIEW_URL=https://github.com/lucasluqui/spiralview.git
 CLYDE_META=https://repo1.maven.org/maven2/com/threerings/clyde/maven-metadata.xml
 CLYDE_LICENSE_URL=https://raw.githubusercontent.com/threerings/clyde/master/LICENSE
 DATDEC_API=https://api.github.com/repos/lucasluqui/datdec/releases/latest
-DATDEC_LICENSE_URL=https://raw.githubusercontent.com/lucasluqui/datdec/main/LICENSE
+# datdec's licence is read at the release tag that is bundled (its default branch is master, and a tag cannot move).
+DATDEC_RAW=https://raw.githubusercontent.com/lucasluqui/datdec
 GAME_GETDOWN=https://gamemedia2.spiralknights.com/spiral/latest/getdown.txt
 JAR_NAME=skradle-editors.jar
 
@@ -166,7 +167,7 @@ size=$(wc -c < "$out/$JAR_NAME" | tr -d ' ')
   fetch "$CLYDE_LICENSE_URL"
   echo
   echo "--- datdec ---"
-  fetch "$DATDEC_LICENSE_URL"
+  fetch "$DATDEC_RAW/$datdec_version/LICENSE"
   echo
   echo "--- bundled libraries (each under its own licence; see the projects named) ---"
   sed -e 's/^ *//' -e '/^$/d' -e '/The following files have been resolved/d' "$work/dependencies.txt" | sort -u
