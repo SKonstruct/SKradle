@@ -1,8 +1,7 @@
 {
   "entries": [
     {
-      "path": ".claude/skills",
-      "include_only": ["skradle-localizer"]
+      "path": ".claude/skills"
     }
   ]
 }
