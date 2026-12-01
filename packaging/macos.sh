@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds SKradle.app and a .dmg from the release binary. Needs Qt's bin folder on PATH (macdeployqt).
 #   packaging/macos.sh <binary> <version> <output-dir> [arch-name]
-# Needs Qt's bin folder on PATH (macdeployqt) and, for the drag-to-Applications window, dmgbuild.
+# For the drag-to-Applications window it also needs dmgbuild.
 # The result is not signed with a developer certificate (macdeployqt signs ad hoc). A downloaded copy carries the
 # quarantine flag: run `xattr -cr SKradle.app` once, or right-click > Open.
 set -euo pipefail

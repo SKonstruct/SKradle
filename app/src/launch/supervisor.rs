@@ -267,7 +267,6 @@ fn run(
             }
         }
     };
-    // Anything the updater wrote just before it exited.
     for line in log.read_new() {
         if let Some(next) = classify(&line) {
             if rank(next) > rank(phase) {

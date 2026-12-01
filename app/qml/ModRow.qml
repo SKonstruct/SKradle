@@ -73,7 +73,8 @@ Control {
 
     contentItem: RowLayout {
         spacing: Theme.s3
-        RowLayout {   // picture and text; dims when the mod is off
+        // Picture and text; dims when the mod is off.
+        RowLayout {
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignVCenter
             spacing: Theme.s3
@@ -84,7 +85,8 @@ Control {
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignVCenter
                 spacing: 2
-                RowLayout {   // title, then version and author on the same line
+                // Title, then version and author on the same line.
+                RowLayout {
                     Layout.fillWidth: true
                     spacing: Theme.s2
                     TextMetrics { id: nameMetrics; text: root.item.name; font: nameTxt.font }
@@ -110,7 +112,8 @@ Control {
                         elide: Text.ElideRight
                     }
                 }
-                RowLayout {   // a problem (with its icon), else the description, else the file facts
+                // A problem (with its icon), else the description, else the file facts.
+                RowLayout {
                     Layout.fillWidth: true
                     spacing: Theme.s1
                     Icon {
@@ -136,7 +139,8 @@ Control {
                 }
             }
         }
-        Row {   // type tags; at most two, the rest as a count
+        // Type tags; at most two, the rest as a count.
+        Row {
             Layout.preferredWidth: root.tagsWidth
             Layout.alignment: Qt.AlignVCenter
             layoutDirection: Qt.RightToLeft
@@ -149,7 +153,8 @@ Control {
                 delegate: Tag { required property string modelData; text: ModsText.tagLabel(modelData); Accessible.ignored: true }
             }
         }
-        Item {   // the drag handle (only when the order can be changed)
+        // The drag handle (only when the order can be changed).
+        Item {
             Layout.alignment: Qt.AlignVCenter
             Layout.preferredWidth: root.reorderable ? 28 : 0
             Layout.preferredHeight: 36
@@ -180,7 +185,8 @@ Control {
             Accessible.name: qsTr("Enable %1").arg(root.item.name)
         }
     }
-    ModImage {   // flush left, top and bottom; the card's rounded corners clip it
+    // Flush left, top and bottom; the card's rounded corners clip it.
+    ModImage {
         x: 1; y: 1
         width: root.tile; height: root.tile
         radius: Theme.rMd - 1
@@ -189,7 +195,8 @@ Control {
         opacity: root.item.enabled ? 1 : 0.65
         Behavior on opacity { NumberAnimation { duration: Motion.base } }
     }
-    Rectangle {   // the selection cue, over the picture's edge
+    // The selection cue, over the picture's edge.
+    Rectangle {
         visible: root.selected
         x: 0; y: Theme.s2
         width: 3; height: root.height - 2 * Theme.s2

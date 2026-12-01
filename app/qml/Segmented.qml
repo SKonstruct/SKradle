@@ -52,14 +52,15 @@ FocusScope {
     Behavior on pillL { enabled: root.settled; NumberAnimation { duration: root.leftDur; easing.type: Easing.OutCubic } }
     Behavior on pillR { enabled: root.settled; NumberAnimation { duration: root.rightDur; easing.type: Easing.OutCubic } }
 
-    Rectangle {   // the track
+    Rectangle {
         anchors.fill: parent
         radius: Theme.rSm
         color: Theme.field
         border.width: 1
         border.color: Theme.fieldBorder
     }
-    Rectangle {   // the pill; the inner radius is the outer minus the 1 px border
+    // The pill; the inner radius is the outer minus the 1 px border.
+    Rectangle {
         visible: root.currentIndex >= 0
         x: root.pillL
         y: 1

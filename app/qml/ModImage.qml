@@ -24,7 +24,8 @@ Item {
         width: root.width + root.radius
         height: root.height
 
-        Rectangle {   // the placeholder, and the backdrop of a picture
+        // The placeholder, and the backdrop of a picture.
+        Rectangle {
             anchors.fill: parent
             radius: root.radius
             color: root.warned ? Theme.warnTint : Theme.raised
@@ -57,7 +58,8 @@ Item {
             layer.enabled: root.canMask
             Rectangle { anchors.fill: parent; radius: root.radius; color: "black" }
         }
-        Loader {   // the shader is only created where the renderer has shaders
+        // The shader is only created where the renderer has shaders.
+        Loader {
             anchors.fill: parent
             active: root.canMask && root.shown
             sourceComponent: MultiEffect {

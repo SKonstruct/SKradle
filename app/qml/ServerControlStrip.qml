@@ -119,7 +119,6 @@ Card {
         width: root.width - 2 * Theme.padCompact
         spacing: Theme.gapStack
 
-        // The summary line.
         RowLayout {
             Layout.fillWidth: true
             spacing: Theme.gapStack
@@ -167,13 +166,11 @@ Card {
             }
         }
 
-        // Busy: what is happening, and how far.
         ColumnLayout {
             Layout.fillWidth: true
             visible: root.st === "busy"
             spacing: Theme.s1
-            // The fill is clipped to the track and positioned from its own left edge, so it starts and ends exactly
-            // on the track's edges. (A moving fill left at an offset by the indeterminate animation once shifted it.)
+            // The fill is clipped to the track and anchored at its left edge, so it starts and ends on the track edges.
             Rectangle {
                 id: track
                 Layout.fillWidth: true; implicitHeight: 6; radius: height / 2; color: Theme.track
@@ -225,7 +222,6 @@ Card {
             onAction: Qt.openUrlExternally("https://adoptium.net/temurin/releases/?version=25")
         }
 
-        // Manage: everything that is not the one action above.
         ColumnLayout {
             Layout.fillWidth: true
             visible: root.manage && root.installed && root.st !== "busy"

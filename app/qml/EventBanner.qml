@@ -4,8 +4,7 @@ import QtQuick.Effects
 import com.skradle.app
 
 // An event's banner: a picture from the core's checked cache (PNG or JPEG, size capped) with rounded corners, shown
-// whole in its own aspect ratio. It
-// takes no space until the picture is ready, and none when `source` is "" or the file cannot be shown.
+// whole in its own aspect ratio. No space until the picture is ready, or when `source` is "" or unusable.
 Item {
     id: root
     property url source
@@ -49,7 +48,8 @@ Item {
             maskSource: mask
         }
     }
-    Rectangle {   // a hairline so a dark picture still has an edge
+    // A hairline so a dark picture still has an edge.
+    Rectangle {
         anchors.fill: parent
         visible: root.shown
         radius: root.radius

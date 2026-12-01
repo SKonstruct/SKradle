@@ -506,7 +506,6 @@ fn sync_inner(
         .iter()
         .map(|f| name_key(&f.name, fold_case))
         .collect();
-    // Files this sync is responsible for after it ends.
     let mut owned: BTreeSet<String> = BTreeSet::new();
 
     for (i, file) in remote.iter().enumerate() {
@@ -707,7 +706,8 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         fs::write(dir.path().join("probe.TMP"), b"").unwrap();
         if dir.path().join("PROBE.tmp").exists() {
-            return; // this file system cannot tell them apart
+            // this file system cannot tell them apart
+            return;
         }
         sync_with(
             dir.path(),

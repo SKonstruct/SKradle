@@ -227,11 +227,12 @@ pub fn apply_properties(text: &str, wanted: &BTreeMap<&'static str, String>) -> 
                     .find(|k| **k == key)
                     .expect("filtered to known keys");
                 if seen.contains(&key) {
-                    changed = true; // a duplicate definition of a key we manage is dropped
+                    // a duplicate definition of a key we manage is dropped
+                    changed = true;
                     continue;
                 }
                 seen.push(key);
-                let value = &wanted[key]; // present: filtered above
+                let value = &wanted[key];
                 let replacement = format!("{key}={}", escape_value(value));
                 if line != replacement {
                     changed = true;
@@ -275,7 +276,8 @@ fn logical_lines(text: &str) -> Vec<&str> {
         }
     }
     if start < text.len() {
-        pieces.push(&text[start..]); // a continuation that runs into the end of the file
+        // a continuation that runs into the end of the file
+        pieces.push(&text[start..]);
     }
     pieces
 }

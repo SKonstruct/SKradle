@@ -18,7 +18,8 @@ T.Slider {
         implicitHeight: 28
         width: control.availableWidth
         height: implicitHeight
-        Rectangle {   // rail: high enough contrast to stay visible on both surfaces
+        // Rail: high enough contrast to stay visible on both surfaces.
+        Rectangle {
             x: 0; y: (parent.height - height) / 2
             width: parent.width; height: 6; radius: Theme.rXs
             color: control.enabled ? Theme.sliderRail : Theme.track
@@ -33,7 +34,7 @@ T.Slider {
         y: control.topPadding + control.availableHeight / 2 - height / 2
         implicitWidth: 22
         implicitHeight: 22
-        Rectangle {   // press halo
+        Rectangle {
             anchors.centerIn: parent
             width: 40; height: 40; radius: Theme.rPill
             color: Theme.accentTint

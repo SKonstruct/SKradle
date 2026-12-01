@@ -24,7 +24,8 @@ AbstractButton {
     Behavior on scale { NumberAnimation { duration: Motion.instant; easing.type: Easing.OutQuad } }
 
     background: Item {
-        Item {    // indeterminate bar inside the bottom edge (clipped, so the sliding segment never leaves the track)
+        // Indeterminate bar inside the bottom edge (clipped, so the sliding segment never leaves the track).
+        Item {
             z: 2
             x: Theme.s5; y: parent.height - Theme.s3 - 1; width: parent.width - 2 * Theme.s5; height: 3
             clip: true
@@ -57,7 +58,6 @@ AbstractButton {
     }
 
     contentItem: Item {
-        // READY
         Row {
             height: parent.height
             anchors.horizontalCenter: parent.horizontalCenter
@@ -68,7 +68,6 @@ AbstractButton {
             Icon { name: "play"; size: 22; color: Theme.accentText; anchors.verticalCenter: parent.verticalCenter }
             Txt { text: LaunchModel.state === "error" ? qsTr("Try again") : qsTr("Launch"); font.pixelSize: Theme.fsHeading + 2; font.weight: Font.DemiBold; color: Theme.accentText; wrapMode: Text.NoWrap; height: parent.height }
         }
-        // UPDATING (cancel)
         Row {
             height: parent.height
             anchors.horizontalCenter: parent.horizontalCenter
@@ -78,7 +77,6 @@ AbstractButton {
             Behavior on opacity { NumberAnimation { duration: Motion.base } }
             Txt { text: qsTr("Cancel"); font.pixelSize: Theme.fsHeading; font.weight: Font.DemiBold; wrapMode: Text.NoWrap; height: parent.height }
         }
-        // LAUNCHING
         Item {
             anchors.fill: parent
             opacity: root.phase === "launching" ? 1 : 0
@@ -86,7 +84,6 @@ AbstractButton {
             Behavior on opacity { NumberAnimation { duration: Motion.base } }
             Txt { anchors.fill: parent; horizontalAlignment: Text.AlignHCenter; text: qsTr("Launching"); font.pixelSize: Theme.fsHeading; font.weight: Font.DemiBold; color: Theme.accentText; wrapMode: Text.NoWrap }
         }
-        // RUNNING (stop)
         Row {
             height: parent.height
             anchors.horizontalCenter: parent.horizontalCenter

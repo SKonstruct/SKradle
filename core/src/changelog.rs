@@ -117,7 +117,6 @@ pub fn parse(markdown: &str) -> Vec<Version> {
         }
         let rule = line.trim();
         if rule.len() >= 3 && rule.chars().all(|c| matches!(c, '-' | '*' | '_')) {
-            // A horizontal rule.
             flush(&mut versions, &mut open);
             continue;
         }
@@ -133,7 +132,6 @@ pub fn parse(markdown: &str) -> Vec<Version> {
             open = Some((rest.to_owned(), true, level));
             continue;
         }
-        // A continuation of the open item, or the start of a paragraph.
         match open.as_mut() {
             Some((raw, _, _)) => {
                 raw.push(' ');

@@ -609,7 +609,6 @@ fn read_lines(stream: impl Read, mut on_line: impl FnMut(String)) {
             Ok(_) => {}
         }
         if buf.last() != Some(&b'\n') && buf.len() >= MAX_LINE_BYTES {
-            // Too long: keep the start, drop the rest of the line without holding it.
             skip_line(&mut reader);
         }
         let text = String::from_utf8_lossy(&buf);
@@ -930,7 +929,6 @@ impl ServerHost {
             Err(error)
         };
 
-        // Wait for the game listener, a startup failure, an exit, an abort or the timeout.
         let abort = &self.abort;
         let mut exit_seen: Option<Instant> = None;
         let outcome = run.wait_for(self.options.start_timeout, |s| {
@@ -1011,7 +1009,6 @@ impl ServerHost {
                 WebProbe::NotListening => {}
             }
             run.refresh_exit();
-            // An abort ends the wait at once; the caller then sees it and fails the start as aborted.
             if Instant::now() >= deadline
                 || self.abort.load(Ordering::SeqCst)
                 || lock(&run.state).exit.is_some()
@@ -1100,7 +1097,6 @@ impl ServerHost {
             self.reap(run)?;
             return Ok(StopKind::NotRunning);
         }
-        // 1. The confirmed shutdown. A refusal or a missing answer just moves on to the next step.
         // Not abortable: a stop sets the abort flag, and this is the stop itself.
         let _ = run.run_script(
             PromptScript::shutdown(),
@@ -1111,12 +1107,11 @@ impl ServerHost {
             self.reap(run)?;
             return Ok(StopKind::Graceful);
         }
-        // 2. SIGTERM (unix): runs the engine's shutdown hook.
+        // SIGTERM runs the engine's shutdown hook.
         if self.terminate(run) && exited(run, timeout) {
             self.reap(run)?;
             return Ok(StopKind::Terminated);
         }
-        // 3. Kill.
         if let Some(child) = lock(&run.child).as_mut() {
             let _ = child.kill();
         }
@@ -1759,7 +1754,6 @@ while true; do sleep 0.05; done
         );
         let pid = f.host.start().unwrap().pid.unwrap();
         assert_eq!(f.host.stop().unwrap(), StopKind::Killed);
-        // The process is really gone.
         let alive = Command::new("kill")
             .args(["-0", &pid.to_string()])
             .output()

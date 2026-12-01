@@ -98,7 +98,6 @@ T.Button {
             verticalAlignment: Text.AlignVCenter
         }
     }
-    // swallows clicks while busy
     MouseArea { anchors.fill: parent; visible: control.busy; hoverEnabled: true; cursorShape: Qt.BusyCursor }
     FocusRing { grow: 3 }
 }

@@ -352,7 +352,6 @@ fn comment_start(rest: &str) -> usize {
             b'\'' if !double => single = !single,
             b'"' if !single => double = !double,
             b'#' if !single && !double && i > 0 && bytes[i - 1] == b' ' => {
-                // include the spaces before the '#'
                 let mut start = i;
                 while start > 0 && bytes[start - 1] == b' ' {
                     start -= 1;

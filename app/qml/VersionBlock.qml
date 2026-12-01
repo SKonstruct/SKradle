@@ -69,7 +69,8 @@ Item {
             id: lineRow
             anchors { left: parent.left; right: parent.right }
             spacing: Theme.s2
-            Item {   // a drawn bullet (a filled circle on the first line's centre), so no font has to have one
+            // A drawn bullet (a filled circle on the first line's centre), so no font has to have one.
+            Item {
                 Layout.alignment: Qt.AlignTop
                 visible: line.bullet
                 implicitWidth: line.level > 0 ? Theme.s2 : 6
@@ -148,7 +149,8 @@ Item {
             FocusRing {}
         }
 
-        ColumnLayout {   // the notes, indented under the title
+        // The notes, indented under the title.
+        ColumnLayout {
             id: body
             Layout.fillWidth: true
             Layout.leftMargin: Theme.s6

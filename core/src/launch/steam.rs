@@ -251,8 +251,6 @@ pub fn start_client(os: Os) -> bool {
             .is_ok()
 }
 
-// ---- Waiting for Steam ---------------------------------------------------------------------------------------------
-
 /// How long a launch waits for Steam to be up and signed in.
 pub const WAIT_TIMEOUT: Duration = Duration::from_secs(60);
 /// How often the wait looks.

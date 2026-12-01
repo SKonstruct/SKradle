@@ -23,7 +23,6 @@ QtObject {
         : Qt.styleHints.colorScheme === Qt.ColorScheme.Light ? false
         : sys.window.hslLightness < 0.5
 
-    // ---- brand ------------------------------------------------------------------------------------------------
     readonly property color accent: "#AB4A81"
     // Hover/pressed keep white text at >= 4.5:1 (AA): #B04F86 = 4.9:1 on white text, #AB4A81 = 5.2:1
     readonly property color accentHover: dark ? "#B04F86" : "#9A3F72"
@@ -40,7 +39,6 @@ QtObject {
     readonly property color coffeeHover: "#FFE54D"
     readonly property color coffeePressed: "#F0CE00"
 
-    // ---- surfaces ---------------------------------------------------------------------------------------------
     // Dark depth comes from surface steps and the hairline; light adds one small neutral shadow (Elevation.qml).
     readonly property color bg: dark ? "#141414" : "#F4F4F2"
     readonly property color sidebar: dark ? "#0F0F0F" : "#EAEAE7"
@@ -64,7 +62,7 @@ QtObject {
     readonly property color tipBorder: dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.25)
     readonly property color ink: "#1A1A1A"                                // text on amber/yellow fills
 
-    // ---- state layers (compose over any surface) ---------------------------------------------------------------
+    // State layers compose over any surface.
     readonly property color stateHover: dark ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(0, 0, 0, 0.055)
     readonly property color statePress: dark ? Qt.rgba(1, 1, 1, 0.11) : Qt.rgba(0, 0, 0, 0.10)
     readonly property color stateSelected: accentTint
@@ -73,18 +71,17 @@ QtObject {
     readonly property color hoverTint: stateHover
     readonly property color pressTint: statePress
 
-    // ---- elevation shadows (Elevation.qml reads these) ----------------------------------------------------------
+    // Elevation shadows, read by Elevation.qml.
     readonly property color shadowNear: dark ? Qt.rgba(0, 0, 0, 0.5) : Qt.rgba(20 / 255, 20 / 255, 30 / 255, 0.10)
     readonly property color shadowFar: dark ? Qt.rgba(0, 0, 0, 0.3) : Qt.rgba(20 / 255, 20 / 255, 30 / 255, 0.06)
     readonly property color shadowCard: Qt.rgba(20 / 255, 20 / 255, 30 / 255, 0.06)   // e1, light only
 
-    // ---- text -------------------------------------------------------------------------------------------------
     readonly property color text: dark ? "#F2F2F2" : "#1A1A1A"
     readonly property color textSecondary: dark ? "#A6A6A6" : "#5C5C5C"
     // placeholders and meta only (>= 4.5:1 on card, bg, sidebar and raised)
     readonly property color textTertiary: dark ? "#939393" : "#666666"
 
-    // ---- status (text/icon colours carry meaning only together with an icon or a word) --------------------------
+    // Status colours carry meaning only together with an icon or a word.
     readonly property color amber: dark ? "#F2BF3A" : "#B27E00"           // fills, dots
     readonly property color amberText: dark ? "#F2BF3A" : "#7A5600"       // text on card
     readonly property color amberTint: dark ? Qt.rgba(0.949, 0.749, 0.227, 0.12) : Qt.rgba(0.949, 0.749, 0.227, 0.24)
@@ -98,7 +95,7 @@ QtObject {
     readonly property color dangerFillHover: "#9A2430"
     readonly property color dangerFillPressed: "#841E29"
 
-    // ---- spacing (4 px grid; 2 px nudges inside icons and 1 px hairlines are the only exceptions) ---------------
+    // Spacing: 4 px grid; 2 px nudges inside icons and 1 px hairlines are the only exceptions.
     readonly property int s0: 0
     readonly property int s1: 4
     readonly property int s2: 8
@@ -120,7 +117,7 @@ QtObject {
     readonly property int padDialog: s6
     readonly property int rowV: s3           // SettingRow vertical padding
 
-    // ---- radii (inner = outer - padding, min 4) ---------------------------------------------------------------------
+    // Radii: inner = outer - padding, min 4.
     readonly property int rXs: 4
     readonly property int rSm: 8
     readonly property int rMd: 12
@@ -128,7 +125,6 @@ QtObject {
     readonly property int rXl: rLg           // old name
     readonly property int rPill: 999
 
-    // ---- control heights ----------------------------------------------------------------------------------------
     readonly property int hSm: 28            // small button, icon button, chip, segmented
     readonly property int hMd: 36            // button, field, select
     readonly property int hLg: 44            // large button
@@ -136,11 +132,10 @@ QtObject {
     readonly property int hNav: 40
     readonly property int hLaunch: 64
 
-    // ---- layout ---------------------------------------------------------------------------------------------------
     readonly property int pageMax: 960
     readonly property int readMeasure: 560   // paragraph width: 60-75 characters
 
-    // ---- type scale, pixel sizes (macOS native body is 13, Windows/Linux 14) ---------------------------------------
+    // Type scale in pixels; macOS native body is 13, Windows/Linux 14.
     readonly property int base: Qt.platform.os === "osx" ? 13 : 14
     readonly property int fsMicro: base - 2
     readonly property int fsCaption: base - 1

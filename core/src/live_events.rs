@@ -436,8 +436,6 @@ pub fn load_events(api: &dyn EventsApi, cache: &Path, now: i64) -> EventsFeed {
     }
 }
 
-// ---- Banner images --------------------------------------------------------------------------------------------
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ImageKind {
     Png,

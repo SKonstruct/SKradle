@@ -662,7 +662,6 @@ pub(crate) fn run(
     let digests = Digests::read(&root.join("digest2.txt"))?;
     let mut report = ApplyReport::default();
 
-    // 1. Scan the mods. Nothing is written yet.
     struct Chosen {
         path: PathBuf,
         m: Mod,
@@ -734,7 +733,6 @@ pub(crate) fn run(
         }
     }
 
-    // 2. What the mods want: resource winners, class files, locale changes.
     let mut winners: BTreeMap<String, (usize, usize, String)> = BTreeMap::new();
     let mut class_files: BTreeMap<String, Vec<u8>> = BTreeMap::new();
     let mut locale: BTreeMap<String, BTreeMap<String, String>> = BTreeMap::new();
@@ -772,7 +770,7 @@ pub(crate) fn run(
         }
     }
 
-    // 3. The code jars as they should end up. Originals are fetched here if needed, before anything is written.
+    // Originals are fetched before anything is written.
     let mut desired_jars: Vec<(String, Vec<u8>, bool)> = Vec::new();
     for name in CODE_JARS {
         let pristine = if options.keep_modified_originals {
@@ -821,7 +819,6 @@ pub(crate) fn run(
         desired_jars.push((name.to_owned(), jar.to_bytes()?, true));
     }
 
-    // 4. Write everything in one transaction.
     let previous = read_manifest(root, &mut report.warnings);
     let mut existing_files = Vec::new();
     if options.rebuild_resources {
@@ -888,7 +885,6 @@ fn write_phase(
 ) -> Result<Counters, ApplyError> {
     let mut counters = Counters::default();
 
-    // Code jars.
     for (name, desired, modified) in desired_jars {
         let rel = format!("code/{name}");
         let current = read_regular(&root.join(&rel), MAX_CODE_JAR_BYTES)?;
@@ -905,7 +901,6 @@ fn write_phase(
         report.code_jars.push((name.clone(), outcome));
     }
 
-    // Loose files: first put back what earlier applies changed and mods no longer change, then write the mods'.
     let winner_paths: BTreeSet<&str> = winners.values().map(|(_, _, p)| p.as_str()).collect();
     let winner_lower: BTreeSet<&str> = winners.keys().map(String::as_str).collect();
     let mut bundles = LazyBundles {
@@ -1343,7 +1338,6 @@ mod tests {
         let cfg = Jar::from_bytes(&fx.read("code/config.jar"), &Limits::CODE_JAR).unwrap();
         assert_eq!(cfg.get("com/x/Y.class"), Some(&b"class!"[..]));
         assert_eq!(cfg.get("com/x/Z.class"), Some(&b"z"[..]));
-        // Cleaning on cannot rebuild without an original: it refuses rather than guess.
         assert!(apply_with(&fx.root, Some(&fx.mods), ApplyOptions::default(), &source).is_err());
     }
 
@@ -1737,8 +1731,8 @@ mod tests {
     #[test]
     fn a_modified_code_jar_is_restored_from_the_kept_copy_without_the_network() {
         let fx = fixture();
-        fx.apply().unwrap(); // sees the real jars and keeps verified copies
-                             // Something else edits config.jar (a per-server setting, say).
+        fx.apply().unwrap();
+        // Something else edits config.jar (a per-server setting, say).
         let mut jar = Jar::from_bytes(&fx.read("code/config.jar"), &Limits::CODE_JAR).unwrap();
         jar.set("deployment.properties", b"server=private\n".to_vec())
             .unwrap();

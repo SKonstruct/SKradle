@@ -40,7 +40,6 @@ T.TextField {
             color: control.activeFocus ? Theme.accentFg : Theme.textTertiary
         }
     }
-    // placeholder
     Text {
         x: control.leftPadding; y: control.topPadding
         width: control.width - control.leftPadding - control.rightPadding

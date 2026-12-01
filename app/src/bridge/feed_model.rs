@@ -448,12 +448,10 @@ impl qobject::HomeFeed {
             .name("skradle-events".into())
             .spawn(move || {
                 let dir = events_image_dir();
-                // 1. What is saved, at once: events and banners from disk, before (and without) the network.
                 if let Some(saved) = live_events::cached_feed(&events_cache_path(), unix_now()) {
                     let images = banner_urls(&saved, &dir, false);
                     let _ = thread.queue(move |model| model.show_events(&saved, &images));
                 }
-                // 2. The answer; banners already on disk show with it, missing ones are fetched after.
                 let feed = live_events::load_events(
                     events_api().as_ref(),
                     &events_cache_path(),
@@ -469,7 +467,6 @@ impl qobject::HomeFeed {
                     let (shown, images) = (feed.clone(), quick);
                     let _ = thread.queue(move |model| model.show_events(&shown, &images));
                 }
-                // 3. Fetch what is missing, drop what no event uses, show the final list.
                 let images = banner_urls(&feed, &dir, true);
                 let _ = thread.queue(move |mut model| {
                     model.as_mut().rust_mut().events_busy = false;

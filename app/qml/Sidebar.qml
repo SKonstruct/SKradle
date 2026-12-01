@@ -21,13 +21,13 @@ Rectangle {
     clip: true
     Behavior on width { NumberAnimation { duration: Motion.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.standard } }
 
-    Rectangle {  // hairline on the content side
+    // Hairline on the content side.
+    Rectangle {
         anchors.right: parent.right
         width: 1; height: parent.height
         color: Theme.border
     }
 
-    // brand row
     Item {
         id: brand
         x: Theme.s3; y: Theme.s5
@@ -44,7 +44,6 @@ Rectangle {
         }
     }
 
-    // pill
     property real pillTop: 0
     property real pillBottom: 0
     property int topDur: 0
@@ -78,7 +77,8 @@ Rectangle {
             radius: Theme.rSm
             color: Theme.stateSelected
         }
-        Rectangle {   // accent bar rides along with the pill
+        // Accent bar rides along with the pill.
+        Rectangle {
             x: 0
             width: 3; radius: Theme.rXs / 2
             height: Math.min(parent.height - Theme.s4, 20)

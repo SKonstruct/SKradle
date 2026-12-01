@@ -68,7 +68,6 @@ PageScaffold {
 
     readonly property bool busyRing: st === "launching" || (st === "updating" && !LaunchModel.determinate)
 
-    // ---- hero / launch panel or first-run empty state -------------------------------------------------------
     Item {
         Layout.fillWidth: true
         implicitHeight: page.found ? hero.implicitHeight : nf.implicitHeight
@@ -216,7 +215,7 @@ PageScaffold {
         }
     }
 
-    // ---- the server's notice and maintenance window: only when it has something to say, and it can be closed ----------
+    // Server notice and maintenance window: shown only when set; can be closed.
     Banner {
         id: noticeBanner
         readonly property var n: { try { return HomeFeed.noticeJson === "" ? null : JSON.parse(HomeFeed.noticeJson) } catch (e) { return null } }
@@ -245,7 +244,6 @@ PageScaffold {
         }
     }
 
-    // ---- players online: one slim strip ------------------------------------------------------------------------
     // Clicking it opens the history: the numbers over the last day, week and month.
     Card {
         id: playersCard
@@ -260,7 +258,7 @@ PageScaffold {
         Accessible.onPressAction: playersDlg.openFrom(playersCard)
         Keys.onReturnPressed: playersDlg.openFrom(playersCard)
         Keys.onSpacePressed: playersDlg.openFrom(playersCard)
-        Rectangle {   // hover tint
+        Rectangle {
             anchors.fill: parent
             radius: playersCard.radius
             color: Theme.stateHover
@@ -340,7 +338,6 @@ PageScaffold {
         }
     }
 
-    // ---- live events and news: two columns when there is room -----------------------------------------------------
     GridLayout {
         Layout.fillWidth: true
         Layout.topMargin: page.tight - Theme.gapSection
@@ -348,7 +345,7 @@ PageScaffold {
         columnSpacing: Theme.s4
         rowSpacing: Theme.s4
 
-        Card {   // live events
+        Card {
             id: eventsCard
             Layout.fillWidth: true
             Layout.preferredWidth: 1
@@ -460,7 +457,7 @@ PageScaffold {
             }
         }
 
-        Card {   // Spiral Knights news
+        Card {
             id: newsCard
             Layout.fillWidth: true
             Layout.preferredWidth: 1
@@ -543,7 +540,6 @@ PageScaffold {
         }
     }
 
-    // ---- footer line: support and release notes, not a card ---------------------------------------------------------
     RowLayout {
         Layout.fillWidth: true
         Layout.topMargin: page.tight - Theme.gapSection

@@ -69,7 +69,6 @@ if [ "$force" = 1 ] || [ ! -f "$jar" ]; then
   cp "$skgfx/desktop/target/skgfx-agent.jar" "$jar"
   state=built
 fi
-# Keep the five newest builds.
 ls -t "$cache"/skgfx-agent-*.jar 2>/dev/null | tail -n +6 | while IFS= read -r old; do rm -f "$old"; done
 
 mkdir -p "$dest"

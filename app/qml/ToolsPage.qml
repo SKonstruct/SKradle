@@ -67,7 +67,6 @@ Item {
 
     component Sep: Divider { Layout.leftMargin: Theme.padCard; Layout.rightMargin: Theme.padCard }
 
-    // ---- the list ------------------------------------------------------------------------------------------------
     PageScaffold {
         id: list
         anchors.fill: parent
@@ -251,7 +250,6 @@ Item {
     }
 
 
-    // ---- one website, full page ----------------------------------------------------------------------------------
     ColumnLayout {
         id: webView
         anchors.fill: parent

@@ -23,7 +23,8 @@ Card {
         Item {
             Layout.alignment: Qt.AlignHCenter
             Layout.preferredWidth: 112; Layout.preferredHeight: 112
-            Shape {   // dashed ring + folder glyph: "an empty slot"
+            // Dashed ring + folder glyph: "an empty slot".
+            Shape {
                 anchors.fill: parent
                 preferredRendererType: Shape.CurveRenderer
                 ShapePath {
@@ -72,7 +73,8 @@ Card {
                 onClicked: folderDialog.open()
             }
         }
-        AbstractButton {   // a link: underlined, link colour
+        // A link: underlined, link colour.
+        AbstractButton {
             id: dl
             Layout.alignment: Qt.AlignHCenter
             implicitWidth: dlText.implicitWidth + 2 * Theme.s2

@@ -170,7 +170,6 @@ ApplicationWindow {
     }
     ReleaseNotesDialog { id: notes }
 
-    // ---- the tray icon (menu bar on macOS): open and quit -------------------------------------------------------
     function bringBack() {
         if (visibility === Window.Hidden || visibility === Window.Minimized) {
             if (visibilityBeforeMinimize === Window.Maximized) showMaximized(); else showNormal()
@@ -191,7 +190,6 @@ ApplicationWindow {
         }
     }
 
-    // ---- minimise while the game runs, restore when it ends ------------------------------------------------
     property bool minimizedByUs: false
     // How the window was before we minimised it, so it comes back the same (`show()` keeps a minimised window minimised).
     property int visibilityBeforeMinimize: Window.Windowed
@@ -218,7 +216,7 @@ ApplicationWindow {
         function onErrorChanged() { if (GameModel.error !== "") toast.show(GameModel.error, "error") }
     }
 
-    // ---- screenshot driver (skradle --shots <dir> [--prefix name]) -----------------------------------------------
+    // Screenshot driver: skradle --shots <dir> [--prefix name].
     readonly property var shotNames: ["home-ready", "home-updating", "home-launching", "home-running", "home-error", "home-firstrun",
         "home-collapsed", "home-scrolled", "home-offline", "home-nonews", "home-noevents", "home-events-offline", "home-players-down",
         "home-notice", "home-players", "home-players-service", "home-players-hover", "home-notes", "home-notes-all", "home-notes-min", "servers", "servers-dialog", "mods", "mods-search", "mods-drop",
@@ -325,7 +323,7 @@ ApplicationWindow {
         }
     }
 
-    // ---- self-test driver (skradle --selftest): visit every page, check each one loaded, report, exit ------------
+    // Self-test driver: skradle --selftest visits every page, checks each loaded, reports, exits.
     property int selftestStep: 0
     property int selftestWait: 0
     property int notesStep: 0

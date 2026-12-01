@@ -49,7 +49,8 @@ Control {
             raised: root.hovered && !root.selected
             fill: root.hovered ? Theme.cardHover : Theme.card
             radius: root.radius
-            Rectangle {   // the chosen row's cue
+            // The chosen row's cue.
+            Rectangle {
                 visible: root.selected
                 x: 0; y: Theme.s3
                 width: 3; height: parent.height - 2 * Theme.s3

@@ -245,8 +245,7 @@ impl Settings {
             file_purging: get(map, "filePurging").unwrap_or(d.file_purging),
             discord_presence: get(map, "discordPresence").unwrap_or(d.discord_presence),
             crash_reports: get(map, "crashReports").unwrap_or(d.crash_reports),
-            // `autoUpdate` wins; a file from before it existed has only `autoUpdateCheck`, whose "on" now also
-            // downloads in the background (the owner's choice: a player who left it on gets the new behaviour).
+            // `autoUpdate` wins; the older `autoUpdateCheck` is read as it, and its "on" also downloads in the background.
             auto_update: get(map, "autoUpdate")
                 .or_else(|| get(map, "autoUpdateCheck"))
                 .unwrap_or(d.auto_update),
@@ -772,7 +771,8 @@ mod tests {
         let store = Store::open(path.clone());
         assert_eq!(*store.load_outcome(), LoadOutcome::Missing);
         store.update(|s| s.theme = Theme::Dark);
-        store.update(|s| s.memory_mb = Some(100)); // clamped on the way in
+        // clamped on the way in
+        store.update(|s| s.memory_mb = Some(100));
         assert_eq!(store.get().memory_mb, Some(MEMORY_MIN));
         store.flush();
         let (saved, _) = load(&path);

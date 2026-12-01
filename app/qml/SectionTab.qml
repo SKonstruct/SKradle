@@ -22,7 +22,8 @@ AbstractButton {
         radius: root.radius
         color: root.hovered ? Theme.stateHover : "transparent"
         Behavior on color { ColorAnimation { duration: Motion.fast } }
-        Rectangle {   // the current section: bold text plus a 2 px underline
+        // The current section: bold text plus a 2 px underline.
+        Rectangle {
             x: Theme.s3; width: parent.width - 2 * Theme.s3
             y: parent.height - 2; height: 2
             radius: 1

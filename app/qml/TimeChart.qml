@@ -107,7 +107,6 @@ Card {
                     const x = (t) => left + Math.max(0, Math.min(1, (t - t0) / (t1 - t0))) * pw
                     const y = (n) => top + ph - (n / topN) * ph
                     ctx.font = "11px sans-serif"
-                    // grid and the count labels
                     ctx.lineWidth = 1
                     ctx.strokeStyle = Theme.border
                     ctx.fillStyle = Theme.textTertiary
@@ -119,7 +118,6 @@ Card {
                         ctx.beginPath(); ctx.moveTo(left, gy); ctx.lineTo(w - right, gy); ctx.stroke()
                         ctx.fillText(Math.round(n).toString(), left - 6, gy)
                     }
-                    // time labels
                     ctx.textBaseline = "alphabetic"
                     const ticks = pw > 420 ? 5 : 4
                     for (let i = 0; i < ticks; i++) {
@@ -127,7 +125,6 @@ Card {
                         ctx.textAlign = i === 0 ? "left" : i === ticks - 1 ? "right" : "center"
                         ctx.fillText(root.stamp(t0 + f * (t1 - t0)), left + f * pw, h - 4)
                     }
-                    // area and line
                     const pts = root.points
                     ctx.beginPath()
                     ctx.moveTo(x(pts[0][0]), y(0))
@@ -143,7 +140,6 @@ Card {
                     ctx.lineJoin = "round"
                     ctx.strokeStyle = Theme.accentFg
                     ctx.stroke()
-                    // the busiest point
                     if (root.peak) {
                         ctx.beginPath()
                         ctx.arc(x(root.peak[0]), y(root.peak[1]), 3.5, 0, Math.PI * 2)

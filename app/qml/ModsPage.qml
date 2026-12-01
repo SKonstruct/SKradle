@@ -9,7 +9,6 @@ import QtQuick.Layouts
 Item {
     id: page
 
-    // ---- state ---------------------------------------------------------------------------------------------------
     // Three filters, and a mod must pass all of them: one status ("all", "enabled", "disabled" or "warning"), one
     // type (a tag id, "" for any) and the search text.
     property string status: "all"
@@ -122,7 +121,6 @@ Item {
         if (anchorIndex >= shown.length) anchorIndex = -1
     }
 
-    // ---- selection -----------------------------------------------------------------------------------------------
     function selectRange(a, b, add) {
         const next = add ? Object.assign({}, sel) : {}
         for (let i = Math.min(a, b); i <= Math.max(a, b); ++i) next[shown[i].file] = true
@@ -173,7 +171,6 @@ Item {
         return cur >= 0 && cur < shown.length ? [shown[cur].file] : []
     }
 
-    // ---- actions -------------------------------------------------------------------------------------------------
     function setEnabled(files, on) {
         if (files.length === 0 || busy || !gameOk) return
         ModsModel.setEnabled(JSON.stringify(files), on)
@@ -224,7 +221,6 @@ Item {
         }
     }
 
-    // ---- the page ------------------------------------------------------------------------------------------------
     PageScaffold {
         id: scaffold
         anchors.fill: parent
@@ -261,7 +257,8 @@ Item {
             Layout.fillWidth: true
             spacing: Theme.s3
 
-            Banner {   // no game, but there are mods to look at
+            // No game, but there are mods to look at.
+            Banner {
                 visible: !page.gameOk && page.all.length > 0
                 kind: "warn"
                 text: GameModel.state === "searching" ? qsTr("Looking for Spiral Knights\u2026")
@@ -295,7 +292,8 @@ Item {
                 onDismissed: ModsModel.dismissReport()
             }
 
-            Banner {   // what the last action did, when it needs a word
+            // What the last action did, when it needs a word.
+            Banner {
                 visible: page.issues.length > 0
                 kind: page.issues.some(i => i.bad) ? "warn" : "info"
                 title: page.issues.some(i => i.bad) ? qsTr("Some files need attention") : qsTr("Done")
@@ -304,7 +302,8 @@ Item {
                 onDismissed: page.issues = []
             }
 
-            Item {   // search, or the bulk bar in its place (the list never moves)
+            // Search, or the bulk bar in its place (the list never moves).
+            Item {
                 Layout.fillWidth: true
                 visible: page.all.length > 0
                 implicitHeight: Theme.hMd
@@ -363,7 +362,8 @@ Item {
                     : qsTr("Drag the handle (or press Alt with the arrow keys) to change the order. A mod lower in the list wins when two change the same file.")
             }
 
-            FocusScope {   // the rows: one tab stop, arrow keys inside
+            // The rows: one tab stop, arrow keys inside.
+            FocusScope {
                 id: rowsScope
                 Layout.fillWidth: true
                 visible: page.shown.length > 0
@@ -421,7 +421,8 @@ Item {
                 }
             }
 
-            EmptyState {   // search or filter with no result
+            // Search or filter with no result.
+            EmptyState {
                 visible: page.all.length > 0 && page.shown.length === 0
                 glyph: "search"
                 title: qsTr("No mods match")
@@ -429,7 +430,8 @@ Item {
                 actionText: qsTr("Show all mods")
                 onAction: page.clearFilters()
             }
-            EmptyState {   // nothing in the folder
+            // Nothing in the folder.
+            EmptyState {
                 visible: page.all.length === 0 && ModsModel.error === "" && page.gameOk
                 glyph: "mods"
                 title: qsTr("No mods yet")
@@ -438,7 +440,8 @@ Item {
                 actionGlyph: "plus"
                 onAction: fileDialog.open()
             }
-            EmptyState {   // no game
+            // No game.
+            EmptyState {
                 visible: page.all.length === 0 && ModsModel.error === "" && !page.gameOk
                 glyph: "warning"
                 title: GameModel.state === "searching" ? qsTr("Looking for Spiral Knights\u2026") : qsTr("Spiral Knights was not found")
@@ -446,7 +449,8 @@ Item {
                 actionText: GameModel.state === "searching" ? "" : qsTr("Open Home")
                 onAction: Data.navigate(0)
             }
-            EmptyState {   // the folder could not be read
+            // The folder could not be read.
+            EmptyState {
                 visible: ModsModel.error !== ""
                 glyph: "warning"
                 title: qsTr("The mods folder could not be read")
@@ -472,7 +476,8 @@ Item {
         forceActive: page.dropForced
     }
 
-    Popup {   // keyboard help, opened by the "?" button
+    // Keyboard help, opened by the "?" button.
+    Popup {
         id: help
         parent: helpBtn
         x: helpBtn.width - width

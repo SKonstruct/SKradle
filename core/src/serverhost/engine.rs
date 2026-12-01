@@ -489,7 +489,7 @@ fn unpack(zip: &Path, staging: &Path, version: &EngineVersion) -> Result<(), Eng
     if archive.len() > MAX_ENTRIES {
         return Err(EngineError::BadArchive("too many entries".into()));
     }
-    // Pass 1: look at every name before writing anything.
+    // Every name is checked before anything is written.
     let mut plan: Vec<(usize, Wanted, PathBuf)> = Vec::new();
     // Looked up for every entry, so these are sets (a list would make a 50,000-entry archive quadratic). Names are
     // folded to lower case: two entries that differ only by case would overwrite each other on Windows and macOS.
@@ -551,7 +551,6 @@ fn unpack(zip: &Path, staging: &Path, version: &EngineVersion) -> Result<(), Eng
         }
     }
 
-    // Pass 2: copy, counting the real bytes.
     let mut total = 0u64;
     for (index, _, target) in &plan {
         let mut entry = archive
@@ -574,7 +573,6 @@ fn unpack(zip: &Path, staging: &Path, version: &EngineVersion) -> Result<(), Eng
         out.sync_all()?;
     }
 
-    // Checks on what was unpacked.
     let inside = fs::read_to_string(staging.join("VERSION"))?;
     if inside.trim() != version.as_str() {
         return Err(EngineError::BadArchive(format!(
@@ -653,7 +651,6 @@ fn swap_in(layout: &ServerLayout, staging: &Path) -> Result<(), EngineError> {
         let jar = layout.jar();
         let previous_jar = layout.previous_jar();
 
-        // Retire the current engine; an older previous generation makes room.
         if jar.is_file() {
             remove_all(&previous_jar)?;
             fs::rename(&jar, &previous_jar)?;
@@ -686,7 +683,6 @@ fn swap_in(layout: &ServerLayout, staging: &Path) -> Result<(), EngineError> {
             copy_tree(&old_news, &target, &|_| false)?;
         }
 
-        // Default configuration: only what is missing.
         if let Ok(entries) = fs::read_dir(staging.join("config")) {
             fs::create_dir_all(layout.config_dir())?;
             for entry in entries.flatten() {
@@ -700,7 +696,6 @@ fn swap_in(layout: &ServerLayout, staging: &Path) -> Result<(), EngineError> {
         }
         fs::create_dir_all(layout.plugins_dir())?;
 
-        // Licence texts travel with the jar and are replaced by the new release's.
         for name in TERM_FILES {
             let from = staging.join(name);
             if from.is_file() {
@@ -1185,7 +1180,6 @@ mod tests {
     }
 
     fn zip_files(version: &str) -> Vec<(String, Vec<u8>)> {
-        // Re-read the standard archive back into its entries.
         let zip = release_zip(version, &[]);
         let mut archive = zip::ZipArchive::new(io::Cursor::new(zip)).unwrap();
         (0..archive.len())
@@ -1328,7 +1322,6 @@ mod tests {
             jar_bytes("0.40.17")
         );
         assert!(matches!(installed(&layout), EngineState::Installed(r) if r.version == "0.40.8"));
-        // And forward again.
         assert_eq!(rollback_to_previous(&layout).unwrap().version, "0.40.17");
     }
 
@@ -1350,7 +1343,8 @@ mod tests {
         let result = if can_fail {
             Some(rollback_to_previous(&layout))
         } else {
-            None // running as a user that ignores permissions: nothing to inject
+            // running as a user that ignores permissions: nothing to inject
+            None
         };
         fs::set_permissions(blocker.join("inner"), fs::Permissions::from_mode(0o755)).ok();
         let Some(result) = result else { return };

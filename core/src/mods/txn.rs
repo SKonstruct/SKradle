@@ -324,7 +324,7 @@ fn rollback_dir(root: &Path) -> io::Result<()> {
                     rest.push('\n');
                 }
             }
-            // If this cannot be written the old journal stays, which is the earlier behaviour.
+            // If this cannot be written the old journal stays.
             let _ = write_atomic(&dir.join(JOURNAL), rest.as_bytes());
             Err(e)
         }

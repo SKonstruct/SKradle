@@ -318,8 +318,6 @@ impl Client {
     }
 }
 
-// ---- The one plain-HTTP exception ----------------------------------------------------------------------------------
-//
 // The live-events feed is third-party, cleartext and optional: the service answers plain HTTP on port 6060 only (it
 // has no TLS listener) and is read by other launchers too. Nothing else in SKradle may use it. The app must work
 // normally when it is unreachable, and everything it sends back is untrusted data (see `live_events`).

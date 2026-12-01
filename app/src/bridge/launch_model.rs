@@ -203,7 +203,6 @@ impl qobject::LaunchModel {
             return;
         }
         if let Some(running) = &self.running {
-            // The launch ends the processes and reports `Stopped`.
             running.stop();
         } else {
             // Still being prepared: nothing runs yet.

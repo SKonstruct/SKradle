@@ -185,7 +185,6 @@ pub struct ConflictView {
     pub examples: Vec<String>,
 }
 
-// ---- plain words for engine errors ---------------------------------------------------------------------------------
 // The engine's messages are for logs. The page gets a sentence that says what failed and why; the raw text stays in
 // `error_detail` (a tooltip) and on stderr.
 
@@ -888,7 +887,6 @@ mod tests {
             file_url(Path::new("C:\\Users\\me\\mods")),
             "file:///C:/Users/me/mods"
         );
-        // The URL reads back as the same path.
         assert_eq!(
             local_path_from_url_text(&file_url(Path::new("/a b/ü"))),
             PathBuf::from("/a b/ü")
@@ -1029,7 +1027,6 @@ mod tests {
     fn a_class_mod_for_another_version_is_flagged() {
         let dir = tempfile::tempdir().unwrap();
         write_fixtures(dir.path()).unwrap();
-        // Rewrite the class mod with a version.
         let mut jar = skradle_core::jar::Jar::default();
         jar.set(
             "mod.json",
