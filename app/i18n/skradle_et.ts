@@ -12,7 +12,7 @@
         <translation>Lisa server</translation>
     </message>
     <message>
-        <source>Enter the details the server&apos;s owner gave you. Only the name and the address are required.</source>
+        <source>Enter the details the server's owner gave you. Only the name and the address are required.</source>
         <translation>Sisesta serveri omaniku antud andmed. Kohustuslikud on ainult nimi ja aadress.</translation>
     </message>
     <message>
@@ -28,11 +28,11 @@
         <translation>Sellise nimega server on juba olemas.</translation>
     </message>
     <message>
-        <source>Enter the server&apos;s address, like play.example.com or 192.168.1.20.</source>
+        <source>Enter the server's address, like play.example.com or 192.168.1.20.</source>
         <translation>Sisesta serveri aadress, näiteks play.example.com või 192.168.1.20.</translation>
     </message>
     <message>
-        <source>This isn&apos;t a valid host name or address. Use letters, digits, dots and dashes.</source>
+        <source>This isn't a valid host name or address. Use letters, digits, dots and dashes.</source>
         <translation>See ei ole kehtiv hostinimi ega aadress. Kasuta tähti, numbreid, punkte ja sidekriipse.</translation>
     </message>
     <message>
@@ -112,11 +112,11 @@
         <translation>Sisu allikas</translation>
     </message>
     <message>
-        <source>Official&apos;s key (not changed)</source>
+        <source>Official's key (not changed)</source>
         <translation>Ametlik võti (muutmata)</translation>
     </message>
     <message>
-        <source>Official&apos;s address (not changed)</source>
+        <source>Official's address (not changed)</source>
         <translation>Ametlik aadress (muutmata)</translation>
     </message>
     <message>
@@ -124,7 +124,7 @@
         <translation>Serveri nimi</translation>
     </message>
     <message>
-        <source>My friends&apos; server</source>
+        <source>My friends' server</source>
         <translation>Sõprade server</translation>
     </message>
     <message>
@@ -148,7 +148,7 @@
         <translation>Sisu URL (valikuline)</translation>
     </message>
     <message>
-        <source>This server can&apos;t be saved.</source>
+        <source>This server can't be saved.</source>
         <translation>Seda serverit ei saa salvestada.</translation>
     </message>
     <message>
@@ -160,7 +160,7 @@
         <translation>Täida nimi ja aadress, et näha seadeid, mille mäng saab.</translation>
     </message>
     <message>
-        <source>Only add servers you trust. A server receives your sign-in, and these addresses decide where the game&apos;s files and content are loaded from.</source>
+        <source>Only add servers you trust. A server receives your sign-in, and these addresses decide where the game's files and content are loaded from.</source>
         <translation>Lisa ainult servereid, mida usaldad. Server saab sinu sisselogimisandmed ning need aadressid määravad, kust mängu failid ja sisu laaditakse.</translation>
     </message>
     <message>
@@ -183,7 +183,7 @@
         <translation>Varundamine ja taastamine</translation>
     </message>
     <message>
-        <source>A backup holds the server&apos;s data and settings. The server stops while a backup or a restore runs, and starts again afterwards if it was running.</source>
+        <source>A backup holds the server's data and settings. The server stops while a backup or a restore runs, and starts again afterwards if it was running.</source>
         <translation>Varukoopia sisaldab serveri andmeid ja seadeid. Varundamise või taastamise ajaks server peatub ja käivitub pärast uuesti, kui see varem töötas.</translation>
     </message>
     <message>
@@ -195,7 +195,7 @@
         <translation>Varukoopiaid veel pole</translation>
     </message>
     <message>
-        <source>Back up now saves the server&apos;s data and settings so you can come back to them.</source>
+        <source>Back up now saves the server's data and settings so you can come back to them.</source>
         <translation>„Varunda kohe“ salvestab serveri andmed ja seaded, et saaksid nende juurde hiljem naasta.</translation>
     </message>
     <message>
@@ -211,7 +211,7 @@
         <translation>Kas taastada see varukoopia?</translation>
     </message>
     <message>
-        <source>The server&apos;s current data and settings are replaced by the backup. A backup of the current state is made first, so you can go back.</source>
+        <source>The server's current data and settings are replaced by the backup. A backup of the current state is made first, so you can go back.</source>
         <translation>Serveri praegused andmed ja seaded asendatakse varukoopiaga. Esmalt tehakse praegusest olekust varukoopia, et saaksid vajadusel tagasi pöörduda.</translation>
     </message>
     <message>
@@ -396,7 +396,7 @@
         <translation>Spiral Knightsi käivitamine serveris %1 (Java %2). Aken avaneb hetke pärast.</translation>
     </message>
     <message>
-        <source>Checking Java and the game&apos;s files…</source>
+        <source>Checking Java and the game's files…</source>
         <translation>Java ja mängufailide kontrollimine…</translation>
     </message>
     <message>
@@ -1134,11 +1134,11 @@
         <translation>Serveri veebiliides</translation>
     </message>
     <message>
-        <source>The server&apos;s own page for accounts, items and its console.</source>
+        <source>The server's own page for accounts, items and its console.</source>
         <translation>Serveri enda leht kontode, esemete ja konsooli jaoks.</translation>
     </message>
     <message>
-        <source>The server isn&apos;t running, so there is nothing to show.</source>
+        <source>The server isn't running, so there is nothing to show.</source>
         <translation>Server ei tööta, seega pole midagi kuvada.</translation>
     </message>
     <message>
@@ -1146,11 +1146,11 @@
         <translation>Tagasi serverite juurde</translation>
     </message>
     <message>
-        <source>The built-in web view could not show the server&apos;s interface, so it opens in your browser.</source>
+        <source>The built-in web view could not show the server's interface, so it opens in your browser.</source>
         <translation>Sisseehitatud veebivaade ei suutnud serveri liidest kuvada, seega avaneb see sinu brauseris.</translation>
     </message>
     <message>
-        <source>This computer has no built-in web view, so the server&apos;s interface opens in your browser.</source>
+        <source>This computer has no built-in web view, so the server's interface opens in your browser.</source>
         <translation>Sellel arvutil puudub sisseehitatud veebivaade, seega avaneb serveri liides sinu brauseris.</translation>
     </message>
     <message>
@@ -1174,7 +1174,7 @@
         <translation>Serveri käivitamine…</translation>
     </message>
     <message>
-        <source>The server isn&apos;t running. Start it from the server controls, then open its web interface.</source>
+        <source>The server isn't running. Start it from the server controls, then open its web interface.</source>
         <translation>Server ei tööta. Käivita see serveri juhtpaneelist ja ava seejärel veebiliides.</translation>
     </message>
 </context>
@@ -1232,7 +1232,7 @@
     </message>
     <message>
         <source>Install SirDank’s Modpack</source>
-        <translation type="unfinished"></translation>
+        <translation>Paigalda SirDanki modipakk</translation>
     </message>
     <message>
         <source>SirDank’s Modpack: %1</source>
@@ -1250,7 +1250,7 @@
         <translation>Mängijaid võrgus</translation>
     </message>
     <message>
-        <source>Steam&apos;s player counts, with an estimate for the standalone client added.</source>
+        <source>Steam's player counts, with an estimate for the standalone client added.</source>
         <translation>Steami mängijate arv koos eraldiseisva kliendi hinnanguga.</translation>
     </message>
     <message>
@@ -1322,7 +1322,7 @@
     </message>
     <message>
         <source>What changed in SKradle. You have version %1.</source>
-        <translation>Mis on SKradle&apos;is muutunud. Sul on versioon %1.</translation>
+        <translation>Mis on SKradle'is muutunud. Sul on versioon %1.</translation>
     </message>
     <message>
         <source>Collapse all</source>
@@ -1459,7 +1459,7 @@
         <translation>— server taaskäivitati —</translation>
     </message>
     <message>
-        <source>The server isn&apos;t running.</source>
+        <source>The server isn't running.</source>
         <translation>Server ei tööta.</translation>
     </message>
     <message>
@@ -1483,7 +1483,7 @@
         <translation>Kirjuta käsk ja vajuta Enter</translation>
     </message>
     <message>
-        <source>The server isn&apos;t running</source>
+        <source>The server isn't running</source>
         <translation>Server ei tööta</translation>
     </message>
     <message>
@@ -1506,7 +1506,7 @@
 <context>
     <name>ServerControlStrip</name>
     <message>
-        <source>The server engine isn&apos;t installed yet. Choose Install server first.</source>
+        <source>The server engine isn't installed yet. Choose Install server first.</source>
         <translation>Serveri mootor pole veel paigaldatud. Vali esmalt Paigalda server.</translation>
     </message>
     <message>
@@ -1514,7 +1514,7 @@
         <translation>Server vajab töötamiseks Java 25 või uuemat versiooni, kuid seda ei leitud sellest arvutist. Paigalda see ja proovi uuesti.</translation>
     </message>
     <message>
-        <source>The server&apos;s settings file isn&apos;t in the form SKradle uses. Apply the ports under Manage, then start again.</source>
+        <source>The server's settings file isn't in the form SKradle uses. Apply the ports under Manage, then start again.</source>
         <translation>Serveri seadete fail pole kujul, mida SKradle kasutab. Rakenda pordid jaotises Halda ja käivita seejärel uuesti.</translation>
     </message>
     <message>
@@ -1542,7 +1542,7 @@
         <translation>Pordid peavad olema numbrid vahemikus 1 kuni 65535.</translation>
     </message>
     <message>
-        <source>The server couldn&apos;t be started. Check that Java 25 or newer is installed, then try again.</source>
+        <source>The server couldn't be started. Check that Java 25 or newer is installed, then try again.</source>
         <translation>Serverit ei õnnestunud käivitada. Kontrolli, kas Java 25 või uuem versioon on paigaldatud, ja proovi uuesti.</translation>
     </message>
     <message>
@@ -1550,27 +1550,27 @@
         <translation>Server peatus käivitamise ajal. Proovi uuesti; selle logi asub serveri kaustas asukohas data/logs.</translation>
     </message>
     <message>
-        <source>The server didn&apos;t finish starting in time. Try again; its log is in the server folder under data/logs.</source>
+        <source>The server didn't finish starting in time. Try again; its log is in the server folder under data/logs.</source>
         <translation>Server ei jõudnud õigeks ajaks käivituda. Proovi uuesti; selle logi asub serveri kaustas asukohas data/logs.</translation>
     </message>
     <message>
-        <source>The server isn&apos;t running.</source>
+        <source>The server isn't running.</source>
         <translation>Server ei tööta.</translation>
     </message>
     <message>
-        <source>The server didn&apos;t accept the request. Try again in a moment.</source>
+        <source>The server didn't accept the request. Try again in a moment.</source>
         <translation>Server ei võtnud päringut vastu. Proovi hetke pärast uuesti.</translation>
     </message>
     <message>
-        <source>The server&apos;s settings couldn&apos;t be saved. Check that the server folder is writable.</source>
+        <source>The server's settings couldn't be saved. Check that the server folder is writable.</source>
         <translation>Serveri seadeid ei õnnestunud salvestada. Kontrolli, kas serveri kaust on kirjutatav.</translation>
     </message>
     <message>
-        <source>A file couldn&apos;t be read or written. Check that the server folder is writable and the disk isn&apos;t full.</source>
+        <source>A file couldn't be read or written. Check that the server folder is writable and the disk isn't full.</source>
         <translation>Faili ei õnnestunud lugeda ega kirjutada. Kontrolli, kas serveri kaust on kirjutatav ja ketas pole täis.</translation>
     </message>
     <message>
-        <source>Another server is already using this server&apos;s data folder. Close it and try again.</source>
+        <source>Another server is already using this server's data folder. Close it and try again.</source>
         <translation>Teine server kasutab juba selle serveri andmekausta. Sulge see ja proovi uuesti.</translation>
     </message>
     <message>
@@ -1582,7 +1582,7 @@
         <translation>Server peatus ootamatult. Käivita see uuesti; selle logi asub serveri kaustas asukohas data/logs.</translation>
     </message>
     <message>
-        <source>Couldn&apos;t reach GitHub, where the server engine is downloaded from. Check your internet connection and try again.</source>
+        <source>Couldn't reach GitHub, where the server engine is downloaded from. Check your internet connection and try again.</source>
         <translation>GitHubiga, kust serveri mootor alla laaditakse, ei saadud ühendust. Kontrolli internetiühendust ja proovi uuesti.</translation>
     </message>
     <message>
@@ -1602,11 +1602,11 @@
         <translation>Allalaaditavat serveri väljalaset ei leitud. Proovi hiljem uuesti.</translation>
     </message>
     <message>
-        <source>The download didn&apos;t match its checksum, so it was thrown away. Try again.</source>
+        <source>The download didn't match its checksum, so it was thrown away. Try again.</source>
         <translation>Allalaadimine ei vastanud kontrollsummale, seega see visati ära. Proovi uuesti.</translation>
     </message>
     <message>
-        <source>The download wasn&apos;t a usable server release. Try again later.</source>
+        <source>The download wasn't a usable server release. Try again later.</source>
         <translation>Allalaaditu ei olnud kasutatav serveri väljalase. Proovi hiljem uuesti.</translation>
     </message>
     <message>
@@ -1642,11 +1642,11 @@
         <translation>Peata server enne nende seadete muutmist.</translation>
     </message>
     <message>
-        <source>A server you saved is already named “Local Server”, so your own server isn&apos;t in the list. Rename or delete it.</source>
+        <source>A server you saved is already named “Local Server”, so your own server isn't in the list. Rename or delete it.</source>
         <translation>Üks salvestatud serveritest on juba nimega „Local Server“, seega sinu enda serverit pole loendis. Nimeta see ümber või kustuta.</translation>
     </message>
     <message>
-        <source>Your server couldn&apos;t be added to the list. Check that the settings folder is writable.</source>
+        <source>Your server couldn't be added to the list. Check that the settings folder is writable.</source>
         <translation>Sinu serverit ei õnnestunud loendisse lisada. Kontrolli, kas seadete kaust on kirjutatav.</translation>
     </message>
     <message>
@@ -1654,11 +1654,11 @@
         <translation>Serveriga läks midagi valesti. Proovi uuesti.</translation>
     </message>
     <message>
-        <source>Checking the server&apos;s files…</source>
+        <source>Checking the server's files…</source>
         <translation>Serveri failide kontrollimine…</translation>
     </message>
     <message>
-        <source>Not installed. SKradle downloads the server engine (Tortodrone) from its author&apos;s GitHub releases.</source>
+        <source>Not installed. SKradle downloads the server engine (Tortodrone) from its author's GitHub releases.</source>
         <translation>Pole paigaldatud. SKradle laadib serverimootori (Tortodrone) alla selle autori GitHubi väljalasetest.</translation>
     </message>
     <message>
@@ -1758,7 +1758,7 @@
         <translation>Kasuta porti %1</translation>
     </message>
     <message>
-        <source>Java 25 or newer wasn&apos;t found on this computer. The server can&apos;t start without it.</source>
+        <source>Java 25 or newer wasn't found on this computer. The server can't start without it.</source>
         <translation>Sellest arvutist ei leitud Java 25 ega uuemat. Server ei saa ilma selleta käivituda.</translation>
     </message>
     <message>
@@ -1778,7 +1778,7 @@
         <translation>Ava kaust</translation>
     </message>
     <message>
-        <source>Open the server&apos;s folder</source>
+        <source>Open the server's folder</source>
         <translation>Ava serveri kaust</translation>
     </message>
     <message>
@@ -1805,7 +1805,7 @@ Content URL: %4</source>
         <translation>Lähtesta veebiparool</translation>
     </message>
     <message>
-        <source>Reset the web interface password. Only needed if the server&apos;s page won&apos;t sign in.</source>
+        <source>Reset the web interface password. Only needed if the server's page won't sign in.</source>
         <translation>Lähtesta veebiliidese parool. Vajalik ainult siis, kui serveri lehele ei saa sisse logida.</translation>
     </message>
     <message>
@@ -1821,7 +1821,7 @@ Content URL: %4</source>
         <translation>Veebiport</translation>
     </message>
     <message>
-        <source>Web port, used by the server&apos;s web page and news</source>
+        <source>Web port, used by the server's web page and news</source>
         <translation>Veebiport, mida kasutavad serveri veebileht ja uudised</translation>
     </message>
     <message>
@@ -1837,7 +1837,7 @@ Content URL: %4</source>
         <translation>Kasuta porte vahemikus 1 kuni 65535.</translation>
     </message>
     <message>
-        <source>Network access also opens the server&apos;s web page to your network, protected only by its sign-in. Turn it on only on a network you trust.</source>
+        <source>Network access also opens the server's web page to your network, protected only by its sign-in. Turn it on only on a network you trust.</source>
         <translation>Võrguühendus avab sinu võrgus ka serveri veebilehe, mida kaitseb ainult sisselogimine. Lülita see sisse ainult võrgus, mida usaldad.</translation>
     </message>
     <message>
@@ -1941,7 +1941,7 @@ Content URL: %4</source>
         <translation>Mängi serveris</translation>
     </message>
     <message>
-        <source>The official server can&apos;t be reached. Check your internet connection. Servers on your own network may still work.</source>
+        <source>The official server can't be reached. Check your internet connection. Servers on your own network may still work.</source>
         <translation>Ametlik server pole kättesaadav. Kontrolli internetiühendust. Sinu enda võrgus olevad serverid võivad siiski töötada.</translation>
     </message>
     <message>
@@ -2044,12 +2044,12 @@ Content URL: %4</source>
         <translation>Java otsimine…</translation>
     </message>
     <message>
-        <source>the game&apos;s own runtime</source>
+        <source>the game's own runtime</source>
         <translation>mängu enda käituskeskkond</translation>
     </message>
     <message>
         <source>downloaded by SKradle</source>
-        <translation>SKradle&apos;i alla laaditud</translation>
+        <translation>SKradle'i alla laaditud</translation>
     </message>
     <message>
         <source>from JAVA_HOME</source>
@@ -2108,7 +2108,7 @@ Content URL: %4</source>
         <translation>GitHubil on praegu tõrge. Proovi mõne minuti pärast uuesti.</translation>
     </message>
     <message>
-        <source>GitHub&apos;s answer was not understood. Try again later.</source>
+        <source>GitHub's answer was not understood. Try again later.</source>
         <translation>GitHubi vastusest ei saadud aru. Proovi hiljem uuesti.</translation>
     </message>
     <message>
@@ -2125,23 +2125,23 @@ Content URL: %4</source>
     </message>
     <message>
         <source>Downloading Java… %1%</source>
-        <translation type="unfinished"></translation>
+        <translation>Java allalaadimine… %1%</translation>
     </message>
     <message>
         <source>Installing Java…</source>
-        <translation type="unfinished"></translation>
+        <translation>Java paigaldamine…</translation>
     </message>
     <message>
         <source>The download server is limiting requests from this connection. Try again later.</source>
-        <translation type="unfinished"></translation>
+        <translation>Allalaadimisserver piirab sellelt ühenduselt tulevaid päringuid. Proovi hiljem uuesti.</translation>
     </message>
     <message>
         <source>Could not reach the download server. Check your internet connection and try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Allalaadimisserveriga ei saadud ühendust. Kontrolli internetiühendust ja proovi uuesti.</translation>
     </message>
     <message>
         <source>Could not download Java. Try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Javat ei õnnestunud alla laadida. Proovi uuesti.</translation>
     </message>
     <message>
         <source>Off: the game starts with its own Java and no graphics agent, as the game ships. Turn it on to use the options below; they need Java 24 or newer with the java.instrument module.</source>
@@ -2149,15 +2149,15 @@ Content URL: %4</source>
     </message>
     <message>
         <source>Downloading the graphics agent…</source>
-        <translation type="unfinished"></translation>
+        <translation>Graafikaagendi allalaadimine…</translation>
     </message>
     <message>
         <source>No graphics agent has been published yet, so these options are saved and take effect once it is.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ühtegi graafikaagenti pole veel avaldatud, seega need valikud salvestatakse ja rakenduvad siis, kui see avaldatakse.</translation>
     </message>
     <message>
         <source>Could not download the graphics agent. It is tried again the next time this page opens.</source>
-        <translation type="unfinished"></translation>
+        <translation>Graafikaagenti ei õnnestunud alla laadida. Järgmisel selle lehe avamisel proovitakse uuesti.</translation>
     </message>
     <message>
         <source>A suitable Java was found, but the graphics agent is not installed yet, so these options are saved and take effect once it is.</source>
@@ -2224,8 +2224,8 @@ Content URL: %4</source>
         <translation>Uuenda automaatselt</translation>
     </message>
     <message>
-        <source>Looks for a newer SKradle a moment after it starts and downloads it in the background. You choose when to install. &quot;Check for updates&quot; in About works either way.</source>
-        <translation>Otsib hetk pärast käivitamist uuemat SKradle&apos;i versiooni ja laadib selle taustal alla. Sina valid, millal paigaldada. „Otsi uuendusi“ jaotises Teave töötab igal juhul.</translation>
+        <source>Looks for a newer SKradle a moment after it starts and downloads it in the background. You choose when to install. "Check for updates" in About works either way.</source>
+        <translation>Otsib hetk pärast käivitamist uuemat SKradle'i versiooni ja laadib selle taustal alla. Sina valid, millal paigaldada. „Otsi uuendusi“ jaotises Teave töötab igal juhul.</translation>
     </message>
     <message>
         <source>Send crash reports</source>
@@ -2277,7 +2277,7 @@ Content URL: %4</source>
     </message>
     <message>
         <source>Leave empty to let SKradle choose. A path to a Java folder or its java program overrides that.</source>
-        <translation>Jäta tühjaks, et lasta SKradle&apos;il valida. Tee Java kausta või selle programmi java juurde alistab selle.</translation>
+        <translation>Jäta tühjaks, et lasta SKradle'il valida. Tee Java kausta või selle programmi java juurde alistab selle.</translation>
     </message>
     <message>
         <source>Automatic</source>
@@ -2316,7 +2316,7 @@ Content URL: %4</source>
         <translation>Mälu megabaitides</translation>
     </message>
     <message>
-        <source>The game&apos;s own setting: %1 MB</source>
+        <source>The game's own setting: %1 MB</source>
         <translation>Mängu enda seade: %1 MB</translation>
     </message>
     <message>
@@ -2332,7 +2332,7 @@ Content URL: %4</source>
         <translation>Sa pole seda muutnud, seega säilitab mäng oma seade.</translation>
     </message>
     <message>
-        <source>Use the game&apos;s setting</source>
+        <source>Use the game's setting</source>
         <translation>Kasuta mängu seadet</translation>
     </message>
     <message>
@@ -2340,7 +2340,7 @@ Content URL: %4</source>
         <translation>Prügikorjaja</translation>
     </message>
     <message>
-        <source>How the Java runtime frees memory. Default leaves the game&apos;s own choice.</source>
+        <source>How the Java runtime frees memory. Default leaves the game's own choice.</source>
         <translation>Kuidas Java käituskeskkond mälu vabastab. Vaikeväärtus jätab mängu enda valiku.</translation>
     </message>
     <message>
@@ -2368,7 +2368,7 @@ Content URL: %4</source>
         <translation>Keela otsene prügikorje</translation>
     </message>
     <message>
-        <source>Ignores the game&apos;s own requests to collect garbage, which avoids some stop-the-world pauses.</source>
+        <source>Ignores the game's own requests to collect garbage, which avoids some stop-the-world pauses.</source>
         <translation>Eirab mängu enda prügikorje päringuid, mis väldib mõningaid kogu programmi peatavaid pause.</translation>
     </message>
     <message>
@@ -2384,7 +2384,7 @@ Content URL: %4</source>
         <translation>Puudub</translation>
     </message>
     <message>
-        <source>Memory, collector and arguments are used when SKradle starts the game itself. A launch that first updates the game runs the game&apos;s own updater, which uses the game&apos;s own settings (only the memory limit is passed on).</source>
+        <source>Memory, collector and arguments are used when SKradle starts the game itself. A launch that first updates the game runs the game's own updater, which uses the game's own settings (only the memory limit is passed on).</source>
         <translation>Mälu, prügikorjajat ja argumente kasutatakse siis, kui SKradle käivitab mängu ise. Käivitamine, mis esmalt mängu uuendab, käivitab mängu enda uuendaja, mis kasutab mängu enda seadeid (edasi antakse ainult mälupiirang).</translation>
     </message>
     <message>
@@ -2400,7 +2400,7 @@ Content URL: %4</source>
         <translation>Failide puhastamine</translation>
     </message>
     <message>
-        <source>Cleans the game files whenever a mod is added, changed, removed or switched on or off: the files mods changed are put back to the game&apos;s originals first, so nothing of a removed mod is left. Turn it off only to keep changes made by other tools.</source>
+        <source>Cleans the game files whenever a mod is added, changed, removed or switched on or off: the files mods changed are put back to the game's originals first, so nothing of a removed mod is left. Turn it off only to keep changes made by other tools.</source>
         <translation>Puhastab mängufailid alati, kui mõni mod lisatakse, muudetakse, eemaldatakse või sisse/välja lülitatakse: modide muudetud failid taastatakse esmalt mängu algfailideks, et eemaldatud modist midagi järele ei jääks. Lülita see välja ainult siis, kui soovid säilitada teiste tööriistadega tehtud muudatusi.</translation>
     </message>
     <message>
@@ -2408,39 +2408,39 @@ Content URL: %4</source>
         <translation>Eemaldab enne modide uuesti rakendamist ka lisafailid, mille varasemad modid mängukausta lisasid (failid, mida mängul endal pole). Eemaldatakse ainult failid, mille SKradle ise kirja pani, ja mitte kunagi midagi muud.</translation>
     </message>
     <message>
-        <source>Puts the game back to its original, unmodified state: every mod&apos;s changes and the files mods added are removed, and the game&apos;s loose files are rebuilt from its own data. Works offline and downloads nothing. Your mods folder and settings stay, and your mods are applied again the next time you launch.</source>
+        <source>Puts the game back to its original, unmodified state: every mod's changes and the files mods added are removed, and the game's loose files are rebuilt from its own data. Works offline and downloads nothing. Your mods folder and settings stay, and your mods are applied again the next time you launch.</source>
         <translation>Taastab mängu algse, muutmata oleku: kõigi modide muudatused ja modide lisatud failid eemaldatakse ning mängu lahtised failid ehitatakse uuesti üles mängu enda andmete põhjal. Töötab võrguühenduseta ega laadi midagi alla. Sinu modide kaust ja seaded jäävad alles ning järgmisel käivitamisel rakendatakse modid uuesti.</translation>
     </message>
     <message>
         <source>Try again</source>
-        <translation type="unfinished">Proovi uuesti</translation>
+        <translation>Proovi uuesti</translation>
     </message>
     <message>
         <source>Download Java</source>
-        <translation type="unfinished"></translation>
+        <translation>Laadi Java alla</translation>
     </message>
     <message>
         <source>Download Java for the graphics enhancements</source>
-        <translation type="unfinished"></translation>
+        <translation>Laadi graafikaparanduste jaoks Java alla</translation>
     </message>
     <message>
         <source>Reset to default</source>
-        <translation type="unfinished"></translation>
+        <translation>Taasta vaikeväärtus</translation>
     </message>
     <message>
         <source>Shader effects</source>
-        <translation type="unfinished"></translation>
+        <translation>Varjutusefektid</translation>
     </message>
     <message>
         <source>Experimental. Ambient occlusion, bloom and colour grading on the 3D scene.</source>
-        <translation type="unfinished"></translation>
+        <translation>Katseline. Ümbrusvarjutus, kuma ja värvikorrektsioon 3D-stseenis.</translation>
     </message>
     <message>
-        <source>Frames per second that frame generation aims for. By default, the screen&apos;s own refresh rate.</source>
-        <translation type="unfinished"></translation>
+        <source>Experimental. Draws extra frames to reach the frame cap, by default the screen's own refresh rate.</source>
+        <translation>Katseline. Joonistab lisakaadreid, et jõuda kaadripiiranguni, milleks on vaikimisi ekraani enda värskendussagedus.</translation>
     </message>
     <message>
-        <source>This puts the game in %1 back to its original state: the changes of every mod are removed and the game&apos;s loose files are rebuilt from its own data. Nothing is downloaded. Your mods folder and your settings are not touched, and your mods are applied again the next time you launch.</source>
+        <source>This puts the game in %1 back to its original state: the changes of every mod are removed and the game's loose files are rebuilt from its own data. Nothing is downloaded. Your mods folder and your settings are not touched, and your mods are applied again the next time you launch.</source>
         <translation>See taastab kaustas %1 oleva mängu algse oleku: kõigi modide muudatused eemaldatakse ja mängu lahtised failid ehitatakse uuesti üles mängu enda andmete põhjal. Midagi ei laadita alla. Sinu modide kausta ega seadeid ei puudutata ning järgmisel käivitamisel rakendatakse modid uuesti.</translation>
     </message>
     <message>
@@ -2448,8 +2448,8 @@ Content URL: %4</source>
         <translation>Failide eemaldamine</translation>
     </message>
     <message>
-        <source>Graphics enhancements need Java 24 or newer with the java.instrument module. None was found, so the game starts without them. The game&apos;s own runtime cannot load them. SKradle can download one for you.</source>
-        <translation type="unfinished"></translation>
+        <source>Graphics enhancements need Java 24 or newer with the java.instrument module. None was found, so the game starts without them. The game's own runtime cannot load them. SKradle can download one for you.</source>
+        <translation>Graafikaparandused vajavad Java 24 või uuemat versiooni koos mooduliga java.instrument. Sobivat ei leitud, seega käivitub mäng ilma nendeta. Mängu enda käituskeskkond ei saa neid laadida. SKradle saab selle sinu eest alla laadida.</translation>
     </message>
     <message>
         <source>Reset game files</source>
@@ -2472,8 +2472,8 @@ Content URL: %4</source>
         <translation>Luba graafikatäiustused</translation>
     </message>
     <message>
-        <source>Adds SKradle&apos;s graphics agent to the game. Off by default.</source>
-        <translation>Lisab mängule SKradle&apos;i graafikaagendi. Vaikimisi väljas.</translation>
+        <source>Adds SKradle's graphics agent to the game. Off by default.</source>
+        <translation>Lisab mängule SKradle'i graafikaagendi. Vaikimisi väljas.</translation>
     </message>
     <message>
         <source>The game is running. Close it to change rendering options.</source>
@@ -2512,12 +2512,12 @@ Content URL: %4</source>
         <translation>Kaadrite genereerimine</translation>
     </message>
     <message>
-        <source>Experimental. Draws extra frames to reach the target frame rate.</source>
-        <translation>Eksperimentaalne. Joonistab sihtkaadrisageduse saavutamiseks lisakaadreid.</translation>
-    </message>
-    <message>
         <source>Frame cap</source>
         <translation>Kaadripiirang</translation>
+    </message>
+    <message>
+        <source>Reset the frame cap to the screen's refresh rate</source>
+        <translation>Lähtesta kaadripiirang ekraani värskendussagedusele</translation>
     </message>
     <message>
         <source>Discord Rich Presence</source>
@@ -2593,11 +2593,11 @@ Content URL: %4</source>
     </message>
     <message>
         <source>Download Java?</source>
-        <translation type="unfinished"></translation>
+        <translation>Kas laadida Java alla?</translation>
     </message>
     <message>
-        <source>The graphics enhancements need Java 25, and none was found on this computer. SKradle can download it now: about 50 MB from Eclipse Adoptium (Temurin), kept in SKradle&apos;s own folder and used only for the game. Nothing else on this computer is changed.</source>
-        <translation type="unfinished"></translation>
+        <source>The graphics enhancements need Java 25, and none was found on this computer. SKradle can download it now: about 50 MB from Eclipse Adoptium (Temurin), kept in SKradle's own folder and used only for the game. Nothing else on this computer is changed.</source>
+        <translation>Graafikaparandused vajavad versiooni Java 25, mida selles arvutis ei leitud. SKradle saab selle kohe alla laadida: umbes 50 MB allikast Eclipse Adoptium (Temurin), mida hoitakse SKradle enda kaustas ja kasutatakse ainult mängu jaoks. Midagi muud selles arvutis ei muudeta.</translation>
     </message>
     <message>
         <source>Reset game files?</source>
@@ -2679,7 +2679,7 @@ Content URL: %4</source>
         <translation>Tööriistad</translation>
     </message>
     <message>
-        <source>Websites for Spiral Knights that open here, and the game&apos;s editors.</source>
+        <source>Websites for Spiral Knights that open here, and the game's editors.</source>
         <translation>Siin avanevad Spiral Knightsi veebilehed ja mängu redaktorid.</translation>
     </message>
     <message>
@@ -2700,7 +2700,7 @@ Content URL: %4</source>
     </message>
     <message>
         <source>These open inside SKradle and remember your sign-in, like a browser would. The sites are not part of SKradle or the game.</source>
-        <translation>Need avanevad SKradle&apos;is ja jätavad sinu sisselogimise meelde nagu brauser. Need lehed ei kuulu SKradle&apos;i ega mängu koosseisu.</translation>
+        <translation>Need avanevad SKradle'is ja jätavad sinu sisselogimise meelde nagu brauser. Need lehed ei kuulu SKradle'i ega mängu koosseisu.</translation>
     </message>
     <message>
         <source>This computer has no built-in web view, so the sites open in your browser, which keeps your sign-in as usual.</source>
@@ -2748,27 +2748,27 @@ Content URL: %4</source>
     </message>
     <message>
         <source>Gate map viewer</source>
-        <translation>Gate&apos;i kaartide vaatur</translation>
+        <translation>Gate'i kaartide vaatur</translation>
     </message>
     <message>
         <source>Look through the Spiral Knights gate maps. A fork of a community viewer, run by SirDank.</source>
-        <translation>Sirvi Spiral Knightsi Gate&apos;i kaarte. Kogukonnavaaturi haru, mida haldab SirDank.</translation>
+        <translation>Sirvi Spiral Knightsi Gate'i kaarte. Kogukonnavaaturi haru, mida haldab SirDank.</translation>
     </message>
     <message>
         <source>Updating the editors… %1%</source>
-        <translation type="unfinished"></translation>
+        <translation>Redaktorite uuendamine… %1%</translation>
     </message>
     <message>
         <source>Looking for a newer version of the editors…</source>
-        <translation type="unfinished"></translation>
+        <translation>Otsitakse redaktorite uuemat versiooni…</translation>
     </message>
     <message>
         <source>Downloaded (build %1). They are brought up to date when you open one.</source>
-        <translation type="unfinished"></translation>
+        <translation>Alla laaditud (järk %1). Need uuendatakse, kui mõne neist avad.</translation>
     </message>
     <message>
         <source>Open-source tools by Three Rings (Clyde), spiralview and datdec, downloaded once (about 25 MB) and kept up to date.</source>
-        <translation>Three Ringsi (Clyde), spiralview&apos; ja datdeci avatud lähtekoodiga tööriistad, mis laaditakse alla ühe korra (umbes 25 MB) ja hoitakse ajakohasena.</translation>
+        <translation>Three Ringsi (Clyde), spiralview' ja datdeci avatud lähtekoodiga tööriistad, mis laaditakse alla ühe korra (umbes 25 MB) ja hoitakse ajakohasena.</translation>
     </message>
     <message>
         <source>Try again</source>
@@ -2784,10 +2784,10 @@ Content URL: %4</source>
     </message>
     <message>
         <source>Crucible scene editor</source>
-        <translation>Crucible&apos;i stseeniredaktor</translation>
+        <translation>Crucible'i stseeniredaktor</translation>
     </message>
     <message>
-        <source>The game&apos;s scene and template editor.</source>
+        <source>The game's scene and template editor.</source>
         <translation>Mängu stseeni- ja malliredaktor.</translation>
     </message>
     <message>
@@ -2811,7 +2811,7 @@ Content URL: %4</source>
         <translation>Mudelivaatur</translation>
     </message>
     <message>
-        <source>Look at the game&apos;s models and animations.</source>
+        <source>Look at the game's models and animations.</source>
         <translation>Vaata mängu mudeleid ja animatsioone.</translation>
     </message>
     <message>
@@ -2819,7 +2819,7 @@ Content URL: %4</source>
         <translation>Osakeste redaktor</translation>
     </message>
     <message>
-        <source>Edit the game&apos;s particle effects.</source>
+        <source>Edit the game's particle effects.</source>
         <translation>Muuda mängu osakeseefekte.</translation>
     </message>
     <message>
@@ -2827,7 +2827,7 @@ Content URL: %4</source>
         <translation>Liidesetester</translation>
     </message>
     <message>
-        <source>Try the game&apos;s interface layouts.</source>
+        <source>Try the game's interface layouts.</source>
         <translation>Proovi mängu kasutajaliidese paigutusi.</translation>
     </message>
     <message>
@@ -2835,7 +2835,7 @@ Content URL: %4</source>
         <translation>datdec</translation>
     </message>
     <message>
-        <source>Export and import the game&apos;s .dat and .xml files.</source>
+        <source>Export and import the game's .dat and .xml files.</source>
         <translation>Mängu .dat- ja .xml-failide eksportimine ja importimine.</translation>
     </message>
     <message>
@@ -2868,18 +2868,18 @@ Content URL: %4</source>
     </message>
     <message>
         <source>The Spiral Knights launcher for Android, from the same team as SKradle.</source>
-        <translation type="unfinished"></translation>
+        <translation>Spiral Knightsi käiviti Androidile, samalt meeskonnalt nagu SKradle.</translation>
     </message>
     <message>
         <source>The Spiral Knights launcher for iPhone and iPad, from the same team as SKradle.</source>
-        <translation type="unfinished"></translation>
+        <translation>Spiral Knightsi käiviti iPhone'ile ja iPadile, samalt meeskonnalt nagu SKradle.</translation>
     </message>
     <message>
-        <source>Imports 3D models (.dae, .obj) into the game&apos;s model format. A Windows program (GPL-3.0); other systems run it from source.</source>
+        <source>Imports 3D models (.dae, .obj) into the game's model format. A Windows program (GPL-3.0); other systems run it from source.</source>
         <translation>Impordib 3D-mudeleid (.dae, .obj) mängu mudelivormingusse. Windowsi programm (GPL-3.0); teistes süsteemides tuleb seda käivitada lähtekoodist.</translation>
     </message>
     <message>
-        <source>Exports the game&apos;s models and animations as glTF for Blender and other tools. A Windows program that is no longer updated.</source>
+        <source>Exports the game's models and animations as glTF for Blender and other tools. A Windows program that is no longer updated.</source>
         <translation>Ekspordib mängu mudelid ja animatsioonid glTF-vormingus Blenderi ja teiste tööriistade jaoks. Windowsi programm, mida enam ei uuendata.</translation>
     </message>
     <message>
@@ -2892,7 +2892,7 @@ Content URL: %4</source>
     </message>
     <message>
         <source>SKapsule and SKapsule-iOS are made by the SKonstruct team. The other tools are made by other people. All of them open in your browser, and none is part of the game.</source>
-        <translation type="unfinished"></translation>
+        <translation>SKapsule ja SKapsule-iOS on SKonstructi meeskonna loodud. Ülejäänud tööriistad on teinud teised inimesed. Kõik need avanevad sinu brauseris ning ükski neist ei ole mängu osa.</translation>
     </message>
     <message>
         <source>Reload the page</source>
@@ -2969,7 +2969,7 @@ Content URL: %4</source>
 <context>
     <name>rust</name>
     <message>
-        <source>Can&apos;t be used. %1.</source>
+        <source>Can't be used. %1.</source>
         <translation>Ei saa kasutada. %1.</translation>
     </message>
     <message>
@@ -2985,7 +2985,7 @@ Content URL: %4</source>
         <translation>Mälupiirangut ei saanud mängukaustale rakendada: %1</translation>
     </message>
     <message>
-        <source>Could not reach SirDank&apos;s Modpack. Check your internet connection and try again.</source>
+        <source>Could not reach SirDank's Modpack. Check your internet connection and try again.</source>
         <translation>SirDanki Modpackiga ei saanud ühendust. Kontrolli internetiühendust ja proovi uuesti.</translation>
     </message>
     <message>
@@ -2997,8 +2997,8 @@ Content URL: %4</source>
         <translation>Mängufailid puuduvad (%1). Paranda mäng enne privaatserveriga liitumist.</translation>
     </message>
     <message>
-        <source>GitHub is limiting requests from this connection, so SirDank&apos;s Modpack cannot be checked right now. Try again in about an hour.</source>
-        <translation type="unfinished"></translation>
+        <source>GitHub is limiting requests from this connection, so SirDank's Modpack cannot be checked right now. Try again in about an hour.</source>
+        <translation>GitHub piirab sellelt ühenduselt tulevaid päringuid, seega ei saa SirDanki modipakki praegu kontrollida. Proovi umbes tunni aja pärast uuesti.</translation>
     </message>
     <message>
         <source>It contains a link, which is not allowed</source>
@@ -3038,22 +3038,22 @@ Content URL: %4</source>
     </message>
     <message>
         <source>SKradle is not allowed to open it</source>
-        <translation>SKradle&apos;il pole luba seda avada</translation>
+        <translation>SKradle'il pole luba seda avada</translation>
     </message>
     <message>
         <source>SKradle is not allowed to open the mods folder. Check its permissions.</source>
-        <translation>SKradle&apos;il pole luba modide kausta avada. Kontrolli selle õigusi.</translation>
+        <translation>SKradle'il pole luba modide kausta avada. Kontrolli selle õigusi.</translation>
     </message>
     <message>
         <source>SKradle is not allowed to write to the mods folder.</source>
-        <translation>SKradle&apos;il pole luba modide kausta kirjutada.</translation>
+        <translation>SKradle'il pole luba modide kausta kirjutada.</translation>
     </message>
     <message>
-        <source>SirDank&apos;s Modpack could not be updated. Try again.</source>
+        <source>SirDank's Modpack could not be updated. Try again.</source>
         <translation>SirDanki Modpacki ei saanud uuendada. Proovi uuesti.</translation>
     </message>
     <message>
-        <source>SirDank&apos;s Modpack is empty right now. Try again later.</source>
+        <source>SirDank's Modpack is empty right now. Try again later.</source>
         <translation>SirDanki Modpack on praegu tühi. Proovi hiljem uuesti.</translation>
     </message>
     <message>
@@ -3153,15 +3153,15 @@ Content URL: %4</source>
         <translation>Mängu ei käivitatud, kuna eelnev samm ebaõnnestus: %1</translation>
     </message>
     <message>
-        <source>The game&apos;s configuration could not be read: %1</source>
+        <source>The game's configuration could not be read: %1</source>
         <translation>Mängu seadistust ei saanud lugeda: %1</translation>
     </message>
     <message>
-        <source>The game&apos;s updater stopped (%1).</source>
+        <source>The game's updater stopped (%1).</source>
         <translation>Mängu uuendaja peatus (%1).</translation>
     </message>
     <message>
-        <source>The game&apos;s updater stopped (%1): %2</source>
+        <source>The game's updater stopped (%1): %2</source>
         <translation>Mängu uuendaja peatus (%1): %2</translation>
     </message>
     <message>

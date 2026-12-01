@@ -12,7 +12,7 @@
         <translation>サーバーを追加</translation>
     </message>
     <message>
-        <source>Enter the details the server&apos;s owner gave you. Only the name and the address are required.</source>
+        <source>Enter the details the server's owner gave you. Only the name and the address are required.</source>
         <translation>サーバーの管理者から受け取った詳細を入力してください。必須項目は名前とアドレスのみです。</translation>
     </message>
     <message>
@@ -28,11 +28,11 @@
         <translation>この名前のサーバーはすでに存在します。</translation>
     </message>
     <message>
-        <source>Enter the server&apos;s address, like play.example.com or 192.168.1.20.</source>
+        <source>Enter the server's address, like play.example.com or 192.168.1.20.</source>
         <translation>「play.example.com」や「192.168.1.20」のようなサーバーのアドレスを入力してください。</translation>
     </message>
     <message>
-        <source>This isn&apos;t a valid host name or address. Use letters, digits, dots and dashes.</source>
+        <source>This isn't a valid host name or address. Use letters, digits, dots and dashes.</source>
         <translation>有効なホスト名またはアドレスではありません。英字、数字、ドット、ハイフンのみを使用してください。</translation>
     </message>
     <message>
@@ -112,11 +112,11 @@
         <translation>コンテンツの取得元</translation>
     </message>
     <message>
-        <source>Official&apos;s key (not changed)</source>
+        <source>Official's key (not changed)</source>
         <translation>公式の公開鍵（変更なし）</translation>
     </message>
     <message>
-        <source>Official&apos;s address (not changed)</source>
+        <source>Official's address (not changed)</source>
         <translation>公式のアドレス（変更なし）</translation>
     </message>
     <message>
@@ -124,7 +124,7 @@
         <translation>サーバー名</translation>
     </message>
     <message>
-        <source>My friends&apos; server</source>
+        <source>My friends' server</source>
         <translation>フレンドのサーバー</translation>
     </message>
     <message>
@@ -148,7 +148,7 @@
         <translation>コンテンツURL（任意）</translation>
     </message>
     <message>
-        <source>This server can&apos;t be saved.</source>
+        <source>This server can't be saved.</source>
         <translation>このサーバーは保存できません。</translation>
     </message>
     <message>
@@ -160,7 +160,7 @@
         <translation>名前とアドレスを入力すると、ゲームに適用される設定を確認できます。</translation>
     </message>
     <message>
-        <source>Only add servers you trust. A server receives your sign-in, and these addresses decide where the game&apos;s files and content are loaded from.</source>
+        <source>Only add servers you trust. A server receives your sign-in, and these addresses decide where the game's files and content are loaded from.</source>
         <translation>信頼できるサーバーのみを追加してください。サーバーにはサインイン情報が送信され、ゲームファイルやコンテンツの読み込み先もこれらのアドレスによって決まります。</translation>
     </message>
     <message>
@@ -183,7 +183,7 @@
         <translation>バックアップと復元</translation>
     </message>
     <message>
-        <source>A backup holds the server&apos;s data and settings. The server stops while a backup or a restore runs, and starts again afterwards if it was running.</source>
+        <source>A backup holds the server's data and settings. The server stops while a backup or a restore runs, and starts again afterwards if it was running.</source>
         <translation>バックアップにはサーバーのデータと設定が保存されます。バックアップまたは復元の実行中はサーバーが停止し、実行前に起動していた場合は完了後に自動的に再起動します。</translation>
     </message>
     <message>
@@ -195,7 +195,7 @@
         <translation>バックアップはまだありません</translation>
     </message>
     <message>
-        <source>Back up now saves the server&apos;s data and settings so you can come back to them.</source>
+        <source>Back up now saves the server's data and settings so you can come back to them.</source>
         <translation>「今すぐバックアップ」を実行すると、後で元の状態に戻せるようにサーバーのデータと設定が保存されます。</translation>
     </message>
     <message>
@@ -211,7 +211,7 @@
         <translation>このバックアップを復元しますか？</translation>
     </message>
     <message>
-        <source>The server&apos;s current data and settings are replaced by the backup. A backup of the current state is made first, so you can go back.</source>
+        <source>The server's current data and settings are replaced by the backup. A backup of the current state is made first, so you can go back.</source>
         <translation>現在のサーバーのデータと設定はバックアップの内容で置き換えられます。元に戻せるよう、現在の状態のバックアップが先に作成されます。</translation>
     </message>
     <message>
@@ -394,7 +394,7 @@
         <translation>%1でJava %2を使用してSpiral Knightsを起動しています。まもなくウィンドウが開きます。</translation>
     </message>
     <message>
-        <source>Checking Java and the game&apos;s files…</source>
+        <source>Checking Java and the game's files…</source>
         <translation>Javaとゲームファイルを確認中…</translation>
     </message>
     <message>
@@ -1118,11 +1118,11 @@
         <translation>サーバーのWebインターフェース</translation>
     </message>
     <message>
-        <source>The server&apos;s own page for accounts, items and its console.</source>
+        <source>The server's own page for accounts, items and its console.</source>
         <translation>アカウント、アイテム、コンソールを管理するサーバー専用のページです。</translation>
     </message>
     <message>
-        <source>The server isn&apos;t running, so there is nothing to show.</source>
+        <source>The server isn't running, so there is nothing to show.</source>
         <translation>サーバーが起動していないため、表示する内容がありません。</translation>
     </message>
     <message>
@@ -1130,11 +1130,11 @@
         <translation>サーバー一覧に戻る</translation>
     </message>
     <message>
-        <source>The built-in web view could not show the server&apos;s interface, so it opens in your browser.</source>
+        <source>The built-in web view could not show the server's interface, so it opens in your browser.</source>
         <translation>内蔵Webビューでサーバーのインターフェースを表示できなかったため、ブラウザーで開きます。</translation>
     </message>
     <message>
-        <source>This computer has no built-in web view, so the server&apos;s interface opens in your browser.</source>
+        <source>This computer has no built-in web view, so the server's interface opens in your browser.</source>
         <translation>このコンピューターには内蔵Webビューがないため、サーバーのインターフェースをブラウザーで開きます。</translation>
     </message>
     <message>
@@ -1158,7 +1158,7 @@
         <translation>サーバーを起動しています…</translation>
     </message>
     <message>
-        <source>The server isn&apos;t running. Start it from the server controls, then open its web interface.</source>
+        <source>The server isn't running. Start it from the server controls, then open its web interface.</source>
         <translation>サーバーが起動していません。サーバーコントロールから起動してから、Webインターフェースを開いてください。</translation>
     </message>
 </context>
@@ -1214,7 +1214,7 @@
     </message>
     <message>
         <source>Install SirDank’s Modpack</source>
-        <translation type="unfinished"></translation>
+        <translation>SirDankのModパックをインストール</translation>
     </message>
     <message>
         <source>SirDank’s Modpack: %1</source>
@@ -1232,7 +1232,7 @@
         <translation>オンラインプレイヤー数</translation>
     </message>
     <message>
-        <source>Steam&apos;s player counts, with an estimate for the standalone client added.</source>
+        <source>Steam's player counts, with an estimate for the standalone client added.</source>
         <translation>Steamのプレイヤー数に、スタンドアロン版クライアントの推定数を加えた値です。</translation>
     </message>
     <message>
@@ -1439,7 +1439,7 @@
         <translation>— サーバーが再起動しました —</translation>
     </message>
     <message>
-        <source>The server isn&apos;t running.</source>
+        <source>The server isn't running.</source>
         <translation>サーバーが起動していません。</translation>
     </message>
     <message>
@@ -1463,7 +1463,7 @@
         <translation>コマンドを入力してEnterを押してください</translation>
     </message>
     <message>
-        <source>The server isn&apos;t running</source>
+        <source>The server isn't running</source>
         <translation>サーバーが起動していません</translation>
     </message>
     <message>
@@ -1486,7 +1486,7 @@
 <context>
     <name>ServerControlStrip</name>
     <message>
-        <source>The server engine isn&apos;t installed yet. Choose Install server first.</source>
+        <source>The server engine isn't installed yet. Choose Install server first.</source>
         <translation>サーバーエンジンがまだインストールされていません。先に「サーバーをインストール」を選択してください。</translation>
     </message>
     <message>
@@ -1494,7 +1494,7 @@
         <translation>サーバーの実行にはJava 25以降が必要ですが、このコンピューターで見つかりませんでした。インストールしてからやり直してください。</translation>
     </message>
     <message>
-        <source>The server&apos;s settings file isn&apos;t in the form SKradle uses. Apply the ports under Manage, then start again.</source>
+        <source>The server's settings file isn't in the form SKradle uses. Apply the ports under Manage, then start again.</source>
         <translation>サーバーの設定ファイルがSKradleで使用する形式ではありません。「管理」からポートを適用してから、もう一度起動してください。</translation>
     </message>
     <message>
@@ -1522,7 +1522,7 @@
         <translation>ポート番号は1から65535までの数値で指定してください。</translation>
     </message>
     <message>
-        <source>The server couldn&apos;t be started. Check that Java 25 or newer is installed, then try again.</source>
+        <source>The server couldn't be started. Check that Java 25 or newer is installed, then try again.</source>
         <translation>サーバーを起動できませんでした。Java 25以降がインストールされていることを確認してからやり直してください。</translation>
     </message>
     <message>
@@ -1530,27 +1530,27 @@
         <translation>起動中にサーバーが停止しました。もう一度お試しください。ログはサーバーフォルダー内のdata/logsにあります。</translation>
     </message>
     <message>
-        <source>The server didn&apos;t finish starting in time. Try again; its log is in the server folder under data/logs.</source>
+        <source>The server didn't finish starting in time. Try again; its log is in the server folder under data/logs.</source>
         <translation>サーバーの起動が時間内に完了しませんでした。もう一度お試しください。ログはサーバーフォルダー内のdata/logsにあります。</translation>
     </message>
     <message>
-        <source>The server isn&apos;t running.</source>
+        <source>The server isn't running.</source>
         <translation>サーバーが起動していません。</translation>
     </message>
     <message>
-        <source>The server didn&apos;t accept the request. Try again in a moment.</source>
+        <source>The server didn't accept the request. Try again in a moment.</source>
         <translation>サーバーがリクエストを受け付けませんでした。しばらくしてからもう一度お試しください。</translation>
     </message>
     <message>
-        <source>The server&apos;s settings couldn&apos;t be saved. Check that the server folder is writable.</source>
+        <source>The server's settings couldn't be saved. Check that the server folder is writable.</source>
         <translation>サーバーの設定を保存できませんでした。サーバーフォルダーに書き込み権限があることを確認してください。</translation>
     </message>
     <message>
-        <source>A file couldn&apos;t be read or written. Check that the server folder is writable and the disk isn&apos;t full.</source>
+        <source>A file couldn't be read or written. Check that the server folder is writable and the disk isn't full.</source>
         <translation>ファイルを読み書きできませんでした。サーバーフォルダーに書き込み権限があることと、ディスクの空き容量が十分であることを確認してください。</translation>
     </message>
     <message>
-        <source>Another server is already using this server&apos;s data folder. Close it and try again.</source>
+        <source>Another server is already using this server's data folder. Close it and try again.</source>
         <translation>このサーバーのデータフォルダーはすでに別のサーバーが使用しています。そちらを終了してからやり直してください。</translation>
     </message>
     <message>
@@ -1562,7 +1562,7 @@
         <translation>サーバーが予期せず停止しました。再起動してください。ログはサーバーフォルダー内のdata/logsにあります。</translation>
     </message>
     <message>
-        <source>Couldn&apos;t reach GitHub, where the server engine is downloaded from. Check your internet connection and try again.</source>
+        <source>Couldn't reach GitHub, where the server engine is downloaded from. Check your internet connection and try again.</source>
         <translation>サーバーエンジンのダウンロード元であるGitHubに接続できませんでした。インターネット接続を確認してからやり直してください。</translation>
     </message>
     <message>
@@ -1582,11 +1582,11 @@
         <translation>ダウンロード可能なサーバーリリースが見つかりませんでした。後ほどもう一度お試しください。</translation>
     </message>
     <message>
-        <source>The download didn&apos;t match its checksum, so it was thrown away. Try again.</source>
+        <source>The download didn't match its checksum, so it was thrown away. Try again.</source>
         <translation>ダウンロードしたファイルがチェックサムと一致しなかったため破棄されました。もう一度お試しください。</translation>
     </message>
     <message>
-        <source>The download wasn&apos;t a usable server release. Try again later.</source>
+        <source>The download wasn't a usable server release. Try again later.</source>
         <translation>ダウンロードしたファイルは使用可能なサーバーリリースではありませんでした。後ほどもう一度お試しください。</translation>
     </message>
     <message>
@@ -1622,11 +1622,11 @@
         <translation>これらの設定を変更する前にサーバーを停止してください。</translation>
     </message>
     <message>
-        <source>A server you saved is already named “Local Server”, so your own server isn&apos;t in the list. Rename or delete it.</source>
+        <source>A server you saved is already named “Local Server”, so your own server isn't in the list. Rename or delete it.</source>
         <translation>「Local Server」という名前のサーバーがすでに保存されているため、お使いのローカルサーバーは一覧に表示されていません。名前を変更するか削除してください。</translation>
     </message>
     <message>
-        <source>Your server couldn&apos;t be added to the list. Check that the settings folder is writable.</source>
+        <source>Your server couldn't be added to the list. Check that the settings folder is writable.</source>
         <translation>サーバーを一覧に追加できませんでした。設定フォルダーに書き込み権限があることを確認してください。</translation>
     </message>
     <message>
@@ -1634,11 +1634,11 @@
         <translation>サーバーで問題が発生しました。もう一度お試しください。</translation>
     </message>
     <message>
-        <source>Checking the server&apos;s files…</source>
+        <source>Checking the server's files…</source>
         <translation>サーバーのファイルを確認しています…</translation>
     </message>
     <message>
-        <source>Not installed. SKradle downloads the server engine (Tortodrone) from its author&apos;s GitHub releases.</source>
+        <source>Not installed. SKradle downloads the server engine (Tortodrone) from its author's GitHub releases.</source>
         <translation>未インストールです。SKradleはサーバーエンジン（Tortodrone）を作者のGitHubリリースからダウンロードします。</translation>
     </message>
     <message>
@@ -1738,7 +1738,7 @@
         <translation>ポート%1を使用する</translation>
     </message>
     <message>
-        <source>Java 25 or newer wasn&apos;t found on this computer. The server can&apos;t start without it.</source>
+        <source>Java 25 or newer wasn't found on this computer. The server can't start without it.</source>
         <translation>このコンピューターにJava 25以降が見つかりませんでした。Java 25以降がないとサーバーを起動できません。</translation>
     </message>
     <message>
@@ -1758,7 +1758,7 @@
         <translation>フォルダーを開く</translation>
     </message>
     <message>
-        <source>Open the server&apos;s folder</source>
+        <source>Open the server's folder</source>
         <translation>サーバーのフォルダーを開く</translation>
     </message>
     <message>
@@ -1788,7 +1788,7 @@ Content URL: %4</source>
         <translation>Webパスワードをリセット</translation>
     </message>
     <message>
-        <source>Reset the web interface password. Only needed if the server&apos;s page won&apos;t sign in.</source>
+        <source>Reset the web interface password. Only needed if the server's page won't sign in.</source>
         <translation>Webインターフェースのパスワードをリセットします。サーバーのページにサインインできない場合のみ必要です。</translation>
     </message>
     <message>
@@ -1804,7 +1804,7 @@ Content URL: %4</source>
         <translation>Webポート</translation>
     </message>
     <message>
-        <source>Web port, used by the server&apos;s web page and news</source>
+        <source>Web port, used by the server's web page and news</source>
         <translation>サーバーのWebページとニュースで使用されるWebポート</translation>
     </message>
     <message>
@@ -1820,7 +1820,7 @@ Content URL: %4</source>
         <translation>1から65535までのポートを使用してください。</translation>
     </message>
     <message>
-        <source>Network access also opens the server&apos;s web page to your network, protected only by its sign-in. Turn it on only on a network you trust.</source>
+        <source>Network access also opens the server's web page to your network, protected only by its sign-in. Turn it on only on a network you trust.</source>
         <translation>ネットワークアクセスを有効にすると、サーバーのWebページもネットワークに公開され、サインインのみで保護されます。信頼できるネットワークでのみオンにしてください。</translation>
     </message>
     <message>
@@ -1924,7 +1924,7 @@ Content URL: %4</source>
         <translation>プレイ先</translation>
     </message>
     <message>
-        <source>The official server can&apos;t be reached. Check your internet connection. Servers on your own network may still work.</source>
+        <source>The official server can't be reached. Check your internet connection. Servers on your own network may still work.</source>
         <translation>公式サーバーに接続できません。インターネット接続を確認してください。同じネットワーク上のサーバーは引き続き利用できる場合があります。</translation>
     </message>
     <message>
@@ -2027,7 +2027,7 @@ Content URL: %4</source>
         <translation>Javaを探しています…</translation>
     </message>
     <message>
-        <source>the game&apos;s own runtime</source>
+        <source>the game's own runtime</source>
         <translation>ゲーム独自のランタイム</translation>
     </message>
     <message>
@@ -2091,7 +2091,7 @@ Content URL: %4</source>
         <translation>現在GitHubで問題が発生しています。数分後にもう一度お試しください。</translation>
     </message>
     <message>
-        <source>GitHub&apos;s answer was not understood. Try again later.</source>
+        <source>GitHub's answer was not understood. Try again later.</source>
         <translation>GitHubからの応答を解釈できませんでした。後ほどもう一度お試しください。</translation>
     </message>
     <message>
@@ -2108,23 +2108,23 @@ Content URL: %4</source>
     </message>
     <message>
         <source>Downloading Java… %1%</source>
-        <translation type="unfinished"></translation>
+        <translation>Javaをダウンロード中…%1%</translation>
     </message>
     <message>
         <source>Installing Java…</source>
-        <translation type="unfinished"></translation>
+        <translation>Javaをインストール中…</translation>
     </message>
     <message>
         <source>The download server is limiting requests from this connection. Try again later.</source>
-        <translation type="unfinished"></translation>
+        <translation>ダウンロードサーバーがこの接続からのリクエストを制限しています。後ほどもう一度お試しください。</translation>
     </message>
     <message>
         <source>Could not reach the download server. Check your internet connection and try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>ダウンロードサーバーに接続できませんでした。インターネット接続を確認して、もう一度お試しください。</translation>
     </message>
     <message>
         <source>Could not download Java. Try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Javaをダウンロードできませんでした。もう一度お試しください。</translation>
     </message>
     <message>
         <source>Off: the game starts with its own Java and no graphics agent, as the game ships. Turn it on to use the options below; they need Java 24 or newer with the java.instrument module.</source>
@@ -2132,15 +2132,15 @@ Content URL: %4</source>
     </message>
     <message>
         <source>Downloading the graphics agent…</source>
-        <translation type="unfinished"></translation>
+        <translation>グラフィックエージェントをダウンロード中…</translation>
     </message>
     <message>
         <source>No graphics agent has been published yet, so these options are saved and take effect once it is.</source>
-        <translation type="unfinished"></translation>
+        <translation>グラフィックエージェントがまだ公開されていないため、これらの設定は保存され、公開後に有効になります。</translation>
     </message>
     <message>
         <source>Could not download the graphics agent. It is tried again the next time this page opens.</source>
-        <translation type="unfinished"></translation>
+        <translation>グラフィックエージェントをダウンロードできませんでした。次回このページを開いたときに再試行されます。</translation>
     </message>
     <message>
         <source>A suitable Java was found, but the graphics agent is not installed yet, so these options are saved and take effect once it is.</source>
@@ -2207,7 +2207,7 @@ Content URL: %4</source>
         <translation>自動アップデート</translation>
     </message>
     <message>
-        <source>Looks for a newer SKradle a moment after it starts and downloads it in the background. You choose when to install. &quot;Check for updates&quot; in About works either way.</source>
+        <source>Looks for a newer SKradle a moment after it starts and downloads it in the background. You choose when to install. "Check for updates" in About works either way.</source>
         <translation>起動してしばらくすると新しいSKradleを確認し、バックグラウンドでダウンロードします。インストールのタイミングは選択できます。「バージョン情報」の「アップデートを確認」は設定にかかわらず利用できます。</translation>
     </message>
     <message>
@@ -2299,7 +2299,7 @@ Content URL: %4</source>
         <translation>メモリ量（MB単位）</translation>
     </message>
     <message>
-        <source>The game&apos;s own setting: %1 MB</source>
+        <source>The game's own setting: %1 MB</source>
         <translation>ゲーム独自の設定：%1 MB</translation>
     </message>
     <message>
@@ -2315,7 +2315,7 @@ Content URL: %4</source>
         <translation>変更していないため、ゲーム独自の設定がそのまま使用されます。</translation>
     </message>
     <message>
-        <source>Use the game&apos;s setting</source>
+        <source>Use the game's setting</source>
         <translation>ゲームの設定を使用</translation>
     </message>
     <message>
@@ -2323,7 +2323,7 @@ Content URL: %4</source>
         <translation>ガベージコレクター</translation>
     </message>
     <message>
-        <source>How the Java runtime frees memory. Default leaves the game&apos;s own choice.</source>
+        <source>How the Java runtime frees memory. Default leaves the game's own choice.</source>
         <translation>Javaランタイムがメモリを解放する方法です。「デフォルト」にするとゲーム側の選択が維持されます。</translation>
     </message>
     <message>
@@ -2351,7 +2351,7 @@ Content URL: %4</source>
         <translation>明示的なガベージコレクションを無効にする</translation>
     </message>
     <message>
-        <source>Ignores the game&apos;s own requests to collect garbage, which avoids some stop-the-world pauses.</source>
+        <source>Ignores the game's own requests to collect garbage, which avoids some stop-the-world pauses.</source>
         <translation>ゲームからのガベージコレクション要求を無視し、一部のストップ・ザ・ワールド停止を回避します。</translation>
     </message>
     <message>
@@ -2367,7 +2367,7 @@ Content URL: %4</source>
         <translation>なし</translation>
     </message>
     <message>
-        <source>Memory, collector and arguments are used when SKradle starts the game itself. A launch that first updates the game runs the game&apos;s own updater, which uses the game&apos;s own settings (only the memory limit is passed on).</source>
+        <source>Memory, collector and arguments are used when SKradle starts the game itself. A launch that first updates the game runs the game's own updater, which uses the game's own settings (only the memory limit is passed on).</source>
         <translation>メモリ、コレクター、および引数は、SKradleがゲームを直接起動するときに使用されます。起動時にまずゲームを更新する場合はゲーム独自のアップデーターが実行され、ゲーム独自の設定が使われます（メモリ上限のみ引き継がれます）。</translation>
     </message>
     <message>
@@ -2383,7 +2383,7 @@ Content URL: %4</source>
         <translation>ファイルクリーニング</translation>
     </message>
     <message>
-        <source>Cleans the game files whenever a mod is added, changed, removed or switched on or off: the files mods changed are put back to the game&apos;s originals first, so nothing of a removed mod is left. Turn it off only to keep changes made by other tools.</source>
+        <source>Cleans the game files whenever a mod is added, changed, removed or switched on or off: the files mods changed are put back to the game's originals first, so nothing of a removed mod is left. Turn it off only to keep changes made by other tools.</source>
         <translation>Modの追加、変更、削除、またはオン/オフの切り替えを行うたびにゲームファイルをクリーニングします。Modによって変更されたファイルが先にゲームの元の状態に戻されるため、削除したModの痕跡が残りません。他のツールで行った変更を残したい場合のみオフにしてください。</translation>
     </message>
     <message>
@@ -2391,39 +2391,39 @@ Content URL: %4</source>
         <translation>Modを再度適用する前に、以前のModがゲームフォルダーに追加した余分なファイル（ゲーム自体には含まれないファイル）も削除します。SKradle自身が記録したファイルのみが削除され、それ以外のファイルが削除されることはありません。</translation>
     </message>
     <message>
-        <source>Puts the game back to its original, unmodified state: every mod&apos;s changes and the files mods added are removed, and the game&apos;s loose files are rebuilt from its own data. Works offline and downloads nothing. Your mods folder and settings stay, and your mods are applied again the next time you launch.</source>
+        <source>Puts the game back to its original, unmodified state: every mod's changes and the files mods added are removed, and the game's loose files are rebuilt from its own data. Works offline and downloads nothing. Your mods folder and settings stay, and your mods are applied again the next time you launch.</source>
         <translation>ゲームを未変更の元の状態に戻します。すべてのModによる変更とModが追加したファイルが削除され、ゲームの個別ファイルがゲーム自身のデータから再構築されます。オフラインで動作し、何もダウンロードしません。Modフォルダーと設定は保持され、次回起動時にModが再び適用されます。</translation>
     </message>
     <message>
         <source>Try again</source>
-        <translation type="unfinished">再試行</translation>
+        <translation>再試行</translation>
     </message>
     <message>
         <source>Download Java</source>
-        <translation type="unfinished"></translation>
+        <translation>Javaをダウンロード</translation>
     </message>
     <message>
         <source>Download Java for the graphics enhancements</source>
-        <translation type="unfinished"></translation>
+        <translation>グラフィック強化用にJavaをダウンロード</translation>
     </message>
     <message>
         <source>Reset to default</source>
-        <translation type="unfinished"></translation>
+        <translation>デフォルトにリセット</translation>
     </message>
     <message>
         <source>Shader effects</source>
-        <translation type="unfinished"></translation>
+        <translation>シェーダー効果</translation>
     </message>
     <message>
         <source>Experimental. Ambient occlusion, bloom and colour grading on the 3D scene.</source>
-        <translation type="unfinished"></translation>
+        <translation>実験的機能。3Dシーンにアンビエントオクルージョン、ブルーム、カラーグレーディングを適用します。</translation>
     </message>
     <message>
-        <source>Frames per second that frame generation aims for. By default, the screen&apos;s own refresh rate.</source>
-        <translation type="unfinished"></translation>
+        <source>Experimental. Draws extra frames to reach the frame cap, by default the screen's own refresh rate.</source>
+        <translation>実験的機能。フレーム上限（デフォルトでは画面のリフレッシュレート）に達するよう追加のフレームを描画します。</translation>
     </message>
     <message>
-        <source>This puts the game in %1 back to its original state: the changes of every mod are removed and the game&apos;s loose files are rebuilt from its own data. Nothing is downloaded. Your mods folder and your settings are not touched, and your mods are applied again the next time you launch.</source>
+        <source>This puts the game in %1 back to its original state: the changes of every mod are removed and the game's loose files are rebuilt from its own data. Nothing is downloaded. Your mods folder and your settings are not touched, and your mods are applied again the next time you launch.</source>
         <translation>%1内のゲームを元の状態に戻します。すべてのModによる変更が削除され、ゲームの個別ファイルがゲーム自身のデータから再構築されます。何もダウンロードされません。Modフォルダーと設定には一切触れず、次回起動時にModが再び適用されます。</translation>
     </message>
     <message>
@@ -2431,8 +2431,8 @@ Content URL: %4</source>
         <translation>ファイルパージ</translation>
     </message>
     <message>
-        <source>Graphics enhancements need Java 24 or newer with the java.instrument module. None was found, so the game starts without them. The game&apos;s own runtime cannot load them. SKradle can download one for you.</source>
-        <translation type="unfinished"></translation>
+        <source>Graphics enhancements need Java 24 or newer with the java.instrument module. None was found, so the game starts without them. The game's own runtime cannot load them. SKradle can download one for you.</source>
+        <translation>グラフィック強化にはjava.instrumentモジュールを備えたJava 24以降が必要です。見つからなかったため、これらを使用せずにゲームを起動します。ゲーム独自のランタイムでは読み込めません。SKradleが代わりにダウンロードできます。</translation>
     </message>
     <message>
         <source>Reset game files</source>
@@ -2455,7 +2455,7 @@ Content URL: %4</source>
         <translation>グラフィック強化を有効にする</translation>
     </message>
     <message>
-        <source>Adds SKradle&apos;s graphics agent to the game. Off by default.</source>
+        <source>Adds SKradle's graphics agent to the game. Off by default.</source>
         <translation>SKradleのグラフィックエージェントをゲームに追加します。デフォルトではオフです。</translation>
     </message>
     <message>
@@ -2495,12 +2495,12 @@ Content URL: %4</source>
         <translation>フレーム生成</translation>
     </message>
     <message>
-        <source>Experimental. Draws extra frames to reach the target frame rate.</source>
-        <translation>実験的機能です。目標フレームレートに達するよう追加のフレームを描画します。</translation>
-    </message>
-    <message>
         <source>Frame cap</source>
         <translation>フレーム上限</translation>
+    </message>
+    <message>
+        <source>Reset the frame cap to the screen's refresh rate</source>
+        <translation>フレーム上限を画面のリフレッシュレートにリセット</translation>
     </message>
     <message>
         <source>Discord Rich Presence</source>
@@ -2576,11 +2576,11 @@ Content URL: %4</source>
     </message>
     <message>
         <source>Download Java?</source>
-        <translation type="unfinished"></translation>
+        <translation>Javaをダウンロードしますか？</translation>
     </message>
     <message>
-        <source>The graphics enhancements need Java 25, and none was found on this computer. SKradle can download it now: about 50 MB from Eclipse Adoptium (Temurin), kept in SKradle&apos;s own folder and used only for the game. Nothing else on this computer is changed.</source>
-        <translation type="unfinished"></translation>
+        <source>The graphics enhancements need Java 25, and none was found on this computer. SKradle can download it now: about 50 MB from Eclipse Adoptium (Temurin), kept in SKradle's own folder and used only for the game. Nothing else on this computer is changed.</source>
+        <translation>グラフィック強化にはJava 25が必要ですが、このコンピューターでは見つかりませんでした。SKradleで今すぐダウンロードできます。Eclipse Adoptium (Temurin)から約50 MBをダウンロードし、SKradle専用のフォルダーに保存してゲームのみに使用します。このコンピューターの他の部分は一切変更されません。</translation>
     </message>
     <message>
         <source>Reset game files?</source>
@@ -2661,7 +2661,7 @@ Content URL: %4</source>
         <translation>ツール</translation>
     </message>
     <message>
-        <source>Websites for Spiral Knights that open here, and the game&apos;s editors.</source>
+        <source>Websites for Spiral Knights that open here, and the game's editors.</source>
         <translation>ここで開けるSpiral Knightsのウェブサイトと、ゲームのエディタです。</translation>
     </message>
     <message>
@@ -2738,15 +2738,15 @@ Content URL: %4</source>
     </message>
     <message>
         <source>Updating the editors… %1%</source>
-        <translation type="unfinished"></translation>
+        <translation>エディタを更新中…%1%</translation>
     </message>
     <message>
         <source>Looking for a newer version of the editors…</source>
-        <translation type="unfinished"></translation>
+        <translation>新しいバージョンのエディタを確認中…</translation>
     </message>
     <message>
         <source>Downloaded (build %1). They are brought up to date when you open one.</source>
-        <translation type="unfinished"></translation>
+        <translation>ダウンロード済み（ビルド%1）。いずれかのエディタを開くと最新の状態に更新されます。</translation>
     </message>
     <message>
         <source>Open-source tools by Three Rings (Clyde), spiralview and datdec, downloaded once (about 25 MB) and kept up to date.</source>
@@ -2769,7 +2769,7 @@ Content URL: %4</source>
         <translation>Crucibleシーンエディタ</translation>
     </message>
     <message>
-        <source>The game&apos;s scene and template editor.</source>
+        <source>The game's scene and template editor.</source>
         <translation>ゲームのシーンおよびテンプレートエディタです。</translation>
     </message>
     <message>
@@ -2793,7 +2793,7 @@ Content URL: %4</source>
         <translation>モデルビューア</translation>
     </message>
     <message>
-        <source>Look at the game&apos;s models and animations.</source>
+        <source>Look at the game's models and animations.</source>
         <translation>ゲームのモデルとアニメーションを確認できます。</translation>
     </message>
     <message>
@@ -2801,7 +2801,7 @@ Content URL: %4</source>
         <translation>パーティクルエディタ</translation>
     </message>
     <message>
-        <source>Edit the game&apos;s particle effects.</source>
+        <source>Edit the game's particle effects.</source>
         <translation>ゲームのパーティクルエフェクトを編集します。</translation>
     </message>
     <message>
@@ -2809,7 +2809,7 @@ Content URL: %4</source>
         <translation>インターフェーステスター</translation>
     </message>
     <message>
-        <source>Try the game&apos;s interface layouts.</source>
+        <source>Try the game's interface layouts.</source>
         <translation>ゲームのインターフェースレイアウトを試せます。</translation>
     </message>
     <message>
@@ -2817,7 +2817,7 @@ Content URL: %4</source>
         <translation>datdec</translation>
     </message>
     <message>
-        <source>Export and import the game&apos;s .dat and .xml files.</source>
+        <source>Export and import the game's .dat and .xml files.</source>
         <translation>ゲームの.datおよび.xmlファイルをエクスポート・インポートします。</translation>
     </message>
     <message>
@@ -2850,18 +2850,18 @@ Content URL: %4</source>
     </message>
     <message>
         <source>The Spiral Knights launcher for Android, from the same team as SKradle.</source>
-        <translation type="unfinished"></translation>
+        <translation>SKradleと同じチームによるAndroid向けのSpiral Knightsランチャーです。</translation>
     </message>
     <message>
         <source>The Spiral Knights launcher for iPhone and iPad, from the same team as SKradle.</source>
-        <translation type="unfinished"></translation>
+        <translation>SKradleと同じチームによるiPhoneおよびiPad向けのSpiral Knightsランチャーです。</translation>
     </message>
     <message>
-        <source>Imports 3D models (.dae, .obj) into the game&apos;s model format. A Windows program (GPL-3.0); other systems run it from source.</source>
+        <source>Imports 3D models (.dae, .obj) into the game's model format. A Windows program (GPL-3.0); other systems run it from source.</source>
         <translation>3Dモデル（.dae、.obj）をゲームのモデル形式にインポートします。Windows用プログラム（GPL-3.0）で、他のシステムではソースから実行します。</translation>
     </message>
     <message>
-        <source>Exports the game&apos;s models and animations as glTF for Blender and other tools. A Windows program that is no longer updated.</source>
+        <source>Exports the game's models and animations as glTF for Blender and other tools. A Windows program that is no longer updated.</source>
         <translation>ゲームのモデルとアニメーションをBlenderやその他のツール向けにglTFとしてエクスポートします。すでに更新が終了しているWindows用プログラムです。</translation>
     </message>
     <message>
@@ -2874,7 +2874,7 @@ Content URL: %4</source>
     </message>
     <message>
         <source>SKapsule and SKapsule-iOS are made by the SKonstruct team. The other tools are made by other people. All of them open in your browser, and none is part of the game.</source>
-        <translation type="unfinished"></translation>
+        <translation>SKapsuleとSKapsule-iOSはSKonstructチームによって制作されています。その他のツールは他の開発者によって制作されたものです。いずれもブラウザで開かれ、ゲームの一部ではありません。</translation>
     </message>
     <message>
         <source>Reload the page</source>
@@ -2951,7 +2951,7 @@ Content URL: %4</source>
 <context>
     <name>rust</name>
     <message>
-        <source>Can&apos;t be used. %1.</source>
+        <source>Can't be used. %1.</source>
         <translation>使用できません。%1。</translation>
     </message>
     <message>
@@ -2967,8 +2967,8 @@ Content URL: %4</source>
         <translation>ゲームフォルダにメモリ制限を適用できませんでした：%1</translation>
     </message>
     <message>
-        <source>Could not reach SirDank&apos;s Modpack. Check your internet connection and try again.</source>
-        <translation>SirDank&apos;s Modpackに接続できませんでした。インターネット接続を確認してもう一度お試しください。</translation>
+        <source>Could not reach SirDank's Modpack. Check your internet connection and try again.</source>
+        <translation>SirDank's Modpackに接続できませんでした。インターネット接続を確認してもう一度お試しください。</translation>
     </message>
     <message>
         <source>Could not start the updater: %1</source>
@@ -2979,8 +2979,8 @@ Content URL: %4</source>
         <translation>ゲームファイルが不足しています（%1）。プライベートサーバーに参加する前にゲームを修復してください。</translation>
     </message>
     <message>
-        <source>GitHub is limiting requests from this connection, so SirDank&apos;s Modpack cannot be checked right now. Try again in about an hour.</source>
-        <translation type="unfinished"></translation>
+        <source>GitHub is limiting requests from this connection, so SirDank's Modpack cannot be checked right now. Try again in about an hour.</source>
+        <translation>この接続からのリクエストがGitHubにより制限されているため、現在SirDank's Modpackを確認できません。約1時間後にもう一度お試しください。</translation>
     </message>
     <message>
         <source>It contains a link, which is not allowed</source>
@@ -3031,12 +3031,12 @@ Content URL: %4</source>
         <translation>SKradleにはmodsフォルダに書き込む権限がありません。</translation>
     </message>
     <message>
-        <source>SirDank&apos;s Modpack could not be updated. Try again.</source>
-        <translation>SirDank&apos;s Modpackを更新できませんでした。もう一度お試しください。</translation>
+        <source>SirDank's Modpack could not be updated. Try again.</source>
+        <translation>SirDank's Modpackを更新できませんでした。もう一度お試しください。</translation>
     </message>
     <message>
-        <source>SirDank&apos;s Modpack is empty right now. Try again later.</source>
-        <translation>SirDank&apos;s Modpackは現在空です。後でもう一度お試しください。</translation>
+        <source>SirDank's Modpack is empty right now. Try again later.</source>
+        <translation>SirDank's Modpackは現在空です。後でもう一度お試しください。</translation>
     </message>
     <message>
         <source>Steam did not start within a minute. Start Steam yourself, sign in, then launch again.</source>
@@ -3135,15 +3135,15 @@ Content URL: %4</source>
         <translation>前の手順が失敗したため、ゲームを起動できませんでした：%1</translation>
     </message>
     <message>
-        <source>The game&apos;s configuration could not be read: %1</source>
+        <source>The game's configuration could not be read: %1</source>
         <translation>ゲームの設定を読み取れませんでした：%1</translation>
     </message>
     <message>
-        <source>The game&apos;s updater stopped (%1).</source>
+        <source>The game's updater stopped (%1).</source>
         <translation>ゲームのアップデータが停止しました（%1）。</translation>
     </message>
     <message>
-        <source>The game&apos;s updater stopped (%1): %2</source>
+        <source>The game's updater stopped (%1): %2</source>
         <translation>ゲームのアップデータが停止しました（%1）：%2</translation>
     </message>
     <message>

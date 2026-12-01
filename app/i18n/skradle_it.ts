@@ -12,8 +12,8 @@
         <translation>Aggiungi server</translation>
     </message>
     <message>
-        <source>Enter the details the server&apos;s owner gave you. Only the name and the address are required.</source>
-        <translation>Inserisci i dettagli forniti dal proprietario del server. Solo il nome e l&apos;indirizzo sono obbligatori.</translation>
+        <source>Enter the details the server's owner gave you. Only the name and the address are required.</source>
+        <translation>Inserisci i dettagli forniti dal proprietario del server. Solo il nome e l'indirizzo sono obbligatori.</translation>
     </message>
     <message>
         <source>Enter a name.</source>
@@ -28,11 +28,11 @@
         <translation>Esiste già un server con questo nome.</translation>
     </message>
     <message>
-        <source>Enter the server&apos;s address, like play.example.com or 192.168.1.20.</source>
-        <translation>Inserisci l&apos;indirizzo del server, come play.example.com o 192.168.1.20.</translation>
+        <source>Enter the server's address, like play.example.com or 192.168.1.20.</source>
+        <translation>Inserisci l'indirizzo del server, come play.example.com o 192.168.1.20.</translation>
     </message>
     <message>
-        <source>This isn&apos;t a valid host name or address. Use letters, digits, dots and dashes.</source>
+        <source>This isn't a valid host name or address. Use letters, digits, dots and dashes.</source>
         <translation>Questo non è un nome host o un indirizzo valido. Usa lettere, cifre, punti e trattini.</translation>
     </message>
     <message>
@@ -41,7 +41,7 @@
     </message>
     <message>
         <source>That is the official server, which is always in the list.</source>
-        <translation>Quello è il server ufficiale, che è sempre nell&apos;elenco.</translation>
+        <translation>Quello è il server ufficiale, che è sempre nell'elenco.</translation>
     </message>
     <message>
         <source>This address is already saved as “%1”.</source>
@@ -57,7 +57,7 @@
     </message>
     <message>
         <source>The address says port %1. Make the two match or leave one out.</source>
-        <translation>L&apos;indirizzo indica la porta %1. Falli corrispondere o lasciane uno vuoto.</translation>
+        <translation>L'indirizzo indica la porta %1. Falli corrispondere o lasciane uno vuoto.</translation>
     </message>
     <message>
         <source>Enter the key as the owner gave it, for example a5ed0dc3892b9472#10001.</source>
@@ -69,7 +69,7 @@
     </message>
     <message>
         <source>This server is managed from Your server, below the list.</source>
-        <translation>Questo server è gestito da “Il tuo server”, sotto l&apos;elenco.</translation>
+        <translation>Questo server è gestito da “Il tuo server”, sotto l'elenco.</translation>
     </message>
     <message>
         <source>This server no longer exists.</source>
@@ -77,11 +77,11 @@
     </message>
     <message>
         <source>The list could not be saved. Check that the settings folder is writable.</source>
-        <translation>Impossibile salvare l&apos;elenco. Verifica che la cartella delle impostazioni sia accessibile in scrittura.</translation>
+        <translation>Impossibile salvare l'elenco. Verifica che la cartella delle impostazioni sia accessibile in scrittura.</translation>
     </message>
     <message>
         <source>Something is not right with this server.</source>
-        <translation>C&apos;è qualcosa che non va in questo server.</translation>
+        <translation>C'è qualcosa che non va in questo server.</translation>
     </message>
     <message>
         <source>Server saved</source>
@@ -112,11 +112,11 @@
         <translation>Contenuti da</translation>
     </message>
     <message>
-        <source>Official&apos;s key (not changed)</source>
+        <source>Official's key (not changed)</source>
         <translation>Chiave ufficiale (non modificata)</translation>
     </message>
     <message>
-        <source>Official&apos;s address (not changed)</source>
+        <source>Official's address (not changed)</source>
         <translation>Indirizzo ufficiale (non modificato)</translation>
     </message>
     <message>
@@ -124,7 +124,7 @@
         <translation>Nome del server</translation>
     </message>
     <message>
-        <source>My friends&apos; server</source>
+        <source>My friends' server</source>
         <translation>Server dei miei amici</translation>
     </message>
     <message>
@@ -148,7 +148,7 @@
         <translation>URL dei contenuti (opzionale)</translation>
     </message>
     <message>
-        <source>This server can&apos;t be saved.</source>
+        <source>This server can't be saved.</source>
         <translation>Impossibile salvare questo server.</translation>
     </message>
     <message>
@@ -157,10 +157,10 @@
     </message>
     <message>
         <source>Fill in the name and the address to see the settings the game would get.</source>
-        <translation>Inserisci il nome e l&apos;indirizzo per vedere le impostazioni che il gioco riceverebbe.</translation>
+        <translation>Inserisci il nome e l'indirizzo per vedere le impostazioni che il gioco riceverebbe.</translation>
     </message>
     <message>
-        <source>Only add servers you trust. A server receives your sign-in, and these addresses decide where the game&apos;s files and content are loaded from.</source>
+        <source>Only add servers you trust. A server receives your sign-in, and these addresses decide where the game's files and content are loaded from.</source>
         <translation>Aggiungi solo server di cui ti fidi. Un server riceve i tuoi dati di accesso e questi indirizzi determinano da dove vengono caricati i file e i contenuti del gioco.</translation>
     </message>
     <message>
@@ -183,8 +183,8 @@
         <translation>Backup e ripristino</translation>
     </message>
     <message>
-        <source>A backup holds the server&apos;s data and settings. The server stops while a backup or a restore runs, and starts again afterwards if it was running.</source>
-        <translation>Un backup contiene i dati e le impostazioni del server. Il server si arresta durante l&apos;esecuzione di un backup o di un ripristino e si riavvia al termine se era in esecuzione.</translation>
+        <source>A backup holds the server's data and settings. The server stops while a backup or a restore runs, and starts again afterwards if it was running.</source>
+        <translation>Un backup contiene i dati e le impostazioni del server. Il server si arresta durante l'esecuzione di un backup o di un ripristino e si riavvia al termine se era in esecuzione.</translation>
     </message>
     <message>
         <source>%1 MB</source>
@@ -195,7 +195,7 @@
         <translation>Ancora nessun backup</translation>
     </message>
     <message>
-        <source>Back up now saves the server&apos;s data and settings so you can come back to them.</source>
+        <source>Back up now saves the server's data and settings so you can come back to them.</source>
         <translation>“Esegui backup ora” salva i dati e le impostazioni del server in modo da potervi tornare.</translation>
     </message>
     <message>
@@ -211,7 +211,7 @@
         <translation>Ripristinare questo backup?</translation>
     </message>
     <message>
-        <source>The server&apos;s current data and settings are replaced by the backup. A backup of the current state is made first, so you can go back.</source>
+        <source>The server's current data and settings are replaced by the backup. A backup of the current state is made first, so you can go back.</source>
         <translation>I dati e le impostazioni correnti del server vengono sostituiti dal backup. Prima viene creato un backup dello stato attuale, in modo da poter tornare indietro.</translation>
     </message>
     <message>
@@ -260,7 +260,7 @@
     </message>
     <message>
         <source>SKradle could not find a Spiral Knights install. Download it now, or point to a copy you already have.</source>
-        <translation>SKradle non è riuscito a trovare un&apos;installazione di Spiral Knights. Scaricala ora o indica una copia già esistente.</translation>
+        <translation>SKradle non è riuscito a trovare un'installazione di Spiral Knights. Scaricala ora o indica una copia già esistente.</translation>
     </message>
     <message>
         <source>Install with Steam</source>
@@ -378,7 +378,7 @@
     </message>
     <message>
         <source>Starting Steam and waiting for it to sign in…</source>
-        <translation>Avvio di Steam e attesa dell&apos;accesso…</translation>
+        <translation>Avvio di Steam e attesa dell'accesso…</translation>
     </message>
     <message numerus="yes">
         <source>Putting your %n enabled mod(s) into the game. This is skipped when nothing changed.</source>
@@ -396,7 +396,7 @@
         <translation>Avvio di Spiral Knights su %1 con Java %2. La finestra si aprirà tra un momento.</translation>
     </message>
     <message>
-        <source>Checking Java and the game&apos;s files…</source>
+        <source>Checking Java and the game's files…</source>
         <translation>Verifica di Java e dei file di gioco…</translation>
     </message>
     <message>
@@ -501,7 +501,7 @@
     </message>
     <message>
         <source>%1, opens the article</source>
-        <translation>%1, apre l&apos;articolo</translation>
+        <translation>%1, apre l'articolo</translation>
     </message>
     <message>
         <source>Spiral Knights news</source>
@@ -718,7 +718,7 @@
     </message>
     <message>
         <source>Built for another game version, so it is skipped at launch</source>
-        <translation>Creata per un&apos;altra versione del gioco, quindi viene ignorata all&apos;avvio</translation>
+        <translation>Creata per un'altra versione del gioco, quindi viene ignorata all'avvio</translation>
     </message>
     <message>
         <source>enabled</source>
@@ -734,11 +734,11 @@
     </message>
     <message>
         <source>Drag to change the order of %1</source>
-        <translation>Trascina per modificare l&apos;ordine di %1</translation>
+        <translation>Trascina per modificare l'ordine di %1</translation>
     </message>
     <message>
         <source>Drag to change the order. A mod lower in the list wins when two change the same file.</source>
-        <translation>Trascina per modificare l&apos;ordine. Una mod più in basso nell&apos;elenco prevale quando due modificano lo stesso file.</translation>
+        <translation>Trascina per modificare l'ordine. Una mod più in basso nell'elenco prevale quando due modificano lo stesso file.</translation>
     </message>
     <message>
         <source>Enable %1</source>
@@ -846,7 +846,7 @@
     </message>
     <message>
         <source>Mods are applied when the game starts.</source>
-        <translation>Le mod vengono applicate all&apos;avvio del gioco.</translation>
+        <translation>Le mod vengono applicate all'avvio del gioco.</translation>
     </message>
     <message>
         <source>Add mods, or install SirDank’s Modpack.</source>
@@ -942,11 +942,11 @@
     </message>
     <message>
         <source>Clear the search and filters to change the order.</source>
-        <translation>Cancella la ricerca e i filtri per modificare l&apos;ordine.</translation>
+        <translation>Cancella la ricerca e i filtri per modificare l'ordine.</translation>
     </message>
     <message>
         <source>Drag the handle (or press Alt with the arrow keys) to change the order. A mod lower in the list wins when two change the same file.</source>
-        <translation>Trascina la maniglia (o premi Alt con i tasti freccia) per modificare l&apos;ordine. Una mod più in basso nell&apos;elenco prevale quando due modificano lo stesso file.</translation>
+        <translation>Trascina la maniglia (o premi Alt con i tasti freccia) per modificare l'ordine. Una mod più in basso nell'elenco prevale quando due modificano lo stesso file.</translation>
     </message>
     <message>
         <source>Installed mods</source>
@@ -958,7 +958,7 @@
     </message>
     <message>
         <source>Try a different search or filter.</source>
-        <translation>Prova con un&apos;altra ricerca o un altro filtro.</translation>
+        <translation>Prova con un'altra ricerca o un altro filtro.</translation>
     </message>
     <message>
         <source>Show all mods</source>
@@ -978,7 +978,7 @@
     </message>
     <message>
         <source>Mods are applied when the game starts, so the game has to be set up first.</source>
-        <translation>Le mod vengono applicate all&apos;avvio del gioco, quindi il gioco deve prima essere configurato.</translation>
+        <translation>Le mod vengono applicate all'avvio del gioco, quindi il gioco deve prima essere configurato.</translation>
     </message>
     <message>
         <source>The mods folder could not be read</source>
@@ -1073,7 +1073,7 @@
     </message>
     <message>
         <source>The files are deleted from the mods folder. This cannot be undone.</source>
-        <translation>I file vengono eliminati dalla cartella delle mod. L&apos;operazione non può essere annullata.</translation>
+        <translation>I file vengono eliminati dalla cartella delle mod. L'operazione non può essere annullata.</translation>
     </message>
 </context>
 <context>
@@ -1134,24 +1134,24 @@
         <translation>Interfaccia web del server</translation>
     </message>
     <message>
-        <source>The server&apos;s own page for accounts, items and its console.</source>
+        <source>The server's own page for accounts, items and its console.</source>
         <translation>La pagina del server per account, oggetti e per la sua console.</translation>
     </message>
     <message>
-        <source>The server isn&apos;t running, so there is nothing to show.</source>
-        <translation>Il server non è in esecuzione, quindi non c&apos;è nulla da mostrare.</translation>
+        <source>The server isn't running, so there is nothing to show.</source>
+        <translation>Il server non è in esecuzione, quindi non c'è nulla da mostrare.</translation>
     </message>
     <message>
         <source>Back to servers</source>
         <translation>Torna ai server</translation>
     </message>
     <message>
-        <source>The built-in web view could not show the server&apos;s interface, so it opens in your browser.</source>
-        <translation>La vista web integrata non è riuscita a mostrare l&apos;interfaccia del server, quindi si apre nel tuo browser.</translation>
+        <source>The built-in web view could not show the server's interface, so it opens in your browser.</source>
+        <translation>La vista web integrata non è riuscita a mostrare l'interfaccia del server, quindi si apre nel tuo browser.</translation>
     </message>
     <message>
-        <source>This computer has no built-in web view, so the server&apos;s interface opens in your browser.</source>
-        <translation>Questo computer non dispone di una vista web integrata, quindi l&apos;interfaccia del server si apre nel tuo browser.</translation>
+        <source>This computer has no built-in web view, so the server's interface opens in your browser.</source>
+        <translation>Questo computer non dispone di una vista web integrata, quindi l'interfaccia del server si apre nel tuo browser.</translation>
     </message>
     <message>
         <source>Copy password</source>
@@ -1163,7 +1163,7 @@
     </message>
     <message>
         <source>Copy the web interface password. The user name is skradle.</source>
-        <translation>Copia la password dell&apos;interfaccia web. Il nome utente è skradle.</translation>
+        <translation>Copia la password dell'interfaccia web. Il nome utente è skradle.</translation>
     </message>
     <message>
         <source>Open in browser</source>
@@ -1174,7 +1174,7 @@
         <translation>Avvio del server…</translation>
     </message>
     <message>
-        <source>The server isn&apos;t running. Start it from the server controls, then open its web interface.</source>
+        <source>The server isn't running. Start it from the server controls, then open its web interface.</source>
         <translation>Il server non è in esecuzione. Avvialo dai controlli del server, quindi apri la sua interfaccia web.</translation>
     </message>
 </context>
@@ -1232,7 +1232,7 @@
     </message>
     <message>
         <source>Install SirDank’s Modpack</source>
-        <translation type="unfinished"></translation>
+        <translation>Installa il Modpack di SirDank</translation>
     </message>
     <message>
         <source>SirDank’s Modpack: %1</source>
@@ -1250,7 +1250,7 @@
         <translation>Giocatori online</translation>
     </message>
     <message>
-        <source>Steam&apos;s player counts, with an estimate for the standalone client added.</source>
+        <source>Steam's player counts, with an estimate for the standalone client added.</source>
         <translation>Conteggi dei giocatori di Steam, con una stima aggiunta per il client indipendente.</translation>
     </message>
     <message>
@@ -1259,15 +1259,15 @@
     </message>
     <message>
         <source>Trending up over the last hour.</source>
-        <translation>Tendenza in aumento nell&apos;ultima ora.</translation>
+        <translation>Tendenza in aumento nell'ultima ora.</translation>
     </message>
     <message>
         <source>Trending down over the last hour.</source>
-        <translation>Tendenza in calo nell&apos;ultima ora.</translation>
+        <translation>Tendenza in calo nell'ultima ora.</translation>
     </message>
     <message>
         <source>The Knight Launcher service records the player count of the official server around the clock, so these charts are full from the start. Times are in your time zone.</source>
-        <translation>Il servizio Knight Launcher registra il numero di giocatori del server ufficiale 24 ore su 24, quindi questi grafici sono completi fin dall&apos;inizio. Gli orari sono espressi nel tuo fuso orario.</translation>
+        <translation>Il servizio Knight Launcher registra il numero di giocatori del server ufficiale 24 ore su 24, quindi questi grafici sono completi fin dall'inizio. Gli orari sono espressi nel tuo fuso orario.</translation>
     </message>
     <message>
         <source>Each Steam count is multiplied by %1 to include players of the standalone client, so the figures are close to, not exactly, the real numbers. SKradle records a point every few minutes while it is open, so the charts fill in over time. Times are in your time zone.</source>
@@ -1459,7 +1459,7 @@
         <translation>— il server si è riavviato —</translation>
     </message>
     <message>
-        <source>The server isn&apos;t running.</source>
+        <source>The server isn't running.</source>
         <translation>Il server non è in esecuzione.</translation>
     </message>
     <message>
@@ -1483,7 +1483,7 @@
         <translation>Digita un comando e premi Invio</translation>
     </message>
     <message>
-        <source>The server isn&apos;t running</source>
+        <source>The server isn't running</source>
         <translation>Il server non è in esecuzione</translation>
     </message>
     <message>
@@ -1506,7 +1506,7 @@
 <context>
     <name>ServerControlStrip</name>
     <message>
-        <source>The server engine isn&apos;t installed yet. Choose Install server first.</source>
+        <source>The server engine isn't installed yet. Choose Install server first.</source>
         <translation>Il motore del server non è ancora installato. Scegli prima Installa server.</translation>
     </message>
     <message>
@@ -1514,7 +1514,7 @@
         <translation>Il server richiede Java 25 o più recente per funzionare e non ne è stato trovato alcuno su questo computer. Installalo, quindi riprova.</translation>
     </message>
     <message>
-        <source>The server&apos;s settings file isn&apos;t in the form SKradle uses. Apply the ports under Manage, then start again.</source>
+        <source>The server's settings file isn't in the form SKradle uses. Apply the ports under Manage, then start again.</source>
         <translation>Il file di configurazione del server non è nel formato usato da SKradle. Applica le porte sotto Gestisci, quindi avvia di nuovo.</translation>
     </message>
     <message>
@@ -1523,7 +1523,7 @@
     </message>
     <message>
         <source>The game port %1 is already used by another program. Close it or choose another port.</source>
-        <translation>La porta di gioco %1 è già utilizzata da un altro programma. Chiudilo o scegli un&apos;altra porta.</translation>
+        <translation>La porta di gioco %1 è già utilizzata da un altro programma. Chiudilo o scegli un'altra porta.</translation>
     </message>
     <message>
         <source>The web port %1 is already used by another program. Close that program, or switch to port %2.</source>
@@ -1531,7 +1531,7 @@
     </message>
     <message>
         <source>The web port %1 is already used by another program. Close it or choose another port.</source>
-        <translation>La porta web %1 è già utilizzata da un altro programma. Chiudilo o scegli un&apos;altra porta.</translation>
+        <translation>La porta web %1 è già utilizzata da un altro programma. Chiudilo o scegli un'altra porta.</translation>
     </message>
     <message>
         <source>The game port and the web port must be different.</source>
@@ -1542,35 +1542,35 @@
         <translation>Le porte devono essere numeri da 1 a 65535.</translation>
     </message>
     <message>
-        <source>The server couldn&apos;t be started. Check that Java 25 or newer is installed, then try again.</source>
+        <source>The server couldn't be started. Check that Java 25 or newer is installed, then try again.</source>
         <translation>Impossibile avviare il server. Verifica che Java 25 o più recente sia installato, quindi riprova.</translation>
     </message>
     <message>
         <source>The server stopped while starting. Try again; its log is in the server folder under data/logs.</source>
-        <translation>Il server si è arrestato durante l&apos;avvio. Riprova; il log si trova nella cartella del server in data/logs.</translation>
+        <translation>Il server si è arrestato durante l'avvio. Riprova; il log si trova nella cartella del server in data/logs.</translation>
     </message>
     <message>
-        <source>The server didn&apos;t finish starting in time. Try again; its log is in the server folder under data/logs.</source>
-        <translation>Il server non ha completato l&apos;avvio in tempo. Riprova; il log si trova nella cartella del server in data/logs.</translation>
+        <source>The server didn't finish starting in time. Try again; its log is in the server folder under data/logs.</source>
+        <translation>Il server non ha completato l'avvio in tempo. Riprova; il log si trova nella cartella del server in data/logs.</translation>
     </message>
     <message>
-        <source>The server isn&apos;t running.</source>
+        <source>The server isn't running.</source>
         <translation>Il server non è in esecuzione.</translation>
     </message>
     <message>
-        <source>The server didn&apos;t accept the request. Try again in a moment.</source>
+        <source>The server didn't accept the request. Try again in a moment.</source>
         <translation>Il server non ha accettato la richiesta. Riprova tra un momento.</translation>
     </message>
     <message>
-        <source>The server&apos;s settings couldn&apos;t be saved. Check that the server folder is writable.</source>
+        <source>The server's settings couldn't be saved. Check that the server folder is writable.</source>
         <translation>Impossibile salvare le impostazioni del server. Verifica che la cartella del server sia accessibile in scrittura.</translation>
     </message>
     <message>
-        <source>A file couldn&apos;t be read or written. Check that the server folder is writable and the disk isn&apos;t full.</source>
+        <source>A file couldn't be read or written. Check that the server folder is writable and the disk isn't full.</source>
         <translation>Impossibile leggere o scrivere un file. Verifica che la cartella del server sia accessibile in scrittura e che il disco non sia pieno.</translation>
     </message>
     <message>
-        <source>Another server is already using this server&apos;s data folder. Close it and try again.</source>
+        <source>Another server is already using this server's data folder. Close it and try again.</source>
         <translation>Un altro server sta già usando la cartella dati di questo server. Chiudilo e riprova.</translation>
     </message>
     <message>
@@ -1582,7 +1582,7 @@
         <translation>Il server si è arrestato in modo imprevisto. Avvialo di nuovo; il log si trova nella cartella del server in data/logs.</translation>
     </message>
     <message>
-        <source>Couldn&apos;t reach GitHub, where the server engine is downloaded from. Check your internet connection and try again.</source>
+        <source>Couldn't reach GitHub, where the server engine is downloaded from. Check your internet connection and try again.</source>
         <translation>Impossibile raggiungere GitHub, da cui viene scaricato il motore del server. Verifica la connessione internet e riprova.</translation>
     </message>
     <message>
@@ -1602,16 +1602,16 @@
         <translation>Non è stata trovata alcuna release scaricabile del server. Riprova più tardi.</translation>
     </message>
     <message>
-        <source>The download didn&apos;t match its checksum, so it was thrown away. Try again.</source>
+        <source>The download didn't match its checksum, so it was thrown away. Try again.</source>
         <translation>Il download non corrispondeva al suo checksum ed è stato scartato. Riprova.</translation>
     </message>
     <message>
-        <source>The download wasn&apos;t a usable server release. Try again later.</source>
+        <source>The download wasn't a usable server release. Try again later.</source>
         <translation>Il download non era una release utilizzabile del server. Riprova più tardi.</translation>
     </message>
     <message>
         <source>There is no earlier engine to go back to.</source>
-        <translation>Non c&apos;è un motore precedente a cui tornare.</translation>
+        <translation>Non c'è un motore precedente a cui tornare.</translation>
     </message>
     <message>
         <source>Accept the licence to install the server engine.</source>
@@ -1635,30 +1635,30 @@
     </message>
     <message>
         <source>A new web interface password was made. The settings page signs in with it by itself.</source>
-        <translation>È stata creata una nuova password per l&apos;interfaccia web. La pagina delle impostazioni effettua l&apos;accesso automaticamente.</translation>
+        <translation>È stata creata una nuova password per l'interfaccia web. La pagina delle impostazioni effettua l'accesso automaticamente.</translation>
     </message>
     <message>
         <source>Stop the server before changing these settings.</source>
         <translation>Arresta il server prima di modificare queste impostazioni.</translation>
     </message>
     <message>
-        <source>A server you saved is already named “Local Server”, so your own server isn&apos;t in the list. Rename or delete it.</source>
-        <translation>Un server salvato si chiama già “Local Server”, quindi il tuo server non compare nell&apos;elenco. Rinominalo o eliminalo.</translation>
+        <source>A server you saved is already named “Local Server”, so your own server isn't in the list. Rename or delete it.</source>
+        <translation>Un server salvato si chiama già “Local Server”, quindi il tuo server non compare nell'elenco. Rinominalo o eliminalo.</translation>
     </message>
     <message>
-        <source>Your server couldn&apos;t be added to the list. Check that the settings folder is writable.</source>
-        <translation>Non è stato possibile aggiungere il tuo server all&apos;elenco. Verifica che la cartella delle impostazioni sia scrivibile.</translation>
+        <source>Your server couldn't be added to the list. Check that the settings folder is writable.</source>
+        <translation>Non è stato possibile aggiungere il tuo server all'elenco. Verifica che la cartella delle impostazioni sia scrivibile.</translation>
     </message>
     <message>
         <source>Something went wrong with the server. Try again.</source>
         <translation>Si è verificato un problema con il server. Riprova.</translation>
     </message>
     <message>
-        <source>Checking the server&apos;s files…</source>
+        <source>Checking the server's files…</source>
         <translation>Verifica dei file del server…</translation>
     </message>
     <message>
-        <source>Not installed. SKradle downloads the server engine (Tortodrone) from its author&apos;s GitHub releases.</source>
+        <source>Not installed. SKradle downloads the server engine (Tortodrone) from its author's GitHub releases.</source>
         <translation>Non installato. SKradle scarica il motore del server (Tortodrone) dalle release GitHub del suo autore.</translation>
     </message>
     <message>
@@ -1758,7 +1758,7 @@
         <translation>Usa la porta %1</translation>
     </message>
     <message>
-        <source>Java 25 or newer wasn&apos;t found on this computer. The server can&apos;t start without it.</source>
+        <source>Java 25 or newer wasn't found on this computer. The server can't start without it.</source>
         <translation>Java 25 o più recente non è stato trovato su questo computer. Il server non può avviarsi senza.</translation>
     </message>
     <message>
@@ -1778,7 +1778,7 @@
         <translation>Apri cartella</translation>
     </message>
     <message>
-        <source>Open the server&apos;s folder</source>
+        <source>Open the server's folder</source>
         <translation>Apri la cartella del server</translation>
     </message>
     <message>
@@ -1808,8 +1808,8 @@ URL del contenuto: %4</translation>
         <translation>Reimposta password web</translation>
     </message>
     <message>
-        <source>Reset the web interface password. Only needed if the server&apos;s page won&apos;t sign in.</source>
-        <translation>Reimposta la password dell&apos;interfaccia web. Necessario solo se la pagina del server non effettua l&apos;accesso.</translation>
+        <source>Reset the web interface password. Only needed if the server's page won't sign in.</source>
+        <translation>Reimposta la password dell'interfaccia web. Necessario solo se la pagina del server non effettua l'accesso.</translation>
     </message>
     <message>
         <source>Let other players on my network join</source>
@@ -1824,7 +1824,7 @@ URL del contenuto: %4</translation>
         <translation>Porta web</translation>
     </message>
     <message>
-        <source>Web port, used by the server&apos;s web page and news</source>
+        <source>Web port, used by the server's web page and news</source>
         <translation>Porta web, utilizzata dalla pagina web e dalle notizie del server</translation>
     </message>
     <message>
@@ -1840,8 +1840,8 @@ URL del contenuto: %4</translation>
         <translation>Usa porte da 1 a 65535.</translation>
     </message>
     <message>
-        <source>Network access also opens the server&apos;s web page to your network, protected only by its sign-in. Turn it on only on a network you trust.</source>
-        <translation>L&apos;accesso di rete apre anche la pagina web del server alla tua rete, protetta solo dal relativo accesso. Attivalo solo su una rete attendibile.</translation>
+        <source>Network access also opens the server's web page to your network, protected only by its sign-in. Turn it on only on a network you trust.</source>
+        <translation>L'accesso di rete apre anche la pagina web del server alla tua rete, protetta solo dal relativo accesso. Attivalo solo su una rete attendibile.</translation>
     </message>
     <message>
         <source>Only this computer can connect now.</source>
@@ -1863,11 +1863,11 @@ URL del contenuto: %4</translation>
     </message>
     <message>
         <source>The official service. It is always in the list and cannot be changed.</source>
-        <translation>Il servizio ufficiale. È sempre nell&apos;elenco e non può essere modificato.</translation>
+        <translation>Il servizio ufficiale. È sempre nell'elenco e non può essere modificato.</translation>
     </message>
     <message>
         <source>Your own server. It is managed from Your server, below the list.</source>
-        <translation>Il tuo server personale. Viene gestito da Il tuo server, sotto l&apos;elenco.</translation>
+        <translation>Il tuo server personale. Viene gestito da Il tuo server, sotto l'elenco.</translation>
     </message>
     <message>
         <source>A server you saved.</source>
@@ -1917,7 +1917,7 @@ URL del contenuto: %4</translation>
     <name>ServersPage</name>
     <message>
         <source>The list could not be saved. Check that the settings folder is writable.</source>
-        <translation>Impossibile salvare l&apos;elenco. Verifica che la cartella delle impostazioni sia accessibile in scrittura.</translation>
+        <translation>Impossibile salvare l'elenco. Verifica che la cartella delle impostazioni sia accessibile in scrittura.</translation>
     </message>
     <message>
         <source>Servers</source>
@@ -1944,12 +1944,12 @@ URL del contenuto: %4</translation>
         <translation>Gioca su</translation>
     </message>
     <message>
-        <source>The official server can&apos;t be reached. Check your internet connection. Servers on your own network may still work.</source>
+        <source>The official server can't be reached. Check your internet connection. Servers on your own network may still work.</source>
         <translation>Impossibile raggiungere il server ufficiale. Verifica la tua connessione a Internet. I server sulla tua rete potrebbero comunque funzionare.</translation>
     </message>
     <message>
         <source>%1 will be used when you launch</source>
-        <translation>%1 verrà utilizzato all&apos;avvio</translation>
+        <translation>%1 verrà utilizzato all'avvio</translation>
     </message>
     <message>
         <source>Address copied</source>
@@ -2024,7 +2024,7 @@ URL del contenuto: %4</translation>
     </message>
     <message>
         <source>Choose a game install first.</source>
-        <translation>Scegli prima un&apos;installazione del gioco.</translation>
+        <translation>Scegli prima un'installazione del gioco.</translation>
     </message>
     <message>
         <source>That path is not a Java runtime.</source>
@@ -2047,7 +2047,7 @@ URL del contenuto: %4</translation>
         <translation>Ricerca di Java in corso…</translation>
     </message>
     <message>
-        <source>the game&apos;s own runtime</source>
+        <source>the game's own runtime</source>
         <translation>il runtime proprio del gioco</translation>
     </message>
     <message>
@@ -2072,7 +2072,7 @@ URL del contenuto: %4</translation>
     </message>
     <message>
         <source>You are up to date.</source>
-        <translation>Sei all&apos;ultima versione.</translation>
+        <translation>Sei all'ultima versione.</translation>
     </message>
     <message>
         <source>No releases yet. You are on the newest build.</source>
@@ -2088,19 +2088,19 @@ URL del contenuto: %4</translation>
     </message>
     <message>
         <source>Version %1 is downloaded and ready to install.</source>
-        <translation>La versione %1 è stata scaricata ed è pronta per l&apos;installazione.</translation>
+        <translation>La versione %1 è stata scaricata ed è pronta per l'installazione.</translation>
     </message>
     <message>
         <source>The installer is starting. SKradle closes now.</source>
-        <translation>L&apos;installer si sta avviando. SKradle si chiuderà adesso.</translation>
+        <translation>L'installer si sta avviando. SKradle si chiuderà adesso.</translation>
     </message>
     <message>
         <source>Could not start the installer. Open the downloaded file from the updates folder yourself.</source>
-        <translation>Impossibile avviare l&apos;installer. Apri manualmente il file scaricato dalla cartella degli aggiornamenti.</translation>
+        <translation>Impossibile avviare l'installer. Apri manualmente il file scaricato dalla cartella degli aggiornamenti.</translation>
     </message>
     <message>
         <source>GitHub is limiting requests from this connection. Try again in about an hour.</source>
-        <translation>GitHub sta limitando le richieste da questa connessione. Riprova tra circa un&apos;ora.</translation>
+        <translation>GitHub sta limitando le richieste da questa connessione. Riprova tra circa un'ora.</translation>
     </message>
     <message>
         <source>Could not reach GitHub. Check your internet connection and try again.</source>
@@ -2111,7 +2111,7 @@ URL del contenuto: %4</translation>
         <translation>GitHub sta riscontrando problemi in questo momento. Riprova tra qualche minuto.</translation>
     </message>
     <message>
-        <source>GitHub&apos;s answer was not understood. Try again later.</source>
+        <source>GitHub's answer was not understood. Try again later.</source>
         <translation>La risposta di GitHub non è stata compresa. Riprova più tardi.</translation>
     </message>
     <message>
@@ -2120,7 +2120,7 @@ URL del contenuto: %4</translation>
     </message>
     <message>
         <source>Could not download the update. Try again.</source>
-        <translation>Impossibile scaricare l&apos;aggiornamento. Riprova.</translation>
+        <translation>Impossibile scaricare l'aggiornamento. Riprova.</translation>
     </message>
     <message>
         <source>Could not check for updates. Try again.</source>
@@ -2128,23 +2128,23 @@ URL del contenuto: %4</translation>
     </message>
     <message>
         <source>Downloading Java… %1%</source>
-        <translation type="unfinished"></translation>
+        <translation>Download di Java in corso… %1%</translation>
     </message>
     <message>
         <source>Installing Java…</source>
-        <translation type="unfinished"></translation>
+        <translation>Installazione di Java in corso…</translation>
     </message>
     <message>
         <source>The download server is limiting requests from this connection. Try again later.</source>
-        <translation type="unfinished"></translation>
+        <translation>Il server di download sta limitando le richieste da questa connessione. Riprova più tardi.</translation>
     </message>
     <message>
         <source>Could not reach the download server. Check your internet connection and try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossibile raggiungere il server di download. Controlla la connessione Internet e riprova.</translation>
     </message>
     <message>
         <source>Could not download Java. Try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossibile scaricare Java. Riprova.</translation>
     </message>
     <message>
         <source>Off: the game starts with its own Java and no graphics agent, as the game ships. Turn it on to use the options below; they need Java 24 or newer with the java.instrument module.</source>
@@ -2152,23 +2152,23 @@ URL del contenuto: %4</translation>
     </message>
     <message>
         <source>Downloading the graphics agent…</source>
-        <translation type="unfinished"></translation>
+        <translation>Download dell'agente grafico in corso…</translation>
     </message>
     <message>
         <source>No graphics agent has been published yet, so these options are saved and take effect once it is.</source>
-        <translation type="unfinished"></translation>
+        <translation>Non è stato ancora pubblicato alcun agente grafico, quindi queste opzioni vengono salvate e avranno effetto non appena sarà disponibile.</translation>
     </message>
     <message>
         <source>Could not download the graphics agent. It is tried again the next time this page opens.</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossibile scaricare l'agente grafico. Verrà effettuato un nuovo tentativo alla prossima apertura di questa pagina.</translation>
     </message>
     <message>
         <source>A suitable Java was found, but the graphics agent is not installed yet, so these options are saved and take effect once it is.</source>
-        <translation>È stato trovato un Java adeguato, ma l&apos;agente grafico non è ancora installato, quindi queste opzioni vengono salvate e avranno effetto non appena lo sarà.</translation>
+        <translation>È stato trovato un Java adeguato, ma l'agente grafico non è ancora installato, quindi queste opzioni vengono salvate e avranno effetto non appena lo sarà.</translation>
     </message>
     <message>
         <source>A suitable Java and the graphics agent were found. These options apply the next time the game starts.</source>
-        <translation>Sono stati trovati un Java adeguato e l&apos;agente grafico. Queste opzioni verranno applicate al prossimo avvio del gioco.</translation>
+        <translation>Sono stati trovati un Java adeguato e l'agente grafico. Queste opzioni verranno applicate al prossimo avvio del gioco.</translation>
     </message>
     <message>
         <source>Settings</source>
@@ -2208,7 +2208,7 @@ URL del contenuto: %4</translation>
     </message>
     <message>
         <source>Hide the launcher while the game runs</source>
-        <translation>Nascondi il launcher durante l&apos;esecuzione del gioco</translation>
+        <translation>Nascondi il launcher durante l'esecuzione del gioco</translation>
     </message>
     <message>
         <source>It comes back when the game exits.</source>
@@ -2216,19 +2216,19 @@ URL del contenuto: %4</translation>
     </message>
     <message>
         <source>Show a tray icon</source>
-        <translation>Mostra un&apos;icona nell&apos;area di notifica</translation>
+        <translation>Mostra un'icona nell'area di notifica</translation>
     </message>
     <message>
         <source>Open or quit SKradle from the system tray (the menu bar on macOS). With it, the launcher disappears completely while the game runs.</source>
-        <translation>Apri o esci da SKradle dall&apos;area di notifica (la barra dei menu su macOS). In questo modo, il launcher scompare completamente mentre il gioco è in esecuzione.</translation>
+        <translation>Apri o esci da SKradle dall'area di notifica (la barra dei menu su macOS). In questo modo, il launcher scompare completamente mentre il gioco è in esecuzione.</translation>
     </message>
     <message>
         <source>Update automatically</source>
         <translation>Aggiorna automaticamente</translation>
     </message>
     <message>
-        <source>Looks for a newer SKradle a moment after it starts and downloads it in the background. You choose when to install. &quot;Check for updates&quot; in About works either way.</source>
-        <translation>Cerca una versione più recente di SKradle poco dopo l&apos;avvio e la scarica in secondo piano. Scegli tu quando installarla. &quot;Controlla aggiornamenti&quot; in Informazioni funziona in entrambi i casi.</translation>
+        <source>Looks for a newer SKradle a moment after it starts and downloads it in the background. You choose when to install. "Check for updates" in About works either way.</source>
+        <translation>Cerca una versione più recente di SKradle poco dopo l'avvio e la scarica in secondo piano. Scegli tu quando installarla. "Controlla aggiornamenti" in Informazioni funziona in entrambi i casi.</translation>
     </message>
     <message>
         <source>Send crash reports</source>
@@ -2296,11 +2296,11 @@ URL del contenuto: %4</translation>
     </message>
     <message>
         <source>%1. Supports the graphics agent.</source>
-        <translation>%1. Supporta l&apos;agente grafico.</translation>
+        <translation>%1. Supporta l'agente grafico.</translation>
     </message>
     <message>
         <source>%1. Too old for the graphics agent, which needs Java 24 or newer.</source>
-        <translation>%1. Troppo obsoleto per l&apos;agente grafico, che richiede Java 24 o versioni successive.</translation>
+        <translation>%1. Troppo obsoleto per l'agente grafico, che richiede Java 24 o versioni successive.</translation>
     </message>
     <message>
         <source>Memory</source>
@@ -2308,7 +2308,7 @@ URL del contenuto: %4</translation>
     </message>
     <message>
         <source>Megabytes the game may use (its heap limit).</source>
-        <translation>Megabyte che il gioco può utilizzare (limite dell&apos;heap).</translation>
+        <translation>Megabyte che il gioco può utilizzare (limite dell'heap).</translation>
     </message>
     <message>
         <source>Memory in megabytes, exact value</source>
@@ -2319,7 +2319,7 @@ URL del contenuto: %4</translation>
         <translation>Memoria in megabyte</translation>
     </message>
     <message>
-        <source>The game&apos;s own setting: %1 MB</source>
+        <source>The game's own setting: %1 MB</source>
         <translation>Impostazione del gioco: %1 MB</translation>
     </message>
     <message>
@@ -2332,19 +2332,19 @@ URL del contenuto: %4</translation>
     </message>
     <message>
         <source>You have not changed it, so the game keeps its own setting.</source>
-        <translation>Non l&apos;hai modificata, quindi il gioco mantiene la propria impostazione.</translation>
+        <translation>Non l'hai modificata, quindi il gioco mantiene la propria impostazione.</translation>
     </message>
     <message>
-        <source>Use the game&apos;s setting</source>
-        <translation>Usa l&apos;impostazione del gioco</translation>
+        <source>Use the game's setting</source>
+        <translation>Usa l'impostazione del gioco</translation>
     </message>
     <message>
         <source>Garbage collector</source>
         <translation>Garbage collector</translation>
     </message>
     <message>
-        <source>How the Java runtime frees memory. Default leaves the game&apos;s own choice.</source>
-        <translation>Come il runtime Java libera la memoria. L&apos;opzione predefinita mantiene la scelta del gioco.</translation>
+        <source>How the Java runtime frees memory. Default leaves the game's own choice.</source>
+        <translation>Come il runtime Java libera la memoria. L'opzione predefinita mantiene la scelta del gioco.</translation>
     </message>
     <message>
         <source>Default</source>
@@ -2371,8 +2371,8 @@ URL del contenuto: %4</translation>
         <translation>Disabilita la garbage collection esplicita</translation>
     </message>
     <message>
-        <source>Ignores the game&apos;s own requests to collect garbage, which avoids some stop-the-world pauses.</source>
-        <translation>Ignora le richieste del gioco di eseguire la garbage collection, evitando alcune pause &quot;stop-the-world&quot;.</translation>
+        <source>Ignores the game's own requests to collect garbage, which avoids some stop-the-world pauses.</source>
+        <translation>Ignora le richieste del gioco di eseguire la garbage collection, evitando alcune pause "stop-the-world".</translation>
     </message>
     <message>
         <source>Extra Java arguments</source>
@@ -2387,7 +2387,7 @@ URL del contenuto: %4</translation>
         <translation>Nessuno</translation>
     </message>
     <message>
-        <source>Memory, collector and arguments are used when SKradle starts the game itself. A launch that first updates the game runs the game&apos;s own updater, which uses the game&apos;s own settings (only the memory limit is passed on).</source>
+        <source>Memory, collector and arguments are used when SKradle starts the game itself. A launch that first updates the game runs the game's own updater, which uses the game's own settings (only the memory limit is passed on).</source>
         <translation>Memoria, collector e argomenti vengono utilizzati quando SKradle avvia direttamente il gioco. Un avvio che prima aggiorna il gioco esegue il programma di aggiornamento del gioco stesso, che utilizza le proprie impostazioni (viene trasmesso solo il limite di memoria).</translation>
     </message>
     <message>
@@ -2396,54 +2396,54 @@ URL del contenuto: %4</translation>
     </message>
     <message>
         <source>Puts the mods in the best order by itself: the ones that change the most files go first, so a small, targeted mod wins over a broad one when both change the same file. Turn it off to order the mods yourself on the Mods page; your order then stays as it is.</source>
-        <translation>Dispone automaticamente le mod nell&apos;ordine migliore: quelle che modificano più file vanno per prime, così una mod piccola e mirata prevale su una più estesa quando entrambe modificano lo stesso file. Disattiva l&apos;opzione per ordinare manualmente le mod nella pagina Mod; il tuo ordine rimarrà invariato.</translation>
+        <translation>Dispone automaticamente le mod nell'ordine migliore: quelle che modificano più file vanno per prime, così una mod piccola e mirata prevale su una più estesa quando entrambe modificano lo stesso file. Disattiva l'opzione per ordinare manualmente le mod nella pagina Mod; il tuo ordine rimarrà invariato.</translation>
     </message>
     <message>
         <source>File cleaning</source>
         <translation>Pulizia dei file</translation>
     </message>
     <message>
-        <source>Cleans the game files whenever a mod is added, changed, removed or switched on or off: the files mods changed are put back to the game&apos;s originals first, so nothing of a removed mod is left. Turn it off only to keep changes made by other tools.</source>
+        <source>Cleans the game files whenever a mod is added, changed, removed or switched on or off: the files mods changed are put back to the game's originals first, so nothing of a removed mod is left. Turn it off only to keep changes made by other tools.</source>
         <translation>Ripulisce i file del gioco ogni volta che una mod viene aggiunta, modificata, rimossa, attivata o disattivata: i file modificati dalle mod vengono prima ripristinati agli originali del gioco, in modo da non lasciare tracce di una mod rimossa. Disattiva questa opzione solo per conservare le modifiche apportate da altri strumenti.</translation>
     </message>
     <message>
         <source>Also removes the extra files that earlier mods added to the game folder (files the game itself does not have), before the mods are applied again. Only files SKradle recorded itself are removed, never anything else.</source>
-        <translation>Rimuove anche i file aggiuntivi che le mod precedenti hanno aggiunto nella cartella del gioco (file che il gioco stesso non possiede), prima che le mod vengano riapplicate. Vengono rimossi solo i file registrati da SKradle, mai nient&apos;altro.</translation>
+        <translation>Rimuove anche i file aggiuntivi che le mod precedenti hanno aggiunto nella cartella del gioco (file che il gioco stesso non possiede), prima che le mod vengano riapplicate. Vengono rimossi solo i file registrati da SKradle, mai nient'altro.</translation>
     </message>
     <message>
-        <source>Puts the game back to its original, unmodified state: every mod&apos;s changes and the files mods added are removed, and the game&apos;s loose files are rebuilt from its own data. Works offline and downloads nothing. Your mods folder and settings stay, and your mods are applied again the next time you launch.</source>
+        <source>Puts the game back to its original, unmodified state: every mod's changes and the files mods added are removed, and the game's loose files are rebuilt from its own data. Works offline and downloads nothing. Your mods folder and settings stay, and your mods are applied again the next time you launch.</source>
         <translation>Riporta il gioco al suo stato originale e non modificato: tutte le modifiche delle mod e i file da esse aggiunti vengono rimossi, e i file sparsi del gioco vengono ricostruiti dai suoi dati. Funziona offline e non scarica nulla. La cartella delle mod e le impostazioni restano intatte e le mod verranno riapplicate al prossimo avvio.</translation>
     </message>
     <message>
         <source>Try again</source>
-        <translation type="unfinished">Riprova</translation>
+        <translation>Riprova</translation>
     </message>
     <message>
         <source>Download Java</source>
-        <translation type="unfinished"></translation>
+        <translation>Scarica Java</translation>
     </message>
     <message>
         <source>Download Java for the graphics enhancements</source>
-        <translation type="unfinished"></translation>
+        <translation>Scarica Java per i miglioramenti grafici</translation>
     </message>
     <message>
         <source>Reset to default</source>
-        <translation type="unfinished"></translation>
+        <translation>Ripristina predefiniti</translation>
     </message>
     <message>
         <source>Shader effects</source>
-        <translation type="unfinished"></translation>
+        <translation>Effetti shader</translation>
     </message>
     <message>
         <source>Experimental. Ambient occlusion, bloom and colour grading on the 3D scene.</source>
-        <translation type="unfinished"></translation>
+        <translation>Sperimentale. Occlusione ambientale, bloom e color grading sulla scena 3D.</translation>
     </message>
     <message>
-        <source>Frames per second that frame generation aims for. By default, the screen&apos;s own refresh rate.</source>
-        <translation type="unfinished"></translation>
+        <source>Experimental. Draws extra frames to reach the frame cap, by default the screen's own refresh rate.</source>
+        <translation>Sperimentale. Genera frame aggiuntivi per raggiungere il limite di frame, per impostazione predefinita la frequenza di aggiornamento dello schermo.</translation>
     </message>
     <message>
-        <source>This puts the game in %1 back to its original state: the changes of every mod are removed and the game&apos;s loose files are rebuilt from its own data. Nothing is downloaded. Your mods folder and your settings are not touched, and your mods are applied again the next time you launch.</source>
+        <source>This puts the game in %1 back to its original state: the changes of every mod are removed and the game's loose files are rebuilt from its own data. Nothing is downloaded. Your mods folder and your settings are not touched, and your mods are applied again the next time you launch.</source>
         <translation>Questo riporta il gioco in %1 al suo stato originale: le modifiche di tutte le mod vengono rimosse e i file sparsi del gioco vengono ricostruiti dai suoi dati. Non viene scaricato nulla. La cartella delle mod e le impostazioni non vengono toccate e le mod verranno riapplicate al prossimo avvio.</translation>
     </message>
     <message>
@@ -2451,8 +2451,8 @@ URL del contenuto: %4</translation>
         <translation>Purga dei file</translation>
     </message>
     <message>
-        <source>Graphics enhancements need Java 24 or newer with the java.instrument module. None was found, so the game starts without them. The game&apos;s own runtime cannot load them. SKradle can download one for you.</source>
-        <translation type="unfinished"></translation>
+        <source>Graphics enhancements need Java 24 or newer with the java.instrument module. None was found, so the game starts without them. The game's own runtime cannot load them. SKradle can download one for you.</source>
+        <translation>I miglioramenti grafici richiedono Java 24 o successivo con il modulo java.instrument. Non ne è stato trovato nessuno, quindi il gioco si avvia senza. Il runtime stesso del gioco non può caricarli. SKradle può scaricarne uno per te.</translation>
     </message>
     <message>
         <source>Reset game files</source>
@@ -2475,8 +2475,8 @@ URL del contenuto: %4</translation>
         <translation>Abilita miglioramenti grafici</translation>
     </message>
     <message>
-        <source>Adds SKradle&apos;s graphics agent to the game. Off by default.</source>
-        <translation>Aggiunge l&apos;agente grafico di SKradle al gioco. Disattivato per impostazione predefinita.</translation>
+        <source>Adds SKradle's graphics agent to the game. Off by default.</source>
+        <translation>Aggiunge l'agente grafico di SKradle al gioco. Disattivato per impostazione predefinita.</translation>
     </message>
     <message>
         <source>The game is running. Close it to change rendering options.</source>
@@ -2504,7 +2504,7 @@ URL del contenuto: %4</translation>
     </message>
     <message>
         <source>Draw the interface at full resolution.</source>
-        <translation>Disegna l&apos;interfaccia a piena risoluzione.</translation>
+        <translation>Disegna l'interfaccia a piena risoluzione.</translation>
     </message>
     <message>
         <source>FPS counter</source>
@@ -2515,12 +2515,12 @@ URL del contenuto: %4</translation>
         <translation>Generazione di fotogrammi</translation>
     </message>
     <message>
-        <source>Experimental. Draws extra frames to reach the target frame rate.</source>
-        <translation>Sperimentale. Genera fotogrammi aggiuntivi per raggiungere il frame rate desiderato.</translation>
-    </message>
-    <message>
         <source>Frame cap</source>
         <translation>Limite di fotogrammi</translation>
+    </message>
+    <message>
+        <source>Reset the frame cap to the screen's refresh rate</source>
+        <translation>Ripristina il limite di frame alla frequenza di aggiornamento dello schermo</translation>
     </message>
     <message>
         <source>Discord Rich Presence</source>
@@ -2596,11 +2596,11 @@ URL del contenuto: %4</translation>
     </message>
     <message>
         <source>Download Java?</source>
-        <translation type="unfinished"></translation>
+        <translation>Scaricare Java?</translation>
     </message>
     <message>
-        <source>The graphics enhancements need Java 25, and none was found on this computer. SKradle can download it now: about 50 MB from Eclipse Adoptium (Temurin), kept in SKradle&apos;s own folder and used only for the game. Nothing else on this computer is changed.</source>
-        <translation type="unfinished"></translation>
+        <source>The graphics enhancements need Java 25, and none was found on this computer. SKradle can download it now: about 50 MB from Eclipse Adoptium (Temurin), kept in SKradle's own folder and used only for the game. Nothing else on this computer is changed.</source>
+        <translation>I miglioramenti grafici richiedono Java 25, ma non ne è stato trovato alcuno su questo computer. SKradle può scaricarlo ora: circa 50 MB da Eclipse Adoptium (Temurin), conservato nella cartella di SKradle e utilizzato solo per il gioco. Nient'altro su questo computer verrà modificato.</translation>
     </message>
     <message>
         <source>Reset game files?</source>
@@ -2655,11 +2655,11 @@ URL del contenuto: %4</translation>
     <name>ToolsPage</name>
     <message>
         <source>Auction House</source>
-        <translation>Casa d&apos;aste</translation>
+        <translation>Casa d'aste</translation>
     </message>
     <message>
         <source>Live Spiral Knights Auction House prices: search by item, UVs and price, and set alerts.</source>
-        <translation>Prezzi in tempo reale della Casa d&apos;aste di Spiral Knights: cerca per oggetto, UVs e prezzo, e imposta avvisi.</translation>
+        <translation>Prezzi in tempo reale della Casa d'aste di Spiral Knights: cerca per oggetto, UVs e prezzo, e imposta avvisi.</translation>
     </message>
     <message>
         <source>Kozmas</source>
@@ -2671,7 +2671,7 @@ URL del contenuto: %4</translation>
     </message>
     <message>
         <source>Could not start the editor. Check the Java setting in Settings &gt; Game.</source>
-        <translation>Impossibile avviare l&apos;editor. Controlla l&apos;impostazione di Java in Impostazioni &gt; Gioco.</translation>
+        <translation>Impossibile avviare l'editor. Controlla l'impostazione di Java in Impostazioni &gt; Gioco.</translation>
     </message>
     <message>
         <source>Could not open the folder. Check that it still exists.</source>
@@ -2682,7 +2682,7 @@ URL del contenuto: %4</translation>
         <translation>Strumenti</translation>
     </message>
     <message>
-        <source>Websites for Spiral Knights that open here, and the game&apos;s editors.</source>
+        <source>Websites for Spiral Knights that open here, and the game's editors.</source>
         <translation>Siti web per Spiral Knights che si aprono qui, e gli editor del gioco.</translation>
     </message>
     <message>
@@ -2703,7 +2703,7 @@ URL del contenuto: %4</translation>
     </message>
     <message>
         <source>These open inside SKradle and remember your sign-in, like a browser would. The sites are not part of SKradle or the game.</source>
-        <translation>Si aprono all&apos;interno di SKradle e memorizzano il tuo accesso, come farebbe un browser. I siti non fanno parte di SKradle né del gioco.</translation>
+        <translation>Si aprono all'interno di SKradle e memorizzano il tuo accesso, come farebbe un browser. I siti non fanno parte di SKradle né del gioco.</translation>
     </message>
     <message>
         <source>This computer has no built-in web view, so the sites open in your browser, which keeps your sign-in as usual.</source>
@@ -2727,7 +2727,7 @@ URL del contenuto: %4</translation>
     </message>
     <message>
         <source>GitHub is limiting requests from this connection. Try again in about an hour.</source>
-        <translation>GitHub sta limitando le richieste da questa connessione. Riprova tra circa un&apos;ora.</translation>
+        <translation>GitHub sta limitando le richieste da questa connessione. Riprova tra circa un'ora.</translation>
     </message>
     <message>
         <source>Could not reach GitHub. Check the connection and try again.</source>
@@ -2747,7 +2747,7 @@ URL del contenuto: %4</translation>
     </message>
     <message>
         <source>Scene editor, Silverweave, Model Viewer, Particle Editor, Interface Tester and datdec</source>
-        <translation>Editor di scene, Silverweave, Visualizzatore di modelli, Editor di particelle, Tester dell&apos;interfaccia e datdec</translation>
+        <translation>Editor di scene, Silverweave, Visualizzatore di modelli, Editor di particelle, Tester dell'interfaccia e datdec</translation>
     </message>
     <message>
         <source>Gate map viewer</source>
@@ -2759,15 +2759,15 @@ URL del contenuto: %4</translation>
     </message>
     <message>
         <source>Updating the editors… %1%</source>
-        <translation type="unfinished"></translation>
+        <translation>Aggiornamento degli editor in corso… %1%</translation>
     </message>
     <message>
         <source>Looking for a newer version of the editors…</source>
-        <translation type="unfinished"></translation>
+        <translation>Ricerca di una versione più recente degli editor in corso…</translation>
     </message>
     <message>
         <source>Downloaded (build %1). They are brought up to date when you open one.</source>
-        <translation type="unfinished"></translation>
+        <translation>Scaricati (build %1). Verranno aggiornati quando ne aprirai uno.</translation>
     </message>
     <message>
         <source>Open-source tools by Three Rings (Clyde), spiralview and datdec, downloaded once (about 25 MB) and kept up to date.</source>
@@ -2790,8 +2790,8 @@ URL del contenuto: %4</translation>
         <translation>Editor di scene Crucible</translation>
     </message>
     <message>
-        <source>The game&apos;s scene and template editor.</source>
-        <translation>L&apos;editor di scene e template del gioco.</translation>
+        <source>The game's scene and template editor.</source>
+        <translation>L'editor di scene e template del gioco.</translation>
     </message>
     <message>
         <source>Scene editor</source>
@@ -2814,7 +2814,7 @@ URL del contenuto: %4</translation>
         <translation>Visualizzatore di modelli</translation>
     </message>
     <message>
-        <source>Look at the game&apos;s models and animations.</source>
+        <source>Look at the game's models and animations.</source>
         <translation>Visualizza i modelli e le animazioni del gioco.</translation>
     </message>
     <message>
@@ -2822,28 +2822,28 @@ URL del contenuto: %4</translation>
         <translation>Editor di particelle</translation>
     </message>
     <message>
-        <source>Edit the game&apos;s particle effects.</source>
+        <source>Edit the game's particle effects.</source>
         <translation>Modifica gli effetti particellari del gioco.</translation>
     </message>
     <message>
         <source>Interface Tester</source>
-        <translation>Tester dell&apos;interfaccia</translation>
+        <translation>Tester dell'interfaccia</translation>
     </message>
     <message>
-        <source>Try the game&apos;s interface layouts.</source>
-        <translation>Prova i layout dell&apos;interfaccia del gioco.</translation>
+        <source>Try the game's interface layouts.</source>
+        <translation>Prova i layout dell'interfaccia del gioco.</translation>
     </message>
     <message>
         <source>datdec</source>
         <translation>datdec</translation>
     </message>
     <message>
-        <source>Export and import the game&apos;s .dat and .xml files.</source>
+        <source>Export and import the game's .dat and .xml files.</source>
         <translation>Esporta e importa i file .dat e .xml del gioco.</translation>
     </message>
     <message>
         <source>Needs a game install.</source>
-        <translation>Richiede l&apos;installazione del gioco.</translation>
+        <translation>Richiede l'installazione del gioco.</translation>
     </message>
     <message>
         <source>Needs Java %1 or newer, which was not found.</source>
@@ -2871,18 +2871,18 @@ URL del contenuto: %4</translation>
     </message>
     <message>
         <source>The Spiral Knights launcher for Android, from the same team as SKradle.</source>
-        <translation type="unfinished"></translation>
+        <translation>Il launcher di Spiral Knights per Android, dallo stesso team di SKradle.</translation>
     </message>
     <message>
         <source>The Spiral Knights launcher for iPhone and iPad, from the same team as SKradle.</source>
-        <translation type="unfinished"></translation>
+        <translation>Il launcher di Spiral Knights per iPhone e iPad, dallo stesso team di SKradle.</translation>
     </message>
     <message>
-        <source>Imports 3D models (.dae, .obj) into the game&apos;s model format. A Windows program (GPL-3.0); other systems run it from source.</source>
+        <source>Imports 3D models (.dae, .obj) into the game's model format. A Windows program (GPL-3.0); other systems run it from source.</source>
         <translation>Importa modelli 3D (.dae, .obj) nel formato dei modelli del gioco. È un programma per Windows (GPL-3.0); sugli altri sistemi va eseguito dal codice sorgente.</translation>
     </message>
     <message>
-        <source>Exports the game&apos;s models and animations as glTF for Blender and other tools. A Windows program that is no longer updated.</source>
+        <source>Exports the game's models and animations as glTF for Blender and other tools. A Windows program that is no longer updated.</source>
         <translation>Esporta i modelli e le animazioni del gioco in formato glTF per Blender e altri strumenti. È un programma per Windows che non viene più aggiornato.</translation>
     </message>
     <message>
@@ -2895,7 +2895,7 @@ URL del contenuto: %4</translation>
     </message>
     <message>
         <source>SKapsule and SKapsule-iOS are made by the SKonstruct team. The other tools are made by other people. All of them open in your browser, and none is part of the game.</source>
-        <translation type="unfinished"></translation>
+        <translation>SKapsule e SKapsule-iOS sono realizzati dal team SKonstruct. Gli altri strumenti sono realizzati da altre persone. Tutti si aprono nel browser e nessuno fa parte del gioco.</translation>
     </message>
     <message>
         <source>Reload the page</source>
@@ -2972,7 +2972,7 @@ URL del contenuto: %4</translation>
 <context>
     <name>rust</name>
     <message>
-        <source>Can&apos;t be used. %1.</source>
+        <source>Can't be used. %1.</source>
         <translation>Impossibile da utilizzare. %1.</translation>
     </message>
     <message>
@@ -2988,8 +2988,8 @@ URL del contenuto: %4</translation>
         <translation>Impossibile applicare il limite di memoria alla cartella del gioco: %1</translation>
     </message>
     <message>
-        <source>Could not reach SirDank&apos;s Modpack. Check your internet connection and try again.</source>
-        <translation>Impossibile raggiungere SirDank&apos;s Modpack. Controlla la connessione Internet e riprova.</translation>
+        <source>Could not reach SirDank's Modpack. Check your internet connection and try again.</source>
+        <translation>Impossibile raggiungere SirDank's Modpack. Controlla la connessione Internet e riprova.</translation>
     </message>
     <message>
         <source>Could not start the updater: %1</source>
@@ -3000,8 +3000,8 @@ URL del contenuto: %4</translation>
         <translation>Mancano dei file di gioco (%1). Ripara il gioco prima di accedere a un server privato.</translation>
     </message>
     <message>
-        <source>GitHub is limiting requests from this connection, so SirDank&apos;s Modpack cannot be checked right now. Try again in about an hour.</source>
-        <translation type="unfinished"></translation>
+        <source>GitHub is limiting requests from this connection, so SirDank's Modpack cannot be checked right now. Try again in about an hour.</source>
+        <translation>GitHub sta limitando le richieste da questa connessione, quindi non è possibile verificare il Modpack di SirDank in questo momento. Riprova tra circa un'ora.</translation>
     </message>
     <message>
         <source>It contains a link, which is not allowed</source>
@@ -3052,12 +3052,12 @@ URL del contenuto: %4</translation>
         <translation>SKradle non è autorizzato a scrivere nella cartella delle mod.</translation>
     </message>
     <message>
-        <source>SirDank&apos;s Modpack could not be updated. Try again.</source>
-        <translation>Impossibile aggiornare SirDank&apos;s Modpack. Riprova.</translation>
+        <source>SirDank's Modpack could not be updated. Try again.</source>
+        <translation>Impossibile aggiornare SirDank's Modpack. Riprova.</translation>
     </message>
     <message>
-        <source>SirDank&apos;s Modpack is empty right now. Try again later.</source>
-        <translation>SirDank&apos;s Modpack è vuoto in questo momento. Riprova più tardi.</translation>
+        <source>SirDank's Modpack is empty right now. Try again later.</source>
+        <translation>SirDank's Modpack è vuoto in questo momento. Riprova più tardi.</translation>
     </message>
     <message>
         <source>Steam did not start within a minute. Start Steam yourself, sign in, then launch again.</source>
@@ -3073,7 +3073,7 @@ URL del contenuto: %4</translation>
     </message>
     <message>
         <source>Steam started but is not signed in. Sign in to Steam (its window may be behind others), then launch again.</source>
-        <translation>Steam si è avviato ma l&apos;accesso non è stato effettuato. Accedi a Steam (la finestra potrebbe trovarsi dietro le altre), quindi avvia di nuovo.</translation>
+        <translation>Steam si è avviato ma l'accesso non è stato effettuato. Accedi a Steam (la finestra potrebbe trovarsi dietro le altre), quindi avvia di nuovo.</translation>
     </message>
     <message>
         <source>That folder does not hold Spiral Knights (getdown.txt and getdown-pro.jar are missing).</source>
@@ -3097,11 +3097,11 @@ URL del contenuto: %4</translation>
     </message>
     <message>
         <source>The archive is damaged</source>
-        <translation>L&apos;archivio è danneggiato</translation>
+        <translation>L'archivio è danneggiato</translation>
     </message>
     <message>
         <source>The archive is password protected</source>
-        <translation>L&apos;archivio è protetto da password</translation>
+        <translation>L'archivio è protetto da password</translation>
     </message>
     <message>
         <source>The download did not finish</source>
@@ -3141,43 +3141,43 @@ URL del contenuto: %4</translation>
     </message>
     <message>
         <source>The game needs an update first. Launch it the normal way once, then start the other client.</source>
-        <translation>Il gioco deve prima essere aggiornato. Avvialo normalmente una volta, quindi avvia l&apos;altro client.</translation>
+        <translation>Il gioco deve prima essere aggiornato. Avvialo normalmente una volta, quindi avvia l'altro client.</translation>
     </message>
     <message>
         <source>The game stopped right after it started (%1).</source>
-        <translation>Il gioco si è interrotto subito dopo l&apos;avvio (%1).</translation>
+        <translation>Il gioco si è interrotto subito dopo l'avvio (%1).</translation>
     </message>
     <message>
         <source>The game stopped right after it started (%1): %2</source>
-        <translation>Il gioco si è interrotto subito dopo l&apos;avvio (%1): %2</translation>
+        <translation>Il gioco si è interrotto subito dopo l'avvio (%1): %2</translation>
     </message>
     <message>
         <source>The game was not started because a step before it failed: %1</source>
         <translation>Il gioco non è stato avviato perché un passaggio precedente non è riuscito: %1</translation>
     </message>
     <message>
-        <source>The game&apos;s configuration could not be read: %1</source>
+        <source>The game's configuration could not be read: %1</source>
         <translation>Impossibile leggere la configurazione del gioco: %1</translation>
     </message>
     <message>
-        <source>The game&apos;s updater stopped (%1).</source>
+        <source>The game's updater stopped (%1).</source>
         <translation>Il programma di aggiornamento del gioco si è interrotto (%1).</translation>
     </message>
     <message>
-        <source>The game&apos;s updater stopped (%1): %2</source>
+        <source>The game's updater stopped (%1): %2</source>
         <translation>Il programma di aggiornamento del gioco si è interrotto (%1): %2</translation>
     </message>
     <message>
         <source>The list of switched-off mods is damaged. Delete .skradle-mods.json in the mods folder and try again.</source>
-        <translation>L&apos;elenco delle mod disattivate è danneggiato. Elimina .skradle-mods.json nella cartella delle mod e riprova.</translation>
+        <translation>L'elenco delle mod disattivate è danneggiato. Elimina .skradle-mods.json nella cartella delle mod e riprova.</translation>
     </message>
     <message>
         <source>The order is set automatically. Turn that off in Settings &gt; Files to order the mods yourself.</source>
-        <translation>L&apos;ordine viene impostato automaticamente. Disattiva questa opzione in Impostazioni &gt; File per ordinare le mod manualmente.</translation>
+        <translation>L'ordine viene impostato automaticamente. Disattiva questa opzione in Impostazioni &gt; File per ordinare le mod manualmente.</translation>
     </message>
     <message>
         <source>The settings file could not be opened just now, so defaults are in use. The file was left as it is.</source>
-        <translation>Impossibile aprire il file delle impostazioni in questo momento, quindi vengono utilizzati i valori predefiniti. Il file è stato lasciato così com&apos;è.</translation>
+        <translation>Impossibile aprire il file delle impostazioni in questo momento, quindi vengono utilizzati i valori predefiniti. Il file è stato lasciato così com'è.</translation>
     </message>
     <message>
         <source>The settings file could not be read, so defaults are in use. The old file was kept next to it.</source>

@@ -534,13 +534,7 @@ Item {
                         }
                         Sep {}
                         SettingRow {
-                            label: qsTr("Frame generation"); hint: qsTr("Experimental. Draws extra frames to reach the target frame rate.")
-                            Item { Layout.fillWidth: true }
-                            SSwitch { checked: Settings.frameGenMode === 1; onToggled: Settings.frameGenMode = checked ? 1 : 0; Accessible.name: qsTr("Frame generation") }
-                        }
-                        Sep {}
-                        SettingRow {
-                            label: qsTr("Frame cap"); hint: qsTr("Frames per second that frame generation aims for. By default, the screen's own refresh rate.")
+                            label: qsTr("Frame generation"); hint: qsTr("Experimental. Draws extra frames to reach the frame cap, by default the screen's own refresh rate.")
                             Item { Layout.fillWidth: true }
                             SSpinBox {
                                 from: 30; to: 360; editable: true
@@ -551,7 +545,8 @@ Item {
                                 Binding on value { value: Settings.targetFps === 0 ? page.screenHz : Settings.targetFps }
                                 Accessible.name: qsTr("Frame cap")
                             }
-                            IconButton { glyph: "undo"; size: "sm"; tip: qsTr("Reset to default"); enabled: Settings.frameGenMode === 1 && Settings.targetFps !== 0; onClicked: Settings.targetFps = 0 }
+                            IconButton { glyph: "undo"; size: "sm"; tip: qsTr("Reset the frame cap to the screen's refresh rate"); enabled: Settings.frameGenMode === 1 && Settings.targetFps !== 0; onClicked: Settings.targetFps = 0 }
+                            SSwitch { checked: Settings.frameGenMode === 1; onToggled: Settings.frameGenMode = checked ? 1 : 0; Accessible.name: qsTr("Frame generation") }
                         }
                     }
                 }

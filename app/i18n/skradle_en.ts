@@ -2272,10 +2272,6 @@ Content URL: %4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Frames per second that frame generation aims for. By default, the screen&apos;s own refresh rate.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>This puts the game in %1 back to its original state: the changes of every mod are removed and the game&apos;s loose files are rebuilt from its own data. Nothing is downloaded. Your mods folder and your settings are not touched, and your mods are applied again the next time you launch.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2488,10 +2484,6 @@ Content URL: %4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Experimental. Draws extra frames to reach the target frame rate.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Frame cap</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2561,6 +2553,14 @@ Content URL: %4</source>
     </message>
     <message>
         <source>Adds SKradle&apos;s graphics agent to the game. Off by default.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Experimental. Draws extra frames to reach the frame cap, by default the screen&apos;s own refresh rate.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reset the frame cap to the screen&apos;s refresh rate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

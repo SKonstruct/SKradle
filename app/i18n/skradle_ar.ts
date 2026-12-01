@@ -12,7 +12,7 @@
         <translation>إضافة خادم</translation>
     </message>
     <message>
-        <source>Enter the details the server&apos;s owner gave you. Only the name and the address are required.</source>
+        <source>Enter the details the server's owner gave you. Only the name and the address are required.</source>
         <translation>أدخل التفاصيل التي أعطاك إياها مالك الخادم. الاسم والعنوان فقط مطلوبان.</translation>
     </message>
     <message>
@@ -28,11 +28,11 @@
         <translation>يوجد خادم بهذا الاسم بالفعل.</translation>
     </message>
     <message>
-        <source>Enter the server&apos;s address, like play.example.com or 192.168.1.20.</source>
+        <source>Enter the server's address, like play.example.com or 192.168.1.20.</source>
         <translation>أدخل عنوان الخادم، مثل play.example.com أو 192.168.1.20.</translation>
     </message>
     <message>
-        <source>This isn&apos;t a valid host name or address. Use letters, digits, dots and dashes.</source>
+        <source>This isn't a valid host name or address. Use letters, digits, dots and dashes.</source>
         <translation>هذا ليس اسم مضيف أو عنوانًا صالحًا. استخدم أحرفًا وأرقامًا ونقاطًا وشرطات.</translation>
     </message>
     <message>
@@ -112,11 +112,11 @@
         <translation>المحتوى من</translation>
     </message>
     <message>
-        <source>Official&apos;s key (not changed)</source>
+        <source>Official's key (not changed)</source>
         <translation>مفتاح الخادم الرسمي (بدون تغيير)</translation>
     </message>
     <message>
-        <source>Official&apos;s address (not changed)</source>
+        <source>Official's address (not changed)</source>
         <translation>عنوان الخادم الرسمي (بدون تغيير)</translation>
     </message>
     <message>
@@ -124,7 +124,7 @@
         <translation>اسم الخادم</translation>
     </message>
     <message>
-        <source>My friends&apos; server</source>
+        <source>My friends' server</source>
         <translation>خادم أصدقائي</translation>
     </message>
     <message>
@@ -148,7 +148,7 @@
         <translation>رابط المحتوى (اختياري)</translation>
     </message>
     <message>
-        <source>This server can&apos;t be saved.</source>
+        <source>This server can't be saved.</source>
         <translation>لا يمكن حفظ هذا الخادم.</translation>
     </message>
     <message>
@@ -160,7 +160,7 @@
         <translation>أدخل الاسم والعنوان لمعاينة الإعدادات التي ستحصل عليها اللعبة.</translation>
     </message>
     <message>
-        <source>Only add servers you trust. A server receives your sign-in, and these addresses decide where the game&apos;s files and content are loaded from.</source>
+        <source>Only add servers you trust. A server receives your sign-in, and these addresses decide where the game's files and content are loaded from.</source>
         <translation>أضف فقط الخوادم التي تثق بها. يتلقى الخادم بيانات تسجيل دخولك، وتحدد هذه العناوين مصدر تحميل ملفات اللعبة ومحتواها.</translation>
     </message>
     <message>
@@ -183,7 +183,7 @@
         <translation>النسخ الاحتياطي والاستعادة</translation>
     </message>
     <message>
-        <source>A backup holds the server&apos;s data and settings. The server stops while a backup or a restore runs, and starts again afterwards if it was running.</source>
+        <source>A backup holds the server's data and settings. The server stops while a backup or a restore runs, and starts again afterwards if it was running.</source>
         <translation>تحفظ النسخة الاحتياطية بيانات الخادم وإعداداته. يتوقف الخادم أثناء إجراء النسخ الاحتياطي أو الاستعادة، ويُعاد تشغيله بعد ذلك إذا كان يعمل.</translation>
     </message>
     <message>
@@ -195,7 +195,7 @@
         <translation>لا توجد نسخ احتياطية بعد</translation>
     </message>
     <message>
-        <source>Back up now saves the server&apos;s data and settings so you can come back to them.</source>
+        <source>Back up now saves the server's data and settings so you can come back to them.</source>
         <translation>يحفظ خيار «نسخ احتياطي الآن» بيانات الخادم وإعداداته حتى تتمكن من الرجوع إليها لاحقًا.</translation>
     </message>
     <message>
@@ -211,7 +211,7 @@
         <translation>استعادة هذه النسخة الاحتياطية؟</translation>
     </message>
     <message>
-        <source>The server&apos;s current data and settings are replaced by the backup. A backup of the current state is made first, so you can go back.</source>
+        <source>The server's current data and settings are replaced by the backup. A backup of the current state is made first, so you can go back.</source>
         <translation>يتم استبدال بيانات الخادم وإعداداته الحالية بالنسخة الاحتياطية. سيتم إنشاء نسخة احتياطية من الحالة الحالية أولاً حتى تتمكن من التراجع.</translation>
     </message>
     <message>
@@ -404,7 +404,7 @@
         <translation>جارٍ تشغيل Spiral Knights على %1 باستخدام Java %2. ستفتح النافذة خلال لحظات.</translation>
     </message>
     <message>
-        <source>Checking Java and the game&apos;s files…</source>
+        <source>Checking Java and the game's files…</source>
         <translation>جارٍ التحقق من Java وملفات اللعبة…</translation>
     </message>
     <message>
@@ -1198,11 +1198,11 @@
         <translation>واجهة ويب الخادم</translation>
     </message>
     <message>
-        <source>The server&apos;s own page for accounts, items and its console.</source>
+        <source>The server's own page for accounts, items and its console.</source>
         <translation>صفحة الخادم الخاصة بالحسابات والعناصر ووحدة التحكم.</translation>
     </message>
     <message>
-        <source>The server isn&apos;t running, so there is nothing to show.</source>
+        <source>The server isn't running, so there is nothing to show.</source>
         <translation>الخادم لا يعمل، لذا لا يوجد شيء لعرضه.</translation>
     </message>
     <message>
@@ -1210,11 +1210,11 @@
         <translation>العودة إلى الخوادم</translation>
     </message>
     <message>
-        <source>The built-in web view could not show the server&apos;s interface, so it opens in your browser.</source>
+        <source>The built-in web view could not show the server's interface, so it opens in your browser.</source>
         <translation>تعذّر على عارض الويب المدمج عرض واجهة الخادم، لذا ستُفتح في متصفحك.</translation>
     </message>
     <message>
-        <source>This computer has no built-in web view, so the server&apos;s interface opens in your browser.</source>
+        <source>This computer has no built-in web view, so the server's interface opens in your browser.</source>
         <translation>لا يحتوي هذا الحاسوب على عارض ويب مدمج، لذا ستُفتح واجهة الخادم في متصفحك.</translation>
     </message>
     <message>
@@ -1238,7 +1238,7 @@
         <translation>جارٍ تشغيل الخادم…</translation>
     </message>
     <message>
-        <source>The server isn&apos;t running. Start it from the server controls, then open its web interface.</source>
+        <source>The server isn't running. Start it from the server controls, then open its web interface.</source>
         <translation>الخادم لا يعمل. شغّله من عناصر تحكم الخادم، ثم افتح واجهة الويب الخاصة به.</translation>
     </message>
 </context>
@@ -1304,7 +1304,7 @@
     </message>
     <message>
         <source>Install SirDank’s Modpack</source>
-        <translation type="unfinished"></translation>
+        <translation>تثبيت حزمة تعديلات SirDank</translation>
     </message>
     <message>
         <source>SirDank’s Modpack: %1</source>
@@ -1322,7 +1322,7 @@
         <translation>اللاعبون المتصلون</translation>
     </message>
     <message>
-        <source>Steam&apos;s player counts, with an estimate for the standalone client added.</source>
+        <source>Steam's player counts, with an estimate for the standalone client added.</source>
         <translation>أعداد لاعبي Steam، مع إضافة تقدير للعميل المستقل.</translation>
     </message>
     <message>
@@ -1539,7 +1539,7 @@
         <translation>— أُعيد تشغيل الخادم —</translation>
     </message>
     <message>
-        <source>The server isn&apos;t running.</source>
+        <source>The server isn't running.</source>
         <translation>الخادم لا يعمل.</translation>
     </message>
     <message>
@@ -1563,7 +1563,7 @@
         <translation>اكتب أمرًا واضغط على Enter</translation>
     </message>
     <message>
-        <source>The server isn&apos;t running</source>
+        <source>The server isn't running</source>
         <translation>الخادم لا يعمل</translation>
     </message>
     <message>
@@ -1586,7 +1586,7 @@
 <context>
     <name>ServerControlStrip</name>
     <message>
-        <source>The server engine isn&apos;t installed yet. Choose Install server first.</source>
+        <source>The server engine isn't installed yet. Choose Install server first.</source>
         <translation>محرك الخادم غير مثبّت بعد. اختر «تثبيت الخادم» أولاً.</translation>
     </message>
     <message>
@@ -1594,7 +1594,7 @@
         <translation>يحتاج الخادم إلى Java 25 أو أحدث ليعمل، ولم يتم العثور عليه في هذا الحاسوب. ثبّته ثم حاول مجددًا.</translation>
     </message>
     <message>
-        <source>The server&apos;s settings file isn&apos;t in the form SKradle uses. Apply the ports under Manage, then start again.</source>
+        <source>The server's settings file isn't in the form SKradle uses. Apply the ports under Manage, then start again.</source>
         <translation>ملف إعدادات الخادم ليس بالصيغة التي يستخدمها SKradle. طبّق المنافذ ضمن «إدارة»، ثم أعد التشغيل.</translation>
     </message>
     <message>
@@ -1622,7 +1622,7 @@
         <translation>يجب أن تكون المنافذ أرقامًا من 1 إلى 65535.</translation>
     </message>
     <message>
-        <source>The server couldn&apos;t be started. Check that Java 25 or newer is installed, then try again.</source>
+        <source>The server couldn't be started. Check that Java 25 or newer is installed, then try again.</source>
         <translation>تعذّر تشغيل الخادم. تحقق من تثبيت Java 25 أو أحدث، ثم حاول مجددًا.</translation>
     </message>
     <message>
@@ -1630,27 +1630,27 @@
         <translation>توقف الخادم أثناء البدء. حاول مجددًا؛ يوجد سجله في مجلد الخادم ضمن data/logs.</translation>
     </message>
     <message>
-        <source>The server didn&apos;t finish starting in time. Try again; its log is in the server folder under data/logs.</source>
+        <source>The server didn't finish starting in time. Try again; its log is in the server folder under data/logs.</source>
         <translation>لم يُكمل الخادم البدء في الوقت المحدد. حاول مجددًا؛ يوجد سجله في مجلد الخادم ضمن data/logs.</translation>
     </message>
     <message>
-        <source>The server isn&apos;t running.</source>
+        <source>The server isn't running.</source>
         <translation>الخادم لا يعمل.</translation>
     </message>
     <message>
-        <source>The server didn&apos;t accept the request. Try again in a moment.</source>
+        <source>The server didn't accept the request. Try again in a moment.</source>
         <translation>لم يقبل الخادم الطلب. حاول مجددًا بعد لحظة.</translation>
     </message>
     <message>
-        <source>The server&apos;s settings couldn&apos;t be saved. Check that the server folder is writable.</source>
+        <source>The server's settings couldn't be saved. Check that the server folder is writable.</source>
         <translation>تعذّر حفظ إعدادات الخادم. تحقق من أن مجلد الخادم قابل للكتابة.</translation>
     </message>
     <message>
-        <source>A file couldn&apos;t be read or written. Check that the server folder is writable and the disk isn&apos;t full.</source>
+        <source>A file couldn't be read or written. Check that the server folder is writable and the disk isn't full.</source>
         <translation>تعذّرت قراءة ملف أو كتابته. تحقق من أن مجلد الخادم قابل للكتابة وأن القرص غير ممتلئ.</translation>
     </message>
     <message>
-        <source>Another server is already using this server&apos;s data folder. Close it and try again.</source>
+        <source>Another server is already using this server's data folder. Close it and try again.</source>
         <translation>خادم آخر يستخدم مجلد بيانات هذا الخادم بالفعل. أغلقه وحاول مجددًا.</translation>
     </message>
     <message>
@@ -1662,7 +1662,7 @@
         <translation>توقف الخادم بشكل غير متوقع. شغّله مجددًا؛ يوجد سجله في مجلد الخادم ضمن data/logs.</translation>
     </message>
     <message>
-        <source>Couldn&apos;t reach GitHub, where the server engine is downloaded from. Check your internet connection and try again.</source>
+        <source>Couldn't reach GitHub, where the server engine is downloaded from. Check your internet connection and try again.</source>
         <translation>تعذّر الوصول إلى GitHub، حيث يتم تنزيل محرك الخادم منه. تحقق من اتصالك بالإنترنت وحاول مجددًا.</translation>
     </message>
     <message>
@@ -1682,11 +1682,11 @@
         <translation>لم يتم العثور على إصدار قابل للتنزيل للخادم. حاول لاحقًا.</translation>
     </message>
     <message>
-        <source>The download didn&apos;t match its checksum, so it was thrown away. Try again.</source>
+        <source>The download didn't match its checksum, so it was thrown away. Try again.</source>
         <translation>لم يطابق التنزيل قيمة التحقق الخاصة به، لذا تم التخلص منه. حاول مجددًا.</translation>
     </message>
     <message>
-        <source>The download wasn&apos;t a usable server release. Try again later.</source>
+        <source>The download wasn't a usable server release. Try again later.</source>
         <translation>لم يكن التنزيل إصدار خادم صالحًا للاستخدام. حاول لاحقًا.</translation>
     </message>
     <message>
@@ -1722,11 +1722,11 @@
         <translation>أوقف الخادم قبل تغيير هذه الإعدادات.</translation>
     </message>
     <message>
-        <source>A server you saved is already named “Local Server”, so your own server isn&apos;t in the list. Rename or delete it.</source>
+        <source>A server you saved is already named “Local Server”, so your own server isn't in the list. Rename or delete it.</source>
         <translation>يوجد خادم حفظته باسم «الخادم المحلي» بالفعل، لذا لا يظهر خادمك الخاص في القائمة. أعد تسميته أو احذفه.</translation>
     </message>
     <message>
-        <source>Your server couldn&apos;t be added to the list. Check that the settings folder is writable.</source>
+        <source>Your server couldn't be added to the list. Check that the settings folder is writable.</source>
         <translation>تعذرت إضافة خادمك إلى القائمة. تحقق من إمكانية الكتابة في مجلد الإعدادات.</translation>
     </message>
     <message>
@@ -1734,11 +1734,11 @@
         <translation>حدث خطأ ما في الخادم. حاول مرة أخرى.</translation>
     </message>
     <message>
-        <source>Checking the server&apos;s files…</source>
+        <source>Checking the server's files…</source>
         <translation>جارٍ التحقق من ملفات الخادم…</translation>
     </message>
     <message>
-        <source>Not installed. SKradle downloads the server engine (Tortodrone) from its author&apos;s GitHub releases.</source>
+        <source>Not installed. SKradle downloads the server engine (Tortodrone) from its author's GitHub releases.</source>
         <translation>غير مثبّت. ينزّل SKradle محرك الخادم (Tortodrone) من إصدارات مؤلفه على GitHub.</translation>
     </message>
     <message>
@@ -1838,7 +1838,7 @@
         <translation>استخدام المنفذ %1</translation>
     </message>
     <message>
-        <source>Java 25 or newer wasn&apos;t found on this computer. The server can&apos;t start without it.</source>
+        <source>Java 25 or newer wasn't found on this computer. The server can't start without it.</source>
         <translation>لم يُعثر على Java 25 أو أحدث على هذا الحاسوب. لا يمكن تشغيل الخادم بدونه.</translation>
     </message>
     <message>
@@ -1858,7 +1858,7 @@
         <translation>فتح المجلد</translation>
     </message>
     <message>
-        <source>Open the server&apos;s folder</source>
+        <source>Open the server's folder</source>
         <translation>فتح مجلد الخادم</translation>
     </message>
     <message>
@@ -1888,7 +1888,7 @@ Content URL: %4</source>
         <translation>إعادة تعيين كلمة مرور الويب</translation>
     </message>
     <message>
-        <source>Reset the web interface password. Only needed if the server&apos;s page won&apos;t sign in.</source>
+        <source>Reset the web interface password. Only needed if the server's page won't sign in.</source>
         <translation>إعادة تعيين كلمة مرور واجهة الويب. يُحتاج إليها فقط إذا تعذر تسجيل الدخول في صفحة الخادم.</translation>
     </message>
     <message>
@@ -1904,7 +1904,7 @@ Content URL: %4</source>
         <translation>منفذ الويب</translation>
     </message>
     <message>
-        <source>Web port, used by the server&apos;s web page and news</source>
+        <source>Web port, used by the server's web page and news</source>
         <translation>منفذ الويب، تستخدمه صفحة الويب والأخبار الخاصة بالخادم</translation>
     </message>
     <message>
@@ -1920,7 +1920,7 @@ Content URL: %4</source>
         <translation>استخدم منافذ من 1 إلى 65535.</translation>
     </message>
     <message>
-        <source>Network access also opens the server&apos;s web page to your network, protected only by its sign-in. Turn it on only on a network you trust.</source>
+        <source>Network access also opens the server's web page to your network, protected only by its sign-in. Turn it on only on a network you trust.</source>
         <translation>يفتح الوصول عبر الشبكة أيضًا صفحة الويب الخاصة بالخادم لشبكتك، وتكون محمية بتسجيل الدخول فقط. فعّله على شبكة تثق بها فقط.</translation>
     </message>
     <message>
@@ -2024,7 +2024,7 @@ Content URL: %4</source>
         <translation>اللعب على</translation>
     </message>
     <message>
-        <source>The official server can&apos;t be reached. Check your internet connection. Servers on your own network may still work.</source>
+        <source>The official server can't be reached. Check your internet connection. Servers on your own network may still work.</source>
         <translation>يتعذر الوصول إلى الخادم الرسمي. تحقق من اتصالك بالإنترنت. قد تظل الخوادم على شبكتك الخاصة تعمل.</translation>
     </message>
     <message>
@@ -2127,7 +2127,7 @@ Content URL: %4</source>
         <translation>جارٍ البحث عن Java…</translation>
     </message>
     <message>
-        <source>the game&apos;s own runtime</source>
+        <source>the game's own runtime</source>
         <translation>بيئة التشغيل الخاصة باللعبة</translation>
     </message>
     <message>
@@ -2191,7 +2191,7 @@ Content URL: %4</source>
         <translation>يواجه GitHub مشكلة حاليًا. حاول مرة أخرى بعد بضع دقائق.</translation>
     </message>
     <message>
-        <source>GitHub&apos;s answer was not understood. Try again later.</source>
+        <source>GitHub's answer was not understood. Try again later.</source>
         <translation>تعذر فهم رد GitHub. حاول مرة أخرى لاحقًا.</translation>
     </message>
     <message>
@@ -2208,23 +2208,23 @@ Content URL: %4</source>
     </message>
     <message>
         <source>Downloading Java… %1%</source>
-        <translation type="unfinished"></translation>
+        <translation>جارٍ تنزيل Java… %1%</translation>
     </message>
     <message>
         <source>Installing Java…</source>
-        <translation type="unfinished"></translation>
+        <translation>جارٍ تثبيت Java…</translation>
     </message>
     <message>
         <source>The download server is limiting requests from this connection. Try again later.</source>
-        <translation type="unfinished"></translation>
+        <translation>يُقيّد خادم التنزيل الطلبات من هذا الاتصال. حاول مرة أخرى لاحقًا.</translation>
     </message>
     <message>
         <source>Could not reach the download server. Check your internet connection and try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>تعذّر الوصول إلى خادم التنزيل. تحقّق من اتصالك بالإنترنت وحاول مرة أخرى.</translation>
     </message>
     <message>
         <source>Could not download Java. Try again.</source>
-        <translation type="unfinished"></translation>
+        <translation>تعذّر تنزيل Java. حاول مرة أخرى.</translation>
     </message>
     <message>
         <source>Off: the game starts with its own Java and no graphics agent, as the game ships. Turn it on to use the options below; they need Java 24 or newer with the java.instrument module.</source>
@@ -2232,15 +2232,15 @@ Content URL: %4</source>
     </message>
     <message>
         <source>Downloading the graphics agent…</source>
-        <translation type="unfinished"></translation>
+        <translation>جارٍ تنزيل وكيل الرسوميات…</translation>
     </message>
     <message>
         <source>No graphics agent has been published yet, so these options are saved and take effect once it is.</source>
-        <translation type="unfinished"></translation>
+        <translation>لم يُنشر أي وكيل رسوميات بعد، لذا تُحفظ هذه الخيارات وتصبح سارية فور نشره.</translation>
     </message>
     <message>
         <source>Could not download the graphics agent. It is tried again the next time this page opens.</source>
-        <translation type="unfinished"></translation>
+        <translation>تعذّر تنزيل وكيل الرسوميات. ستُعاد المحاولة في المرة القادمة التي تُفتح فيها هذه الصفحة.</translation>
     </message>
     <message>
         <source>A suitable Java was found, but the graphics agent is not installed yet, so these options are saved and take effect once it is.</source>
@@ -2307,7 +2307,7 @@ Content URL: %4</source>
         <translation>التحديث تلقائيًا</translation>
     </message>
     <message>
-        <source>Looks for a newer SKradle a moment after it starts and downloads it in the background. You choose when to install. &quot;Check for updates&quot; in About works either way.</source>
+        <source>Looks for a newer SKradle a moment after it starts and downloads it in the background. You choose when to install. "Check for updates" in About works either way.</source>
         <translation>يبحث عن إصدار أحدث من SKradle بعد لحظة من بدئه وينزّله في الخلفية. يمكنك اختيار وقت التثبيت. يعمل خيار «التحقق من التحديثات» في قسم حول في كلتا الحالتين.</translation>
     </message>
     <message>
@@ -2399,7 +2399,7 @@ Content URL: %4</source>
         <translation>الذاكرة بالميجابايت</translation>
     </message>
     <message>
-        <source>The game&apos;s own setting: %1 MB</source>
+        <source>The game's own setting: %1 MB</source>
         <translation>إعداد اللعبة نفسه: %1 ميجابايت</translation>
     </message>
     <message>
@@ -2415,7 +2415,7 @@ Content URL: %4</source>
         <translation>لم تقم بتغييره، لذا تحتفظ اللعبة بإعدادها الخاص.</translation>
     </message>
     <message>
-        <source>Use the game&apos;s setting</source>
+        <source>Use the game's setting</source>
         <translation>استخدام إعداد اللعبة</translation>
     </message>
     <message>
@@ -2423,7 +2423,7 @@ Content URL: %4</source>
         <translation>جامع المهملات</translation>
     </message>
     <message>
-        <source>How the Java runtime frees memory. Default leaves the game&apos;s own choice.</source>
+        <source>How the Java runtime frees memory. Default leaves the game's own choice.</source>
         <translation>كيفية تحرير بيئة تشغيل Java للذاكرة. يترك الخيار الافتراضي اختيار اللعبة نفسها.</translation>
     </message>
     <message>
@@ -2451,7 +2451,7 @@ Content URL: %4</source>
         <translation>تعطيل جمع المهملات الصريح</translation>
     </message>
     <message>
-        <source>Ignores the game&apos;s own requests to collect garbage, which avoids some stop-the-world pauses.</source>
+        <source>Ignores the game's own requests to collect garbage, which avoids some stop-the-world pauses.</source>
         <translation>يتجاهل طلبات اللعبة نفسها لجمع المهملات، مما يتجنب بعض التوقفات الكاملة للتنفيذ.</translation>
     </message>
     <message>
@@ -2467,7 +2467,7 @@ Content URL: %4</source>
         <translation>لا شيء</translation>
     </message>
     <message>
-        <source>Memory, collector and arguments are used when SKradle starts the game itself. A launch that first updates the game runs the game&apos;s own updater, which uses the game&apos;s own settings (only the memory limit is passed on).</source>
+        <source>Memory, collector and arguments are used when SKradle starts the game itself. A launch that first updates the game runs the game's own updater, which uses the game's own settings (only the memory limit is passed on).</source>
         <translation>تُستخدم الذاكرة وجامع المهملات والوسائط عندما يشغّل SKradle اللعبة بنفسه. التشغيل الذي يحدّث اللعبة أولًا يشغّل محدّث اللعبة نفسه، والذي يستخدم إعدادات اللعبة الخاصة (يُمرر حد الذاكرة فقط).</translation>
     </message>
     <message>
@@ -2483,7 +2483,7 @@ Content URL: %4</source>
         <translation>تنظيف الملفات</translation>
     </message>
     <message>
-        <source>Cleans the game files whenever a mod is added, changed, removed or switched on or off: the files mods changed are put back to the game&apos;s originals first, so nothing of a removed mod is left. Turn it off only to keep changes made by other tools.</source>
+        <source>Cleans the game files whenever a mod is added, changed, removed or switched on or off: the files mods changed are put back to the game's originals first, so nothing of a removed mod is left. Turn it off only to keep changes made by other tools.</source>
         <translation>ينظف ملفات اللعبة كلما أُضيف تعديل أو غُيّر أو أُزيل أو شُغّل أو أُوقف: تُعاد الملفات التي غيّرتها التعديلات إلى ملفات اللعبة الأصلية أولًا، حتى لا يبقى أي أثر لتعديل مُزال. أوقفه فقط للاحتفاظ بالتغييرات التي أجرتها أدوات أخرى.</translation>
     </message>
     <message>
@@ -2491,39 +2491,39 @@ Content URL: %4</source>
         <translation>يزيل أيضًا الملفات الإضافية التي أضافتها التعديلات السابقة إلى مجلد اللعبة (الملفات التي لا تمتلكها اللعبة نفسها)، قبل تطبيق التعديلات مجددًا. تُزال فقط الملفات التي سجلها SKradle بنفسه، ولا يُزال أي شيء آخر أبدًا.</translation>
     </message>
     <message>
-        <source>Puts the game back to its original, unmodified state: every mod&apos;s changes and the files mods added are removed, and the game&apos;s loose files are rebuilt from its own data. Works offline and downloads nothing. Your mods folder and settings stay, and your mods are applied again the next time you launch.</source>
+        <source>Puts the game back to its original, unmodified state: every mod's changes and the files mods added are removed, and the game's loose files are rebuilt from its own data. Works offline and downloads nothing. Your mods folder and settings stay, and your mods are applied again the next time you launch.</source>
         <translation>يعيد اللعبة إلى حالتها الأصلية غير المعدّلة: تُزال تغييرات كل تعديل والملفات التي أضافتها التعديلات، ويُعاد بناء ملفات اللعبة المفكوكة من بياناتها الخاصة. يعمل دون اتصال ولا ينزّل شيئًا. يبقى مجلد التعديلات والإعدادات كما هما، وتُطبق تعديلاتك مجددًا في المرة القادمة التي تشغّل فيها اللعبة.</translation>
     </message>
     <message>
         <source>Try again</source>
-        <translation type="unfinished"></translation>
+        <translation>إعادة المحاولة</translation>
     </message>
     <message>
         <source>Download Java</source>
-        <translation type="unfinished"></translation>
+        <translation>تنزيل Java</translation>
     </message>
     <message>
         <source>Download Java for the graphics enhancements</source>
-        <translation type="unfinished"></translation>
+        <translation>تنزيل Java لتحسينات الرسوميات</translation>
     </message>
     <message>
         <source>Reset to default</source>
-        <translation type="unfinished"></translation>
+        <translation>استعادة الافتراضي</translation>
     </message>
     <message>
         <source>Shader effects</source>
-        <translation type="unfinished"></translation>
+        <translation>تأثيرات التظليل</translation>
     </message>
     <message>
         <source>Experimental. Ambient occlusion, bloom and colour grading on the 3D scene.</source>
-        <translation type="unfinished"></translation>
+        <translation>تجريبي. الإطباق المحيطي والتوهّج وتدريج الألوان على مشهد 3D.</translation>
     </message>
     <message>
-        <source>Frames per second that frame generation aims for. By default, the screen&apos;s own refresh rate.</source>
-        <translation type="unfinished"></translation>
+        <source>Experimental. Draws extra frames to reach the frame cap, by default the screen's own refresh rate.</source>
+        <translation>تجريبي. يرسم إطارات إضافية للوصول إلى حد الإطارات، وهو افتراضيًا معدل تحديث الشاشة نفسه.</translation>
     </message>
     <message>
-        <source>This puts the game in %1 back to its original state: the changes of every mod are removed and the game&apos;s loose files are rebuilt from its own data. Nothing is downloaded. Your mods folder and your settings are not touched, and your mods are applied again the next time you launch.</source>
+        <source>This puts the game in %1 back to its original state: the changes of every mod are removed and the game's loose files are rebuilt from its own data. Nothing is downloaded. Your mods folder and your settings are not touched, and your mods are applied again the next time you launch.</source>
         <translation>يعيد هذا الإجراء اللعبة في %1 إلى حالتها الأصلية: تُزال تغييرات جميع التعديلات وتُعاد بناء ملفات اللعبة المنفصلة من بياناتها الخاصة. لن يتم تنزيل أي شيء. لن يتأثر مجلد التعديلات أو إعداداتك، وستُطبَّق تعديلاتك مرة أخرى في المرة القادمة التي تشغّل فيها اللعبة.</translation>
     </message>
     <message>
@@ -2531,8 +2531,8 @@ Content URL: %4</source>
         <translation>تطهير الملفات</translation>
     </message>
     <message>
-        <source>Graphics enhancements need Java 24 or newer with the java.instrument module. None was found, so the game starts without them. The game&apos;s own runtime cannot load them. SKradle can download one for you.</source>
-        <translation type="unfinished"></translation>
+        <source>Graphics enhancements need Java 24 or newer with the java.instrument module. None was found, so the game starts without them. The game's own runtime cannot load them. SKradle can download one for you.</source>
+        <translation>تتطلّب تحسينات الرسوميات وجود Java 24 أو أحدث مع وحدة java.instrument. لم يُعثر على أيٍّ منها، لذا ستبدأ اللعبة بدونها. لا يمكن لبيئة تشغيل اللعبة نفسها تحميلها. يمكن لـ SKradle تنزيل نسخة لك.</translation>
     </message>
     <message>
         <source>Reset game files</source>
@@ -2555,7 +2555,7 @@ Content URL: %4</source>
         <translation>تفعيل تحسينات الرسوميات</translation>
     </message>
     <message>
-        <source>Adds SKradle&apos;s graphics agent to the game. Off by default.</source>
+        <source>Adds SKradle's graphics agent to the game. Off by default.</source>
         <translation>يضيف وكيل الرسوميات الخاص بـ SKradle إلى اللعبة. معطّل افتراضيًا.</translation>
     </message>
     <message>
@@ -2595,12 +2595,12 @@ Content URL: %4</source>
         <translation>توليد الإطارات</translation>
     </message>
     <message>
-        <source>Experimental. Draws extra frames to reach the target frame rate.</source>
-        <translation>تجريبي. يرسم إطارات إضافية للوصول إلى معدل الإطارات المستهدف.</translation>
-    </message>
-    <message>
         <source>Frame cap</source>
         <translation>حد الإطارات</translation>
+    </message>
+    <message>
+        <source>Reset the frame cap to the screen's refresh rate</source>
+        <translation>إعادة ضبط حد الإطارات إلى معدل تحديث الشاشة</translation>
     </message>
     <message>
         <source>Discord Rich Presence</source>
@@ -2676,11 +2676,11 @@ Content URL: %4</source>
     </message>
     <message>
         <source>Download Java?</source>
-        <translation type="unfinished"></translation>
+        <translation>تنزيل Java؟</translation>
     </message>
     <message>
-        <source>The graphics enhancements need Java 25, and none was found on this computer. SKradle can download it now: about 50 MB from Eclipse Adoptium (Temurin), kept in SKradle&apos;s own folder and used only for the game. Nothing else on this computer is changed.</source>
-        <translation type="unfinished"></translation>
+        <source>The graphics enhancements need Java 25, and none was found on this computer. SKradle can download it now: about 50 MB from Eclipse Adoptium (Temurin), kept in SKradle's own folder and used only for the game. Nothing else on this computer is changed.</source>
+        <translation>تتطلّب تحسينات الرسوميات Java 25، ولم يُعثر عليه على هذا الكمبيوتر. يمكن لـ SKradle تنزيله الآن: نحو 50 MB من Eclipse Adoptium (Temurin)، يُحفظ في مجلد SKradle الخاص ويُستخدم للعبة فقط. لن يتغيّر أي شيء آخر على هذا الكمبيوتر.</translation>
     </message>
     <message>
         <source>Reset game files?</source>
@@ -2766,7 +2766,7 @@ Content URL: %4</source>
         <translation>الأدوات</translation>
     </message>
     <message>
-        <source>Websites for Spiral Knights that open here, and the game&apos;s editors.</source>
+        <source>Websites for Spiral Knights that open here, and the game's editors.</source>
         <translation>مواقع لـ Spiral Knights تفتح هنا، ومحررات اللعبة.</translation>
     </message>
     <message>
@@ -2843,15 +2843,15 @@ Content URL: %4</source>
     </message>
     <message>
         <source>Updating the editors… %1%</source>
-        <translation type="unfinished"></translation>
+        <translation>جارٍ تحديث المحررات… %1%</translation>
     </message>
     <message>
         <source>Looking for a newer version of the editors…</source>
-        <translation type="unfinished"></translation>
+        <translation>جارٍ البحث عن إصدار أحدث من المحررات…</translation>
     </message>
     <message>
         <source>Downloaded (build %1). They are brought up to date when you open one.</source>
-        <translation type="unfinished"></translation>
+        <translation>تم التنزيل (البنية %1). يتم تحديثها عند فتح أيّ منها.</translation>
     </message>
     <message>
         <source>Open-source tools by Three Rings (Clyde), spiralview and datdec, downloaded once (about 25 MB) and kept up to date.</source>
@@ -2874,7 +2874,7 @@ Content URL: %4</source>
         <translation>محرر مشاهد Crucible</translation>
     </message>
     <message>
-        <source>The game&apos;s scene and template editor.</source>
+        <source>The game's scene and template editor.</source>
         <translation>محرر المشاهد والقوالب الخاص باللعبة.</translation>
     </message>
     <message>
@@ -2898,7 +2898,7 @@ Content URL: %4</source>
         <translation>عارض النماذج</translation>
     </message>
     <message>
-        <source>Look at the game&apos;s models and animations.</source>
+        <source>Look at the game's models and animations.</source>
         <translation>استعراض نماذج اللعبة وحركاتها.</translation>
     </message>
     <message>
@@ -2906,7 +2906,7 @@ Content URL: %4</source>
         <translation>محرر الجسيمات</translation>
     </message>
     <message>
-        <source>Edit the game&apos;s particle effects.</source>
+        <source>Edit the game's particle effects.</source>
         <translation>تعديل مؤثرات الجسيمات في اللعبة.</translation>
     </message>
     <message>
@@ -2914,7 +2914,7 @@ Content URL: %4</source>
         <translation>مختبر الواجهات</translation>
     </message>
     <message>
-        <source>Try the game&apos;s interface layouts.</source>
+        <source>Try the game's interface layouts.</source>
         <translation>تجربة تخطيطات واجهة اللعبة.</translation>
     </message>
     <message>
@@ -2922,7 +2922,7 @@ Content URL: %4</source>
         <translation>datdec</translation>
     </message>
     <message>
-        <source>Export and import the game&apos;s .dat and .xml files.</source>
+        <source>Export and import the game's .dat and .xml files.</source>
         <translation>تصدير واستيراد ملفات .dat و.xml الخاصة باللعبة.</translation>
     </message>
     <message>
@@ -2955,18 +2955,18 @@ Content URL: %4</source>
     </message>
     <message>
         <source>The Spiral Knights launcher for Android, from the same team as SKradle.</source>
-        <translation type="unfinished"></translation>
+        <translation>مشغّل Spiral Knights لنظام Android، من الفريق نفسه الذي طوّر SKradle.</translation>
     </message>
     <message>
         <source>The Spiral Knights launcher for iPhone and iPad, from the same team as SKradle.</source>
-        <translation type="unfinished"></translation>
+        <translation>مشغّل Spiral Knights لأجهزة iPhone وiPad، من الفريق نفسه الذي طوّر SKradle.</translation>
     </message>
     <message>
-        <source>Imports 3D models (.dae, .obj) into the game&apos;s model format. A Windows program (GPL-3.0); other systems run it from source.</source>
+        <source>Imports 3D models (.dae, .obj) into the game's model format. A Windows program (GPL-3.0); other systems run it from source.</source>
         <translation>يستورد النماذج ثلاثية الأبعاد (.dae, .obj) إلى صيغة نماذج اللعبة. برنامج لنظام Windows (برخصة GPL-3.0)؛ الأنظمة الأخرى تشغّله من المصدر.</translation>
     </message>
     <message>
-        <source>Exports the game&apos;s models and animations as glTF for Blender and other tools. A Windows program that is no longer updated.</source>
+        <source>Exports the game's models and animations as glTF for Blender and other tools. A Windows program that is no longer updated.</source>
         <translation>يصدّر نماذج اللعبة وحركاتها بصيغة glTF لبرنامج Blender وأدوات أخرى. برنامج لنظام Windows لم يعد يتلقى تحديثات.</translation>
     </message>
     <message>
@@ -2979,7 +2979,7 @@ Content URL: %4</source>
     </message>
     <message>
         <source>SKapsule and SKapsule-iOS are made by the SKonstruct team. The other tools are made by other people. All of them open in your browser, and none is part of the game.</source>
-        <translation type="unfinished"></translation>
+        <translation>طوّر فريق SKonstruct كلاً من SKapsule وSKapsule-iOS، بينما طوّر أشخاص آخرون الأدوات الأخرى. تُفتح جميعها في متصفحك، وليس أيٌّ منها جزءًا من اللعبة.</translation>
     </message>
     <message>
         <source>Reload the page</source>
@@ -3056,7 +3056,7 @@ Content URL: %4</source>
 <context>
     <name>rust</name>
     <message>
-        <source>Can&apos;t be used. %1.</source>
+        <source>Can't be used. %1.</source>
         <translation>لا يمكن استخدامه. %1.</translation>
     </message>
     <message>
@@ -3072,8 +3072,8 @@ Content URL: %4</source>
         <translation>تعذّر تطبيق حد الذاكرة على مجلد اللعبة: %1</translation>
     </message>
     <message>
-        <source>Could not reach SirDank&apos;s Modpack. Check your internet connection and try again.</source>
-        <translation>تعذّر الوصول إلى SirDank&apos;s Modpack. تحقق من اتصالك بالإنترنت وحاول مرة أخرى.</translation>
+        <source>Could not reach SirDank's Modpack. Check your internet connection and try again.</source>
+        <translation>تعذّر الوصول إلى SirDank's Modpack. تحقق من اتصالك بالإنترنت وحاول مرة أخرى.</translation>
     </message>
     <message>
         <source>Could not start the updater: %1</source>
@@ -3084,8 +3084,8 @@ Content URL: %4</source>
         <translation>ملفات اللعبة مفقودة (%1). أصلح اللعبة قبل الانضمام إلى خادم خاص.</translation>
     </message>
     <message>
-        <source>GitHub is limiting requests from this connection, so SirDank&apos;s Modpack cannot be checked right now. Try again in about an hour.</source>
-        <translation type="unfinished"></translation>
+        <source>GitHub is limiting requests from this connection, so SirDank's Modpack cannot be checked right now. Try again in about an hour.</source>
+        <translation>يُقيّد GitHub الطلبات من هذا الاتصال، لذا لا يمكن التحقّق من حزمة تعديلات SirDank حاليًا. حاول مرة أخرى بعد نحو ساعة.</translation>
     </message>
     <message>
         <source>It contains a link, which is not allowed</source>
@@ -3136,12 +3136,12 @@ Content URL: %4</source>
         <translation>لا يملك SKradle إذنًا للكتابة في مجلد التعديلات.</translation>
     </message>
     <message>
-        <source>SirDank&apos;s Modpack could not be updated. Try again.</source>
-        <translation>تعذّر تحديث SirDank&apos;s Modpack. حاول مرة أخرى.</translation>
+        <source>SirDank's Modpack could not be updated. Try again.</source>
+        <translation>تعذّر تحديث SirDank's Modpack. حاول مرة أخرى.</translation>
     </message>
     <message>
-        <source>SirDank&apos;s Modpack is empty right now. Try again later.</source>
-        <translation>حزمة SirDank&apos;s Modpack فارغة حاليًا. حاول مرة أخرى لاحقًا.</translation>
+        <source>SirDank's Modpack is empty right now. Try again later.</source>
+        <translation>حزمة SirDank's Modpack فارغة حاليًا. حاول مرة أخرى لاحقًا.</translation>
     </message>
     <message>
         <source>Steam did not start within a minute. Start Steam yourself, sign in, then launch again.</source>
@@ -3240,15 +3240,15 @@ Content URL: %4</source>
         <translation>لم يتم تشغيل اللعبة لأن خطوة سابقة فشلت: %1</translation>
     </message>
     <message>
-        <source>The game&apos;s configuration could not be read: %1</source>
+        <source>The game's configuration could not be read: %1</source>
         <translation>تعذّرت قراءة إعدادات اللعبة: %1</translation>
     </message>
     <message>
-        <source>The game&apos;s updater stopped (%1).</source>
+        <source>The game's updater stopped (%1).</source>
         <translation>توقف محدّث اللعبة (%1).</translation>
     </message>
     <message>
-        <source>The game&apos;s updater stopped (%1): %2</source>
+        <source>The game's updater stopped (%1): %2</source>
         <translation>توقف محدّث اللعبة (%1): %2</translation>
     </message>
     <message>
