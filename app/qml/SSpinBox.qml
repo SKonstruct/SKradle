@@ -12,7 +12,6 @@ T.SpinBox {
     rightPadding: Theme.s10
     hoverEnabled: true
     focusPolicy: Qt.StrongFocus
-    Accessible.name: "Value"
     validator: IntValidator { locale: control.locale.name; bottom: Math.min(control.from, control.to); top: Math.max(control.from, control.to) }
 
     contentItem: TextInput {

@@ -1315,6 +1315,17 @@
     </message>
 </context>
 <context>
+    <name>ProgressRing</name>
+    <message>
+        <source>%1 percent</source>
+        <translation>%1 Prozent</translation>
+    </message>
+    <message>
+        <source>Working</source>
+        <translation>Wird ausgeführt</translation>
+    </message>
+</context>
+<context>
     <name>ReleaseNotesDialog</name>
     <message>
         <source>Release notes</source>

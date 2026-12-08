@@ -43,13 +43,15 @@ Item {
             anchors.fill: parent
             source: root.source
             visible: root.shown
-            opacity: root.canMask ? 0 : 1   // masked: the effect below draws it
+            opacity: root.canMask || !root.shown ? 0 : 1   // masked: the effect below draws it
+            Behavior on opacity { NumberAnimation { duration: Motion.base } }
             asynchronous: true
             cache: true
             smooth: true
             mipmap: true
             fillMode: Image.PreserveAspectCrop
-            sourceSize: Qt.size(Math.max(64, root.width * 2), Math.max(64, root.height * 2))   // 0 would decode at full size before the first layout
+            // A 0 size decodes at full resolution before the first layout.
+            sourceSize: Qt.size(Math.max(64, root.width * 2), Math.max(64, root.height * 2))
         }
         Item {
             id: mask
@@ -62,6 +64,8 @@ Item {
         Loader {
             anchors.fill: parent
             active: root.canMask && root.shown
+            opacity: active ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: Motion.base } }
             sourceComponent: MultiEffect {
                 source: pic
                 maskEnabled: true

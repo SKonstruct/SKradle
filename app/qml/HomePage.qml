@@ -68,7 +68,21 @@ PageScaffold {
 
     readonly property bool busyRing: st === "launching" || (st === "updating" && !LaunchModel.determinate)
 
+    // The blocks fade in one after another the first time Home is shown.
+    Arrive { target: heroBlock; order: 0; when: page.shown }
+    Arrive { target: playersCard; order: 1; when: page.shown }
+    Arrive { target: columns; order: 2; when: page.shown }
+    Arrive { target: footer; order: 3; when: page.shown }
+    // The ring settles in when the game starts.
+    onStChanged: if (st === "running") settle.restart()
+    NumberAnimation {
+        id: settle
+        target: ring; property: "scale"; from: 1.06; to: 1
+        duration: Motion.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.decel
+    }
+
     Item {
+        id: heroBlock
         Layout.fillWidth: true
         implicitHeight: page.found ? hero.implicitHeight : nf.implicitHeight
 
@@ -339,6 +353,7 @@ PageScaffold {
     }
 
     GridLayout {
+        id: columns
         Layout.fillWidth: true
         Layout.topMargin: page.tight - Theme.gapSection
         columns: page.wide && page.showEvents ? 2 : 1
@@ -490,9 +505,26 @@ PageScaffold {
                 }
                 Txt {
                     Layout.fillWidth: true
-                    visible: HomeFeed.newsState === "loading" || HomeFeed.newsState === "unavailable"
-                    text: HomeFeed.newsState === "loading" ? qsTr("Loading news\u2026") : qsTr("The news needs an internet connection, and none is saved yet.")
+                    visible: HomeFeed.newsState === "unavailable"
+                    text: qsTr("The news needs an internet connection, and none is saved yet.")
                     color: Theme.textSecondary
+                }
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    Layout.topMargin: Theme.s2
+                    spacing: Theme.s3
+                    visible: HomeFeed.newsState === "loading"
+                    Accessible.role: Accessible.StaticText
+                    Accessible.name: qsTr("Loading news\u2026")
+                    Repeater {
+                        model: 3
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            spacing: Theme.s1
+                            Skeleton { Layout.fillWidth: true; Layout.rightMargin: Theme.s8; implicitHeight: Theme.s4 }
+                            Skeleton { Layout.fillWidth: true; implicitHeight: Theme.s3 }
+                        }
+                    }
                 }
                 Repeater {
                     model: page.news
@@ -539,6 +571,7 @@ PageScaffold {
     }
 
     RowLayout {
+        id: footer
         Layout.fillWidth: true
         Layout.topMargin: page.tight - Theme.gapSection
         spacing: Theme.s2

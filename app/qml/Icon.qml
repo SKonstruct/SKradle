@@ -8,6 +8,7 @@ Item {
     property color color: Theme.text
     property real size: 20
     property real stroke: 1.8
+    Accessible.ignored: true
     width: size
     height: size
     readonly property bool filled: Glyphs.filled.indexOf(name) >= 0

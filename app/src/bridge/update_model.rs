@@ -298,7 +298,7 @@ impl qobject::UpdateModel {
         let id = self.as_mut().next_request();
         // Whatever started the download, the player pressed install: a failure is shown.
         self.as_mut().set_automatic(false);
-        // At once, so a second press (the banner and Settings both offer it) cannot start a second installer.
+        // Before the worker starts: the banner and Settings both offer install.
         self.as_mut().set_state(QString::from("installing"));
         let thread: Thread = self.qt_thread();
         let worker = thread.clone();

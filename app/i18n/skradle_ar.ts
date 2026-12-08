@@ -1387,6 +1387,17 @@
     </message>
 </context>
 <context>
+    <name>ProgressRing</name>
+    <message>
+        <source>%1 percent</source>
+        <translation>%1 بالمئة</translation>
+    </message>
+    <message>
+        <source>Working</source>
+        <translation>جارٍ العمل</translation>
+    </message>
+</context>
+<context>
     <name>ReleaseNotesDialog</name>
     <message>
         <source>Release notes</source>

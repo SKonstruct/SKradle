@@ -14,6 +14,8 @@ Item {
     readonly property bool canMask: GraphicsInfo.api !== GraphicsInfo.Software
 
     visible: shown
+    opacity: shown ? 1 : 0
+    Behavior on opacity { NumberAnimation { duration: Motion.base } }
     // The height follows the picture's own proportions (the feed's banners are 800x550, not a wide strip), so
     // nothing is cropped or stretched. `maxHeight` caps it for a narrow, tall picture.
     property int maxHeight: 0
@@ -31,7 +33,7 @@ Item {
         smooth: true
         mipmap: true
         fillMode: Image.PreserveAspectFit
-        // Feed banners can be 8 megapixels: decode near the shown size (the width alone keeps the aspect ratio).
+        // Banners reach 8 MP: decode near the shown size; width alone keeps the aspect.
         sourceSize.width: Math.max(640, Math.ceil(root.width * 2))
     }
     Item {

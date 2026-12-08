@@ -15,6 +15,7 @@ QtObject {
     readonly property int pageIn: 260 * k
     readonly property int pageOut: 150 * k
     readonly property int pageShift: 16        // px
+    readonly property int stagger: 40 * k      // step between blocks arriving on first load
     readonly property int pillLead: 200 * k    // pill edge moving in the travel direction
     readonly property int pillTrail: 320 * k   // pill edge catching up (this is the stretch)
     readonly property int progress: 420 * k    // smoothing of the displayed progress value

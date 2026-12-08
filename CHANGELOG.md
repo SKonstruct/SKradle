@@ -9,6 +9,9 @@ history has the rest.
 
 ### Added
 
+- **Polish**: Home's blocks fade in one after another the first time it opens, the launch ring settles when the game
+  starts, banners and mod pictures fade in when loaded, news shows quiet placeholders while loading, and dialogs blur the
+  window behind them. The fades and the settle are off under reduced motion.
 - **Graphics agent download**: with Settings > Graphics > Enable graphics enhancements on, SKradle downloads the newest
   `skgfx` release's agent jar (verified against GitHub's SHA-256 of the file) and keeps it up to date by itself, silently;
   until a release exists the page says so. A jar placed by hand (`scripts/agent.sh`) is never replaced. Reset buttons

@@ -254,8 +254,7 @@ begin
   Button.OnClick := @GitHubClick;
 end;
 
-// Everything SKradle keeps of its own (settings, history, logs, downloaded tools), except the mods folder and the
-// hosted server (its world saves and backups are the player's data, not a cache).
+// All of SKradle's own data except mods and the hosted server (worlds and backups are the player's).
 procedure DeleteSettingsAndData;
 var
   Root, Path: String;

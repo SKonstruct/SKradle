@@ -21,7 +21,12 @@ The launch card is the one rich moment; everything else is quiet chrome. The liv
 | Status | `ok warn danger amber(Text)` with `okTint warnTint dangerTint`; filled danger button `dangerFill*` |
 | State layers | `stateHover statePress stateSelected`, `disabledOpacity 0.45` (old names `hoverTint pressTint` still work) |
 | Lines | `border borderStrong fieldBorder` (field border is 3:1 on the card) |
-| Motion (`Motion`) | `instant 90 fast 130 base 200 slow 300 pageIn 260 pageOut 150`, `loop 1100`, `pulse 1900`, `toastInfo 4000`, `toastError 8000`. Durations are 0 under reduced motion, except `spin`, `loop`, `pulse` and the toast times |
+| Motion (`Motion`) | `instant 90 fast 130 base 200 slow 300 pageIn 260 pageOut 150 stagger 40`, `loop 1100`, `pulse 1900`, `toastInfo 4000`, `toastError 8000`. Durations are 0 under reduced motion, except `spin`, `loop`, `pulse` and the toast times |
+
+Motion is limited to: page and dialog transitions, hover and press, and one first-load cascade on Home (`Arrive`:
+opacity only, `stagger` apart, once). Pictures fade in when loaded, news shows `Skeleton` blocks while it loads, the launch
+ring settles when the game starts, and a modal dialog blurs the window under its scrim (a snapshot taken when it opens; a
+native web view is not in it). Nothing animates on scroll.
 
 A hex colour, a pixel radius or an off-grid spacing literal in a component is a bug. Allowed exceptions: 1 px hairlines and 2 px nudges inside icons.
 

@@ -2,6 +2,7 @@ import QtQuick
 import com.skradle.app
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Effects
 
 // The frame of every dialog: title, optional explanation, a scrolling body and a right-aligned row of buttons.
 // size: "form" (480 px, default) or "reading" (560 px, for text to read). An explicit preferredWidth still wins.
@@ -51,7 +52,26 @@ Popup {
         if (target) target.forceActiveFocus()
     }
 
-    Overlay.modal: Rectangle { color: Theme.scrim }
+    // The window as it was when the dialog opened, blurred under the scrim. A native web view is not part of it.
+    Overlay.modal: Item {
+        id: scrim
+        ShaderEffectSource {
+            id: backdrop
+            anchors.fill: parent
+            sourceItem: scrim.Window.window ? scrim.Window.window.contentItem : null
+            live: false
+            visible: false
+            Component.onCompleted: scheduleUpdate()
+        }
+        MultiEffect {
+            anchors.fill: parent
+            source: backdrop
+            blurEnabled: GraphicsInfo.api !== GraphicsInfo.Software
+            blur: 0.7
+            blurMax: 32
+        }
+        Rectangle { anchors.fill: parent; color: Theme.scrim }
+    }
     // Fade plus an 8 px rise (a transform, so the centring anchor keeps its binding).
     property real rise: 0
     enter: Transition {

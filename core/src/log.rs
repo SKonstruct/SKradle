@@ -197,7 +197,7 @@ pub fn scrub(text: &str, home: Option<&str>) -> String {
     out = secret_pattern()
         .replace_all(&out, "${1}${2}<redacted>")
         .into_owned();
-    // A long run with a `/` is a path or URL unless it mixes digits, upper and lower case the way a key does.
+    // A long run with `/` is a path or URL unless it mixes digits, upper and lower case like a key.
     out = long_secret_pattern()
         .replace_all(&out, |caps: &regex::Captures| {
             let run = &caps[0];

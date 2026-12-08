@@ -68,8 +68,7 @@ const NAMES: [&str; 52] = [
 /// True when `path` (a validated archive path, `/`-separated) is a protected game file.
 pub fn is_protected(path: &str) -> bool {
     let lower = path.to_ascii_lowercase();
-    // A resource bundle of the game itself (and its unpack marker): a mod that carries one would overwrite it, and
-    // removing the mod would then delete it.
+    // Game resource bundles: a mod's copy would overwrite one, and removing the mod deletes it.
     if !lower.contains('/') && (lower.ends_with(".jar") || lower.ends_with(".jarv")) {
         return true;
     }

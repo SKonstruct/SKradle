@@ -146,7 +146,7 @@ Item {
             : GraphicsAgent.javaReason === "checksum" ? qsTr("The download did not match its checksum and was discarded. Try again.")
             : qsTr("Could not download Java. Try again."))
         : ""
-    // The player's own Java always wins, so downloading another one cannot give the agent a runtime.
+    // The player's Java always wins: downloading another cannot give the agent a runtime.
     readonly property bool customBlocksAgent: GameTools.javaSource === "custom" && !GameTools.agentJavaOk
     readonly property string agentLine: !Settings.graphicsEnabled
         ? qsTr("Off: the game starts with its own Java and no graphics agent, as the game ships. Turn it on to use the options below; they need Java 24 or newer with the java.instrument module.")

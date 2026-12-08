@@ -249,7 +249,7 @@ pub fn launch_editor(
         .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null());
     process.stderr(std::process::Stdio::piped());
-    // java.exe is a console program: without this a console window flashes up on Windows.
+    // java.exe is a console program: hide its window.
     #[cfg(windows)]
     std::os::windows::process::CommandExt::creation_flags(&mut process, 0x0800_0000);
     let started = std::time::Instant::now();
@@ -257,8 +257,7 @@ pub fn launch_editor(
         .spawn()
         .map_err(|e| format!("could not start the editor: {e}"))?;
     skradle_core::log::info("tools", format!("started {editor:?}: {process:?}"));
-    // Reaps the process, and keeps the start of its error output when it ends badly: a Java that cannot start the
-    // editor would otherwise fail without a word.
+    // Reaps the child and logs the start of its stderr on failure; Java errors are otherwise silent.
     let _ = std::thread::Builder::new()
         .name("skradle-editor-wait".into())
         .spawn(move || {
@@ -295,7 +294,7 @@ pub fn open_folder(folder: &Path) -> Result<(), String> {
     } else {
         "xdg-open"
     };
-    // explorer reads a forward slash as an option switch, and Qt hands out `C:/...` paths.
+    // explorer reads `/` as an option switch; Qt hands out `C:/...` paths.
     let folder = if cfg!(windows) {
         std::path::PathBuf::from(folder.to_string_lossy().replace('/', "\\"))
     } else {

@@ -16,7 +16,7 @@ Item {
     implicitWidth: 96
     implicitHeight: 96
     Accessible.role: Accessible.ProgressBar
-    Accessible.name: indeterminate ? "Working" : Math.round(value * 100) + " percent"
+    Accessible.name: indeterminate ? qsTr("Working") : qsTr("%1 percent").arg(Math.round(value * 100))
 
     readonly property real r: (width - thickness) / 2
 

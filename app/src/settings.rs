@@ -233,7 +233,7 @@ impl Settings {
             custom_game_path: path_value(map, "customGamePath"),
             java_path: get(map, "javaPath").unwrap_or(d.java_path),
             extra_jvm_args: get(map, "extraJvmArgs").unwrap_or(d.extra_jvm_args),
-            // An explicit null is the player's "use the game's setting"; only a missing or invalid value gets the default.
+            // Explicit null means "use the game's setting"; only missing or invalid gets the default.
             memory_mb: match map.get("memoryMb") {
                 Some(Value::Null) => None,
                 _ => get(map, "memoryMb").or(d.memory_mb),
