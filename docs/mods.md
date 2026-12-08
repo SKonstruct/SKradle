@@ -68,7 +68,8 @@ A mod may not replace the 52 `config/<name>.dat` files (`config/item.dat`, `conf
 the top-level `config/` files that the game's resource bundles contain (checked against a real install), and a game
 update replaces them, so a mod's copy would go stale and then override newer data. Matching is case-insensitive. The
 rest of such a mod is still applied; the apply report lists what was left out. There is no `.xml` counterpart in the
-game, so none is protected.
+game, so none is protected. The game's own resource bundles are protected too: a top-level `*.jar` or `*.jarv` in a mod
+would overwrite one in `rsrc/`, and removing the mod would then delete it.
 
 ### The mods folder
 

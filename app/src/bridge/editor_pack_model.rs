@@ -231,7 +231,7 @@ impl qobject::EditorPack {
     }
 
     pub fn install(self: Pin<&mut Self>) {
-        if crate::options::get().is_test_run() {
+        if crate::options::get().is_test_run() || self.state().to_string() == "updating" {
             return;
         }
         self.start_download(None);

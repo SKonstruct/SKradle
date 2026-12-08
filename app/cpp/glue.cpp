@@ -131,6 +131,8 @@ void init_app() {
     for (const int size : {16, 24, 32, 48, 64, 128, 256, 512})
         icon.addFile(QStringLiteral(":/qt/qml/com/skradle/app/icons/skradle-%1.png").arg(size));
     QGuiApplication::setWindowIcon(icon);
+    // Wayland binds the window to packaging/linux/skradle.desktop by this name (icon, dock grouping).
+    QGuiApplication::setDesktopFileName(QStringLiteral("skradle"));
 }
 
 void register_engine(QQmlApplicationEngine &engine) { g_engine = &engine; }

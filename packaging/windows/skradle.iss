@@ -254,7 +254,8 @@ begin
   Button.OnClick := @GitHubClick;
 end;
 
-// Everything SKradle keeps of its own (settings, history, logs, downloaded tools), except the mods folder.
+// Everything SKradle keeps of its own (settings, history, logs, downloaded tools), except the mods folder and the
+// hosted server (its world saves and backups are the player's data, not a cache).
 procedure DeleteSettingsAndData;
 var
   Root, Path: String;
@@ -265,7 +266,8 @@ begin
   begin
     try
       repeat
-        if (Found.Name <> '.') and (Found.Name <> '..') and (CompareText(Found.Name, 'mods') <> 0) then
+        if (Found.Name <> '.') and (Found.Name <> '..') and (CompareText(Found.Name, 'mods') <> 0)
+           and (CompareText(Found.Name, 'server') <> 0) then
         begin
           Path := Root + '\' + Found.Name;
           if (Found.Attributes and FILE_ATTRIBUTE_DIRECTORY) <> 0 then

@@ -31,6 +31,8 @@ Item {
         smooth: true
         mipmap: true
         fillMode: Image.PreserveAspectFit
+        // Feed banners can be 8 megapixels: decode near the shown size (the width alone keeps the aspect ratio).
+        sourceSize.width: Math.max(640, Math.ceil(root.width * 2))
     }
     Item {
         id: mask

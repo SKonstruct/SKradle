@@ -197,8 +197,19 @@ pub fn scrub(text: &str, home: Option<&str>) -> String {
     out = secret_pattern()
         .replace_all(&out, "${1}${2}<redacted>")
         .into_owned();
+    // A long run with a `/` is a path or URL unless it mixes digits, upper and lower case the way a key does.
     out = long_secret_pattern()
-        .replace_all(&out, "<redacted>")
+        .replace_all(&out, |caps: &regex::Captures| {
+            let run = &caps[0];
+            let mixed = run.bytes().any(|b| b.is_ascii_digit())
+                && run.bytes().any(|b| b.is_ascii_uppercase())
+                && run.bytes().any(|b| b.is_ascii_lowercase());
+            if mixed || !run.contains('/') {
+                "<redacted>".to_owned()
+            } else {
+                run.to_owned()
+            }
+        })
         .into_owned();
     out
 }
@@ -506,6 +517,14 @@ mod tests {
             scrub("Authorization: Bearer abc.def", None),
             "Authorization: <redacted>"
         );
+    }
+
+    #[test]
+    fn long_paths_stay_readable() {
+        let path = "/Users/x/Library/Application Support/SKradle/skgfx/runtimes/temurin";
+        assert_eq!(scrub(path, None), path);
+        let jar = "/opt/games/spiral-knights/code/projectx-pcode/lib/ext/thing.jar";
+        assert_eq!(scrub(jar, None), jar);
     }
 
     #[test]

@@ -108,8 +108,8 @@ CI builds, tests and lints on Windows, macOS and Linux, then packages the instal
 
 ## Support
 
-Something wrong? [Open an issue](../../issues/new/choose); the form asks for the log (*Settings > About > Open log
-folder*). Logs are scrubbed of personal paths and names before you share them.
+Something wrong? [Open an issue](https://github.com/SKonstruct/SKradle/issues/new/choose); the form asks for the log (*Settings >
+About > Open app folder*, then `logs/skradle.log`). Logs are scrubbed of personal paths and names before you share them.
 
 ## Credits
 

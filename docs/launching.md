@@ -112,9 +112,10 @@ from the bytecode and never tried.
    path override, which always wins). On: the agent needs a Java that can load it (24 or newer with
    `java.instrument`); the game's own trimmed runtime cannot. The direct launch uses such a runtime and passes the agent as JVM arguments, never through
    `extra.txt`. With none available the game starts without it and the plan carries a warning. The agent is read from
-   `<data dir>/SKradle/skgfx/skgfx-agent.jar`. Downloading it is not built yet (it waits for the signed module index; skgfx
-   publishes the jar as a GitHub Release for each `v*` tag). Until then `scripts/agent.sh` builds it from the sibling
-   `skgfx` checkout and installs it there.
+   `<data dir>/SKradle/skgfx/skgfx-agent.jar`. While the switch is on, Settings > Graphics downloads the newest
+   `SKonstruct/skgfx` GitHub Release jar (checked at most every 30 minutes, kept only when its SHA-256 matches; a jar with
+   no `skgfx-agent.json` record counts as hand-installed and is never replaced). `scripts/agent.sh` builds it from the
+   sibling `skgfx` checkout and installs it there instead.
 
 `execute` stops at the first failing step: nothing after it runs and the game is not started on a half-applied state.
 `servers::update_pending` compares two `getdown.txt` versions; the launch feeds it the recorded version. Nothing recorded
@@ -191,6 +192,6 @@ action; an automatic run never shows an error. "Check for updates" in Settings >
 
 ## Tools
 
-The Tools section starts only editors that the game's own jars contain (Crucible scene editor, ProjectX scene editor);
-they are delivered and updated by the game itself, so there is no download system. The Model Viewer, Particle Editor and
-Interface Tester exist in the game only as message bundles; their classes are not in the jars. See `core/src/editors.rs`.
+The Tools section starts the game's own Crucible scene editor from the game's jars, and the other editors (Scene editor,
+Silverweave, Model Viewer, Particle Editor, Interface Tester, datdec) from the editors pack that SKradle downloads once
+and keeps up to date; see `docs/editors.md` and `core/src/editors.rs`.

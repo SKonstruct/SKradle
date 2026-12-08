@@ -298,6 +298,8 @@ impl qobject::UpdateModel {
         let id = self.as_mut().next_request();
         // Whatever started the download, the player pressed install: a failure is shown.
         self.as_mut().set_automatic(false);
+        // At once, so a second press (the banner and Settings both offer it) cannot start a second installer.
+        self.as_mut().set_state(QString::from("installing"));
         let thread: Thread = self.qt_thread();
         let worker = thread.clone();
         let spawned = std::thread::Builder::new()
@@ -309,7 +311,7 @@ impl qobject::UpdateModel {
                         return;
                     }
                     match result {
-                        Ok(()) => m.set_state(QString::from("installing")),
+                        Ok(()) => super::glue::quit_app(0),
                         Err(e) => m.fail("install", e.to_string(), Failure::Other),
                     }
                 });

@@ -75,7 +75,7 @@ pub fn validate(src: &Path) -> Result<Mod, Refusal> {
     if scanned
         .parts
         .iter()
-        .all(|p| p.applicable_files().next().is_none())
+        .all(|p| p.applicable_files().next().is_none() && p.info.locale_changes() == 0)
     {
         return refuse("it holds no files a mod could change");
     }

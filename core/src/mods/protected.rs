@@ -68,6 +68,11 @@ const NAMES: [&str; 52] = [
 /// True when `path` (a validated archive path, `/`-separated) is a protected game file.
 pub fn is_protected(path: &str) -> bool {
     let lower = path.to_ascii_lowercase();
+    // A resource bundle of the game itself (and its unpack marker): a mod that carries one would overwrite it, and
+    // removing the mod would then delete it.
+    if !lower.contains('/') && (lower.ends_with(".jar") || lower.ends_with(".jarv")) {
+        return true;
+    }
     let Some(file) = lower.strip_prefix("config/") else {
         return false;
     };
@@ -85,6 +90,13 @@ mod tests {
         assert!(is_protected("config/Wall.DAT"));
         assert!(is_protected("CONFIG/variant_table.dat"));
         assert_eq!(NAMES.len(), 52);
+    }
+
+    #[test]
+    fn protects_the_games_resource_bundles() {
+        assert!(is_protected("intro-bundle.jar"));
+        assert!(is_protected("Full-Rest-Bundle.JARV"));
+        assert!(!is_protected("sub/intro-bundle.jar"));
     }
 
     #[test]

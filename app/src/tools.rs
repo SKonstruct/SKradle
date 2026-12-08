@@ -247,12 +247,40 @@ pub fn launch_editor(
     let mut process = command.to_command();
     process
         .stdin(std::process::Stdio::null())
-        .stdout(std::process::Stdio::null())
-        .stderr(std::process::Stdio::null());
-    process
+        .stdout(std::process::Stdio::null());
+    process.stderr(std::process::Stdio::piped());
+    // java.exe is a console program: without this a console window flashes up on Windows.
+    #[cfg(windows)]
+    std::os::windows::process::CommandExt::creation_flags(&mut process, 0x0800_0000);
+    let started = std::time::Instant::now();
+    let mut child = process
         .spawn()
-        .map(|_| ())
-        .map_err(|e| format!("could not start the editor: {e}"))
+        .map_err(|e| format!("could not start the editor: {e}"))?;
+    skradle_core::log::info("tools", format!("started {editor:?}: {process:?}"));
+    // Reaps the process, and keeps the start of its error output when it ends badly: a Java that cannot start the
+    // editor would otherwise fail without a word.
+    let _ = std::thread::Builder::new()
+        .name("skradle-editor-wait".into())
+        .spawn(move || {
+            use std::io::Read;
+            let mut head = Vec::new();
+            if let Some(stderr) = child.stderr.as_mut() {
+                let _ = stderr.take(4096).read_to_end(&mut head);
+                let _ = std::io::copy(stderr, &mut std::io::sink());
+            }
+            match child.wait() {
+                Ok(status) if !status.success() => skradle_core::log::warn(
+                    "tools",
+                    format!(
+                        "{editor:?} ended with {status} after {:.1}s: {}",
+                        started.elapsed().as_secs_f32(),
+                        String::from_utf8_lossy(&head).trim()
+                    ),
+                ),
+                _ => {}
+            }
+        });
+    Ok(())
 }
 
 /// Opens `folder` in the system's file manager. Never goes through a shell.
@@ -267,8 +295,14 @@ pub fn open_folder(folder: &Path) -> Result<(), String> {
     } else {
         "xdg-open"
     };
+    // explorer reads a forward slash as an option switch, and Qt hands out `C:/...` paths.
+    let folder = if cfg!(windows) {
+        std::path::PathBuf::from(folder.to_string_lossy().replace('/', "\\"))
+    } else {
+        folder.to_path_buf()
+    };
     std::process::Command::new(program)
-        .arg(folder)
+        .arg(&folder)
         .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null())

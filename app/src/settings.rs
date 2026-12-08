@@ -233,7 +233,11 @@ impl Settings {
             custom_game_path: path_value(map, "customGamePath"),
             java_path: get(map, "javaPath").unwrap_or(d.java_path),
             extra_jvm_args: get(map, "extraJvmArgs").unwrap_or(d.extra_jvm_args),
-            memory_mb: get(map, "memoryMb").or(d.memory_mb),
+            // An explicit null is the player's "use the game's setting"; only a missing or invalid value gets the default.
+            memory_mb: match map.get("memoryMb") {
+                Some(Value::Null) => None,
+                _ => get(map, "memoryMb").or(d.memory_mb),
+            },
             minimize_while_playing: get(map, "minimizeWhilePlaying")
                 .unwrap_or(d.minimize_while_playing),
             tray_icon: get(map, "trayIcon").unwrap_or(d.tray_icon),
@@ -556,6 +560,20 @@ mod tests {
         assert_eq!(back, s);
         assert_eq!(outcome, LoadOutcome::Loaded);
         assert!(!dir.path().join("sub/settings.json.tmp").exists());
+    }
+
+    #[test]
+    fn the_games_own_memory_setting_survives_a_restart() {
+        let s = Settings {
+            memory_mb: None,
+            ..Settings::default()
+        };
+        let back = Settings::from_map(&s.to_map());
+        assert_eq!(back.memory_mb, None);
+        assert_eq!(
+            Settings::from_map(&Map::new()).memory_mb,
+            Settings::default().memory_mb
+        );
     }
 
     #[test]

@@ -49,7 +49,7 @@ Item {
             smooth: true
             mipmap: true
             fillMode: Image.PreserveAspectCrop
-            sourceSize: Qt.size(root.width * 2, root.height * 2)
+            sourceSize: Qt.size(Math.max(64, root.width * 2), Math.max(64, root.height * 2))   // 0 would decode at full size before the first layout
         }
         Item {
             id: mask
