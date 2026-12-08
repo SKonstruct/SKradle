@@ -146,9 +146,13 @@ Item {
             : GraphicsAgent.javaReason === "checksum" ? qsTr("The download did not match its checksum and was discarded. Try again.")
             : qsTr("Could not download Java. Try again."))
         : ""
+    // The player's own Java always wins, so downloading another one cannot give the agent a runtime.
+    readonly property bool customBlocksAgent: GameTools.javaSource === "custom" && !GameTools.agentJavaOk
     readonly property string agentLine: !Settings.graphicsEnabled
         ? qsTr("Off: the game starts with its own Java and no graphics agent, as the game ships. Turn it on to use the options below; they need Java 24 or newer with the java.instrument module.")
         : page.javaDownloadLine !== "" ? page.javaDownloadLine
+        : page.customBlocksAgent
+        ? qsTr("The Java you chose in Settings > Game cannot load the graphics agent (it needs Java 24 or newer with the java.instrument module), so the game starts without it. Choose another Java there, or clear the choice to let SKradle use its own.")
         : !GameTools.agentJavaOk
         ? qsTr("Graphics enhancements need Java 24 or newer with the java.instrument module. None was found, so the game starts without them. The game's own runtime cannot load them. SKradle can download one for you.")
         : GraphicsAgent.state === "checking" || GraphicsAgent.state === "downloading"
@@ -467,13 +471,13 @@ Item {
                         Item { Layout.fillWidth: true }
                         SSwitch {
                             checked: Settings.graphicsEnabled
-                            onToggled: { Settings.graphicsEnabled = checked; if (checked && !GameTools.agentJavaOk && !page.javaBusy) javaDownloadDialog.open() }
+                            onToggled: { Settings.graphicsEnabled = checked; if (checked && !GameTools.agentJavaOk && !page.customBlocksAgent && !page.javaBusy) javaDownloadDialog.open() }
                             Accessible.name: qsTr("Enable graphics enhancements")
                         }
                     }
                     Notice { text: page.agentLine; warn: Settings.graphicsEnabled && !GameTools.agentJavaOk }
                     RowLayout {
-                        visible: Settings.graphicsEnabled && !GameTools.agentJavaOk && !page.javaBusy
+                        visible: Settings.graphicsEnabled && !GameTools.agentJavaOk && !page.customBlocksAgent && !page.javaBusy
                         Layout.fillWidth: true; Layout.leftMargin: Theme.padCard; Layout.rightMargin: Theme.padCard; Layout.bottomMargin: Theme.s2
                         Item { Layout.fillWidth: true }
                         SButton {
@@ -584,55 +588,42 @@ Item {
                             spacing: Theme.s1
                             Txt { Layout.fillWidth: true; text: "SKradle"; kind: "heading" }
                             Txt { Layout.fillWidth: true; text: qsTr("Version %1  \u00B7  Qt %2").arg(AppEnv.version).arg(AppEnv.qtVersion); kind: "caption" }
-                        }
-                        ColumnLayout {
-                            Layout.alignment: Qt.AlignVCenter
-                            spacing: Theme.s2
-                            SButton {
-                                Layout.alignment: Qt.AlignRight
-                                highlighted: UpdateModel.state === "available" || UpdateModel.state === "ready"
-                                enabled: UpdateModel.state !== "checking" && UpdateModel.state !== "downloading"
-                                glyph: UpdateModel.state === "available" || UpdateModel.state === "downloading" ? "download" : "refresh"
-                                text: UpdateModel.state === "checking" ? qsTr("Checking\u2026")
-                                    : UpdateModel.state === "available" ? qsTr("Download %1").arg(UpdateModel.version)
-                                    : UpdateModel.state === "downloading" ? qsTr("Downloading\u2026 %1%").arg(Math.round(UpdateModel.progress * 100))
-                                    : UpdateModel.state === "ready" ? qsTr("Install and restart")
-                                    : qsTr("Check for updates")
-                                onClicked: {
-                                    const s = UpdateModel.state
-                                    if (s === "available") UpdateModel.download()
-                                    else if (s === "ready") UpdateModel.install()
-                                    else UpdateModel.check()
-                                }
-                            }
                             Txt {
-                                Layout.alignment: Qt.AlignRight
-                                Layout.maximumWidth: 300
-                                horizontalAlignment: Text.AlignRight
+                                Layout.fillWidth: true
                                 kind: "caption"
                                 visible: text !== ""
                                 color: UpdateModel.state === "error" ? Theme.danger : Theme.textSecondary
                                 text: page.updateLine
                             }
                         }
-                    }
-                    RowLayout {
-                        Layout.fillWidth: true
-                        Layout.leftMargin: Theme.padCard; Layout.rightMargin: Theme.padCard
-                        spacing: Theme.s2
-                        SButton { text: qsTr("Open log folder"); glyph: "folder"; onClicked: Logs.openFolder() }
-                        SButton { text: qsTr("Copy log path"); glyph: "copy"; onClicked: { Logs.copyPath(); Data.toast(qsTr("Log path copied"), "info") } }
-                        Item { Layout.fillWidth: true }
+                        SButton {
+                            Layout.alignment: Qt.AlignVCenter
+                            highlighted: UpdateModel.state === "available" || UpdateModel.state === "ready"
+                            enabled: UpdateModel.state !== "checking" && UpdateModel.state !== "downloading"
+                            glyph: UpdateModel.state === "available" || UpdateModel.state === "downloading" ? "download" : "refresh"
+                            text: UpdateModel.state === "checking" ? qsTr("Checking\u2026")
+                                : UpdateModel.state === "available" ? qsTr("Download %1").arg(UpdateModel.version)
+                                : UpdateModel.state === "downloading" ? qsTr("Downloading\u2026 %1%").arg(Math.round(UpdateModel.progress * 100))
+                                : UpdateModel.state === "ready" ? qsTr("Install and restart")
+                                : qsTr("Check for updates")
+                            onClicked: {
+                                const s = UpdateModel.state
+                                if (s === "available") UpdateModel.download()
+                                else if (s === "ready") UpdateModel.install()
+                                else UpdateModel.check()
+                            }
+                        }
                     }
                     Notice { text: qsTr("Unofficial fan project. Not affiliated with Grey Havens. Spiral Knights \u00A9 Grey Havens, LLC.") }
-                    RowLayout {
+                    Flow {
                         Layout.fillWidth: true
                         Layout.leftMargin: Theme.padCard; Layout.rightMargin: Theme.padCard; Layout.bottomMargin: Theme.s3
                         spacing: Theme.s2
                         SButton { text: qsTr("Release notes"); glyph: "info"; onClicked: Data.releaseNotes() }
                         SButton { text: qsTr("SKradle on GitHub"); glyph: "github"; onClicked: Qt.openUrlExternally("https://github.com/SKonstruct/SKradle") }
                         SButton { text: qsTr("Buy me a coffee"); glyph: "coffee"; onClicked: Qt.openUrlExternally("https://buymeacoffee.com/sirdankk") }
-                        Item { Layout.fillWidth: true }
+                        SButton { text: qsTr("Open app folder"); glyph: "folder"; onClicked: Logs.openAppFolder() }
+                        SButton { text: qsTr("Copy log path"); glyph: "copy"; onClicked: { Logs.copyPath(); Data.toast(qsTr("Log path copied"), "info") } }
                     }
                 }
             }

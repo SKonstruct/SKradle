@@ -2556,8 +2556,8 @@ Content URL: %4</source>
         <translation>Otsi uuendusi</translation>
     </message>
     <message>
-        <source>Open log folder</source>
-        <translation>Ava logikaust</translation>
+        <source>Open app folder</source>
+        <translation>Ava rakenduse kaust</translation>
     </message>
     <message>
         <source>Copy log path</source>

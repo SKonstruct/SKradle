@@ -2576,8 +2576,8 @@ Content URL: %4</source>
         <translation>Sprawdź aktualizacje</translation>
     </message>
     <message>
-        <source>Open log folder</source>
-        <translation>Otwórz folder dzienników</translation>
+        <source>Open app folder</source>
+        <translation>Otwórz folder aplikacji</translation>
     </message>
     <message>
         <source>Copy log path</source>

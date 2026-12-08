@@ -2579,8 +2579,8 @@ URL контента: %4</translation>
         <translation>Проверить обновления</translation>
     </message>
     <message>
-        <source>Open log folder</source>
-        <translation>Открыть папку с логами</translation>
+        <source>Open app folder</source>
+        <translation>Открыть папку приложения</translation>
     </message>
     <message>
         <source>Copy log path</source>

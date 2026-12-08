@@ -2559,8 +2559,8 @@ URL du contenu : %4</translation>
         <translation>Rechercher des mises à jour</translation>
     </message>
     <message>
-        <source>Open log folder</source>
-        <translation>Ouvrir le dossier des journaux</translation>
+        <source>Open app folder</source>
+        <translation>Ouvrir le dossier de l'application</translation>
     </message>
     <message>
         <source>Copy log path</source>

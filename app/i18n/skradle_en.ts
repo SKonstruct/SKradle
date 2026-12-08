@@ -2564,7 +2564,7 @@ Content URL: %4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Open log folder</source>
+        <source>Open app folder</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

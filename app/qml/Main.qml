@@ -134,7 +134,7 @@ ApplicationWindow {
         Component { id: homeC; HomePage {} }
         Component { id: serversC; ServersPage {} }
         Component { id: modsC; ModsPage {} }
-        Component { id: toolsC; ToolsPage {} }
+        Component { id: toolsC; ToolsPage { onWebToolChanged: if (webTool !== "") win.collapsed = true } }
         Component { id: settingsC; SettingsPage {} }
     }
 

@@ -2536,8 +2536,8 @@ Content URL: %4</source>
         <translation>檢查更新</translation>
     </message>
     <message>
-        <source>Open log folder</source>
-        <translation>開啟日誌資料夾</translation>
+        <source>Open app folder</source>
+        <translation>開啟應用程式資料夾</translation>
     </message>
     <message>
         <source>Copy log path</source>

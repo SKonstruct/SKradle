@@ -2539,8 +2539,8 @@ Content URL: %4</source>
         <translation>アップデートを確認</translation>
     </message>
     <message>
-        <source>Open log folder</source>
-        <translation>ログフォルダを開く</translation>
+        <source>Open app folder</source>
+        <translation>アプリのフォルダを開く</translation>
     </message>
     <message>
         <source>Copy log path</source>

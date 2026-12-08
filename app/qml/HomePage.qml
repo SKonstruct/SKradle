@@ -524,12 +524,10 @@ PageScaffold {
                                 RowLayout {
                                     Layout.fillWidth: true
                                     Layout.leftMargin: Theme.s2; Layout.rightMargin: Theme.s2
-                                    spacing: Theme.s2
-                                    Txt { text: row.modelData.label; kind: "micro"; visible: text !== ""; wrapMode: Text.NoWrap }
-                                    Txt { text: "\u00b7"; kind: "micro"; visible: row.modelData.label !== ""; color: Theme.textTertiary; wrapMode: Text.NoWrap }
-                                    Txt { text: page.formatDate(row.modelData.date); kind: "micro"; color: Theme.textTertiary; wrapMode: Text.NoWrap; Layout.fillWidth: true; elide: Text.ElideRight }
+                                    spacing: Theme.s3
+                                    Txt { Layout.fillWidth: true; Layout.alignment: Qt.AlignTop; text: row.modelData.title; font.weight: Font.DemiBold; maximumLineCount: 2; elide: Text.ElideRight }
+                                    Txt { Layout.alignment: Qt.AlignTop; text: page.formatDate(row.modelData.date); kind: "micro"; color: Theme.textTertiary; wrapMode: Text.NoWrap }
                                 }
-                                Txt { Layout.fillWidth: true; Layout.leftMargin: Theme.s2; Layout.rightMargin: Theme.s2; text: row.modelData.title; font.weight: Font.DemiBold; maximumLineCount: 2; elide: Text.ElideRight }
                                 Txt { Layout.fillWidth: true; Layout.leftMargin: Theme.s2; Layout.rightMargin: Theme.s2; visible: text !== ""; text: row.modelData.teaser; kind: "caption"; paragraph: true; maximumLineCount: 2; elide: Text.ElideRight }
                             }
                             FocusRing {}

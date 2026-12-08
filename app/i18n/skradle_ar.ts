@@ -2639,8 +2639,8 @@ Content URL: %4</source>
         <translation>التحقق من التحديثات</translation>
     </message>
     <message>
-        <source>Open log folder</source>
-        <translation>فتح مجلد السجلات</translation>
+        <source>Open app folder</source>
+        <translation>فتح مجلد التطبيق</translation>
     </message>
     <message>
         <source>Copy log path</source>

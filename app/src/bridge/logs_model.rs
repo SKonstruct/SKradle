@@ -16,10 +16,10 @@ pub mod qobject {
         #[qproperty(QString, folder, READ, CONSTANT)]
         type Logs = super::LogsRust;
 
-        /// Shows the log folder in the system file manager.
+        /// Shows SKradle's own folder (the one holding `logs/`) in the system file manager.
         #[qinvokable]
-        #[cxx_name = "openFolder"]
-        fn open_folder(self: &Logs);
+        #[cxx_name = "openAppFolder"]
+        fn open_app_folder(self: &Logs);
 
         /// Copies the path of the log file to the clipboard.
         #[qinvokable]
@@ -64,8 +64,9 @@ pub fn file_manager_command() -> &'static str {
 }
 
 impl qobject::Logs {
-    pub fn open_folder(&self) {
-        let Some(folder) = log::folder() else {
+    pub fn open_app_folder(&self) {
+        let Some(folder) = log::folder().and_then(|f| f.parent().map(std::path::Path::to_path_buf))
+        else {
             return;
         };
         let mut command = std::process::Command::new(file_manager_command());
@@ -75,7 +76,7 @@ impl qobject::Logs {
             .stdout(std::process::Stdio::null())
             .stderr(std::process::Stdio::null());
         if let Err(e) = command.spawn() {
-            log::warn("app", format!("could not open the log folder: {e}"));
+            log::warn("app", format!("could not open the app folder: {e}"));
         }
     }
 

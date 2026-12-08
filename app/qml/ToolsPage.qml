@@ -253,50 +253,48 @@ Item {
     ColumnLayout {
         id: webView
         anchors.fill: parent
-        anchors.margins: page.width < 1000 - 224 ? Theme.s6 : Theme.s8
-        anchors.topMargin: Theme.s8
         visible: page.webTool !== ""
-        spacing: Theme.s4
+        spacing: 0
 
         property bool failed: false
         readonly property bool embedded: AppEnv.webViewAvailable && !failed
         onVisibleChanged: if (visible) failed = false
 
-        PageHeader {
+        RowLayout {
             Layout.fillWidth: true
-            title: page.current ? page.current.name : ""
-            subtitle: page.current ? page.current.site : ""
+            Layout.leftMargin: Theme.s3; Layout.rightMargin: Theme.s3; Layout.topMargin: Theme.s1; Layout.bottomMargin: Theme.s1
+            spacing: Theme.s2
+            Txt { text: page.current ? page.current.name : ""; font.weight: Font.DemiBold; wrapMode: Text.NoWrap; Accessible.role: Accessible.Heading }
+            Txt { Layout.fillWidth: true; text: page.current ? page.current.site : ""; kind: "caption"; color: Theme.textSecondary; wrapMode: Text.NoWrap; elide: Text.ElideRight }
             IconButton {
+                size: "sm"
                 glyph: "refresh"
                 tip: qsTr("Reload the page")
                 visible: webView.embedded
                 onClicked: if (webLoader.item) webLoader.item.reload()
             }
             IconButton {
+                size: "sm"
                 glyph: "globe"
                 tip: qsTr("Open in your browser")
                 onClicked: if (page.current) Qt.openUrlExternally(page.current.url)
             }
-            SButton { text: qsTr("Back to tools"); variant: "ghost"; onClicked: page.back(); Accessible.name: text }
+            SButton { size: "sm"; text: qsTr("Back to tools"); variant: "ghost"; onClicked: page.back(); Accessible.name: text }
         }
+        Divider { Layout.fillWidth: true }
 
         Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.minimumHeight: 240
-            Card {
+            Rectangle { anchors.fill: parent; color: Theme.card }
+            Loader {
+                id: webLoader
                 anchors.fill: parent
-                radius: Theme.rLg
-                // Native web views are drawn above Qt Quick; keep a margin so the card border stays visible.
-                Loader {
-                    id: webLoader
-                    anchors.fill: parent
-                    anchors.margins: 2
-                    active: page.visible && page.webTool !== "" && AppEnv.webViewAvailable && !webView.failed
-                    source: "qrc:/qt/qml/com/skradle/app/web/WebPane.qml"
-                    onLoaded: item.loadFailed.connect((why) => { console.warn("web view: " + why); webView.failed = true })
-                    Binding { target: webLoader.item; property: "address"; value: page.current ? page.current.url : ""; when: webLoader.status === Loader.Ready }
-                }
+                active: page.visible && page.webTool !== "" && AppEnv.webViewAvailable && !webView.failed
+                source: "qrc:/qt/qml/com/skradle/app/web/WebPane.qml"
+                onLoaded: item.loadFailed.connect((why) => { console.warn("web view: " + why); webView.failed = true })
+                Binding { target: webLoader.item; property: "address"; value: page.current ? page.current.url : ""; when: webLoader.status === Loader.Ready }
             }
             ColumnLayout {
                 anchors.centerIn: parent

@@ -40,5 +40,5 @@ Applied to every entry before it is written: the home folder becomes `~`; `passw
 `core/src/log.rs` (writer, rotation, scrubbing, `tail_of`, panic hook), `app/src/logging.rs` (start, session header),
 `app/src/bridge/logs_model.rs` (the `Logs` singleton and the Qt message entry point `skradle_log_qt`).
 
-`Logs` for QML: `folder` (string, constant), `openFolder()` (system file manager), `copyPath()` (log file path to the
+`Logs` for QML: `folder` (string, constant), `openAppFolder()` (the folder above `logs/`, in the system file manager), `copyPath()` (log file path to the
 clipboard), `tail(n)` (the last n lines, newline-joined).
