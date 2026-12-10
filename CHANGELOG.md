@@ -99,6 +99,11 @@ history has the rest.
 - **Updating the launcher**: new releases are offered in the app; the Windows installer shows a small progress window and
   starts SKradle again, an AppImage replaces itself, and the macOS disk image opens for you to drag the app over the old one.
 
+### Fixed
+
+- **Game wouldn't start after a Steam update**: Steam replaces the game's resource bundles without unpacking them, which
+  left old files in place and made the game quit at start. A launch now rebuilds them when the bundles changed.
+
 ### Known gaps
 
 - Live events and banners come from a third-party feed over plain HTTP (the only plain-HTTP request SKradle makes,

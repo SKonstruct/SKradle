@@ -20,7 +20,7 @@ around Clyde's editors that also holds Silverweave), both BSD-2-Clause, and [dat
 (exports and imports the game's `.dat` and `.xml` files; Three Rings' BSD licence). datdec's newest release is merged into
 the same jar (`com.lucasluqui.datdec.DatdecApp`); a new datdec release triggers a rebuild like a new Clyde does.
 
-- The **Editors** workflow (`.github/workflows/editors.yml`, `packaging/editors/build.sh`) runs every Monday. It resolves the
+- The **Editors** workflow (`.github/workflows/editors.yml`, `packaging/editors/build.sh`) runs every day. It resolves the
   newest spiralview commit, the newest released Clyde (Maven Central) and the game's current code jar, and rebuilds only
   when one of them changed. The result is the rolling `editors` release (a pre-release, so the launcher's own update
   check ignores it): `skradle-editors.jar`, `editors.json` (build id, SHA-256, size, minimum Java) and `NOTICES.txt`.
@@ -29,7 +29,7 @@ the same jar (`com.lucasluqui.datdec.DatdecApp`); a new datdec release triggers 
   in the output (a class identical to one in the game is allowed only when an open-source dependency carries the same
   bytes).
 - In the app, the Tools page has one row for the pack. **Download** fetches it once (about 25 MB, checked against the
-  manifest's SHA-256); from then on SKradle checks every half hour at most, when Settings opens, and updates an
+  manifest's SHA-256); from then on SKradle checks every half hour at most, when the Tools page opens, and updates an
   installed pack by itself. It lives in the data folder, `SKradle/editors/`.
 - The editors need **Java 25 or newer** (spiralview is built for it, and Silverweave starts with Java 25's simple `main`).
   They run with the pack's jar in front of the game's own class path, in the game folder, without the graphics agent.

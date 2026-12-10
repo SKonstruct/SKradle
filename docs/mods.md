@@ -116,7 +116,9 @@ from the previous output. The copy is, in order:
 With none of these the apply stops before changing anything. Loose files in `rsrc/` are restored from the game's
 bundles (`rsrc/*.jar` in `digest2.txt`, read only, not re-verified on each apply): `.skradle/applied.json` records the
 paths mods wrote, and the next apply puts each back from a bundle or deletes it when no bundle has it, and removes
-folders that were left empty (except the game's own). `ApplyOptions::rebuild_resources` instead rebuilds every loose
+folders that were left empty (except the game's own). A launch also does this rebuild once whenever a bundle's size or time differs from what the last apply saw (Steam swaps
+bundles without unpacking them, and the updater only unpacks what it downloads; stale files made the game quit at
+start with `ItemConfig` errors). `ApplyOptions::rebuild_resources` rebuilds every loose
 file from the bundles, which clears files other tools left, at the cost of unpacking everything.
 
 `code/config.jar` also holds per-server settings. Because apply rebuilds that jar from the original, any edit of it

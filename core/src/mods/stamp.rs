@@ -33,6 +33,10 @@ struct Stamp {
     version: u32,
     inputs: String,
     outputs: String,
+    /// The resource bundles as they were when the loose files of `rsrc/` were last known to match them; absent in
+    /// stamps written before this was tracked.
+    #[serde(default)]
+    bundles: Option<String>,
     warnings: Vec<String>,
     skipped: Vec<(String, String)>,
 }
@@ -74,6 +78,38 @@ fn collect(dir: &Path, base: &Path, depth: usize, out: &mut Vec<String>) {
     }
 }
 
+/// Names, sizes and times of the resource bundles (`rsrc/*.jar`). Steam replaces a bundle without unpacking it, and
+/// the updater only unpacks what it downloads itself, so a changed bundle means the loose files may be out of date.
+fn bundles_fingerprint(game_root: &Path) -> String {
+    let mut lines: Vec<String> = fs::read_dir(game_root.join("rsrc"))
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter(|e| {
+            e.file_name()
+                .to_string_lossy()
+                .to_lowercase()
+                .ends_with(".jar")
+        })
+        .map(|e| {
+            format!(
+                "{} {}",
+                e.file_name().to_string_lossy(),
+                describe(&e.path())
+            )
+        })
+        .collect();
+    lines.sort();
+    sha256_hex(lines.join("\n").as_bytes())
+}
+
+/// True when an earlier apply exists but the bundles are not the ones it saw: the loose files of `rsrc/` must be
+/// rebuilt from them. Without any earlier apply there is nothing to compare with and the game's own unpack is trusted.
+pub(super) fn bundles_changed(game_root: &Path) -> bool {
+    read_stamp(game_root)
+        .is_some_and(|s| s.bundles.as_deref() != Some(bundles_fingerprint(game_root).as_str()))
+}
+
 fn inputs_hash(game_root: &Path, mods_dir: &Path, options: ApplyOptions) -> String {
     let mut lines = vec![
         format!("v{VERSION}"),
@@ -86,6 +122,7 @@ fn inputs_hash(game_root: &Path, mods_dir: &Path, options: ApplyOptions) -> Stri
         // The game version and its file list: an update changes what "original" means.
         format!("getdown {}", describe(&game_root.join("getdown.txt"))),
         format!("digest {}", describe(&game_root.join("digest2.txt"))),
+        format!("bundles {}", bundles_fingerprint(game_root)),
     ];
     let mut files = Vec::new();
     collect(mods_dir, mods_dir, 0, &mut files);
@@ -148,6 +185,7 @@ pub(super) fn record(
         version: VERSION,
         inputs: inputs_hash(game_root, mods_dir, options),
         outputs: outputs_hash(game_root),
+        bundles: Some(bundles_fingerprint(game_root)),
         warnings: report.warnings.clone(),
         skipped: report
             .skipped

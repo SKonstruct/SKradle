@@ -275,7 +275,13 @@ pub(crate) fn apply_if_changed(
     if let Some(report) = stamp::unchanged(game_root, mods_dir, options) {
         return Ok(report);
     }
-    match apply_with(game_root, Some(mods_dir), options, source) {
+    // A bundle the game folder got without being unpacked (Steam updates files itself) leaves stale loose files that
+    // crash the game at start; rebuilding from the bundles puts them right. The stamp keeps the caller's options.
+    let run_options = ApplyOptions {
+        rebuild_resources: options.rebuild_resources || stamp::bundles_changed(game_root),
+        ..options
+    };
+    match apply_with(game_root, Some(mods_dir), run_options, source) {
         Ok(report) => {
             stamp::record(game_root, mods_dir, options, &report);
             Ok(report)
@@ -1268,6 +1274,33 @@ mod tests {
                 .unwrap()
                 .unchanged,
             "the updater replaced a jar"
+        );
+    }
+
+    #[test]
+    fn a_bundle_replaced_without_unpacking_is_unpacked_by_the_next_apply() {
+        let fx = fixture();
+        let options = ApplyOptions::default();
+        let source = fx.source();
+        apply_if_changed(&fx.root, &fx.mods, options, &source).unwrap();
+
+        // Steam swaps in a new bundle (new data, same names) and leaves the unpacked files as they were.
+        let intro = simple_zip(&[
+            ("META-INF/MANIFEST.MF", b"m"),
+            ("config/item.dat", b"item-NEW-FORMAT"),
+            ("texture/a.png", b"png-a"),
+            ("item/x/model.dat", b"model-x"),
+        ]);
+        put(&fx.root, "rsrc/intro-bundle.jar", &intro);
+        let report = apply_if_changed(&fx.root, &fx.mods, options, &source).unwrap();
+        assert!(!report.unchanged);
+        assert_eq!(fx.read("rsrc/config/item.dat"), b"item-NEW-FORMAT");
+
+        // Nothing changed since: skipped, not rebuilt again.
+        assert!(
+            apply_if_changed(&fx.root, &fx.mods, options, &source)
+                .unwrap()
+                .unchanged
         );
     }
 
