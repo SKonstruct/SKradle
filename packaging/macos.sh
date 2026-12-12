@@ -47,7 +47,7 @@ rm -f "$app"/Contents/PlugIns/webview/libqtwebview_webengine.dylib
 # The SQL driver plugins (their PostgreSQL one points at a path on Qt's build machine) are not used either.
 rm -rf "$app"/Contents/PlugIns/sqldrivers
 # macdeployqt's own exit status is not trusted above (its output is filtered): the bundle must hold Qt and the plugins.
-for needed in Frameworks/QtQuick.framework PlugIns/platforms/libqcocoa.dylib PlugIns/webview/libqtwebview_darwin.dylib; do
+for needed in Frameworks/QtQuick.framework Frameworks/QtQuickDialogs2.framework PlugIns/platforms/libqcocoa.dylib PlugIns/webview/libqtwebview_darwin.dylib; do
   [ -e "$app/Contents/$needed" ] || { echo "packaging/macos.sh: $needed is missing from the bundle" >&2; exit 1; }
 done
 

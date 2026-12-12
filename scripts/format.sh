@@ -6,7 +6,8 @@ here=$(dirname "$0")
 . "$here/env.sh"
 cd "$ROOT"
 cargo fmt --all
-find app -type f \( -name '*.cpp' -o -name '*.h' \) -print0 | xargs -0 clang-format -i
+# rust_strings.cpp is generated (app/i18n/rust_strings.py) and CI compares it byte for byte.
+find app -type f \( -name '*.cpp' -o -name '*.h' \) ! -name rust_strings.cpp -print0 | xargs -0 clang-format -i
 QMLFORMAT=$(dirname "$QMAKE")/qmlformat
 find app -type f -name '*.qml' -print0 | xargs -0 -n 20 "$QMLFORMAT" -i
 echo "formatted"
