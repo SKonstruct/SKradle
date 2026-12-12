@@ -16,20 +16,34 @@ AbstractButton {
     Accessible.role: Accessible.PageTab
     Accessible.selected: current
     scale: down ? 0.96 : 1
-    Behavior on scale { NumberAnimation { duration: Motion.instant } }
+    Behavior on scale {
+        NumberAnimation {
+            duration: Motion.instant
+        }
+    }
 
     background: Rectangle {
         radius: root.radius
         color: root.hovered ? Theme.stateHover : "transparent"
-        Behavior on color { ColorAnimation { duration: Motion.fast } }
+        Behavior on color {
+            ColorAnimation {
+                duration: Motion.fast
+            }
+        }
         // The current section: bold text plus a 2 px underline.
         Rectangle {
-            x: Theme.s3; width: parent.width - 2 * Theme.s3
-            y: parent.height - 2; height: 2
+            x: Theme.s3
+            width: parent.width - 2 * Theme.s3
+            y: parent.height - 2
+            height: 2
             radius: 1
             color: Theme.accentFg
             opacity: root.current ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: Motion.fast } }
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: Motion.fast
+                }
+            }
         }
     }
     contentItem: Item {

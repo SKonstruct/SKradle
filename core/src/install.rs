@@ -13,48 +13,29 @@ use crate::getdown::CommandSpec;
 use crate::getdown_txt::GetdownConfig;
 
 /// Where the newest `getdown.txt` is. The older `.../spiral/client/getdown.txt` is stale: do not use it.
-pub const LATEST_GETDOWN_TXT_URL: &str =
-    "https://gamemedia2.spiralknights.com/spiral/latest/getdown.txt";
+pub const LATEST_GETDOWN_TXT_URL: &str = "https://gamemedia2.spiralknights.com/spiral/latest/getdown.txt";
 
 /// The only hosts a downloaded config may point the launcher at.
-const GAME_HOSTS: [&str; 2] = [
-    "gamemedia.spiralknights.com",
-    "gamemedia2.spiralknights.com",
-];
+const GAME_HOSTS: [&str; 2] = ["gamemedia.spiralknights.com", "gamemedia2.spiralknights.com"];
 
 /// The app base of `config` with `%VERSION%` filled in, upgraded to HTTPS, or `None` if the config is not
 /// trustworthy (no version, a version that is not digits, another host, user info, a port, another scheme).
 pub fn expand_appbase(config: &GetdownConfig) -> Option<String> {
-    let version = config
-        .version
-        .as_deref()
-        .filter(|v| !v.is_empty() && v.bytes().all(|b| b.is_ascii_digit()))?;
+    let version = config.version.as_deref().filter(|v| !v.is_empty() && v.bytes().all(|b| b.is_ascii_digit()))?;
     let appbase = config.appbase.as_deref()?.replace("%VERSION%", version);
-    let rest = appbase
-        .strip_prefix("https://")
-        .or_else(|| appbase.strip_prefix("http://"))?;
+    let rest = appbase.strip_prefix("https://").or_else(|| appbase.strip_prefix("http://"))?;
     let (host, path) = rest.split_once('/').unwrap_or((rest, ""));
-    if !GAME_HOSTS.contains(&host)
-        || path.contains(['\\', '?', '#'])
-        || path.split('/').any(|part| part == "..")
-    {
+    if !GAME_HOSTS.contains(&host) || path.contains(['\\', '?', '#']) || path.split('/').any(|part| part == "..") {
         return None;
     }
     let path = path.trim_end_matches('/');
     // No path: no trailing slash either, or `updater_jar_url` would produce `//code/...`.
-    Some(if path.is_empty() {
-        format!("https://{host}")
-    } else {
-        format!("https://{host}/{path}")
-    })
+    Some(if path.is_empty() { format!("https://{host}") } else { format!("https://{host}/{path}") })
 }
 
 /// The updater jar a fresh folder needs (`code/getdown-pro-new.jar`, the same file the Steam copy has).
 pub fn updater_jar_url(config: &GetdownConfig) -> Option<String> {
-    Some(format!(
-        "{}/code/getdown-pro-new.jar",
-        expand_appbase(config)?
-    ))
+    Some(format!("{}/code/getdown-pro-new.jar", expand_appbase(config)?))
 }
 
 /// Runs the downloaded updater in `dir` (which holds `getdown.txt` and `getdown-pro-new.jar`): it downloads the
@@ -62,15 +43,7 @@ pub fn updater_jar_url(config: &GetdownConfig) -> Option<String> {
 pub fn fresh_install_command(dir: &Path, java: &Path) -> CommandSpec {
     CommandSpec {
         program: java.to_path_buf(),
-        args: [
-            "-Dsilent=true",
-            "-jar",
-            "getdown-pro-new.jar",
-            ".",
-            "client",
-        ]
-        .map(OsString::from)
-        .to_vec(),
+        args: ["-Dsilent=true", "-jar", "getdown-pro-new.jar", ".", "client"].map(OsString::from).to_vec(),
         cwd: dir.to_path_buf(),
         env: Vec::new(),
     }
@@ -83,14 +56,8 @@ mod tests {
     #[test]
     fn an_appbase_without_a_path_has_no_trailing_slash() {
         let c = config(Some("7"), Some("http://gamemedia.spiralknights.com/"));
-        assert_eq!(
-            expand_appbase(&c).unwrap(),
-            "https://gamemedia.spiralknights.com"
-        );
-        assert_eq!(
-            updater_jar_url(&c).unwrap(),
-            "https://gamemedia.spiralknights.com/code/getdown-pro-new.jar"
-        );
+        assert_eq!(expand_appbase(&c).unwrap(), "https://gamemedia.spiralknights.com");
+        assert_eq!(updater_jar_url(&c).unwrap(), "https://gamemedia.spiralknights.com/code/getdown-pro-new.jar");
     }
 
     fn config(version: Option<&str>, appbase: Option<&str>) -> GetdownConfig {
@@ -106,10 +73,7 @@ mod tests {
     #[test]
     fn expands_the_live_config_to_an_https_url() {
         let c = config(Some("20261110044614"), Some(LIVE_APPBASE));
-        assert_eq!(
-            expand_appbase(&c).unwrap(),
-            "https://gamemedia.spiralknights.com/spiral/20261110044614"
-        );
+        assert_eq!(expand_appbase(&c).unwrap(), "https://gamemedia.spiralknights.com/spiral/20261110044614");
         assert_eq!(
             updater_jar_url(&c).unwrap(),
             "https://gamemedia.spiralknights.com/spiral/20261110044614/code/getdown-pro-new.jar"
@@ -118,48 +82,21 @@ mod tests {
 
     #[test]
     fn accepts_the_second_game_host_and_https_input() {
-        let c = config(
-            Some("1"),
-            Some("https://gamemedia2.spiralknights.com/spiral/%VERSION%/"),
-        );
-        assert_eq!(
-            expand_appbase(&c).unwrap(),
-            "https://gamemedia2.spiralknights.com/spiral/1"
-        );
+        let c = config(Some("1"), Some("https://gamemedia2.spiralknights.com/spiral/%VERSION%/"));
+        assert_eq!(expand_appbase(&c).unwrap(), "https://gamemedia2.spiralknights.com/spiral/1");
     }
 
     #[test]
     fn rejects_untrustworthy_configs() {
         let bad = [
-            config(
-                Some("20261110044614"),
-                Some("http://evil.example/spiral/%VERSION%"),
-            ),
-            config(
-                Some("20261110044614"),
-                Some("http://gamemedia.spiralknights.com@evil.example/spiral/%VERSION%"),
-            ),
-            config(
-                Some("20261110044614"),
-                Some("http://gamemedia.spiralknights.com:8080/spiral/%VERSION%"),
-            ),
-            config(
-                Some("20261110044614"),
-                Some("http://gamemedia.spiralknights.com.evil.example/spiral/%VERSION%"),
-            ),
-            config(
-                Some("20261110044614"),
-                Some("ftp://gamemedia.spiralknights.com/spiral/%VERSION%"),
-            ),
+            config(Some("20261110044614"), Some("http://evil.example/spiral/%VERSION%")),
+            config(Some("20261110044614"), Some("http://gamemedia.spiralknights.com@evil.example/spiral/%VERSION%")),
+            config(Some("20261110044614"), Some("http://gamemedia.spiralknights.com:8080/spiral/%VERSION%")),
+            config(Some("20261110044614"), Some("http://gamemedia.spiralknights.com.evil.example/spiral/%VERSION%")),
+            config(Some("20261110044614"), Some("ftp://gamemedia.spiralknights.com/spiral/%VERSION%")),
             config(Some("20261110044614"), Some("file:///etc/passwd")),
-            config(
-                Some("20261110044614"),
-                Some("http://gamemedia.spiralknights.com/spiral/../x/%VERSION%"),
-            ),
-            config(
-                Some("20261110044614"),
-                Some("http://gamemedia.spiralknights.com/spiral/%VERSION%?a=b"),
-            ),
+            config(Some("20261110044614"), Some("http://gamemedia.spiralknights.com/spiral/../x/%VERSION%")),
+            config(Some("20261110044614"), Some("http://gamemedia.spiralknights.com/spiral/%VERSION%?a=b")),
             config(Some("../../x"), Some(LIVE_APPBASE)),
             config(Some(""), Some(LIVE_APPBASE)),
             config(None, Some(LIVE_APPBASE)),
@@ -177,23 +114,12 @@ mod tests {
         assert_eq!(spec.program, Path::new("/jre/bin/java"));
         assert_eq!(spec.cwd, Path::new("/games/new"));
         let args: Vec<_> = spec.args.iter().map(|a| a.to_str().unwrap()).collect();
-        assert_eq!(
-            args,
-            [
-                "-Dsilent=true",
-                "-jar",
-                "getdown-pro-new.jar",
-                ".",
-                "client"
-            ]
-        );
+        assert_eq!(args, ["-Dsilent=true", "-jar", "getdown-pro-new.jar", ".", "client"]);
     }
 
     #[test]
     fn latest_config_url_is_https_on_a_game_host() {
         assert!(LATEST_GETDOWN_TXT_URL.starts_with("https://"));
-        assert!(GAME_HOSTS
-            .iter()
-            .any(|h| LATEST_GETDOWN_TXT_URL.contains(h)));
+        assert!(GAME_HOSTS.iter().any(|h| LATEST_GETDOWN_TXT_URL.contains(h)));
     }
 }

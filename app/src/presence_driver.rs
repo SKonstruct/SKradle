@@ -21,13 +21,7 @@ pub enum Action {
 
 /// Decides the action for a phase. `started` keeps the time the launch began, so the timer does not restart when
 /// the phase moves from "launching" to "running". Off or unconfigured always clears.
-pub fn decide(
-    phase: Phase,
-    enabled: bool,
-    configured: bool,
-    started: &mut Option<u64>,
-    now: u64,
-) -> Action {
+pub fn decide(phase: Phase, enabled: bool, configured: bool, started: &mut Option<u64>, now: u64) -> Action {
     if !enabled || !configured {
         *started = None;
         return Action::Clear;
@@ -41,11 +35,7 @@ pub fn decide(
         Phase::Running => State::Playing,
     };
     let started_at = *started.get_or_insert(now);
-    Action::Show(Status {
-        state,
-        server: None,
-        started_at: Some(started_at),
-    })
+    Action::Show(Status { state, server: None, started_at: Some(started_at) })
 }
 
 enum Message {
@@ -102,20 +92,11 @@ struct Global {
 
 fn global() -> &'static Mutex<Global> {
     static G: OnceLock<Mutex<Global>> = OnceLock::new();
-    G.get_or_init(|| {
-        Mutex::new(Global {
-            phase: Phase::Ready,
-            last: None,
-            started: None,
-            driver: None,
-        })
-    })
+    G.get_or_init(|| Mutex::new(Global { phase: Phase::Ready, last: None, started: None, driver: None }))
 }
 
 fn now() -> u64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_or(0, |d| d.as_secs())
+    SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs())
 }
 
 fn apply(g: &mut Global, enabled: bool, configured: bool) {
@@ -127,9 +108,7 @@ fn apply(g: &mut Global, enabled: bool, configured: bool) {
         return;
     }
     if g.driver.is_none() {
-        g.driver = Driver::start(presence::from_client_id(Some(
-            presence::DISCORD_APPLICATION_ID,
-        )));
+        g.driver = Driver::start(presence::from_client_id(Some(presence::DISCORD_APPLICATION_ID)));
     }
     if let Some(driver) = &g.driver {
         driver.send(action);
@@ -176,10 +155,7 @@ mod tests {
     fn nothing_is_shown_unless_enabled_and_configured() {
         let mut started = Some(5);
         for (enabled, configured) in [(false, true), (true, false), (false, false)] {
-            assert_eq!(
-                decide(Phase::Running, enabled, configured, &mut started, 9),
-                Action::Clear
-            );
+            assert_eq!(decide(Phase::Running, enabled, configured, &mut started, 9), Action::Clear);
             assert_eq!(started, None);
         }
     }
@@ -188,40 +164,14 @@ mod tests {
     fn the_timer_starts_with_the_launch_and_survives_the_phase_change() {
         let mut started = None;
         let a = decide(Phase::Updating, true, true, &mut started, 100);
-        assert_eq!(
-            a,
-            Action::Show(Status {
-                state: State::Launching,
-                server: None,
-                started_at: Some(100)
-            })
-        );
+        assert_eq!(a, Action::Show(Status { state: State::Launching, server: None, started_at: Some(100) }));
         let b = decide(Phase::Running, true, true, &mut started, 130);
-        assert_eq!(
-            b,
-            Action::Show(Status {
-                state: State::Playing,
-                server: None,
-                started_at: Some(100)
-            })
-        );
-        assert_eq!(
-            decide(Phase::Ready, true, true, &mut started, 200),
-            Action::Clear
-        );
+        assert_eq!(b, Action::Show(Status { state: State::Playing, server: None, started_at: Some(100) }));
+        assert_eq!(decide(Phase::Ready, true, true, &mut started, 200), Action::Clear);
         assert_eq!(started, None);
         let again = decide(Phase::Launching, true, true, &mut started, 300);
-        assert!(matches!(
-            again,
-            Action::Show(Status {
-                started_at: Some(300),
-                ..
-            })
-        ));
-        assert_eq!(
-            decide(Phase::Error, true, true, &mut started, 400),
-            Action::Clear
-        );
+        assert!(matches!(again, Action::Show(Status { started_at: Some(300), .. })));
+        assert_eq!(decide(Phase::Error, true, true, &mut started, 400), Action::Clear);
     }
 
     struct Recording(Arc<StdMutex<Vec<String>>>);

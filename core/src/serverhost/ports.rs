@@ -41,19 +41,13 @@ pub fn is_free(port: u16) -> bool {
     // One after the other, each released before the next: on Linux a wildcard bind conflicts with any listener on
     // the same port, including a loopback listener of this very probe.
     let on_loopback = TcpListener::bind(loopback).is_ok();
-    let on_all = TcpListener::bind(SocketAddr::V4(SocketAddrV4::new(
-        Ipv4Addr::UNSPECIFIED,
-        port,
-    )))
-    .is_ok();
+    let on_all = TcpListener::bind(SocketAddr::V4(SocketAddrV4::new(Ipv4Addr::UNSPECIFIED, port))).is_ok();
     on_loopback && on_all
 }
 
 /// The first port above `start` (up to 200 further) that `free` accepts and is not in `avoid`.
 pub fn suggest_with(start: u16, avoid: &[u16], free: &dyn Fn(u16) -> bool) -> Option<u16> {
-    (1..=200u32)
-        .filter_map(|step| u16::try_from(u32::from(start) + step).ok())
-        .find(|p| !avoid.contains(p) && free(*p))
+    (1..=200u32).filter_map(|step| u16::try_from(u32::from(start) + step).ok()).find(|p| !avoid.contains(p) && free(*p))
 }
 
 pub fn suggest(start: u16, avoid: &[u16]) -> Option<u16> {
@@ -64,10 +58,9 @@ pub fn suggest(start: u16, avoid: &[u16]) -> Option<u16> {
 pub fn check_with(config: &HostConfig, free: &dyn Fn(u16) -> bool) -> Vec<Conflict> {
     let same = config.game_port == config.web_port;
     let mut conflicts = Vec::new();
-    for (which, port, other) in [
-        (PortUse::Game, config.game_port, config.web_port),
-        (PortUse::Web, config.web_port, config.game_port),
-    ] {
+    for (which, port, other) in
+        [(PortUse::Game, config.game_port, config.web_port), (PortUse::Web, config.web_port, config.game_port)]
+    {
         if same || !free(port) {
             conflicts.push(Conflict {
                 which,
@@ -192,21 +185,12 @@ mod tests {
 
     #[test]
     fn reports_which_listener_is_blocked_and_a_free_alternative() {
-        let config = HostConfig {
-            lan: false,
-            game_port: 47624,
-            web_port: 8080,
-        };
+        let config = HostConfig { lan: false, game_port: 47624, web_port: 8080 };
         let free = |p: u16| p != 8080 && p != 8081;
         let conflicts = check_with(&config, &free);
         assert_eq!(
             conflicts,
-            vec![Conflict {
-                which: PortUse::Web,
-                port: 8080,
-                same_as_other: false,
-                suggestion: Some(8082)
-            }]
+            vec![Conflict { which: PortUse::Web, port: 8080, same_as_other: false, suggestion: Some(8082) }]
         );
         let game_busy = check_with(&config, &|p| p != 47624);
         assert_eq!(game_busy[0].which, PortUse::Game);
@@ -216,11 +200,7 @@ mod tests {
 
     #[test]
     fn the_same_port_for_both_listeners_is_a_conflict() {
-        let config = HostConfig {
-            lan: false,
-            game_port: 9000,
-            web_port: 9000,
-        };
+        let config = HostConfig { lan: false, game_port: 9000, web_port: 9000 };
         let conflicts = check_with(&config, &|_| true);
         assert_eq!(conflicts.len(), 2);
         assert!(conflicts.iter().all(|c| c.same_as_other));
@@ -258,14 +238,8 @@ mod tests {
     fn nothing_listening_or_not_http_is_not_listening() {
         let (listener, port) = held();
         drop(listener);
-        assert_eq!(
-            probe_web(port, Duration::from_millis(300)),
-            WebProbe::NotListening
-        );
+        assert_eq!(probe_web(port, Duration::from_millis(300)), WebProbe::NotListening);
         let port = serve_once("SSH-2.0-banner\r\n");
-        assert_eq!(
-            probe_web(port, Duration::from_secs(1)),
-            WebProbe::NotListening
-        );
+        assert_eq!(probe_web(port, Duration::from_secs(1)), WebProbe::NotListening);
     }
 }

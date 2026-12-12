@@ -75,8 +75,7 @@ pub fn is_protected(path: &str) -> bool {
     let Some(file) = lower.strip_prefix("config/") else {
         return false;
     };
-    file.strip_suffix(".dat")
-        .is_some_and(|stem| NAMES.contains(&stem))
+    file.strip_suffix(".dat").is_some_and(|stem| NAMES.contains(&stem))
 }
 
 #[cfg(test)]

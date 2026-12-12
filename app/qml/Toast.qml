@@ -19,21 +19,29 @@ Item {
     Accessible.name: message
 
     function lifetime(text, k) {
-        if (k === "error") return Motion.toastError + Math.max(0, Math.ceil((text.length - 80) / 40)) * 1000
-        return Motion.toastInfo + Math.max(0, Math.ceil((text.length - 80) / 40)) * 500
+        if (k === "error")
+            return Motion.toastError + Math.max(0, Math.ceil((text.length - 80) / 40)) * 1000;
+        return Motion.toastInfo + Math.max(0, Math.ceil((text.length - 80) / 40)) * 500;
     }
     function show(text, k) {
-        message = text
-        kind = k === "error" || k === "success" ? k : "info"
-        fadeOut.stop()
-        anim.restart()
-        hide.interval = lifetime(text, kind)
-        hide.restart()
+        message = text;
+        kind = k === "error" || k === "success" ? k : "info";
+        fadeOut.stop();
+        anim.restart();
+        hide.interval = lifetime(text, kind);
+        hide.restart();
     }
-    function dismiss() { hide.stop(); fadeOut.restart() }
+    function dismiss() {
+        hide.stop();
+        fadeOut.restart();
+    }
     onHeldChanged: {
-        if (held) { hide.stop(); fadeOut.stop(); opacity = 1 }
-        else if (opacity > 0.01) hide.restart()
+        if (held) {
+            hide.stop();
+            fadeOut.stop();
+            opacity = 1;
+        } else if (opacity > 0.01)
+            hide.restart();
     }
 
     Rectangle {
@@ -44,7 +52,9 @@ Item {
         color: Theme.tipBg
         border.width: 1
         border.color: Theme.tipBorder
-        HoverHandler { id: hover }
+        HoverHandler {
+            id: hover
+        }
         Row {
             id: row
             x: Theme.s4
@@ -69,20 +79,47 @@ Item {
                 id: closeBtn
                 anchors.verticalCenter: parent.verticalCenter
                 visible: root.kind === "error"
-                size: "sm"; glyph: "close"; tip: qsTr("Dismiss"); onInverse: true
+                size: "sm"
+                glyph: "close"
+                tip: qsTr("Dismiss")
+                onInverse: true
                 onClicked: root.dismiss()
             }
         }
     }
-    transform: Translate { id: tr; y: 0 }
+    transform: Translate {
+        id: tr
+        y: 0
+    }
     ParallelAnimation {
         id: anim
-        NumberAnimation { target: root; property: "opacity"; to: 1; duration: Motion.base; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.decel }
-        NumberAnimation { target: tr; property: "y"; from: Theme.s2; to: 0; duration: Motion.base; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.decel }
+        NumberAnimation {
+            target: root
+            property: "opacity"
+            to: 1
+            duration: Motion.base
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Motion.decel
+        }
+        NumberAnimation {
+            target: tr
+            property: "y"
+            from: Theme.s2
+            to: 0
+            duration: Motion.base
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Motion.decel
+        }
     }
     Timer {
         id: hide
         onTriggered: fadeOut.restart()
     }
-    NumberAnimation { id: fadeOut; target: root; property: "opacity"; to: 0; duration: Motion.base }
+    NumberAnimation {
+        id: fadeOut
+        target: root
+        property: "opacity"
+        to: 0
+        duration: Motion.base
+    }
 }

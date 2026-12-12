@@ -37,30 +37,30 @@ T.Button {
     readonly property bool primary: variant === "primary"
     readonly property bool filledDanger: variant === "danger-primary"
     readonly property bool solid: primary || filledDanger
-    readonly property color fg: !enabled ? Theme.textTertiary
-        : solid ? Theme.accentText
-        : variant === "danger" ? Theme.danger
-        : variant === "coffee" ? Theme.ink
-        : Theme.text
+    readonly property color fg: !enabled ? Theme.textTertiary : solid ? Theme.accentText : variant === "danger" ? Theme.danger : variant === "coffee" ? Theme.ink : Theme.text
     readonly property bool live: hovered && enabled && !busy
 
     scale: down && enabled && !busy ? 0.97 : 1
-    Behavior on scale { NumberAnimation { duration: Motion.instant; easing.type: Easing.OutQuad } }
+    Behavior on scale {
+        NumberAnimation {
+            duration: Motion.instant
+            easing.type: Easing.OutQuad
+        }
+    }
 
     background: Rectangle {
         implicitHeight: control.boxHeight
         // Text-only buttons are as wide as their label; a minimum width would leave invisible padding.
         implicitWidth: control.variant === "ghost" || control.variant === "danger" ? 0 : 72
         radius: control.radius
-        color: !control.enabled ? (control.solid ? Theme.track : "transparent")
-            : control.primary ? (control.down ? Theme.accentPressed : control.live ? Theme.accentHover : Theme.accent)
-            : control.variant === "coffee" ? (control.down ? Theme.coffeePressed : control.live ? Theme.coffeeHover : Theme.coffee)
-            : control.filledDanger ? (control.down ? Theme.dangerFillPressed : control.live ? Theme.dangerFillHover : Theme.dangerFill)
-            : control.variant === "secondary" ? (control.down ? Theme.statePress : control.live ? Theme.stateHover : Theme.raised)
-            : (control.down ? Theme.statePress : control.live ? Theme.stateHover : "transparent")
+        color: !control.enabled ? (control.solid ? Theme.track : "transparent") : control.primary ? (control.down ? Theme.accentPressed : control.live ? Theme.accentHover : Theme.accent) : control.variant === "coffee" ? (control.down ? Theme.coffeePressed : control.live ? Theme.coffeeHover : Theme.coffee) : control.filledDanger ? (control.down ? Theme.dangerFillPressed : control.live ? Theme.dangerFillHover : Theme.dangerFill) : control.variant === "secondary" ? (control.down ? Theme.statePress : control.live ? Theme.stateHover : Theme.raised) : (control.down ? Theme.statePress : control.live ? Theme.stateHover : "transparent")
         border.width: control.variant === "secondary" ? 1 : 0
         border.color: control.live ? Theme.borderStrong : Theme.border
-        Behavior on color { ColorAnimation { duration: Motion.fast } }
+        Behavior on color {
+            ColorAnimation {
+                duration: Motion.fast
+            }
+        }
     }
     contentItem: Row {
         height: control.availableHeight
@@ -74,8 +74,15 @@ T.Button {
             color: control.fg
             anchors.verticalCenter: parent.verticalCenter
             // essential progress feedback: still turns under reduced motion
-            RotationAnimator on rotation { from: 0; to: 360; duration: Motion.spin; loops: Animation.Infinite; running: control.busy && control.visible }
-            onVisibleChanged: if (!control.busy) rotation = 0
+            RotationAnimator on rotation {
+                from: 0
+                to: 360
+                duration: Motion.spin
+                loops: Animation.Infinite
+                running: control.busy && control.visible
+            }
+            onVisibleChanged: if (!control.busy)
+                rotation = 0
         }
         Image {
             visible: control.hasPicture
@@ -98,6 +105,13 @@ T.Button {
             verticalAlignment: Text.AlignVCenter
         }
     }
-    MouseArea { anchors.fill: parent; visible: control.busy; hoverEnabled: true; cursorShape: Qt.BusyCursor }
-    FocusRing { grow: 3 }
+    MouseArea {
+        anchors.fill: parent
+        visible: control.busy
+        hoverEnabled: true
+        cursorShape: Qt.BusyCursor
+    }
+    FocusRing {
+        grow: 3
+    }
 }

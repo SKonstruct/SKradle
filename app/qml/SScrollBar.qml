@@ -22,18 +22,29 @@ T.ScrollBar {
         states: State {
             name: "active"
             when: control.policy === T.ScrollBar.AlwaysOn || (control.active && control.size < 1.0)
-            PropertyChanges { target: control.contentItem; opacity: control.pressed || control.hovered ? 1 : 0.75 }
+            PropertyChanges {
+                target: control.contentItem
+                opacity: control.pressed || control.hovered ? 1 : 0.75
+            }
         }
         transitions: Transition {
             from: "active"
             SequentialAnimation {
-                PauseAnimation { duration: 700 * Motion.k }
-                NumberAnimation { target: control.contentItem; duration: Motion.slow; property: "opacity"; to: 0 }
+                PauseAnimation {
+                    duration: 700 * Motion.k
+                }
+                NumberAnimation {
+                    target: control.contentItem
+                    duration: Motion.slow
+                    property: "opacity"
+                    to: 0
+                }
             }
         }
     }
     background: Rectangle {
-        implicitWidth: 12; implicitHeight: 12
+        implicitWidth: 12
+        implicitHeight: 12
         radius: width / 2
         color: Theme.hoverTint
         opacity: 0
@@ -41,8 +52,15 @@ T.ScrollBar {
         states: State {
             name: "hot"
             when: control.hovered || control.pressed
-            PropertyChanges { target: control.background; opacity: 1 }
+            PropertyChanges {
+                target: control.background
+                opacity: 1
+            }
         }
-        Behavior on opacity { NumberAnimation { duration: Motion.fast } }
+        Behavior on opacity {
+            NumberAnimation {
+                duration: Motion.fast
+            }
+        }
     }
 }

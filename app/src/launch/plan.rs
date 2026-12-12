@@ -37,18 +37,10 @@ pub fn java_minimum(game_root: &Path) -> u64 {
 
 /// Picks the Java for the game: the player's own choice when set (and valid), otherwise the first runtime that
 /// meets the install's minimum, in the core's order (the game's own, SKradle's, `JAVA_HOME`, `PATH`).
-pub fn pick_java(
-    machine: &Machine,
-    install: &Install,
-    chosen: &str,
-    minimum: u64,
-) -> Result<Runtime, LaunchError> {
+pub fn pick_java(machine: &Machine, install: &Install, chosen: &str, minimum: u64) -> Result<Runtime, LaunchError> {
     if !chosen.trim().is_empty() {
-        let runtime = custom_runtime(Path::new(chosen.trim()), machine.os).ok_or_else(|| {
-            LaunchError::CustomJavaInvalid {
-                path: chosen.trim().to_owned(),
-            }
-        })?;
+        let runtime = custom_runtime(Path::new(chosen.trim()), machine.os)
+            .ok_or_else(|| LaunchError::CustomJavaInvalid { path: chosen.trim().to_owned() })?;
         if !runtime.release.meets_game_minimum(minimum) {
             return Err(LaunchError::CustomJavaTooOld {
                 path: chosen.trim().to_owned(),
@@ -58,25 +50,12 @@ pub fn pick_java(
         }
         return Ok(runtime);
     }
-    let runtimes = runtime::find_runtimes(
-        &machine.runtime_env,
-        Some(&install.path),
-        machine.managed_dir.as_deref(),
-    );
+    let runtimes = runtime::find_runtimes(&machine.runtime_env, Some(&install.path), machine.managed_dir.as_deref());
     match runtime::pick_for_game(&runtimes, minimum) {
         Some(runtime) => Ok(runtime.clone()),
-        None => match runtimes
-            .iter()
-            .map(|r| &r.release)
-            .max_by_key(|r| r.version)
-        {
-            Some(best) => Err(LaunchError::JavaTooOld {
-                found: version_text(best),
-                needed: minimum,
-            }),
-            None => Err(LaunchError::NoJava {
-                needed: (minimum > 0).then_some(minimum),
-            }),
+        None => match runtimes.iter().map(|r| &r.release).max_by_key(|r| r.version) {
+            Some(best) => Err(LaunchError::JavaTooOld { found: version_text(best), needed: minimum }),
+            None => Err(LaunchError::NoJava { needed: (minimum > 0).then_some(minimum) }),
         },
     }
 }
@@ -91,20 +70,12 @@ fn version_text(release: &JavaRelease) -> String {
 fn custom_runtime(path: &Path, os: Os) -> Option<Runtime> {
     // Follow symlinks first: `/usr/bin/java` is only a link to the real `<home>/bin/java`.
     let path = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
-    let mut home = if path.is_file() {
-        path.parent()?.parent()?.to_path_buf()
-    } else {
-        path
-    };
+    let mut home = if path.is_file() { path.parent()?.parent()?.to_path_buf() } else { path };
     if !home.join("release").is_file() && home.join("Contents/Home/release").is_file() {
         home = home.join("Contents/Home");
     }
     let release = JavaRelease::read(&home)?;
-    let runtime = Runtime {
-        home,
-        release,
-        source: Source::JavaHome,
-    };
+    let runtime = Runtime { home, release, source: Source::JavaHome };
     runtime.java_executable(os).is_file().then_some(runtime)
 }
 
@@ -117,27 +88,14 @@ mod tests {
 
     /// A fake Java home: a `release` file and a `bin/java` file (never run).
     /// What a launch does first: check the install, then choose a Java.
-    fn plan(
-        machine: &Machine,
-        install: Option<&Install>,
-        settings: &Settings,
-    ) -> Result<Runtime, LaunchError> {
+    fn plan(machine: &Machine, install: Option<&Install>, settings: &Settings) -> Result<Runtime, LaunchError> {
         let install = install.ok_or(LaunchError::NoGame)?;
-        pick_java(
-            machine,
-            install,
-            &settings.java_path,
-            java_minimum(&install.path),
-        )
+        pick_java(machine, install, &settings.java_path, java_minimum(&install.path))
     }
 
     fn fake_java(home: &Path, version: &str) {
         fs::create_dir_all(home.join("bin")).unwrap();
-        fs::write(
-            home.join("release"),
-            format!("JAVA_VERSION=\"{version}\"\n"),
-        )
-        .unwrap();
+        fs::write(home.join("release"), format!("JAVA_VERSION=\"{version}\"\n")).unwrap();
         fs::write(home.join("bin/java"), b"").unwrap();
     }
 
@@ -149,19 +107,13 @@ mod tests {
         }
         fs::write(root.join("getdown.txt"), getdown).unwrap();
         fs::write(root.join("getdown-pro.jar"), b"jar").unwrap();
-        Install {
-            path: root.to_path_buf(),
-            kind: Kind::Custom,
-        }
+        Install { path: root.to_path_buf(), kind: Kind::Custom }
     }
 
     fn machine(java_home: Option<&Path>) -> Machine {
         Machine {
             os: Os::Linux,
-            runtime_env: RuntimeEnv {
-                java_home: java_home.map(Path::to_path_buf),
-                path: vec![],
-            },
+            runtime_env: RuntimeEnv { java_home: java_home.map(Path::to_path_buf), path: vec![] },
             managed_dir: None,
         }
     }
@@ -182,12 +134,7 @@ mod tests {
         let install = game(&dir.path().join("g"), Some("25000000"));
         fake_java(&install.path.join("java_vm"), "25.0.5");
         fake_java(&dir.path().join("jh"), "25.0.1");
-        let p = plan(
-            &machine(Some(&dir.path().join("jh"))),
-            Some(&install),
-            &Settings::default(),
-        )
-        .unwrap();
+        let p = plan(&machine(Some(&dir.path().join("jh"))), Some(&install), &Settings::default()).unwrap();
         assert_eq!(p.home, install.path.join("java_vm"));
     }
 
@@ -196,12 +143,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let install = game(&dir.path().join("g"), Some("25000000"));
         fake_java(&dir.path().join("jh"), "26.0.0");
-        let p = plan(
-            &machine(Some(&dir.path().join("jh"))),
-            Some(&install),
-            &Settings::default(),
-        )
-        .unwrap();
+        let p = plan(&machine(Some(&dir.path().join("jh"))), Some(&install), &Settings::default()).unwrap();
         assert_eq!(p.home, dir.path().join("jh"));
     }
 
@@ -210,12 +152,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let install = game(&dir.path().join("g"), Some("25000000"));
         let err = plan(&machine(None), Some(&install), &Settings::default()).unwrap_err();
-        assert_eq!(
-            err,
-            LaunchError::NoJava {
-                needed: Some(25_000_000)
-            }
-        );
+        assert_eq!(err, LaunchError::NoJava { needed: Some(25_000_000) });
         assert!(err.message().contains("Java 25 or newer"));
     }
 
@@ -224,19 +161,8 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let install = game(&dir.path().join("g"), Some("25000000"));
         fake_java(&dir.path().join("jh"), "17.0.9");
-        let err = plan(
-            &machine(Some(&dir.path().join("jh"))),
-            Some(&install),
-            &Settings::default(),
-        )
-        .unwrap_err();
-        assert_eq!(
-            err,
-            LaunchError::JavaTooOld {
-                found: "17.0.9".into(),
-                needed: 25_000_000
-            }
-        );
+        let err = plan(&machine(Some(&dir.path().join("jh"))), Some(&install), &Settings::default()).unwrap_err();
+        assert_eq!(err, LaunchError::JavaTooOld { found: "17.0.9".into(), needed: 25_000_000 });
     }
 
     #[test]
@@ -245,35 +171,20 @@ mod tests {
         let install = game(&dir.path().join("g"), Some("25000000"));
         fake_java(&install.path.join("java_vm"), "25.0.5");
         fake_java(&dir.path().join("mine"), "27.0.0");
-        let mut settings = Settings {
-            java_path: dir.path().join("mine").display().to_string(),
-            ..Settings::default()
-        };
+        let mut settings = Settings { java_path: dir.path().join("mine").display().to_string(), ..Settings::default() };
         let p = plan(&machine(None), Some(&install), &settings).unwrap();
         // The path is resolved (symlinks followed), so compare resolved paths.
-        let same =
-            |a: &Path, b: &Path| fs::canonicalize(a).unwrap() == fs::canonicalize(b).unwrap();
+        let same = |a: &Path, b: &Path| fs::canonicalize(a).unwrap() == fs::canonicalize(b).unwrap();
         assert!(same(&p.home, &dir.path().join("mine")));
         // The `bin/java` file works as well as the home.
         settings.java_path = dir.path().join("mine/bin/java").display().to_string();
-        assert!(same(
-            &plan(&machine(None), Some(&install), &settings)
-                .unwrap()
-                .home,
-            &dir.path().join("mine")
-        ));
+        assert!(same(&plan(&machine(None), Some(&install), &settings).unwrap().home, &dir.path().join("mine")));
 
         fake_java(&dir.path().join("old"), "11.0.1");
         settings.java_path = dir.path().join("old").display().to_string();
-        assert!(matches!(
-            plan(&machine(None), Some(&install), &settings),
-            Err(LaunchError::CustomJavaTooOld { .. })
-        ));
+        assert!(matches!(plan(&machine(None), Some(&install), &settings), Err(LaunchError::CustomJavaTooOld { .. })));
         settings.java_path = dir.path().join("nothing").display().to_string();
-        assert!(matches!(
-            plan(&machine(None), Some(&install), &settings),
-            Err(LaunchError::CustomJavaInvalid { .. })
-        ));
+        assert!(matches!(plan(&machine(None), Some(&install), &settings), Err(LaunchError::CustomJavaInvalid { .. })));
     }
 
     #[cfg(unix)]
@@ -284,20 +195,11 @@ mod tests {
         // `/usr/bin/java` style: a link to the real file.
         fake_java(&dir.path().join("real/jdk"), "26.0.0");
         fs::create_dir_all(dir.path().join("usr/bin")).unwrap();
-        std::os::unix::fs::symlink(
-            dir.path().join("real/jdk/bin/java"),
-            dir.path().join("usr/bin/java"),
-        )
-        .unwrap();
-        let mut settings = Settings {
-            java_path: dir.path().join("usr/bin/java").display().to_string(),
-            ..Settings::default()
-        };
+        std::os::unix::fs::symlink(dir.path().join("real/jdk/bin/java"), dir.path().join("usr/bin/java")).unwrap();
+        let mut settings =
+            Settings { java_path: dir.path().join("usr/bin/java").display().to_string(), ..Settings::default() };
         let p = plan(&machine(None), Some(&install), &settings).unwrap();
-        assert_eq!(
-            fs::canonicalize(&p.home).unwrap(),
-            fs::canonicalize(dir.path().join("real/jdk")).unwrap()
-        );
+        assert_eq!(fs::canonicalize(&p.home).unwrap(), fs::canonicalize(dir.path().join("real/jdk")).unwrap());
         // A macOS `.jdk` bundle: the home is inside it.
         fake_java(&dir.path().join("temurin-25.jdk/Contents/Home"), "25.0.2");
         settings.java_path = dir.path().join("temurin-25.jdk").display().to_string();
@@ -307,9 +209,6 @@ mod tests {
 
     #[test]
     fn no_install_selected() {
-        assert_eq!(
-            plan(&machine(None), None, &Settings::default()).unwrap_err(),
-            LaunchError::NoGame
-        );
+        assert_eq!(plan(&machine(None), None, &Settings::default()).unwrap_err(), LaunchError::NoGame);
     }
 }

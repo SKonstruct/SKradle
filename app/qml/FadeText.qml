@@ -22,28 +22,62 @@ Item {
     // The first text (a binding that runs before onCompleted) and any change under reduced motion are shown at once:
     // fading in the title at start-up looked like a flicker, and reduced motion means no movement.
     property bool completed: false
-    Component.onCompleted: { label.text = text; completed = true }
+    Component.onCompleted: {
+        label.text = text;
+        completed = true;
+    }
     onTextChanged: {
         if (!completed || Motion.reduce) {
-            swap.stop()
-            label.text = text
-            label.opacity = 1
-            label.y = 0
+            swap.stop();
+            label.text = text;
+            label.opacity = 1;
+            label.y = 0;
         } else if (label.text !== text) {
-            swap.restart()
+            swap.restart();
         }
     }
 
     SequentialAnimation {
         id: swap
         ParallelAnimation {
-            NumberAnimation { target: label; property: "opacity"; to: 0; duration: Motion.fast * 0.7; easing.type: Easing.InQuad }
-            NumberAnimation { target: label; property: "y"; to: 4; duration: Motion.fast * 0.7; easing.type: Easing.InQuad }
+            NumberAnimation {
+                target: label
+                property: "opacity"
+                to: 0
+                duration: Motion.fast * 0.7
+                easing.type: Easing.InQuad
+            }
+            NumberAnimation {
+                target: label
+                property: "y"
+                to: 4
+                duration: Motion.fast * 0.7
+                easing.type: Easing.InQuad
+            }
         }
-        ScriptAction { script: { label.text = root.text; label.y = -4 } }
+        ScriptAction {
+            script: {
+                label.text = root.text;
+                label.y = -4;
+            }
+        }
         ParallelAnimation {
-            NumberAnimation { target: label; property: "opacity"; to: 1; duration: Motion.base; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.decel }
-            NumberAnimation { target: label; property: "y"; to: 0; duration: Motion.base; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.decel }
+            NumberAnimation {
+                target: label
+                property: "opacity"
+                to: 1
+                duration: Motion.base
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Motion.decel
+            }
+            NumberAnimation {
+                target: label
+                property: "y"
+                to: 0
+                duration: Motion.base
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Motion.decel
+            }
         }
     }
 }

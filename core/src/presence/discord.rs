@@ -50,10 +50,7 @@ pub(crate) fn read_frame(reader: &mut impl Read) -> io::Result<(u32, Value)> {
     let opcode = u32::from_le_bytes([header[0], header[1], header[2], header[3]]);
     let len = u32::from_le_bytes([header[4], header[5], header[6], header[7]]) as usize;
     if len > MAX_FRAME {
-        return Err(io::Error::new(
-            io::ErrorKind::InvalidData,
-            "oversized Discord frame",
-        ));
+        return Err(io::Error::new(io::ErrorKind::InvalidData, "oversized Discord frame"));
     }
     let mut body = vec![0u8; len];
     reader.read_exact(&mut body)?;
@@ -73,10 +70,7 @@ pub(crate) fn handshake(io: &mut (impl Read + Write), client_id: &str) -> io::Re
         (OP_FRAME, Some("READY")) => Ok(()),
         (OP_CLOSE, _) => Err(bad(format!(
             "Discord refused the handshake: {}",
-            reply
-                .get("message")
-                .and_then(Value::as_str)
-                .unwrap_or("closed")
+            reply.get("message").and_then(Value::as_str).unwrap_or("closed")
         ))),
         _ => Err(bad("unexpected reply to the Discord handshake")),
     }
@@ -127,10 +121,7 @@ pub(crate) fn set_activity(
             continue;
         }
         if is_error {
-            let message = reply
-                .pointer("/data/message")
-                .and_then(Value::as_str)
-                .unwrap_or("unknown error");
+            let message = reply.pointer("/data/message").and_then(Value::as_str).unwrap_or("unknown error");
             return Err(bad(format!("Discord rejected the activity: {message}")));
         }
         return Ok(());
@@ -178,36 +169,23 @@ fn connect_local() -> io::Result<Box<dyn Transport>> {
             return Ok(Box::new(stream));
         }
     }
-    Err(io::Error::new(
-        io::ErrorKind::NotFound,
-        "Discord is not running",
-    ))
+    Err(io::Error::new(io::ErrorKind::NotFound, "Discord is not running"))
 }
 
 #[cfg(windows)]
 fn connect_local() -> io::Result<Box<dyn Transport>> {
     for n in 0..SOCKET_COUNT {
         let path = format!(r"\\?\pipe\discord-ipc-{n}");
-        if let Ok(pipe) = std::fs::OpenOptions::new()
-            .read(true)
-            .write(true)
-            .open(path)
-        {
+        if let Ok(pipe) = std::fs::OpenOptions::new().read(true).write(true).open(path) {
             return Ok(Box::new(pipe));
         }
     }
-    Err(io::Error::new(
-        io::ErrorKind::NotFound,
-        "Discord is not running",
-    ))
+    Err(io::Error::new(io::ErrorKind::NotFound, "Discord is not running"))
 }
 
 #[cfg(not(any(unix, windows)))]
 fn connect_local() -> io::Result<Box<dyn Transport>> {
-    Err(io::Error::new(
-        io::ErrorKind::Unsupported,
-        "no local IPC on this platform",
-    ))
+    Err(io::Error::new(io::ErrorKind::Unsupported, "no local IPC on this platform"))
 }
 
 /// Presence over Discord's local IPC. Connects on first use and again after any failure.
@@ -225,12 +203,7 @@ impl DiscordPresence {
     }
 
     pub(crate) fn with_connector(client_id: &str, connect: Connector) -> Self {
-        Self {
-            client_id: client_id.to_owned(),
-            connect,
-            link: None,
-            nonce: 0,
-        }
+        Self { client_id: client_id.to_owned(), connect, link: None, nonce: 0 }
     }
 
     fn send(&mut self, activity: Option<&Activity>) -> PresenceResult {
@@ -335,47 +308,30 @@ mod tests {
     #[test]
     fn handshake_sends_the_client_id_and_wants_ready() {
         let sent = Arc::new(Mutex::new(Vec::new()));
-        let mut peer = Script {
-            replies: Cursor::new(ready()),
-            sent: sent.clone(),
-        };
+        let mut peer = Script { replies: Cursor::new(ready()), sent: sent.clone() };
         handshake(&mut peer, "123456789012345678").unwrap();
         let sent = frames(&sent.lock().unwrap());
-        assert_eq!(
-            sent,
-            [(0, json!({"v": 1, "client_id": "123456789012345678"}))]
-        );
+        assert_eq!(sent, [(0, json!({"v": 1, "client_id": "123456789012345678"}))]);
     }
 
     #[test]
     fn handshake_failures() {
         let closed = encode_frame(OP_CLOSE, r#"{"code":4000,"message":"Invalid Client ID"}"#);
-        let mut peer = Script {
-            replies: Cursor::new(closed),
-            sent: Default::default(),
-        };
+        let mut peer = Script { replies: Cursor::new(closed), sent: Default::default() };
         let err = handshake(&mut peer, "1").unwrap_err();
         assert!(err.to_string().contains("Invalid Client ID"));
 
-        let mut peer = Script {
-            replies: Cursor::new(encode_frame(OP_FRAME, r#"{"evt":"OTHER"}"#)),
-            sent: Default::default(),
-        };
+        let mut peer =
+            Script { replies: Cursor::new(encode_frame(OP_FRAME, r#"{"evt":"OTHER"}"#)), sent: Default::default() };
         assert!(handshake(&mut peer, "1").is_err());
-        let mut silent = Script {
-            replies: Cursor::new(Vec::new()),
-            sent: Default::default(),
-        };
+        let mut silent = Script { replies: Cursor::new(Vec::new()), sent: Default::default() };
         assert!(handshake(&mut silent, "1").is_err());
     }
 
     #[test]
     fn set_activity_request_shape() {
         let sent = Arc::new(Mutex::new(Vec::new()));
-        let mut peer = Script {
-            replies: Cursor::new(ok()),
-            sent: sent.clone(),
-        };
+        let mut peer = Script { replies: Cursor::new(ok()), sent: sent.clone() };
         let a = Activity {
             details: "Playing Spiral Knights".into(),
             state: Some("on Emberlight".into()),
@@ -402,23 +358,13 @@ mod tests {
     #[test]
     fn clearing_sends_a_null_activity_and_optional_fields_are_omitted() {
         let sent = Arc::new(Mutex::new(Vec::new()));
-        let mut peer = Script {
-            replies: Cursor::new([ok(), ok()].concat()),
-            sent: sent.clone(),
-        };
+        let mut peer = Script { replies: Cursor::new([ok(), ok()].concat()), sent: sent.clone() };
         set_activity(&mut peer, 1, None, "a").unwrap();
-        let a = Activity {
-            details: "In the launcher".into(),
-            state: None,
-            start: None,
-        };
+        let a = Activity { details: "In the launcher".into(), state: None, start: None };
         set_activity(&mut peer, 1, Some(&a), "b").unwrap();
         let sent = frames(&sent.lock().unwrap());
         assert_eq!(sent[0].1["args"]["activity"], Value::Null);
-        assert_eq!(
-            sent[1].1["args"]["activity"],
-            json!({"details": "In the launcher"})
-        );
+        assert_eq!(sent[1].1["args"]["activity"], json!({"details": "In the launcher"}));
     }
 
     #[test]
@@ -437,38 +383,24 @@ mod tests {
     #[test]
     fn pings_and_unrelated_events_are_not_taken_for_the_answer() {
         let sent = Arc::new(Mutex::new(Vec::new()));
-        let event = encode_frame(
-            OP_FRAME,
-            r#"{"cmd":"DISPATCH","evt":"ACTIVITY_JOIN","data":{}}"#,
-        );
+        let event = encode_frame(OP_FRAME, r#"{"cmd":"DISPATCH","evt":"ACTIVITY_JOIN","data":{}}"#);
         let ping = encode_frame(OP_PING, r#"{"t":1}"#);
-        let answer = encode_frame(
-            OP_FRAME,
-            r#"{"cmd":"SET_ACTIVITY","evt":null,"nonce":"n9"}"#,
-        );
-        let mut peer = Script {
-            replies: Cursor::new([ping, event, answer].concat()),
-            sent: sent.clone(),
-        };
+        let answer = encode_frame(OP_FRAME, r#"{"cmd":"SET_ACTIVITY","evt":null,"nonce":"n9"}"#);
+        let mut peer = Script { replies: Cursor::new([ping, event, answer].concat()), sent: sent.clone() };
         set_activity(&mut peer, 1, None, "n9").unwrap();
         // The request, then the pong for the ping, which echoed the payload.
         let sent = frames(&sent.lock().unwrap());
         assert_eq!(sent.len(), 2);
         assert_eq!((sent[1].0, sent[1].1.clone()), (OP_PONG, json!({"t": 1})));
         // Nothing is left unread to be mistaken for the next answer.
-        assert_eq!(
-            peer.replies.position() as usize,
-            peer.replies.get_ref().len()
-        );
+        assert_eq!(peer.replies.position() as usize, peer.replies.get_ref().len());
     }
 
     #[test]
     fn a_peer_that_never_answers_is_an_error_not_an_endless_read() {
         let noise = encode_frame(OP_FRAME, r#"{"cmd":"DISPATCH","evt":"VOICE","data":{}}"#);
-        let mut peer = Script {
-            replies: Cursor::new(noise.repeat(MAX_FRAMES_PER_REPLY + 4)),
-            sent: Default::default(),
-        };
+        let mut peer =
+            Script { replies: Cursor::new(noise.repeat(MAX_FRAMES_PER_REPLY + 4)), sent: Default::default() };
         let err = set_activity(&mut peer, 1, None, "x").unwrap_err();
         assert!(err.to_string().contains("did not answer"));
     }
@@ -483,18 +415,9 @@ mod tests {
         let paths = socket_candidates(&env);
         assert_eq!(paths[0], PathBuf::from("/run/user/1000/discord-ipc-0"));
         assert_eq!(paths[9], PathBuf::from("/run/user/1000/discord-ipc-9"));
-        assert_eq!(
-            paths[10],
-            PathBuf::from("/run/user/1000/app/com.discordapp.Discord/discord-ipc-0")
-        );
-        let tmpdir = paths
-            .iter()
-            .position(|p| p == &PathBuf::from("/var/tmp/discord-ipc-0"))
-            .unwrap();
-        let tmp = paths
-            .iter()
-            .position(|p| p == &PathBuf::from("/tmp/discord-ipc-0"))
-            .unwrap();
+        assert_eq!(paths[10], PathBuf::from("/run/user/1000/app/com.discordapp.Discord/discord-ipc-0"));
+        let tmpdir = paths.iter().position(|p| p == &PathBuf::from("/var/tmp/discord-ipc-0")).unwrap();
+        let tmp = paths.iter().position(|p| p == &PathBuf::from("/tmp/discord-ipc-0")).unwrap();
         assert!(tmpdir < tmp);
         let unique: std::collections::HashSet<_> = paths.iter().collect();
         assert_eq!(paths.len(), unique.len());
@@ -503,10 +426,9 @@ mod tests {
     fn connector(script: Vec<Vec<u8>>, sent: Arc<Mutex<Vec<u8>>>) -> Connector {
         let mut script: VecDeque<Vec<u8>> = script.into();
         Box::new(move || match script.pop_front() {
-            Some(replies) => Ok(Box::new(Script {
-                replies: Cursor::new(replies),
-                sent: sent.clone(),
-            }) as Box<dyn Transport>),
+            Some(replies) => {
+                Ok(Box::new(Script { replies: Cursor::new(replies), sent: sent.clone() }) as Box<dyn Transport>)
+            }
             None => Err(io::Error::new(io::ErrorKind::NotFound, "gone")),
         })
     }
@@ -517,16 +439,11 @@ mod tests {
         // First link: ready + one ok, then silence (the next request fails). Second link works.
         let first = [ready(), ok()].concat();
         let second = [ready(), ok()].concat();
-        let mut presence = DiscordPresence::with_connector(
-            "123456789012345678",
-            connector(vec![first, second], sent.clone()),
-        );
+        let mut presence =
+            DiscordPresence::with_connector("123456789012345678", connector(vec![first, second], sent.clone()));
         let playing = Status::new(State::Playing);
         assert_eq!(presence.update(&playing), PresenceResult::Updated);
-        assert!(matches!(
-            presence.update(&playing),
-            PresenceResult::Failed(_)
-        ));
+        assert!(matches!(presence.update(&playing), PresenceResult::Failed(_)));
         assert_eq!(presence.update(&playing), PresenceResult::Updated);
         // Out of links: Discord "went away", which is a quiet no-op.
         presence.link = None;
@@ -568,10 +485,7 @@ mod tests {
                     .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "once"))
             }),
         );
-        assert_eq!(
-            presence.update(&Status::new(State::Launching)),
-            PresenceResult::Updated
-        );
+        assert_eq!(presence.update(&Status::new(State::Launching)), PresenceResult::Updated);
         peer.join().unwrap();
     }
 }

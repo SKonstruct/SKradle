@@ -222,13 +222,9 @@ impl Settings {
     pub fn from_map(map: &Map<String, Value>) -> Settings {
         let d = Settings::default();
         let mut s = Settings {
-            theme: get::<String>(map, "theme")
-                .and_then(|t| Theme::parse(&t))
-                .unwrap_or(d.theme),
+            theme: get::<String>(map, "theme").and_then(|t| Theme::parse(&t)).unwrap_or(d.theme),
             reduce_motion: get(map, "reduceMotion").unwrap_or(d.reduce_motion),
-            language: get::<String>(map, "language")
-                .filter(|l| !l.is_empty() && l.len() <= 16)
-                .unwrap_or(d.language),
+            language: get::<String>(map, "language").filter(|l| !l.is_empty() && l.len() <= 16).unwrap_or(d.language),
             game_path: path_value(map, "gamePath"),
             custom_game_path: path_value(map, "customGamePath"),
             java_path: get(map, "javaPath").unwrap_or(d.java_path),
@@ -238,21 +234,16 @@ impl Settings {
                 Some(Value::Null) => None,
                 _ => get(map, "memoryMb").or(d.memory_mb),
             },
-            minimize_while_playing: get(map, "minimizeWhilePlaying")
-                .unwrap_or(d.minimize_while_playing),
+            minimize_while_playing: get(map, "minimizeWhilePlaying").unwrap_or(d.minimize_while_playing),
             tray_icon: get(map, "trayIcon").unwrap_or(d.tray_icon),
-            collector: get::<String>(map, "collector")
-                .and_then(|c| Collector::parse(&c))
-                .unwrap_or(d.collector),
+            collector: get::<String>(map, "collector").and_then(|c| Collector::parse(&c)).unwrap_or(d.collector),
             disable_explicit_gc: get(map, "disableExplicitGc").unwrap_or(d.disable_explicit_gc),
             file_cleaning: get(map, "fileCleaning").unwrap_or(d.file_cleaning),
             file_purging: get(map, "filePurging").unwrap_or(d.file_purging),
             discord_presence: get(map, "discordPresence").unwrap_or(d.discord_presence),
             crash_reports: get(map, "crashReports").unwrap_or(d.crash_reports),
             // `autoUpdate` wins; the older `autoUpdateCheck` is read as it, and its "on" also downloads in the background.
-            auto_update: get(map, "autoUpdate")
-                .or_else(|| get(map, "autoUpdateCheck"))
-                .unwrap_or(d.auto_update),
+            auto_update: get(map, "autoUpdate").or_else(|| get(map, "autoUpdateCheck")).unwrap_or(d.auto_update),
             skipped_update: path_value(map, "skippedUpdate"),
             graphics_enabled: get(map, "graphicsEnabled").unwrap_or(d.graphics_enabled),
             render_scale: get(map, "renderScale").unwrap_or(d.render_scale),
@@ -302,10 +293,7 @@ impl Settings {
         put("javaPath", Value::from(self.java_path.as_str()));
         put("extraJvmArgs", Value::from(self.extra_jvm_args.as_str()));
         put("memoryMb", self.memory_mb.into());
-        put(
-            "minimizeWhilePlaying",
-            Value::from(self.minimize_while_playing),
-        );
+        put("minimizeWhilePlaying", Value::from(self.minimize_while_playing));
         put("trayIcon", Value::from(self.tray_icon));
         put("collector", Value::from(self.collector.as_str()));
         put("disableExplicitGc", Value::from(self.disable_explicit_gc));
@@ -345,14 +333,10 @@ pub enum LoadOutcome {
 pub fn load(path: &Path) -> (Settings, LoadOutcome) {
     let text = match std::fs::read_to_string(path) {
         Ok(text) => text,
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
-            return (Settings::default(), LoadOutcome::Missing)
-        }
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return (Settings::default(), LoadOutcome::Missing),
         // Only unreadable *content* counts as corrupt. A transient failure (a virus scanner holding the file, a
         // permission glitch) must not move a good file away.
-        Err(e) if e.kind() == std::io::ErrorKind::InvalidData => {
-            return (Settings::default(), set_aside(path))
-        }
+        Err(e) if e.kind() == std::io::ErrorKind::InvalidData => return (Settings::default(), set_aside(path)),
         Err(_) => return (Settings::default(), LoadOutcome::Unreadable),
     };
     match serde_json::from_str::<Value>(&text) {
@@ -377,8 +361,7 @@ pub fn save(path: &Path, settings: &Settings) -> std::io::Result<()> {
     if let Some(dir) = path.parent().filter(|p| !p.as_os_str().is_empty()) {
         std::fs::create_dir_all(dir)?;
     }
-    let mut text = serde_json::to_string_pretty(&Value::Object(settings.to_map()))
-        .map_err(std::io::Error::other)?;
+    let mut text = serde_json::to_string_pretty(&Value::Object(settings.to_map())).map_err(std::io::Error::other)?;
     text.push('\n');
     let mut tmp_name = path.file_name().unwrap_or_default().to_os_string();
     tmp_name.push(".tmp");
@@ -429,47 +412,39 @@ impl Store {
         let (settings, outcome) = load(&path);
         match &outcome {
             LoadOutcome::Loaded | LoadOutcome::Missing => {}
-            LoadOutcome::Unreadable => skradle_core::log::warn(
-                "settings",
-                "settings.json could not be read just now; defaults are in use",
-            ),
+            LoadOutcome::Unreadable => {
+                skradle_core::log::warn("settings", "settings.json could not be read just now; defaults are in use")
+            }
             LoadOutcome::Corrupt(moved) => skradle_core::log::warn(
                 "settings",
-                format!(
-                    "settings.json was unusable and was set aside ({moved:?}); defaults are in use"
-                ),
+                format!("settings.json was unusable and was set aside ({moved:?}); defaults are in use"),
             ),
         }
         let (tx, rx) = mpsc::channel::<()>();
         let store = Arc::new(Store {
             path,
-            inner: Mutex::new(Inner {
-                settings,
-                dirty: false,
-            }),
+            inner: Mutex::new(Inner { settings, dirty: false }),
             write_lock: Mutex::new(()),
             wake: Mutex::new(Some(tx)),
             outcome,
         });
         let weak = Arc::downgrade(&store);
-        let _ = std::thread::Builder::new()
-            .name("skradle-settings".into())
-            .spawn(move || {
-                // One write for a burst of changes.
-                while rx.recv().is_ok() {
-                    loop {
-                        match rx.recv_timeout(Duration::from_millis(300)) {
-                            Ok(()) => continue,
-                            Err(RecvTimeoutError::Timeout) => break,
-                            Err(RecvTimeoutError::Disconnected) => break,
-                        }
-                    }
-                    match weak.upgrade() {
-                        Some(store) => store.flush(),
-                        None => break,
+        let _ = std::thread::Builder::new().name("skradle-settings".into()).spawn(move || {
+            // One write for a burst of changes.
+            while rx.recv().is_ok() {
+                loop {
+                    match rx.recv_timeout(Duration::from_millis(300)) {
+                        Ok(()) => continue,
+                        Err(RecvTimeoutError::Timeout) => break,
+                        Err(RecvTimeoutError::Disconnected) => break,
                     }
                 }
-            });
+                match weak.upgrade() {
+                    Some(store) => store.flush(),
+                    None => break,
+                }
+            }
+        });
         store
     }
 
@@ -564,16 +539,10 @@ mod tests {
 
     #[test]
     fn the_games_own_memory_setting_survives_a_restart() {
-        let s = Settings {
-            memory_mb: None,
-            ..Settings::default()
-        };
+        let s = Settings { memory_mb: None, ..Settings::default() };
         let back = Settings::from_map(&s.to_map());
         assert_eq!(back.memory_mb, None);
-        assert_eq!(
-            Settings::from_map(&Map::new()).memory_mb,
-            Settings::default().memory_mb
-        );
+        assert_eq!(Settings::from_map(&Map::new()).memory_mb, Settings::default().memory_mb);
     }
 
     #[test]
@@ -584,10 +553,7 @@ mod tests {
         assert!(d.disable_explicit_gc && !d.discord_presence);
         // A settings file from before these options existed gets the recommended values, not "unset".
         let old = Settings::from_map(&Map::new());
-        assert_eq!(
-            (old.memory_mb, old.collector, old.disable_explicit_gc),
-            (Some(4096), Collector::G1, true)
-        );
+        assert_eq!((old.memory_mb, old.collector, old.disable_explicit_gc), (Some(4096), Collector::G1, true));
         assert!(d.file_cleaning && d.file_purging);
         let dir = temp();
         let path = dir.path().join("settings.json");
@@ -602,26 +568,14 @@ mod tests {
         save(&path, &s).unwrap();
         assert_eq!(load(&path).0, s);
         let text = std::fs::read_to_string(&path).unwrap();
-        for key in [
-            "collector",
-            "disableExplicitGc",
-            "fileCleaning",
-            "filePurging",
-            "discordPresence",
-        ] {
+        for key in ["collector", "disableExplicitGc", "fileCleaning", "filePurging", "discordPresence"] {
             assert!(text.contains(key), "{key} missing from {text}");
         }
         let mut map = Map::new();
         map.insert("collector".into(), Value::from("shenandoah"));
         // An unknown collector falls back to the recommended default.
         assert_eq!(Settings::from_map(&map).collector, Collector::G1);
-        for c in [
-            Collector::Default,
-            Collector::G1,
-            Collector::Zgc,
-            Collector::Parallel,
-            Collector::Serial,
-        ] {
+        for c in [Collector::Default, Collector::G1, Collector::Zgc, Collector::Parallel, Collector::Serial] {
             assert_eq!(Collector::parse(c.as_str()), Some(c));
         }
     }
@@ -670,27 +624,19 @@ mod tests {
         assert!(Settings::from_map(&map).graphics_enabled);
         map.insert("graphicsEnabled".into(), Value::from("yes"));
         assert!(!Settings::from_map(&map).graphics_enabled);
-        assert_eq!(
-            Settings::from_map(&map).to_map()["graphicsEnabled"],
-            Value::from(false)
-        );
+        assert_eq!(Settings::from_map(&map).to_map()["graphicsEnabled"], Value::from(false));
     }
 
     #[test]
     fn unknown_keys_survive() {
         let dir = temp();
         let path = dir.path().join("settings.json");
-        std::fs::write(
-            &path,
-            r#"{"theme":"light","futureThing":{"a":[1,2]},"servers":["x"]}"#,
-        )
-        .unwrap();
+        std::fs::write(&path, r#"{"theme":"light","futureThing":{"a":[1,2]},"servers":["x"]}"#).unwrap();
         let (mut s, _) = load(&path);
         assert_eq!(s.theme, Theme::Light);
         s.reduce_motion = true;
         save(&path, &s).unwrap();
-        let written: Value =
-            serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+        let written: Value = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
         assert_eq!(written["futureThing"], json!({"a": [1, 2]}));
         assert_eq!(written["servers"], json!(["x"]));
         assert_eq!(written["reduceMotion"], json!(true));
@@ -721,27 +667,21 @@ mod tests {
     fn wrong_types_fall_back_one_field_at_a_time() {
         let dir = temp();
         let path = dir.path().join("settings.json");
-        std::fs::write(
-            &path,
-            r#"{"theme":5,"reduceMotion":"yes","memoryMb":"lots","language":"de","showFps":true}"#,
-        )
-        .unwrap();
+        std::fs::write(&path, r#"{"theme":5,"reduceMotion":"yes","memoryMb":"lots","language":"de","showFps":true}"#)
+            .unwrap();
         let (s, outcome) = load(&path);
         assert_eq!(outcome, LoadOutcome::Loaded);
         assert_eq!(s.theme, Theme::System);
         assert!(!s.reduce_motion);
-        assert_eq!(
-            s.memory_mb,
-            Some(4096),
-            "a wrong type falls back to the recommended memory"
-        );
+        assert_eq!(s.memory_mb, Some(4096), "a wrong type falls back to the recommended memory");
         assert_eq!(s.language, "de");
         assert!(s.show_fps);
     }
 
     #[test]
     fn values_are_clamped() {
-        let map = json!({"memoryMb": 99999999, "renderScale": 5, "targetFps": 9000, "sharpening": 400, "theme": "neon"});
+        let map =
+            json!({"memoryMb": 99999999, "renderScale": 5, "targetFps": 9000, "sharpening": 400, "theme": "neon"});
         let s = Settings::from_map(map.as_object().unwrap());
         assert_eq!(s.memory_mb, Some(MEMORY_MAX));
         assert_eq!(s.render_scale, 50);
@@ -761,10 +701,7 @@ mod tests {
         let s = Settings::from_map(json!({"shaderEffects": true}).as_object().unwrap());
         assert!(s.shader_effects);
         assert_eq!(d.frame_gen_mode, 0, "frame generation is off by default");
-        assert_eq!(
-            d.target_fps, SCREEN_FPS,
-            "the frame cap is the screen's refresh rate"
-        );
+        assert_eq!(d.target_fps, SCREEN_FPS, "the frame cap is the screen's refresh rate");
         // 0 survives loading; a real cap is still held to its range.
         let screen = Settings::from_map(json!({"targetFps": 0}).as_object().unwrap());
         assert_eq!(screen.target_fps, SCREEN_FPS);
@@ -774,11 +711,7 @@ mod tests {
 
     #[test]
     fn empty_paths_count_as_unset() {
-        let s = Settings::from_map(
-            json!({"gamePath": "  ", "customGamePath": ""})
-                .as_object()
-                .unwrap(),
-        );
+        let s = Settings::from_map(json!({"gamePath": "  ", "customGamePath": ""}).as_object().unwrap());
         assert_eq!((s.game_path, s.custom_game_path), (None, None));
     }
 
@@ -833,10 +766,7 @@ mod tests {
 
     #[test]
     fn a_long_or_empty_language_is_reset() {
-        let mut s = Settings {
-            language: "x".repeat(40),
-            ..Settings::default()
-        };
+        let mut s = Settings { language: "x".repeat(40), ..Settings::default() };
         s.sanitize();
         assert_eq!(s.language, "system");
         s.language.clear();

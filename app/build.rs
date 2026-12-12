@@ -13,24 +13,14 @@ use cxx_qt_build::{CxxQtBuilder, QmlFile, QmlModule};
 /// order cxx-qt's own discovery uses, so both build steps see the same Qt.
 fn find_qmake() -> Option<String> {
     let from_env = std::env::var("QMAKE").ok().filter(|v| !v.is_empty());
-    from_env
-        .into_iter()
-        .chain(["qmake6".to_owned(), "qmake".to_owned()])
-        .find(|candidate| {
-            Command::new(candidate)
-                .args(["-query", "QT_VERSION"])
-                .output()
-                .is_ok_and(|o| o.status.success())
-        })
+    from_env.into_iter().chain(["qmake6".to_owned(), "qmake".to_owned()]).find(|candidate| {
+        Command::new(candidate).args(["-query", "QT_VERSION"]).output().is_ok_and(|o| o.status.success())
+    })
 }
 
 /// Escapes text for an XML attribute or element (paths may contain `&` or `<`).
 fn xml_escape(text: &str) -> String {
-    text.replace('&', "&amp;")
-        .replace('<', "&lt;")
-        .replace('>', "&gt;")
-        .replace('"', "&quot;")
-        .replace('\'', "&apos;")
+    text.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;").replace('\'', "&apos;")
 }
 
 /// Asks cargo to rerun the build script when any file under `dir` changes (a directory-level directive only sees
@@ -64,8 +54,7 @@ fn qt_has_webview() -> bool {
             .filter(|o| o.status.success())
             .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())
     };
-    let (Some(libs), Some(headers)) = (query("QT_INSTALL_LIBS"), query("QT_INSTALL_HEADERS"))
-    else {
+    let (Some(libs), Some(headers)) = (query("QT_INSTALL_LIBS"), query("QT_INSTALL_HEADERS")) else {
         return false;
     };
     let libs = Path::new(&libs);
@@ -84,11 +73,7 @@ fn compile_translations(out_dir: &Path) -> Option<std::path::PathBuf> {
         .ok()
         .filter(|o| o.status.success())
         .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned())?;
-    let lrelease = Path::new(&bins).join(if cfg!(windows) {
-        "lrelease.exe"
-    } else {
-        "lrelease"
-    });
+    let lrelease = Path::new(&bins).join(if cfg!(windows) { "lrelease.exe" } else { "lrelease" });
     if !lrelease.is_file() {
         println!("cargo:warning=lrelease not found in {bins}: translations are not embedded");
         return None;
@@ -102,13 +87,7 @@ fn compile_translations(out_dir: &Path) -> Option<std::path::PathBuf> {
     sources.sort();
     for source in sources {
         let qm = out_dir.join(source.file_stem()?).with_extension("qm");
-        let status = Command::new(&lrelease)
-            .arg("-silent")
-            .arg(&source)
-            .arg("-qm")
-            .arg(&qm)
-            .status()
-            .ok()?;
+        let status = Command::new(&lrelease).arg("-silent").arg(&source).arg("-qm").arg(&qm).status().ok()?;
         assert!(status.success(), "lrelease failed for {}", source.display());
         files.push_str(&format!(
             "    <file alias=\"{}\">{}</file>\n",
@@ -117,11 +96,7 @@ fn compile_translations(out_dir: &Path) -> Option<std::path::PathBuf> {
         ));
     }
     let qrc = out_dir.join("i18n.qrc");
-    fs::write(
-        &qrc,
-        format!("<RCC>\n  <qresource prefix=\"/i18n\">\n{files}  </qresource>\n</RCC>\n"),
-    )
-    .ok()?;
+    fs::write(&qrc, format!("<RCC>\n  <qresource prefix=\"/i18n\">\n{files}  </qresource>\n</RCC>\n")).ok()?;
     Some(qrc)
 }
 
@@ -211,8 +186,7 @@ fn main() {
             })
         };
     }
-    if let Some(qrc) = compile_translations(Path::new(&std::env::var("OUT_DIR").expect("OUT_DIR")))
-    {
+    if let Some(qrc) = compile_translations(Path::new(&std::env::var("OUT_DIR").expect("OUT_DIR"))) {
         builder = builder.qrc(qrc);
     }
     builder.build();

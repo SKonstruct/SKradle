@@ -10,18 +10,29 @@ QtObject {
     property bool played: false
 
     readonly property Animation fade: SequentialAnimation {
-        PauseAnimation { duration: root.order * Motion.stagger }
+        PauseAnimation {
+            duration: root.order * Motion.stagger
+        }
         NumberAnimation {
-            target: root.target; property: "opacity"; from: 0; to: 1
-            duration: Motion.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.decel
+            target: root.target
+            property: "opacity"
+            from: 0
+            to: 1
+            duration: Motion.slow
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Motion.decel
         }
     }
 
-    Component.onCompleted: if (!Motion.reduce && !when) target.opacity = 0
+    Component.onCompleted: if (!Motion.reduce && !when)
+        target.opacity = 0
     onWhenChanged: {
-        if (!when || played) return
-        played = true
-        if (!Motion.reduce) fade.start()
-        else target.opacity = 1
+        if (!when || played)
+            return;
+        played = true;
+        if (!Motion.reduce)
+            fade.start();
+        else
+            target.opacity = 1;
     }
 }

@@ -26,12 +26,7 @@ impl GetdownConfig {
     /// applies to that platform only. The first non-empty value of a key wins.
     pub fn parse_for(text: &str, target: &Target) -> Self {
         let file = LaunchConfig::parse(text, target);
-        let value = |key: &str| {
-            file.values(key)
-                .into_iter()
-                .find(|v| !v.is_empty())
-                .map(str::to_owned)
-        };
+        let value = |key: &str| file.values(key).into_iter().find(|v| !v.is_empty()).map(str::to_owned);
         Self {
             version: value("version"),
             appbase: value("appbase"),
@@ -50,7 +45,8 @@ impl GetdownConfig {
 mod tests {
     use super::*;
 
-    const SAMPLE: &str = "# comment\r\nversion = 20261110044614\r\nappbase = http://example.invalid/spiral/%VERSION%\r\n\
+    const SAMPLE: &str =
+        "# comment\r\nversion = 20261110044614\r\nappbase = http://example.invalid/spiral/%VERSION%\r\n\
 latest = http://example.invalid/spiral/latest/getdown.txt\r\njava_version = 25000000\r\n\
 [windows] java_location = /spiral/client/java_windows.jar\r\ncode = code/a.jar\r\n";
 
@@ -61,18 +57,13 @@ appbase = http://a.invalid/%VERSION% #x\n";
         let windows = GetdownConfig::parse_for(text, &Target::new("Windows 11", "amd64"));
         assert_eq!(windows.version.as_deref(), Some("7"));
         assert_eq!(windows.java_version, Some(25_000_000));
-        assert_eq!(
-            windows.appbase.as_deref(),
-            Some("http://a.invalid/%VERSION%")
-        );
+        assert_eq!(windows.appbase.as_deref(), Some("http://a.invalid/%VERSION%"));
         let linux = GetdownConfig::parse_for(text, &Target::new("Linux", "amd64"));
         assert_eq!(linux.java_version, Some(21_000_000));
         // A file that asks for strict comments keeps a `#` that is not in column 0.
         let strict = "strict_comments = true\nappbase = http://a.invalid/x#y\n";
         assert_eq!(
-            GetdownConfig::parse_for(strict, &Target::new("Linux", "amd64"))
-                .appbase
-                .as_deref(),
+            GetdownConfig::parse_for(strict, &Target::new("Linux", "amd64")).appbase.as_deref(),
             Some("http://a.invalid/x#y")
         );
     }
@@ -81,14 +72,8 @@ appbase = http://a.invalid/%VERSION% #x\n";
     fn reads_the_settings_the_launcher_needs() {
         let config = GetdownConfig::parse(SAMPLE);
         assert_eq!(config.version.as_deref(), Some("20261110044614"));
-        assert_eq!(
-            config.appbase.as_deref(),
-            Some("http://example.invalid/spiral/%VERSION%")
-        );
-        assert_eq!(
-            config.latest.as_deref(),
-            Some("http://example.invalid/spiral/latest/getdown.txt")
-        );
+        assert_eq!(config.appbase.as_deref(), Some("http://example.invalid/spiral/%VERSION%"));
+        assert_eq!(config.latest.as_deref(), Some("http://example.invalid/spiral/latest/getdown.txt"));
         assert_eq!(config.java_version, Some(25_000_000));
         assert_eq!(config.java_major(), Some(25));
     }
@@ -101,8 +86,7 @@ appbase = http://a.invalid/%VERSION% #x\n";
 
     #[test]
     fn tolerates_junk() {
-        let config =
-            GetdownConfig::parse("no equals sign\n= value\nversion =\njava_version = abc\n");
+        let config = GetdownConfig::parse("no equals sign\n= value\nversion =\njava_version = abc\n");
         assert_eq!(config, GetdownConfig::default());
     }
 }

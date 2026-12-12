@@ -28,10 +28,7 @@ impl Value {
     /// Looks up a key in a map; keys are matched case-insensitively, like Steam does.
     pub fn get(&self, key: &str) -> Option<&Value> {
         match self {
-            Value::Map(entries) => entries
-                .iter()
-                .find(|(k, _)| k.eq_ignore_ascii_case(key))
-                .map(|(_, v)| v),
+            Value::Map(entries) => entries.iter().find(|(k, _)| k.eq_ignore_ascii_case(key)).map(|(_, v)| v),
             Value::Str(_) => None,
         }
     }
@@ -56,10 +53,7 @@ impl Value {
 pub fn parse(input: &str) -> Result<Value, ParseError> {
     // Some Windows tools save a UTF-8 byte order mark; it is not part of the first key.
     let input = input.strip_prefix('\u{feff}').unwrap_or(input);
-    let mut parser = Parser {
-        src: input.as_bytes(),
-        pos: 0,
-    };
+    let mut parser = Parser { src: input.as_bytes(), pos: 0 };
     let entries = parser.map(0, false)?;
     Ok(Value::Map(entries))
 }
@@ -71,10 +65,7 @@ struct Parser<'a> {
 
 impl Parser<'_> {
     fn err<T>(&self, message: &'static str) -> Result<T, ParseError> {
-        Err(ParseError {
-            offset: self.pos,
-            message,
-        })
+        Err(ParseError { offset: self.pos, message })
     }
 
     fn skip_trivia(&mut self) {
@@ -210,59 +201,33 @@ mod tests {
         let folders = doc.get("libraryfolders").unwrap();
         assert_eq!(folders.entries().len(), 2);
         let first = folders.get("0").unwrap();
-        assert_eq!(
-            first.get("path").unwrap().as_str(),
-            Some("/Users/me/Library/Application Support/Steam")
-        );
-        assert_eq!(
-            first.get("apps").unwrap().get("99900").unwrap().as_str(),
-            Some("123456")
-        );
+        assert_eq!(first.get("path").unwrap().as_str(), Some("/Users/me/Library/Application Support/Steam"));
+        assert_eq!(first.get("apps").unwrap().get("99900").unwrap().as_str(), Some("123456"));
     }
 
     #[test]
     fn unescapes_windows_paths_and_skips_comments() {
         let doc = parse(LIBRARIES).unwrap();
         let second = doc.get("libraryfolders").unwrap().get("1").unwrap();
-        assert_eq!(
-            second.get("path").unwrap().as_str(),
-            Some(r"D:\Games\SteamLibrary")
-        );
+        assert_eq!(second.get("path").unwrap().as_str(), Some(r"D:\Games\SteamLibrary"));
     }
 
     #[test]
     fn keys_are_case_insensitive() {
         let doc = parse(r#""AppState" { "InstallDir" "Spiral Knights" }"#).unwrap();
-        assert_eq!(
-            doc.get("appstate")
-                .unwrap()
-                .get("installdir")
-                .unwrap()
-                .as_str(),
-            Some("Spiral Knights")
-        );
+        assert_eq!(doc.get("appstate").unwrap().get("installdir").unwrap().as_str(), Some("Spiral Knights"));
     }
 
     #[test]
     fn accepts_unquoted_words() {
         let doc = parse("key value\nother { a b }").unwrap();
         assert_eq!(doc.get("key").unwrap().as_str(), Some("value"));
-        assert_eq!(
-            doc.get("other").unwrap().get("a").unwrap().as_str(),
-            Some("b")
-        );
+        assert_eq!(doc.get("other").unwrap().get("a").unwrap().as_str(), Some("b"));
     }
 
     #[test]
     fn rejects_malformed_input_without_panicking() {
-        for bad in [
-            r#""a" {"#,
-            r#""a" "b"#,
-            "}",
-            "{",
-            r#""a""#,
-            r#""a" { "b" } }"#,
-        ] {
+        for bad in [r#""a" {"#, r#""a" "b"#, "}", "{", r#""a""#, r#""a" { "b" } }"#] {
             assert!(parse(bad).is_err(), "should reject {bad:?}");
         }
     }

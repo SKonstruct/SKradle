@@ -24,8 +24,17 @@ RowLayout {
         Layout.minimumWidth: 160
         Layout.alignment: Qt.AlignVCenter
         spacing: Theme.s0
-        Txt { Layout.fillWidth: true; text: root.label; font.weight: Font.Medium }
-        Txt { Layout.fillWidth: true; visible: root.hint.length > 0; text: root.hint; kind: "caption" }
+        Txt {
+            Layout.fillWidth: true
+            text: root.label
+            font.weight: Font.Medium
+        }
+        Txt {
+            Layout.fillWidth: true
+            visible: root.hint.length > 0
+            text: root.hint
+            kind: "caption"
+        }
     }
     RowLayout {
         id: slot

@@ -34,27 +34,16 @@ pub fn bundled_java(game_root: &Path, os: Os) -> Option<PathBuf> {
         Os::Windows => &["javaw.exe", "java.exe"],
         Os::MacOs | Os::Linux => &["java"],
     };
-    names
-        .iter()
-        .map(|name| game_root.join("java_vm").join("bin").join(name))
-        .find(|path| path.is_file())
+    names.iter().map(|name| game_root.join("java_vm").join("bin").join(name)).find(|path| path.is_file())
 }
 
 /// Update (if needed), verify and start the game with `java` (any Java that satisfies the game's minimum).
 /// `jvm_args` go before `-jar`, for example `-Xmx2g`.
 pub fn update_and_launch(install: &GameInstall, java: &Path, jvm_args: &[OsString]) -> CommandSpec {
-    let mut args: Vec<OsString> = vec![
-        "-Dsun.java2d.d3d=false".into(),
-        "-Dcheck_unpacked=true".into(),
-    ];
+    let mut args: Vec<OsString> = vec!["-Dsun.java2d.d3d=false".into(), "-Dcheck_unpacked=true".into()];
     args.extend(jvm_args.iter().cloned());
     args.extend(["-jar", "getdown-pro.jar", ".", "client"].map(OsString::from));
-    CommandSpec {
-        program: java.to_path_buf(),
-        args,
-        cwd: install.root.clone(),
-        env: Vec::new(),
-    }
+    CommandSpec { program: java.to_path_buf(), args, cwd: install.root.clone(), env: Vec::new() }
 }
 
 #[cfg(test)]
@@ -64,42 +53,21 @@ mod tests {
     use std::fs;
 
     fn install(root: &Path) -> GameInstall {
-        GameInstall {
-            root: root.to_path_buf(),
-            kind: InstallKind::Steam,
-        }
+        GameInstall { root: root.to_path_buf(), kind: InstallKind::Steam }
     }
 
     #[test]
     fn runs_getdown_from_the_game_folder() {
-        let spec = update_and_launch(
-            &install(Path::new("/games/sk")),
-            Path::new("/jre/bin/java"),
-            &[],
-        );
+        let spec = update_and_launch(&install(Path::new("/games/sk")), Path::new("/jre/bin/java"), &[]);
         assert_eq!(spec.program, Path::new("/jre/bin/java"));
         assert_eq!(spec.cwd, Path::new("/games/sk"));
         let args: Vec<_> = spec.args.iter().map(|a| a.to_str().unwrap()).collect();
-        assert_eq!(
-            args,
-            [
-                "-Dsun.java2d.d3d=false",
-                "-Dcheck_unpacked=true",
-                "-jar",
-                "getdown-pro.jar",
-                ".",
-                "client"
-            ]
-        );
+        assert_eq!(args, ["-Dsun.java2d.d3d=false", "-Dcheck_unpacked=true", "-jar", "getdown-pro.jar", ".", "client"]);
     }
 
     #[test]
     fn extra_jvm_args_come_before_the_jar() {
-        let spec = update_and_launch(
-            &install(Path::new("/g")),
-            Path::new("java"),
-            &["-Xmx2g".into(), "-Dx=1".into()],
-        );
+        let spec = update_and_launch(&install(Path::new("/g")), Path::new("java"), &["-Xmx2g".into(), "-Dx=1".into()]);
         let args: Vec<_> = spec.args.iter().map(|a| a.to_str().unwrap()).collect();
         let jar = args.iter().position(|a| *a == "-jar").unwrap();
         assert_eq!(&args[2..jar], ["-Xmx2g", "-Dx=1"]);
@@ -125,9 +93,6 @@ mod tests {
         assert_eq!(bundled_java(dir.path(), Os::MacOs), Some(bin.join("java")));
         assert_eq!(bundled_java(dir.path(), Os::Windows), None);
         fs::write(bin.join("javaw.exe"), b"").unwrap();
-        assert_eq!(
-            bundled_java(dir.path(), Os::Windows),
-            Some(bin.join("javaw.exe"))
-        );
+        assert_eq!(bundled_java(dir.path(), Os::Windows), Some(bin.join("javaw.exe")));
     }
 }

@@ -55,17 +55,11 @@ fn read_head(file: &mut std::fs::File, len: usize) -> Option<Vec<u8>> {
 impl LogTail {
     /// Starts at the end of the file as it is now (a missing file counts as empty).
     pub fn at_end(path: &Path) -> Self {
-        let mut tail = Self {
-            path: path.to_path_buf(),
-            offset: 0,
-            head: Vec::new(),
-            partial: Vec::new(),
-        };
+        let mut tail = Self { path: path.to_path_buf(), offset: 0, head: Vec::new(), partial: Vec::new() };
         if let Ok(mut file) = std::fs::File::open(path) {
             let len = file.metadata().map_or(0, |m| m.len());
             tail.offset = len;
-            tail.head =
-                read_head(&mut file, len.min(FINGERPRINT as u64) as usize).unwrap_or_default();
+            tail.head = read_head(&mut file, len.min(FINGERPRINT as u64) as usize).unwrap_or_default();
         }
         tail
     }
@@ -84,8 +78,7 @@ impl LogTail {
         };
         let len = file.metadata().map_or(0, |m| m.len());
         let rewritten = len < self.offset
-            || (!self.head.is_empty()
-                && read_head(&mut file, self.head.len()).is_none_or(|now| now != self.head));
+            || (!self.head.is_empty() && read_head(&mut file, self.head.len()).is_none_or(|now| now != self.head));
         if rewritten {
             self.start_over();
         }
@@ -129,33 +122,13 @@ mod tests {
     #[test]
     fn classifies_the_updater_phases() {
         let line = |m: &str| format!("2026/11/17 12:05:29:022 INFO {m}");
-        assert_eq!(
-            classify(&line("Application requires update.")),
-            Some((Phase::Updating, Step::Downloading))
-        );
-        assert_eq!(
-            classify(&line("Downloading resource code/a.jar")),
-            Some((Phase::Updating, Step::Downloading))
-        );
-        assert_eq!(
-            classify(&line("Nothing to install.")),
-            Some((Phase::Launching, Step::Preparing))
-        );
-        assert_eq!(
-            classify(&line("Running /game/java_vm/bin/java -cp x")),
-            Some((Phase::Launching, Step::Preparing))
-        );
-        assert_eq!(
-            classify(&line(
-                "Running in headless JVM, will attempt to operate without UI."
-            )),
-            None
-        );
+        assert_eq!(classify(&line("Application requires update.")), Some((Phase::Updating, Step::Downloading)));
+        assert_eq!(classify(&line("Downloading resource code/a.jar")), Some((Phase::Updating, Step::Downloading)));
+        assert_eq!(classify(&line("Nothing to install.")), Some((Phase::Launching, Step::Preparing)));
+        assert_eq!(classify(&line("Running /game/java_vm/bin/java -cp x")), Some((Phase::Launching, Step::Preparing)));
+        assert_eq!(classify(&line("Running in headless JVM, will attempt to operate without UI.")), None);
         assert_eq!(classify(&line("Getdown starting [version=1.8.10]")), None);
-        assert_eq!(
-            classify("Downloading resource"),
-            Some((Phase::Updating, Step::Downloading))
-        );
+        assert_eq!(classify("Downloading resource"), Some((Phase::Updating, Step::Downloading)));
     }
 
     #[test]
@@ -165,10 +138,7 @@ mod tests {
         std::fs::write(&path, "old line\n").unwrap();
         let mut tail = LogTail::at_end(&path);
         assert!(tail.read_new().is_empty());
-        let mut f = std::fs::OpenOptions::new()
-            .append(true)
-            .open(&path)
-            .unwrap();
+        let mut f = std::fs::OpenOptions::new().append(true).open(&path).unwrap();
         f.write_all(b"one\r\ntwo\nthr").unwrap();
         assert_eq!(tail.read_new(), ["one", "two"]);
         f.write_all(b"ee\n").unwrap();
@@ -211,10 +181,7 @@ mod tests {
         std::fs::write(&path, "").unwrap();
         let mut tail = LogTail::at_end(&path);
         let text = "caf\u{e9}\n".as_bytes();
-        let mut f = std::fs::OpenOptions::new()
-            .append(true)
-            .open(&path)
-            .unwrap();
+        let mut f = std::fs::OpenOptions::new().append(true).open(&path).unwrap();
         f.write_all(&text[..4]).unwrap(); // "caf" and the first byte of the accent
         assert!(tail.read_new().is_empty());
         f.write_all(&text[4..]).unwrap();
@@ -227,10 +194,7 @@ mod tests {
         let path = dir.path().join("launcher.log");
         std::fs::write(&path, "").unwrap();
         let mut tail = LogTail::at_end(&path);
-        let mut f = std::fs::OpenOptions::new()
-            .append(true)
-            .open(&path)
-            .unwrap();
+        let mut f = std::fs::OpenOptions::new().append(true).open(&path).unwrap();
         f.write_all(&vec![b'x'; MAX_PARTIAL + 10]).unwrap();
         assert!(tail.read_new().is_empty());
         assert!(tail.partial.len() <= MAX_PARTIAL);

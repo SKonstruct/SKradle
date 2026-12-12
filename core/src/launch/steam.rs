@@ -20,10 +20,7 @@ use crate::game::{InstallKind, Os, STEAM_APP_ID};
 /// The environment variables Steam sets for the game that the game's Steam sign-in depends on.
 pub fn environment() -> Vec<(OsString, OsString)> {
     let id = STEAM_APP_ID.to_string();
-    vec![
-        ("SteamAppId".into(), id.clone().into()),
-        ("SteamGameId".into(), id.into()),
-    ]
+    vec![("SteamAppId".into(), id.clone().into()), ("SteamGameId".into(), id.into())]
 }
 
 /// The variables a launch of this install adds. Only an Official launch of a Steam install signs in through
@@ -52,12 +49,7 @@ pub fn client_process(os: Os) -> &'static str {
 
 /// True when `tasklist` output (plain or `/FO CSV`, quotes included) lists `steam.exe`.
 pub fn tasklist_has_client(output: &str) -> bool {
-    output.lines().any(|line| {
-        line.trim_start()
-            .trim_start_matches('"')
-            .to_lowercase()
-            .starts_with("steam.exe")
-    })
+    output.lines().any(|line| line.trim_start().trim_start_matches('"').to_lowercase().starts_with("steam.exe"))
 }
 
 /// What `HKCU\Software\Valve\Steam\ActiveProcess` says: the running client's process id and the account signed in
@@ -70,10 +62,7 @@ pub struct ActiveProcess {
 
 fn reg_dword(rest: &str) -> Option<u32> {
     let value = rest.trim_start().strip_prefix("REG_DWORD")?.trim();
-    match value
-        .strip_prefix("0x")
-        .or_else(|| value.strip_prefix("0X"))
-    {
+    match value.strip_prefix("0x").or_else(|| value.strip_prefix("0X")) {
         Some(hex) => u32::from_str_radix(hex, 16).ok(),
         None => value.parse().ok(),
     }
@@ -154,10 +143,9 @@ fn run_text(command: &mut Command) -> Option<String> {
 }
 
 fn windows_state() -> ClientState {
-    let active =
-        run_text(Command::new("reg").args(["query", r"HKCU\Software\Valve\Steam\ActiveProcess"]))
-            .map(|t| parse_reg_active_process(&t))
-            .unwrap_or_default();
+    let active = run_text(Command::new("reg").args(["query", r"HKCU\Software\Valve\Steam\ActiveProcess"]))
+        .map(|t| parse_reg_active_process(&t))
+        .unwrap_or_default();
     let by_pid = active.pid.filter(|p| *p != 0).is_some_and(|pid| {
         run_text(Command::new("tasklist").args([
             "/FI",
@@ -171,14 +159,8 @@ fn windows_state() -> ClientState {
         .is_some_and(|t| tasklist_has_client(&t))
     });
     let running = by_pid
-        || run_text(Command::new("tasklist").args([
-            "/FI",
-            "IMAGENAME eq steam.exe",
-            "/NH",
-            "/FO",
-            "CSV",
-        ]))
-        .is_some_and(|t| tasklist_has_client(&t));
+        || run_text(Command::new("tasklist").args(["/FI", "IMAGENAME eq steam.exe", "/NH", "/FO", "CSV"]))
+            .is_some_and(|t| tasklist_has_client(&t));
     decide_state(running, active.active_user)
 }
 
@@ -231,13 +213,7 @@ pub fn start_client(os: Os) -> bool {
     let (program, args) = start_client_command(os);
     let mut command = Command::new(program);
     command.args(args);
-    if hidden(&mut command)
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .spawn()
-        .is_ok()
-    {
+    if hidden(&mut command).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn().is_ok() {
         return true;
     }
     // Linux without a URL handler: the client itself.
@@ -328,10 +304,7 @@ pub struct System {
 
 impl System {
     pub fn new(os: Os) -> Self {
-        Self {
-            os,
-            begun: Instant::now(),
-        }
+        Self { os, begun: Instant::now() }
     }
 }
 
@@ -377,9 +350,7 @@ pub fn wait_failure(outcome: Waited) -> Option<WaitFailure> {
     match outcome {
         Waited::AlreadyReady | Waited::BecameReady { .. } | Waited::Cancelled => None,
         Waited::CouldNotStart => Some(WaitFailure::CouldNotStart),
-        Waited::TimedOut {
-            last: ClientState::NotSignedIn,
-        } => Some(WaitFailure::NotSignedIn),
+        Waited::TimedOut { last: ClientState::NotSignedIn } => Some(WaitFailure::NotSignedIn),
         Waited::TimedOut { .. } => Some(WaitFailure::TimedOut),
     }
 }
@@ -412,24 +383,14 @@ mod tests {
     use super::*;
 
     fn pairs(env: &[(OsString, OsString)]) -> Vec<(String, String)> {
-        env.iter()
-            .map(|(k, v)| {
-                (
-                    k.to_string_lossy().into_owned(),
-                    v.to_string_lossy().into_owned(),
-                )
-            })
-            .collect()
+        env.iter().map(|(k, v)| (k.to_string_lossy().into_owned(), v.to_string_lossy().into_owned())).collect()
     }
 
     #[test]
     fn a_steam_install_on_official_gets_the_app_id_variables() {
         assert_eq!(
             pairs(&launch_environment(InstallKind::Steam, false)),
-            [
-                ("SteamAppId".to_owned(), "99900".to_owned()),
-                ("SteamGameId".to_owned(), "99900".to_owned())
-            ]
+            [("SteamAppId".to_owned(), "99900".to_owned()), ("SteamGameId".to_owned(), "99900".to_owned())]
         );
     }
 
@@ -444,12 +405,8 @@ mod tests {
 
     #[test]
     fn the_client_is_found_in_tasklist_output() {
-        assert!(tasklist_has_client(
-            "steam.exe                     1234 Console                    1    80,000 K\r\n"
-        ));
-        assert!(!tasklist_has_client(
-            "INFO: No tasks are running which match the specified criteria.\r\n"
-        ));
+        assert!(tasklist_has_client("steam.exe                     1234 Console                    1    80,000 K\r\n"));
+        assert!(!tasklist_has_client("INFO: No tasks are running which match the specified criteria.\r\n"));
         assert!(!tasklist_has_client("steamwebhelper.exe 99 Console 1 1 K"));
     }
 
@@ -459,31 +416,17 @@ mod tests {
         assert_eq!(client_process(Os::Windows), "steam.exe");
         assert_eq!(client_process(Os::Linux), "steam");
         assert_eq!(start_client_command(Os::MacOs).0, "open");
-        assert!(start_client_command(Os::Windows)
-            .1
-            .contains(&"steam://open/main"));
+        assert!(start_client_command(Os::Windows).1.contains(&"steam://open/main"));
     }
 
     #[test]
     fn registry_output_gives_pid_and_signed_in_user() {
         let out = "\r\nHKEY_CURRENT_USER\\Software\\Valve\\Steam\\ActiveProcess\r\n    pid    REG_DWORD    0x1a2b\r\n    ActiveUser    REG_DWORD    0x1e240\r\n    SteamClientDll64    REG_SZ    C:\\Steam\\steamclient64.dll\r\n";
-        assert_eq!(
-            parse_reg_active_process(out),
-            ActiveProcess {
-                pid: Some(0x1a2b),
-                active_user: Some(123_456)
-            }
-        );
+        assert_eq!(parse_reg_active_process(out), ActiveProcess { pid: Some(0x1a2b), active_user: Some(123_456) });
         let signed_out = "    pid    REG_DWORD    0x10\r\n    ActiveUser    REG_DWORD    0x0\r\n";
         assert_eq!(parse_reg_active_process(signed_out).active_user, Some(0));
-        assert_eq!(
-            parse_reg_active_process("ERROR: not found"),
-            ActiveProcess::default()
-        );
-        assert_eq!(
-            parse_reg_active_process("    ActiveUser    REG_DWORD    77").active_user,
-            Some(77)
-        );
+        assert_eq!(parse_reg_active_process("ERROR: not found"), ActiveProcess::default());
+        assert_eq!(parse_reg_active_process("    ActiveUser    REG_DWORD    77").active_user, Some(77));
     }
 
     #[test]
@@ -504,12 +447,8 @@ mod tests {
 
     #[test]
     fn tasklist_csv_with_quotes_is_understood() {
-        assert!(tasklist_has_client(
-            "\"steam.exe\",\"1234\",\"Console\",\"1\",\"80,000 K\"\r\n"
-        ));
-        assert!(!tasklist_has_client(
-            "\"steamwebhelper.exe\",\"1\",\"Console\""
-        ));
+        assert!(tasklist_has_client("\"steam.exe\",\"1234\",\"Console\",\"1\",\"80,000 K\"\r\n"));
+        assert!(!tasklist_has_client("\"steamwebhelper.exe\",\"1\",\"Console\""));
     }
 
     #[test]
@@ -523,23 +462,14 @@ mod tests {
         assert!(wants_appid_file(Os::Linux, InstallKind::Steam, false));
         assert!(!wants_appid_file(Os::MacOs, InstallKind::Steam, false));
         assert!(!wants_appid_file(Os::Windows, InstallKind::Steam, true));
-        assert!(!wants_appid_file(
-            Os::Windows,
-            InstallKind::Standalone,
-            false
-        ));
+        assert!(!wants_appid_file(Os::Windows, InstallKind::Standalone, false));
     }
 
     #[test]
     fn the_appid_file_is_written_once_and_a_failure_is_an_error_value() {
         let dir = tempfile::tempdir().unwrap();
         assert_eq!(ensure_appid_file(dir.path()), Ok(true));
-        assert_eq!(
-            std::fs::read_to_string(dir.path().join("steam_appid.txt"))
-                .unwrap()
-                .trim(),
-            "99900"
-        );
+        assert_eq!(std::fs::read_to_string(dir.path().join("steam_appid.txt")).unwrap().trim(), "99900");
         assert_eq!(ensure_appid_file(dir.path()), Ok(false));
         assert!(ensure_appid_file(&dir.path().join("missing")).is_err());
     }
@@ -555,13 +485,7 @@ mod tests {
 
     impl Fake {
         fn new(ready_after: Option<Duration>) -> Self {
-            Fake {
-                now: Duration::ZERO,
-                ready_after,
-                start_ok: true,
-                starts: 0,
-                running_not_signed_in: false,
-            }
+            Fake { now: Duration::ZERO, ready_after, start_ok: true, starts: 0, running_not_signed_in: false }
         }
     }
 
@@ -608,14 +532,7 @@ mod tests {
                     self.1.set(self.0.now);
                 }
             }
-            ensure_ready(
-                &mut Mirror(fake, &now),
-                &cancelled,
-                &mut seen,
-                WAIT_TIMEOUT,
-                WAIT_POLL,
-                WAIT_SETTLE,
-            )
+            ensure_ready(&mut Mirror(fake, &now), &cancelled, &mut seen, WAIT_TIMEOUT, WAIT_POLL, WAIT_SETTLE)
         };
         (outcome, rounds)
     }
@@ -643,10 +560,7 @@ mod tests {
     fn a_running_client_that_is_not_signed_in_is_brought_up_and_waited_for() {
         let mut fake = Fake::new(Some(Duration::from_secs(3)));
         fake.running_not_signed_in = true;
-        assert_eq!(
-            wait(&mut fake, None).0,
-            Waited::BecameReady { started: true }
-        );
+        assert_eq!(wait(&mut fake, None).0, Waited::BecameReady { started: true });
         assert_eq!(fake.starts, 1);
     }
 
@@ -655,12 +569,7 @@ mod tests {
         let mut fake = Fake::new(None);
         fake.running_not_signed_in = true;
         let (outcome, rounds) = wait(&mut fake, None);
-        assert_eq!(
-            outcome,
-            Waited::TimedOut {
-                last: ClientState::NotSignedIn
-            }
-        );
+        assert_eq!(outcome, Waited::TimedOut { last: ClientState::NotSignedIn });
         assert_eq!(rounds, 60);
         assert!(failure_message(outcome).unwrap().contains("not signed in"));
         let mut gone = Fake::new(None);
@@ -684,8 +593,6 @@ mod tests {
         let outcome = wait(&mut fake, None).0;
         assert_eq!(outcome, Waited::CouldNotStart);
         assert_eq!(fake.now, Duration::ZERO);
-        assert!(failure_message(outcome)
-            .unwrap()
-            .contains("could not start"));
+        assert!(failure_message(outcome).unwrap().contains("could not start"));
     }
 }

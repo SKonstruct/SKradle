@@ -101,8 +101,7 @@ fn is_hex64(s: &str) -> bool {
 /// whose name is safe, hosted under Adoptium's own release URL, with a SHA-256 and a sensible size.
 pub fn pick_package(json: &str) -> Result<Package, JavaError> {
     let bad = |why: &str| JavaError::BadListing(why.to_owned());
-    let value: serde_json::Value =
-        serde_json::from_str(json).map_err(|e| JavaError::BadListing(e.to_string()))?;
+    let value: serde_json::Value = serde_json::from_str(json).map_err(|e| JavaError::BadListing(e.to_string()))?;
     for entry in value.as_array().ok_or_else(|| bad("not a list"))? {
         let package = &entry["binary"]["package"];
         let (Some(name), Some(link), Some(checksum), Some(size)) = (
@@ -116,9 +115,7 @@ pub fn pick_package(json: &str) -> Result<Package, JavaError> {
         let name_ok = !name.is_empty()
             && name.len() <= 120
             && (name.ends_with(".tar.gz") || name.ends_with(".zip"))
-            && name
-                .chars()
-                .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-'));
+            && name.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-'));
         let link_ok = link.starts_with(DOWNLOAD_PREFIX) && link.ends_with(&format!("/{name}"));
         if !name_ok || !link_ok || !is_hex64(checksum) || !(1..=MAX_ARCHIVE_BYTES).contains(&size) {
             continue;
@@ -166,16 +163,11 @@ pub fn install(
         let options = DownloadOptions::new(package.size).with_sha256(package.sha256.clone());
         client.download(&package.url, &archive, &options, progress)?;
         unpack(&archive, &staging)?;
-        let home = find_home(&staging).ok_or_else(|| {
-            JavaError::BadArchive("no runtime (a folder with `bin` and `release`) inside".into())
-        })?;
+        let home = find_home(&staging)
+            .ok_or_else(|| JavaError::BadArchive("no runtime (a folder with `bin` and `release`) inside".into()))?;
         match JavaRelease::read(&home) {
             Some(release) if release.supports_graphics_agent() => {}
-            _ => {
-                return Err(JavaError::BadArchive(
-                    "the runtime cannot load the graphics agent".into(),
-                ))
-            }
+            _ => return Err(JavaError::BadArchive("the runtime cannot load the graphics agent".into())),
         }
         let target = managed_dir.join(FOLDER);
         remove_all(&target)?;
@@ -306,9 +298,7 @@ mod tests {
             api_url(Os::MacOs, Arch::Arm64),
             "https://api.adoptium.net/v3/assets/latest/25/hotspot?architecture=aarch64&image_type=jre&os=mac&vendor=eclipse"
         );
-        assert!(
-            api_url(Os::Windows, Arch::X64).contains("architecture=x64&image_type=jre&os=windows")
-        );
+        assert!(api_url(Os::Windows, Arch::X64).contains("architecture=x64&image_type=jre&os=windows"));
         assert!(api_url(Os::Linux, Arch::X64).contains("os=linux"));
     }
 
@@ -342,14 +332,10 @@ mod tests {
         }
     }
 
-    const RELEASE: &str =
-        "JAVA_VERSION=\"25.0.5\"\nOS_ARCH=\"aarch64\"\nMODULES=\"java.base java.instrument\"\n";
+    const RELEASE: &str = "JAVA_VERSION=\"25.0.5\"\nOS_ARCH=\"aarch64\"\nMODULES=\"java.base java.instrument\"\n";
 
     fn tar_gz(files: &[(&str, &[u8])]) -> Vec<u8> {
-        let mut builder = tar::Builder::new(flate2::write::GzEncoder::new(
-            Vec::new(),
-            flate2::Compression::fast(),
-        ));
+        let mut builder = tar::Builder::new(flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::fast()));
         for (path, data) in files {
             let mut header = tar::Header::new_gnu();
             header.set_size(data.len() as u64);
@@ -376,32 +362,20 @@ mod tests {
 
     #[test]
     fn a_linux_style_archive_is_unpacked_and_its_home_found() {
-        let bytes = tar_gz(&[
-            ("jdk-25.0.5+10-jre/release", RELEASE.as_bytes()),
-            ("jdk-25.0.5+10-jre/bin/java", b"x"),
-        ]);
+        let bytes = tar_gz(&[("jdk-25.0.5+10-jre/release", RELEASE.as_bytes()), ("jdk-25.0.5+10-jre/bin/java", b"x")]);
         let (dir, home) = install_from(&bytes, "a.tar.gz");
         assert_eq!(home.unwrap(), PathBuf::from("jdk-25.0.5+10-jre"));
-        assert!(dir
-            .path()
-            .join("staging/jdk-25.0.5+10-jre/bin/java")
-            .is_file());
+        assert!(dir.path().join("staging/jdk-25.0.5+10-jre/bin/java").is_file());
     }
 
     #[test]
     fn a_mac_style_archive_has_its_home_under_contents() {
         let bytes = tar_gz(&[
-            (
-                "jdk-25.0.5+10-jre/Contents/Home/release",
-                RELEASE.as_bytes(),
-            ),
+            ("jdk-25.0.5+10-jre/Contents/Home/release", RELEASE.as_bytes()),
             ("jdk-25.0.5+10-jre/Contents/Home/bin/java", b"x"),
         ]);
         let (_dir, home) = install_from(&bytes, "a.tar.gz");
-        assert_eq!(
-            home.unwrap(),
-            PathBuf::from("jdk-25.0.5+10-jre/Contents/Home")
-        );
+        assert_eq!(home.unwrap(), PathBuf::from("jdk-25.0.5+10-jre/Contents/Home"));
     }
 
     #[test]
@@ -422,8 +396,7 @@ mod tests {
         let mut evil = Vec::new();
         {
             let mut zip = zip::ZipWriter::new(io::Cursor::new(&mut evil));
-            zip.start_file("../outside", zip::write::SimpleFileOptions::default())
-                .unwrap();
+            zip.start_file("../outside", zip::write::SimpleFileOptions::default()).unwrap();
             zip.write_all(b"x").unwrap();
             zip.finish().unwrap();
         }
@@ -448,15 +421,8 @@ mod tests {
         let home = install(&client, &package, dir.path(), &mut |_| {}).unwrap();
         assert_eq!(home, dir.path().join(FOLDER));
         let found = installed(dir.path()).expect("found as a managed runtime");
-        assert!(
-            found.release.supports_graphics_agent(),
-            "{:?}",
-            found.release
-        );
+        assert!(found.release.supports_graphics_agent(), "{:?}", found.release);
         assert!(found.java_executable(Os::current()).is_file());
-        println!(
-            "installed {} -> {:?}",
-            package.release, found.release.version
-        );
+        println!("installed {} -> {:?}", package.release, found.release.version);
     }
 }

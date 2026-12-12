@@ -63,19 +63,12 @@ impl Resolved {
 pub fn looks_like_steam_library(path: &Path) -> bool {
     let text = path.to_string_lossy().replace('\\', "/").to_lowercase();
     let parts: Vec<&str> = text.split('/').filter(|p| !p.is_empty()).collect();
-    if parts
-        .windows(2)
-        .any(|w| w[0] == "steamapps" && w[1] == "common")
-    {
+    if parts.windows(2).any(|w| w[0] == "steamapps" && w[1] == "common") {
         return true;
     }
     path.parent()
         .and_then(Path::parent)
-        .is_some_and(|steamapps| {
-            steamapps
-                .join(format!("appmanifest_{}.acf", game::STEAM_APP_ID))
-                .is_file()
-        })
+        .is_some_and(|steamapps| steamapps.join(format!("appmanifest_{}.acf", game::STEAM_APP_ID)).is_file())
 }
 
 /// What kind of install the folder `path` is: the kind discovery gave it when it found it, otherwise Steam when it
@@ -109,10 +102,7 @@ pub fn resolve(found: Vec<GameInstall>, custom: Option<&Path>, saved: Option<&Pa
         .collect();
     if let Some(custom) = custom.filter(|c| game::is_game_dir(c)) {
         if !installs.iter().any(|i| same_folder(&i.path, custom)) {
-            installs.push(Install {
-                path: custom.to_path_buf(),
-                kind: Kind::Custom,
-            });
+            installs.push(Install { path: custom.to_path_buf(), kind: Kind::Custom });
         }
     }
     let selected = saved
@@ -122,8 +112,7 @@ pub fn resolve(found: Vec<GameInstall>, custom: Option<&Path>, saved: Option<&Pa
 }
 
 fn same_folder(a: &Path, b: &Path) -> bool {
-    a == b
-        || matches!((std::fs::canonicalize(a), std::fs::canonicalize(b)), (Ok(a), Ok(b)) if a == b)
+    a == b || matches!((std::fs::canonicalize(a), std::fs::canonicalize(b)), (Ok(a), Ok(b)) if a == b)
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -136,7 +125,9 @@ impl FolderError {
     pub fn message(&self) -> String {
         match self {
             FolderError::NotAFolder => tr("That is not a folder."),
-            FolderError::NotAGame => tr("That folder does not hold Spiral Knights (getdown.txt and getdown-pro.jar are missing)."),
+            FolderError::NotAGame => {
+                tr("That folder does not hold Spiral Knights (getdown.txt and getdown-pro.jar are missing).")
+            }
         }
     }
 }
@@ -188,15 +179,10 @@ fn path_from_url_text_for(text: &str, windows: bool) -> PathBuf {
     let decoded = percent_decode(rest);
     // `file:///C:/x` carries a slash before the drive letter.
     let bytes = decoded.as_bytes();
-    let drive =
-        bytes.len() >= 3 && bytes[0] == b'/' && bytes[2] == b':' && bytes[1].is_ascii_alphabetic();
+    let drive = bytes.len() >= 3 && bytes[0] == b'/' && bytes[2] == b':' && bytes[1].is_ascii_alphabetic();
     if drive {
         let path = &decoded[1..];
-        return if windows {
-            PathBuf::from(path.replace('/', "\\"))
-        } else {
-            PathBuf::from(path)
-        };
+        return if windows { PathBuf::from(path.replace('/', "\\")) } else { PathBuf::from(path) };
     }
     PathBuf::from(decoded)
 }
@@ -236,20 +222,10 @@ mod tests {
 
     #[test]
     fn only_a_file_url_or_a_plain_path_names_a_local_file() {
-        assert_eq!(
-            local_path_from_url_text("file:///usr/bin/java"),
-            Path::new("/usr/bin/java")
-        );
-        assert_eq!(
-            local_path_from_url_text("/usr/bin/java"),
-            Path::new("/usr/bin/java")
-        );
-        assert!(local_path_from_url_text("https://example.invalid/java")
-            .as_os_str()
-            .is_empty());
-        assert!(local_path_from_url_text("content://media/x")
-            .as_os_str()
-            .is_empty());
+        assert_eq!(local_path_from_url_text("file:///usr/bin/java"), Path::new("/usr/bin/java"));
+        assert_eq!(local_path_from_url_text("/usr/bin/java"), Path::new("/usr/bin/java"));
+        assert!(local_path_from_url_text("https://example.invalid/java").as_os_str().is_empty());
+        assert!(local_path_from_url_text("content://media/x").as_os_str().is_empty());
     }
     use std::fs;
 
@@ -260,10 +236,7 @@ mod tests {
     }
 
     fn found(path: &Path, kind: InstallKind) -> GameInstall {
-        GameInstall {
-            root: path.to_path_buf(),
-            kind,
-        }
+        GameInstall { root: path.to_path_buf(), kind }
     }
 
     #[test]
@@ -277,14 +250,8 @@ mod tests {
     fn first_install_is_selected_by_default() {
         let a = tempfile::tempdir().unwrap();
         let b = tempfile::tempdir().unwrap();
-        let r = resolve(
-            vec![
-                found(a.path(), InstallKind::Steam),
-                found(b.path(), InstallKind::Standalone),
-            ],
-            None,
-            None,
-        );
+        let r =
+            resolve(vec![found(a.path(), InstallKind::Steam), found(b.path(), InstallKind::Standalone)], None, None);
         assert_eq!(r.selected, Some(0));
         assert_eq!(r.installs[1].kind, Kind::Standalone);
     }
@@ -294,19 +261,12 @@ mod tests {
         let a = tempfile::tempdir().unwrap();
         let b = tempfile::tempdir().unwrap();
         let r = resolve(
-            vec![
-                found(a.path(), InstallKind::Steam),
-                found(b.path(), InstallKind::Standalone),
-            ],
+            vec![found(a.path(), InstallKind::Steam), found(b.path(), InstallKind::Standalone)],
             None,
             Some(b.path()),
         );
         assert_eq!(r.selected, Some(1));
-        let gone = resolve(
-            vec![found(a.path(), InstallKind::Steam)],
-            None,
-            Some(b.path()),
-        );
+        let gone = resolve(vec![found(a.path(), InstallKind::Steam)], None, Some(b.path()));
         assert_eq!(gone.selected, Some(0));
     }
 
@@ -326,11 +286,7 @@ mod tests {
     fn custom_folder_that_was_also_discovered_is_not_listed_twice() {
         let dir = tempfile::tempdir().unwrap();
         make_game(dir.path());
-        let r = resolve(
-            vec![found(dir.path(), InstallKind::Steam)],
-            Some(dir.path()),
-            None,
-        );
+        let r = resolve(vec![found(dir.path(), InstallKind::Steam)], Some(dir.path()), None);
         assert_eq!(r.installs.len(), 1);
         assert_eq!(r.installs[0].kind, Kind::Steam);
     }
@@ -339,15 +295,9 @@ mod tests {
     fn validate_accepts_the_folder_or_a_game_folder_inside_it() {
         let dir = tempfile::tempdir().unwrap();
         assert_eq!(validate_folder(dir.path()), Err(FolderError::NotAGame));
-        assert_eq!(
-            validate_folder(&dir.path().join("missing")),
-            Err(FolderError::NotAFolder)
-        );
+        assert_eq!(validate_folder(&dir.path().join("missing")), Err(FolderError::NotAFolder));
         make_game(&dir.path().join("Spiral Knights"));
-        assert_eq!(
-            validate_folder(dir.path()).unwrap(),
-            dir.path().join("Spiral Knights")
-        );
+        assert_eq!(validate_folder(dir.path()).unwrap(), dir.path().join("Spiral Knights"));
         make_game(dir.path());
         assert_eq!(validate_folder(dir.path()).unwrap(), dir.path());
     }
@@ -362,32 +312,17 @@ mod tests {
 
     #[test]
     fn file_urls_become_paths() {
-        assert_eq!(
-            path_from_url_text("file:///home/me/Spiral%20Knights"),
-            PathBuf::from("/home/me/Spiral Knights")
-        );
-        assert_eq!(
-            path_from_url_text_for("file:///C:/Games/SK", false),
-            PathBuf::from("C:/Games/SK")
-        );
-        assert_eq!(
-            path_from_url_text("/plain/path"),
-            PathBuf::from("/plain/path")
-        );
+        assert_eq!(path_from_url_text("file:///home/me/Spiral%20Knights"), PathBuf::from("/home/me/Spiral Knights"));
+        assert_eq!(path_from_url_text_for("file:///C:/Games/SK", false), PathBuf::from("C:/Games/SK"));
+        assert_eq!(path_from_url_text("/plain/path"), PathBuf::from("/plain/path"));
         assert_eq!(path_from_url_text("file:///100%25"), PathBuf::from("/100%"));
-        assert_eq!(
-            path_from_url_text("file:///bad%zz"),
-            PathBuf::from("/bad%zz")
-        );
+        assert_eq!(path_from_url_text("file:///bad%zz"), PathBuf::from("/bad%zz"));
     }
 
     #[test]
     fn a_percent_before_a_multibyte_character_does_not_panic() {
         // The reviewer's case: `%`, one ASCII byte, then a two-byte character.
-        assert_eq!(
-            path_from_url_text("file:///Users/me/100%a\u{e9}"),
-            PathBuf::from("/Users/me/100%a\u{e9}")
-        );
+        assert_eq!(path_from_url_text("file:///Users/me/100%a\u{e9}"), PathBuf::from("/Users/me/100%a\u{e9}"));
         assert_eq!(percent_decode("%\u{e9}"), "%\u{e9}");
         assert_eq!(percent_decode("%e\u{e9}"), "%e\u{e9}");
         assert_eq!(percent_decode("%%41"), "%A");
@@ -398,24 +333,8 @@ mod tests {
     /// `%` comes back unchanged.
     #[test]
     fn percent_decode_survives_random_text() {
-        let alphabet = [
-            "%",
-            "%",
-            "%",
-            "0",
-            "a",
-            "F",
-            "g",
-            "2",
-            "5",
-            " ",
-            "/",
-            "\u{e9}",
-            "\u{20ac}",
-            "\u{1f600}",
-            "\u{0}",
-            "z",
-        ];
+        let alphabet =
+            ["%", "%", "%", "0", "a", "F", "g", "2", "5", " ", "/", "\u{e9}", "\u{20ac}", "\u{1f600}", "\u{0}", "z"];
         let mut state = 0x2545_f491_4f6c_dd1du64;
         let mut next = || {
             state ^= state << 13;
@@ -425,9 +344,7 @@ mod tests {
         };
         for _ in 0..20_000 {
             let len = (next() % 12) as usize;
-            let text: String = (0..len)
-                .map(|_| alphabet[(next() % alphabet.len() as u64) as usize])
-                .collect();
+            let text: String = (0..len).map(|_| alphabet[(next() % alphabet.len() as u64) as usize]).collect();
             let decoded = percent_decode(&text);
             let _ = path_from_url_text(&format!("file://{text}"));
             if !text.contains('%') {
@@ -442,14 +359,8 @@ mod tests {
             path_from_url_text_for("file:///C:/Games/Spiral%20Knights", true),
             PathBuf::from("C:\\Games\\Spiral Knights")
         );
-        assert_eq!(
-            path_from_url_text_for("file:///C:/Games/SK", false),
-            PathBuf::from("C:/Games/SK")
-        );
-        assert_eq!(
-            path_from_url_text_for("file://localhost/home/me", true),
-            PathBuf::from("/home/me")
-        );
+        assert_eq!(path_from_url_text_for("file:///C:/Games/SK", false), PathBuf::from("C:/Games/SK"));
+        assert_eq!(path_from_url_text_for("file://localhost/home/me", true), PathBuf::from("/home/me"));
     }
 
     #[test]
@@ -461,28 +372,18 @@ mod tests {
         ] {
             assert!(looks_like_steam_library(Path::new(p)), "{p}");
         }
-        assert!(!looks_like_steam_library(Path::new(
-            r"C:\Games\Spiral Knights"
-        )));
-        assert!(!looks_like_steam_library(Path::new(
-            "/home/ann/steamapps/other/SK"
-        )));
+        assert!(!looks_like_steam_library(Path::new(r"C:\Games\Spiral Knights")));
+        assert!(!looks_like_steam_library(Path::new("/home/ann/steamapps/other/SK")));
     }
 
     #[test]
     fn the_install_kind_comes_from_discovery_then_from_the_path() {
         let dir = tempfile::tempdir().unwrap();
-        let found = vec![GameInstall {
-            root: dir.path().to_path_buf(),
-            kind: InstallKind::Steam,
-        }];
+        let found = vec![GameInstall { root: dir.path().to_path_buf(), kind: InstallKind::Steam }];
         assert_eq!(detect_kind(dir.path(), &found), Kind::Steam);
         let other = tempfile::tempdir().unwrap();
         assert_eq!(detect_kind(other.path(), &found), Kind::Custom);
-        assert_eq!(
-            detect_kind(Path::new(r"E:\Lib\steamapps\common\Spiral Knights"), &[]),
-            Kind::Steam
-        );
+        assert_eq!(detect_kind(Path::new(r"E:\Lib\steamapps\common\Spiral Knights"), &[]), Kind::Steam);
         // Next to Steam's manifest for the game, wherever the library is called.
         let lib = tempfile::tempdir().unwrap();
         let game = lib.path().join("steamapps/odd/SK");

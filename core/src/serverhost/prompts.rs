@@ -33,25 +33,17 @@ pub fn parse_log_line(line: &str) -> Option<ConsoleLine<'_>> {
     let rest = line.strip_prefix('[')?;
     let (time, rest) = rest.split_once("] [")?;
     if time.len() != 8
-        || !time.bytes().enumerate().all(|(i, b)| {
-            if i == 2 || i == 5 {
-                b == b':'
-            } else {
-                b.is_ascii_digit()
-            }
-        })
+        || !time.bytes().enumerate().all(|(i, b)| if i == 2 || i == 5 { b == b':' } else { b.is_ascii_digit() })
     {
         return None;
     }
     let (tag, text) = rest.split_once("]: ")?;
     let (thread, level) = tag.rsplit_once('/')?;
-    (!thread.is_empty() && matches!(level, "INFO" | "WARN" | "ERROR" | "DEBUG")).then_some(
-        ConsoleLine {
-            thread,
-            level,
-            text,
-        },
-    )
+    (!thread.is_empty() && matches!(level, "INFO" | "WARN" | "ERROR" | "DEBUG")).then_some(ConsoleLine {
+        thread,
+        level,
+        text,
+    })
 }
 
 /// The thread the console prints command output from.
@@ -111,22 +103,12 @@ pub struct PromptScript {
 
 impl PromptScript {
     fn new(command: String, answers: Vec<Secret>, success_prefix: Option<String>) -> Self {
-        Self {
-            command,
-            answers,
-            next: 0,
-            success_prefix,
-            finished: false,
-        }
+        Self { command, answers, next: 0, success_prefix, finished: false }
     }
 
     /// The confirmed process shutdown.
     pub fn shutdown() -> Self {
-        Self::new(
-            "shutdown".to_owned(),
-            vec![Secret::new("SHUT DOWN PROCESS")],
-            None,
-        )
+        Self::new("shutdown".to_owned(), vec![Secret::new("SHUT DOWN PROCESS")], None)
     }
 
     /// Creates the WebUI account or replaces its password and role.
@@ -185,11 +167,7 @@ impl PromptScript {
             }
             return step;
         }
-        if self
-            .success_prefix
-            .as_deref()
-            .is_some_and(|p| parsed.text.starts_with(p))
-        {
+        if self.success_prefix.as_deref().is_some_and(|p| parsed.text.starts_with(p)) {
             self.finished = true;
             step.outcome = Some(Outcome::Done);
         }
@@ -207,22 +185,9 @@ mod tests {
 
     #[test]
     fn parses_log_lines_and_ignores_the_rest() {
-        let line =
-            parse_log_line("[12:01:59] [ServerConsole/INFO]: Account created: Alice").unwrap();
-        assert_eq!(
-            line,
-            ConsoleLine {
-                thread: "ServerConsole",
-                level: "INFO",
-                text: "Account created: Alice"
-            }
-        );
-        assert_eq!(
-            parse_log_line("[00:00:01] [Client-3/WARN]: x")
-                .unwrap()
-                .thread,
-            "Client-3"
-        );
+        let line = parse_log_line("[12:01:59] [ServerConsole/INFO]: Account created: Alice").unwrap();
+        assert_eq!(line, ConsoleLine { thread: "ServerConsole", level: "INFO", text: "Account created: Alice" });
+        assert_eq!(parse_log_line("[00:00:01] [Client-3/WARN]: x").unwrap().thread, "Client-3");
         for other in [
             "",
             "Exception in thread \"main\"",
@@ -268,10 +233,7 @@ mod tests {
         assert_eq!(steps[4], Step::default());
         assert_eq!(steps[5].outcome, Some(Outcome::Done));
         assert!(script.is_finished());
-        assert_eq!(
-            script.on_line("[10:00:04] [ServerConsole/WARN]: late"),
-            Step::default()
-        );
+        assert_eq!(script.on_line("[10:00:04] [ServerConsole/WARN]: late"), Step::default());
     }
 
     #[test]
@@ -282,9 +244,7 @@ mod tests {
         );
         assert_eq!(
             step.outcome,
-            Some(Outcome::Refused(
-                "WebUI username needs 3–64 letters, digits, underscores or hyphens".into()
-            ))
+            Some(Outcome::Refused("WebUI username needs 3–64 letters, digits, underscores or hyphens".into()))
         );
         assert_eq!(step.reply, None);
     }
@@ -302,23 +262,16 @@ mod tests {
             ],
         );
         assert!(steps[0].reply.is_some() && steps[1].reply.is_some());
-        assert_eq!(
-            steps[2].outcome,
-            Some(Outcome::Refused("Passwords do not match".into()))
-        );
+        assert_eq!(steps[2].outcome, Some(Outcome::Refused("Passwords do not match".into())));
     }
 
     #[test]
     fn shutdown_confirms_with_the_exact_phrase() {
         let mut script = PromptScript::shutdown();
         assert_eq!(script.command(), "shutdown");
-        let step = script.on_line(
-            "[10:00:00] [ServerConsole/INFO]: Type SHUT DOWN PROCESS to confirm full process shutdown:",
-        );
-        assert_eq!(
-            step.reply.as_ref().map(Secret::expose),
-            Some("SHUT DOWN PROCESS")
-        );
+        let step =
+            script.on_line("[10:00:00] [ServerConsole/INFO]: Type SHUT DOWN PROCESS to confirm full process shutdown:");
+        assert_eq!(step.reply.as_ref().map(Secret::expose), Some("SHUT DOWN PROCESS"));
         assert_eq!(step.outcome, Some(Outcome::Done));
     }
 

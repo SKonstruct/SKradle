@@ -22,3 +22,6 @@ CMakeUserPresets.json
 # Screenshots written by the UI shell in CI
 shots/
 aqtinstall.log
+
+# Claude Code: personal overrides stay local
+.claude/settings.local.json

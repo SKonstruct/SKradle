@@ -43,11 +43,7 @@ pub struct Status {
 
 impl Status {
     pub fn new(state: State) -> Self {
-        Self {
-            state,
-            server: None,
-            started_at: None,
-        }
+        Self { state, server: None, started_at: None }
     }
 }
 
@@ -166,18 +162,12 @@ mod tests {
         assert_eq!(idle.details, "In the launcher");
         assert_eq!((idle.state, idle.start), (None, None));
 
-        let launching = activity(&Status {
-            started_at: Some(5),
-            ..Status::new(State::Launching)
-        });
+        let launching = activity(&Status { started_at: Some(5), ..Status::new(State::Launching) });
         assert_eq!(launching.details, "Starting Spiral Knights");
         assert_eq!(launching.start, Some(5));
 
-        let playing = activity(&Status {
-            state: State::Playing,
-            server: Some("  Emberlight ".into()),
-            started_at: Some(9),
-        });
+        let playing =
+            activity(&Status { state: State::Playing, server: Some("  Emberlight ".into()), started_at: Some(9) });
         assert_eq!(playing.details, "Playing Spiral Knights");
         assert_eq!(playing.state.as_deref(), Some("on Emberlight"));
         assert_eq!(playing.start, Some(9));
@@ -185,21 +175,13 @@ mod tests {
 
     #[test]
     fn idle_never_shows_a_timer_or_server() {
-        let a = activity(&Status {
-            state: State::Idle,
-            server: Some("x".into()),
-            started_at: Some(1),
-        });
+        let a = activity(&Status { state: State::Idle, server: Some("x".into()), started_at: Some(1) });
         assert_eq!((a.state, a.start), (None, None));
     }
 
     #[test]
     fn blank_server_gives_no_state_line() {
-        let a = activity(&Status {
-            state: State::Playing,
-            server: Some("   ".into()),
-            started_at: None,
-        });
+        let a = activity(&Status { state: State::Playing, server: Some("   ".into()), started_at: None });
         assert_eq!(a.state, None);
     }
 
@@ -208,11 +190,7 @@ mod tests {
         let out = clamp_text(&"x".repeat(500), MAX_TEXT_CHARS);
         assert_eq!(out.chars().count(), MAX_TEXT_CHARS);
         assert!(out.ends_with("..."));
-        let a = activity(&Status {
-            state: State::Playing,
-            server: Some("é".repeat(400)),
-            started_at: None,
-        });
+        let a = activity(&Status { state: State::Playing, server: Some("é".repeat(400)), started_at: None });
         assert_eq!(a.state.unwrap().chars().count(), MAX_TEXT_CHARS);
     }
 
@@ -243,10 +221,7 @@ mod tests {
     fn no_application_id_means_no_presence() {
         for id in [None, Some(""), Some("  "), Some("not-an-id")] {
             let mut presence = from_client_id(id);
-            assert_eq!(
-                presence.update(&Status::new(State::Idle)),
-                PresenceResult::Disabled
-            );
+            assert_eq!(presence.update(&Status::new(State::Idle)), PresenceResult::Disabled);
             assert_eq!(presence.clear(), PresenceResult::Disabled);
         }
     }

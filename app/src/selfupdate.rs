@@ -13,12 +13,9 @@ use skradle_core::game::Os;
 pub fn installer_command(path: &Path, os: Os) -> (PathBuf, Vec<OsString>) {
     match os {
         Os::MacOs => (PathBuf::from("open"), vec![path.into()]),
-        Os::Windows => (
-            path.to_path_buf(),
-            ["/SILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/UPDATE"]
-                .map(OsString::from)
-                .into(),
-        ),
+        Os::Windows => {
+            (path.to_path_buf(), ["/SILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/UPDATE"].map(OsString::from).into())
+        }
         Os::Linux => (path.to_path_buf(), Vec::new()),
     }
 }
@@ -69,11 +66,9 @@ pub fn start_installer(path: &Path) -> std::io::Result<()> {
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null())
         .spawn()?;
-    let _ = std::thread::Builder::new()
-        .name("skradle-installer-wait".into())
-        .spawn(move || {
-            let _ = child.wait();
-        });
+    let _ = std::thread::Builder::new().name("skradle-installer-wait".into()).spawn(move || {
+        let _ = child.wait();
+    });
     Ok(())
 }
 
@@ -89,25 +84,14 @@ mod tests {
     #[test]
     fn how_each_os_opens_its_installer() {
         let path = Path::new("/tmp/SKradle-1.0.0-macos-arm64.dmg");
+        assert_eq!(installer_command(path, Os::MacOs), (PathBuf::from("open"), vec![OsString::from(path)]));
         assert_eq!(
-            installer_command(path, Os::MacOs),
-            (PathBuf::from("open"), vec![OsString::from(path)])
-        );
-        assert_eq!(
-            installer_command(
-                Path::new("C:/u/SKradle-1.0.0-windows-x64-installer.exe"),
-                Os::Windows
-            ),
+            installer_command(Path::new("C:/u/SKradle-1.0.0-windows-x64-installer.exe"), Os::Windows),
             (
                 PathBuf::from("C:/u/SKradle-1.0.0-windows-x64-installer.exe"),
-                ["/SILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/UPDATE"]
-                    .map(OsString::from)
-                    .to_vec()
+                ["/SILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/UPDATE"].map(OsString::from).to_vec()
             )
         );
-        assert_eq!(
-            installer_command(path, Os::Linux),
-            (path.to_path_buf(), vec![])
-        );
+        assert_eq!(installer_command(path, Os::Linux), (path.to_path_buf(), vec![]));
     }
 }

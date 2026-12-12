@@ -46,11 +46,7 @@ struct Stamp {
 fn describe(path: &Path) -> String {
     match fs::metadata(path) {
         Ok(m) => {
-            let nanos = m
-                .modified()
-                .ok()
-                .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
-                .map_or(0, |d| d.as_nanos());
+            let nanos = m.modified().ok().and_then(|t| t.duration_since(UNIX_EPOCH).ok()).map_or(0, |d| d.as_nanos());
             format!("{} {nanos}", m.len())
         }
         Err(_) => "missing".to_owned(),
@@ -85,19 +81,8 @@ fn bundles_fingerprint(game_root: &Path) -> String {
         .into_iter()
         .flatten()
         .flatten()
-        .filter(|e| {
-            e.file_name()
-                .to_string_lossy()
-                .to_lowercase()
-                .ends_with(".jar")
-        })
-        .map(|e| {
-            format!(
-                "{} {}",
-                e.file_name().to_string_lossy(),
-                describe(&e.path())
-            )
-        })
+        .filter(|e| e.file_name().to_string_lossy().to_lowercase().ends_with(".jar"))
+        .map(|e| format!("{} {}", e.file_name().to_string_lossy(), describe(&e.path())))
         .collect();
     lines.sort();
     sha256_hex(lines.join("\n").as_bytes())
@@ -106,18 +91,14 @@ fn bundles_fingerprint(game_root: &Path) -> String {
 /// True when an earlier apply exists but the bundles are not the ones it saw: the loose files of `rsrc/` must be
 /// rebuilt from them. Without any earlier apply there is nothing to compare with and the game's own unpack is trusted.
 pub(super) fn bundles_changed(game_root: &Path) -> bool {
-    read_stamp(game_root)
-        .is_some_and(|s| s.bundles.as_deref() != Some(bundles_fingerprint(game_root).as_str()))
+    read_stamp(game_root).is_some_and(|s| s.bundles.as_deref() != Some(bundles_fingerprint(game_root).as_str()))
 }
 
 fn inputs_hash(game_root: &Path, mods_dir: &Path, options: ApplyOptions) -> String {
     let mut lines = vec![
         format!("v{VERSION}"),
         format!("rebuild_resources {}", options.rebuild_resources),
-        format!(
-            "keep_modified_originals {}",
-            options.keep_modified_originals
-        ),
+        format!("keep_modified_originals {}", options.keep_modified_originals),
         format!("keep_added_files {}", options.keep_added_files),
         // The game version and its file list: an update changes what "original" means.
         format!("getdown {}", describe(&game_root.join("getdown.txt"))),
@@ -151,47 +132,28 @@ fn read_stamp(game_root: &Path) -> Option<Stamp> {
 }
 
 /// The report of the apply that is still in force, when nothing it was based on has changed since.
-pub(super) fn unchanged(
-    game_root: &Path,
-    mods_dir: &Path,
-    options: ApplyOptions,
-) -> Option<ApplyReport> {
+pub(super) fn unchanged(game_root: &Path, mods_dir: &Path, options: ApplyOptions) -> Option<ApplyReport> {
     let stamp = read_stamp(game_root)?;
-    if stamp.inputs != inputs_hash(game_root, mods_dir, options)
-        || stamp.outputs != outputs_hash(game_root)
-    {
+    if stamp.inputs != inputs_hash(game_root, mods_dir, options) || stamp.outputs != outputs_hash(game_root) {
         return None;
     }
     Some(ApplyReport {
         warnings: stamp.warnings,
-        skipped: stamp
-            .skipped
-            .into_iter()
-            .map(|(file_name, reason)| SkippedMod { file_name, reason })
-            .collect(),
+        skipped: stamp.skipped.into_iter().map(|(file_name, reason)| SkippedMod { file_name, reason }).collect(),
         unchanged: true,
         ..ApplyReport::default()
     })
 }
 
 /// Records a successful apply. Failing to write the stamp only means the next apply is not skipped.
-pub(super) fn record(
-    game_root: &Path,
-    mods_dir: &Path,
-    options: ApplyOptions,
-    report: &ApplyReport,
-) {
+pub(super) fn record(game_root: &Path, mods_dir: &Path, options: ApplyOptions, report: &ApplyReport) {
     let stamp = Stamp {
         version: VERSION,
         inputs: inputs_hash(game_root, mods_dir, options),
         outputs: outputs_hash(game_root),
         bundles: Some(bundles_fingerprint(game_root)),
         warnings: report.warnings.clone(),
-        skipped: report
-            .skipped
-            .iter()
-            .map(|s| (s.file_name.clone(), s.reason.clone()))
-            .collect(),
+        skipped: report.skipped.iter().map(|s| (s.file_name.clone(), s.reason.clone())).collect(),
     };
     let write = || -> io::Result<()> {
         let mut json = serde_json::to_vec_pretty(&stamp).map_err(io::Error::other)?;

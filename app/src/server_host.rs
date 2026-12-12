@@ -46,22 +46,15 @@ pub struct Notice {
 }
 
 fn notice(kind: &'static str, code: &'static str, detail: impl Into<String>) -> Notice {
-    Notice {
-        kind,
-        code,
-        detail: detail.into(),
-        port: 0,
-        suggestion: 0,
-    }
+    Notice { kind, code, detail: detail.into(), port: 0, suggestion: 0 }
 }
 
 /// Notices whose `detail` is raw engine, OS or Rust text. The page never shows it: it says a plain sentence and the
 /// raw text goes to the log (stderr) only. `download_failed` keeps a short `HTTP nnn` status, which is readable.
 fn detail_is_raw(code: &str, detail: &str) -> bool {
     match code {
-        "spawn" | "early_exit" | "console" | "config" | "io" | "startup_failed" | "ended"
-        | "bad_archive" | "no_release" | "offline" | "register_failed" | "data_locked"
-        | "port_game_busy" | "port_web_busy" => true,
+        "spawn" | "early_exit" | "console" | "config" | "io" | "startup_failed" | "ended" | "bad_archive"
+        | "no_release" | "offline" | "register_failed" | "data_locked" | "port_game_busy" | "port_web_busy" => true,
         "download_failed" => !detail.starts_with("HTTP "),
         _ => false,
     }
@@ -178,12 +171,7 @@ pub struct BackupView {
 
 impl From<BackupInfo> for BackupView {
     fn from(b: BackupInfo) -> Self {
-        Self {
-            name: b.name,
-            label: b.label.unwrap_or_default(),
-            created_at: b.created_at,
-            bytes: b.bytes,
-        }
+        Self { name: b.name, label: b.label.unwrap_or_default(), created_at: b.created_at, bytes: b.bytes }
     }
 }
 
@@ -240,16 +228,12 @@ fn engine_notice(e: &EngineError) -> Notice {
         EngineError::Net(NetError::Status(code)) if matches!(code, 403 | 429) => {
             notice("error", "rate_limited", code.to_string())
         }
-        EngineError::Net(NetError::Status(code)) => {
-            notice("error", "download_failed", format!("HTTP {code}"))
-        }
+        EngineError::Net(NetError::Status(code)) => notice("error", "download_failed", format!("HTTP {code}")),
         EngineError::Net(NetError::Request(why)) => notice("error", "offline", why.clone()),
         EngineError::Net(other) => notice("error", "download_failed", other.to_string()),
         EngineError::BadListing(_) => notice("error", "no_release", e.to_string()),
         EngineError::ChecksumMismatch => notice("error", "checksum", ""),
-        EngineError::BadArchive(_) | EngineError::UnsafeEntry(..) => {
-            notice("error", "bad_archive", e.to_string())
-        }
+        EngineError::BadArchive(_) | EngineError::UnsafeEntry(..) => notice("error", "bad_archive", e.to_string()),
         EngineError::NoPrevious => notice("error", "no_previous", ""),
         EngineError::Io(e) => notice("error", "io", e.to_string()),
     }
@@ -268,11 +252,7 @@ fn describe(e: &HostError, config: &HostConfig) -> Option<Notice> {
                 (PortUse::Game, false) => "port_game_busy",
                 (PortUse::Web, false) => "port_web_busy",
             };
-            Notice {
-                port: first.port,
-                suggestion: first.suggestion.unwrap_or(0),
-                ..notice("error", code, "")
-            }
+            Notice { port: first.port, suggestion: first.suggestion.unwrap_or(0), ..notice("error", code, "") }
         }
         HostError::Spawn(e) => notice("error", "spawn", e.to_string()),
         // The player pressed Stop while it was starting: not a failure.
@@ -282,11 +262,7 @@ fn describe(e: &HostError, config: &HostConfig) -> Option<Notice> {
             notice(
                 "error",
                 "early_exit",
-                format!(
-                    "{}{}",
-                    code.map(|c| format!("exit code {c}; ")).unwrap_or_default(),
-                    lines.join(" | ")
-                ),
+                format!("{}{}", code.map(|c| format!("exit code {c}; ")).unwrap_or_default(), lines.join(" | ")),
             )
         }
         HostError::StartupFailed(f) => startup_notice(f, config),
@@ -385,9 +361,7 @@ fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
 
 impl Inner {
     fn host_config(&self) -> HostConfig {
-        config::read_file(&self.layout)
-            .map(|c| c.host_config())
-            .unwrap_or_default()
+        config::read_file(&self.layout).map(|c| c.host_config()).unwrap_or_default()
     }
 
     fn set_notice(&self, n: Option<Notice>) {
@@ -401,17 +375,12 @@ impl Inner {
     fn begin(&self, task: Task) -> bool {
         let mut slot = lock(&self.task);
         if let Some(current) = *slot {
-            let cancelling =
-                task == Task::Stop && matches!(current.task, Task::Start | Task::Restart);
+            let cancelling = task == Task::Stop && matches!(current.task, Task::Start | Task::Restart);
             if !cancelling {
                 return false;
             }
         }
-        *slot = Some(TaskState {
-            task,
-            step: "",
-            progress: -1.0,
-        });
+        *slot = Some(TaskState { task, step: "", progress: -1.0 });
         drop(slot);
         self.set_notice(None);
         true
@@ -430,11 +399,7 @@ impl Inner {
 
     fn refresh_engine(&self) {
         let state = engine::installed(&self.layout);
-        let mut info = EngineInfo {
-            known: true,
-            ready: engine::is_ready(&self.layout),
-            ..EngineInfo::default()
-        };
+        let mut info = EngineInfo { known: true, ready: engine::is_ready(&self.layout), ..EngineInfo::default() };
         match state {
             EngineState::Installed(e) => info.version = e.version,
             EngineState::Modified => info.modified = true,
@@ -448,10 +413,7 @@ impl Inner {
         let runtimes = runtime::find_runtimes(&RuntimeEnv::current(), None, managed.as_deref());
         let found = process::pick_server_runtime(&runtimes).map(|r| {
             let v = &r.release.version;
-            JavaInfo {
-                exe: r.java_executable(Os::current()),
-                version: format!("{}.{}.{}", v.major, v.minor, v.patch),
-            }
+            JavaInfo { exe: r.java_executable(Os::current()), version: format!("{}.{}.{}", v.major, v.minor, v.patch) }
         });
         *lock(&self.java) = found.clone();
         found
@@ -461,22 +423,15 @@ impl Inner {
     /// right one (the options are fixed when a host is made). With no Java the host still serves installs, backups
     /// and updates; `start` then says `NoJava`.
     fn core(&self) -> Arc<CoreHost> {
-        let java = lock(&self.java)
-            .as_ref()
-            .map(|j| j.exe.clone())
-            .unwrap_or_default();
+        let java = lock(&self.java).as_ref().map(|j| j.exe.clone()).unwrap_or_default();
         let mut slot = lock(&self.core);
         if let Some((host, current)) = slot.as_ref() {
-            let idle =
-                matches!(host.status().phase, Phase::Stopped | Phase::Failed(_)) && !host.is_busy();
+            let idle = matches!(host.status().phase, Phase::Stopped | Phase::Failed(_)) && !host.is_busy();
             if *current == java || !idle {
                 return host.clone();
             }
         }
-        let host = Arc::new(CoreHost::new(
-            self.layout.clone(),
-            HostOptions::new(java.clone()),
-        ));
+        let host = Arc::new(CoreHost::new(self.layout.clone(), HostOptions::new(java.clone())));
         *slot = Some((host.clone(), java));
         host
     }
@@ -487,15 +442,13 @@ impl Inner {
             return;
         }
         let config = self.host_config();
-        *lock(&self.join) = register::join_info(&self.layout, &config, None)
-            .ok()
-            .map(|j| Join {
-                host: j.host,
-                port: j.port,
-                public_key: j.public_key,
-                content_url: j.content_url,
-                reachable_by_others: j.reachable_by_others,
-            });
+        *lock(&self.join) = register::join_info(&self.layout, &config, None).ok().map(|j| Join {
+            host: j.host,
+            port: j.port,
+            public_key: j.public_key,
+            content_url: j.content_url,
+            reachable_by_others: j.reachable_by_others,
+        });
         let server = match register::local_server(&self.layout, &config) {
             Ok(server) => server,
             // Not run yet, so no key: still list "Local Server" (without a key) so it can be chosen before the first
@@ -553,13 +506,7 @@ impl Inner {
             return;
         }
         let core = self.core();
-        let result = self.ensure_configured(&core).and_then(|()| {
-            if restart {
-                core.restart()
-            } else {
-                core.start()
-            }
-        });
+        let result = self.ensure_configured(&core).and_then(|()| if restart { core.restart() } else { core.start() });
         match result {
             Ok(_) => self.sync_registration(),
             Err(e) => self.fail(&e),
@@ -584,9 +531,7 @@ impl Inner {
         let result = core.update_engine(&client, &mut |stage| match stage {
             Stage::Downloading(p) => self.progress(
                 "downloading",
-                p.total
-                    .filter(|t| *t > 0)
-                    .map_or(-1.0, |t| (p.done as f64 / t as f64).clamp(0.0, 1.0)),
+                p.total.filter(|t| *t > 0).map_or(-1.0, |t| (p.done as f64 / t as f64).clamp(0.0, 1.0)),
             ),
             Stage::Verifying => self.progress("verifying", -1.0),
             Stage::Unpacking => self.progress("unpacking", -1.0),
@@ -599,9 +544,7 @@ impl Inner {
                 let n = match &report.outcome {
                     UpdateOutcome::UpToDate(v) => Some(notice("info", "up_to_date", v.clone())),
                     UpdateOutcome::Installed(_) if task == Task::Install => None,
-                    UpdateOutcome::Installed(e) => {
-                        Some(notice("info", "installed", e.version.clone()))
-                    }
+                    UpdateOutcome::Installed(e) => Some(notice("info", "installed", e.version.clone())),
                 };
                 self.set_notice(n);
                 self.sync_registration();
@@ -629,10 +572,7 @@ pub fn server_dir(test_run: bool) -> PathBuf {
     if test_run {
         return settings::config_dir().join("server");
     }
-    dirs::data_dir()
-        .unwrap_or_else(std::env::temp_dir)
-        .join("SKradle")
-        .join("server")
+    dirs::data_dir().unwrap_or_else(std::env::temp_dir).join("SKradle").join("server")
 }
 
 impl RealHost {
@@ -657,23 +597,17 @@ impl RealHost {
     fn spawn(&self, name: &str, work: impl FnOnce(&Inner) + Send + 'static) {
         skradle_core::log::info("server-host", format!("{name} requested"));
         let inner = self.inner.clone();
-        let spawned = std::thread::Builder::new()
-            .name(format!("skradle-host-{name}"))
-            .spawn(move || work(&inner));
+        let spawned = std::thread::Builder::new().name(format!("skradle-host-{name}")).spawn(move || work(&inner));
         if spawned.is_err() {
-            self.inner
-                .set_notice(Some(notice("error", "io", "no thread to run this on")));
+            self.inner.set_notice(Some(notice("error", "io", "no thread to run this on")));
             self.inner.end();
         }
     }
 
     fn configure(&self, wanted: HostConfig) {
         if wanted.validate().is_err() {
-            let code = if wanted.game_port == wanted.web_port && wanted.game_port != 0 {
-                "port_same"
-            } else {
-                "port_range"
-            };
+            let code =
+                if wanted.game_port == wanted.web_port && wanted.game_port != 0 { "port_same" } else { "port_range" };
             self.inner.set_notice(Some(notice("error", code, "")));
             return;
         }
@@ -699,9 +633,7 @@ impl RealHost {
                         }));
                     }
                 }
-                Err(HostError::Config(_))
-                    if matches!(core.status().phase, Phase::Running | Phase::Starting) =>
-                {
+                Err(HostError::Config(_)) if matches!(core.status().phase, Phase::Running | Phase::Starting) => {
                     i.set_notice(Some(notice("error", "stop_first", "")));
                 }
                 Err(e) => i.fail(&e),
@@ -718,11 +650,7 @@ impl ServerHost for RealHost {
         let task = *lock(&i.task);
         let status = lock(&i.core).as_ref().map(|(h, _)| h.status());
         let phase = status.as_ref().map_or(Phase::Stopped, |s| s.phase.clone());
-        let state = state_word(
-            &phase,
-            task.map(|t| t.task),
-            engine.known.then_some(engine.ready),
-        );
+        let state = state_word(&phase, task.map(|t| t.task), engine.known.then_some(engine.ready));
         let config = i.host_config();
         let mut shown = lock(&i.notice).clone();
         if shown.is_none() {
@@ -745,29 +673,18 @@ impl ServerHost for RealHost {
             engine_version: engine.version,
             engine_modified: engine.modified,
             terms_accepted: terms::is_accepted(&i.layout),
-            java: lock(&i.java)
-                .as_ref()
-                .map(|j| j.version.clone())
-                .unwrap_or_default(),
+            java: lock(&i.java).as_ref().map(|j| j.version.clone()).unwrap_or_default(),
             lan: config.lan,
             game_port: config.game_port,
             web_port: config.web_port,
-            url: status
-                .as_ref()
-                .filter(|_| state == "running")
-                .and_then(|s| s.web_ui_url.clone())
-                .unwrap_or_default(),
+            url: status.as_ref().filter(|_| state == "running").and_then(|s| s.web_ui_url.clone()).unwrap_or_default(),
             web: match status.as_ref().map(|s| s.web) {
                 Some(WebState::Ready) => "ready",
                 Some(WebState::Refused(_)) => "refused",
                 Some(WebState::NotAnswering) => "waiting",
                 _ => "",
             },
-            admin_user: if admin::load(&i.layout).is_some() {
-                admin::ADMIN_USER.to_owned()
-            } else {
-                String::new()
-            },
+            admin_user: if admin::load(&i.layout).is_some() { admin::ADMIN_USER.to_owned() } else { String::new() },
             admin: admin_state,
             join: lock(&i.join).clone(),
             revision: i.revision.load(Ordering::SeqCst),
@@ -789,10 +706,7 @@ impl ServerHost for RealHost {
             return;
         }
         self.spawn("install", |i| {
-            let recorded = i
-                .layout
-                .ensure()
-                .and_then(|()| terms::accept(&i.layout, terms::now_secs()));
+            let recorded = i.layout.ensure().and_then(|()| terms::accept(&i.layout, terms::now_secs()));
             if let Err(e) = recorded {
                 i.set_notice(Some(notice("error", "io", e.to_string())));
                 return;
@@ -867,11 +781,7 @@ impl ServerHost for RealHost {
     }
 
     fn backups(&self) -> Vec<BackupView> {
-        backups::list(&self.inner.layout)
-            .unwrap_or_default()
-            .into_iter()
-            .map(BackupView::from)
-            .collect()
+        backups::list(&self.inner.layout).unwrap_or_default().into_iter().map(BackupView::from).collect()
     }
 
     fn set_lan(&self, on: bool) {
@@ -881,11 +791,7 @@ impl ServerHost for RealHost {
 
     fn set_ports(&self, game: u16, web: u16) {
         let current = self.inner.host_config();
-        self.configure(HostConfig {
-            game_port: game,
-            web_port: web,
-            ..current
-        });
+        self.configure(HostConfig { game_port: game, web_port: web, ..current });
     }
 
     fn reset_admin_password(&self) {
@@ -900,9 +806,8 @@ impl ServerHost for RealHost {
     }
 
     fn sign_in_script(&self, origin: &str) -> Option<String> {
-        admin::load(&self.inner.layout).map(|c| {
-            skradle_core::serverhost::signin::script(origin, &c.username, c.reveal_password())
-        })
+        admin::load(&self.inner.layout)
+            .map(|c| skradle_core::serverhost::signin::script(origin, &c.username, c.reveal_password()))
     }
 
     fn console_since(&self, cursor: u64) -> (Vec<String>, u64, bool) {
@@ -929,10 +834,7 @@ impl ServerHost for RealHost {
         // Only a live engine needs stopping; an install or backup in progress holds the lifecycle lock with the
         // server already stopped, and must not make quitting wait for it.
         if let Some(host) = host {
-            if matches!(
-                host.status().phase,
-                Phase::Starting | Phase::Running | Phase::Stopping
-            ) {
+            if matches!(host.status().phase, Phase::Starting | Phase::Running | Phase::Stopping) {
                 let _ = host.stop();
             }
         }
@@ -966,9 +868,7 @@ pub struct FixtureHost {
 
 impl FixtureHost {
     pub fn new() -> Self {
-        let host = Self {
-            state: Mutex::new(Snapshot::empty("stopped")),
-        };
+        let host = Self { state: Mutex::new(Snapshot::empty("stopped")) };
         host.force("running");
         host
     }
@@ -1009,11 +909,7 @@ impl ServerHost for FixtureHost {
         Some("Fixture-password-0000".into())
     }
     fn sign_in_script(&self, origin: &str) -> Option<String> {
-        Some(skradle_core::serverhost::signin::script(
-            origin,
-            "skradle",
-            "Fixture-password-0000",
-        ))
+        Some(skradle_core::serverhost::signin::script(origin, "skradle", "Fixture-password-0000"))
     }
     fn console_since(&self, cursor: u64) -> (Vec<String>, u64, bool) {
         let all = [
@@ -1021,11 +917,7 @@ impl ServerHost for FixtureHost {
             "[10:00:02] [Main/INFO]: Done! Listening on 127.0.0.1:47624 (TCP)",
             "[10:00:03] [ServerConsole/INFO]: Type help for commands",
         ];
-        let lines = all
-            .iter()
-            .skip(cursor as usize)
-            .map(|l| (*l).to_owned())
-            .collect();
+        let lines = all.iter().skip(cursor as usize).map(|l| (*l).to_owned()).collect();
         (lines, all.len() as u64, true)
     }
     fn console_send(&self, line: &str) -> bool {
@@ -1058,18 +950,10 @@ impl ServerHost for FixtureHost {
             }
             "failed" => {
                 s.state = "failed";
-                s.notice = Some(plain(notice(
-                    "error",
-                    "ended",
-                    "the server ended unexpectedly (exit code 1)",
-                )));
+                s.notice = Some(plain(notice("error", "ended", "the server ended unexpectedly (exit code 1)")));
             }
             "portbusy" => {
-                s.notice = Some(Notice {
-                    port: 8080,
-                    suggestion: 8081,
-                    ..notice("error", "port_web_busy", "")
-                });
+                s.notice = Some(Notice { port: 8080, suggestion: 8081, ..notice("error", "port_web_busy", "") });
             }
             "offline" => {
                 s.engine_version.clear();
@@ -1104,10 +988,7 @@ pub fn global() -> &'static dyn ServerHost {
         if crate::options::get().is_test_run() {
             Box::new(FixtureHost::new())
         } else {
-            Box::new(RealHost::new(
-                ServerLayout::new(server_dir(false)),
-                Book::global(),
-            ))
+            Box::new(RealHost::new(ServerLayout::new(server_dir(false)), Book::global()))
         }
     })
     .as_ref()
@@ -1131,10 +1012,7 @@ mod tests {
 
     #[test]
     fn data_urls_are_fully_encoded() {
-        assert_eq!(
-            data_url("<a b>"),
-            "data:text/html;charset=utf-8,%3Ca%20b%3E"
-        );
+        assert_eq!(data_url("<a b>"), "data:text/html;charset=utf-8,%3Ca%20b%3E");
         assert!(!data_url("é#?&").contains(['#', '?', '&', 'é']));
     }
 
@@ -1143,29 +1021,14 @@ mod tests {
         let known = Some(true);
         let failed = Phase::Failed("x".into());
         assert_eq!(state_word(&Phase::Stopped, None, None), "checking");
-        assert_eq!(
-            state_word(&Phase::Stopped, None, Some(false)),
-            "notinstalled"
-        );
+        assert_eq!(state_word(&Phase::Stopped, None, Some(false)), "notinstalled");
         assert_eq!(state_word(&Phase::Stopped, None, known), "stopped");
         assert_eq!(state_word(&Phase::Running, None, known), "running");
-        assert_eq!(
-            state_word(&Phase::Starting, Some(Task::Start), known),
-            "starting"
-        );
+        assert_eq!(state_word(&Phase::Starting, Some(Task::Start), known), "starting");
         // The task is set before the core has a run to report a phase for.
-        assert_eq!(
-            state_word(&Phase::Stopped, Some(Task::Start), known),
-            "starting"
-        );
-        assert_eq!(
-            state_word(&Phase::Running, Some(Task::Stop), known),
-            "stopping"
-        );
-        assert_eq!(
-            state_word(&Phase::Running, Some(Task::Restart), known),
-            "starting"
-        );
+        assert_eq!(state_word(&Phase::Stopped, Some(Task::Start), known), "starting");
+        assert_eq!(state_word(&Phase::Running, Some(Task::Stop), known), "stopping");
+        assert_eq!(state_word(&Phase::Running, Some(Task::Restart), known), "starting");
         assert_eq!(state_word(&failed, None, known), "failed");
         // A failed run being started again is starting, not failed.
         assert_eq!(state_word(&failed, Some(Task::Start), known), "starting");
@@ -1184,10 +1047,7 @@ mod tests {
             suggestion: Some(8081),
         }]);
         let n = describe(&e, &cfg()).unwrap();
-        assert_eq!(
-            (n.code, n.port, n.suggestion),
-            ("port_web_busy", 8080, 8081)
-        );
+        assert_eq!((n.code, n.port, n.suggestion), ("port_web_busy", 8080, 8081));
         let e = HostError::PortConflict(vec![Conflict {
             which: PortUse::Game,
             port: 47624,
@@ -1206,36 +1066,18 @@ mod tests {
         assert_eq!(startup_notice(&web, &cfg()).port, 8080);
         let other = HostError::StartupFailed(StartupFailure::Other("boom".into()));
         assert_eq!(describe(&other, &cfg()).unwrap().detail, "boom");
-        assert!(
-            describe(&HostError::Aborted, &cfg()).is_none(),
-            "a cancelled start is not an error"
-        );
-        assert_eq!(
-            describe(&HostError::NoJava, &cfg()).unwrap().code,
-            "no_java"
-        );
-        assert_eq!(
-            describe(&HostError::NotInstalled, &cfg()).unwrap().code,
-            "not_installed"
-        );
+        assert!(describe(&HostError::Aborted, &cfg()).is_none(), "a cancelled start is not an error");
+        assert_eq!(describe(&HostError::NoJava, &cfg()).unwrap().code, "no_java");
+        assert_eq!(describe(&HostError::NotInstalled, &cfg()).unwrap().code, "not_installed");
     }
 
     #[test]
     fn offline_and_rate_limits_are_told_apart_from_other_download_failures() {
         use skradle_core::net::NetError;
         let code = |e| engine_notice(&e).code;
-        assert_eq!(
-            code(EngineError::Net(NetError::Request("dns".into()))),
-            "offline"
-        );
-        assert_eq!(
-            code(EngineError::Net(NetError::Status(403))),
-            "rate_limited"
-        );
-        assert_eq!(
-            code(EngineError::Net(NetError::Status(500))),
-            "download_failed"
-        );
+        assert_eq!(code(EngineError::Net(NetError::Request("dns".into()))), "offline");
+        assert_eq!(code(EngineError::Net(NetError::Status(403))), "rate_limited");
+        assert_eq!(code(EngineError::Net(NetError::Status(500))), "download_failed");
         assert_eq!(code(EngineError::ChecksumMismatch), "checksum");
         assert_eq!(code(EngineError::TermsNotAccepted), "terms");
     }
@@ -1262,32 +1104,16 @@ mod tests {
             assert!(n.detail.is_empty(), "{code} leaked its detail");
         }
         // Values the sentence builds on stay.
-        for code in [
-            "installed",
-            "up_to_date",
-            "backup_done",
-            "restored",
-            "rate_limited",
-        ] {
+        for code in ["installed", "up_to_date", "backup_done", "restored", "rate_limited"] {
             assert_eq!(plain(notice("info", code, "1.2.3")).detail, "1.2.3");
         }
-        assert_eq!(
-            plain(notice("error", "download_failed", "HTTP 404")).detail,
-            "HTTP 404"
-        );
-        assert!(
-            plain(notice("error", "download_failed", "connection reset"))
-                .detail
-                .is_empty()
-        );
+        assert_eq!(plain(notice("error", "download_failed", "HTTP 404")).detail, "HTTP 404");
+        assert!(plain(notice("error", "download_failed", "connection reset")).detail.is_empty());
     }
 
     #[test]
     fn a_failed_start_shows_a_plain_notice() {
-        let e = HostError::EarlyExit {
-            code: Some(1),
-            tail: vec!["Exception in thread main".into()],
-        };
+        let e = HostError::EarlyExit { code: Some(1), tail: vec!["Exception in thread main".into()] };
         let shown = plain(describe(&e, &cfg()).unwrap());
         assert_eq!(shown.code, "early_exit");
         assert!(shown.detail.is_empty());
@@ -1295,10 +1121,8 @@ mod tests {
 
     fn real() -> (tempfile::TempDir, RealHost) {
         let dir = tempfile::tempdir().unwrap();
-        let host = RealHost::new(
-            ServerLayout::new(dir.path().join("server")),
-            Book::new(dir.path().join("servers.json")),
-        );
+        let host =
+            RealHost::new(ServerLayout::new(dir.path().join("server")), Book::new(dir.path().join("servers.json")));
         (dir, host)
     }
 
@@ -1332,11 +1156,7 @@ mod tests {
         host.install(false);
         let s = host.snapshot();
         assert_eq!(s.notice.unwrap().code, "terms");
-        assert!(!dir
-            .path()
-            .join("server")
-            .join("terms-accepted.json")
-            .exists());
+        assert!(!dir.path().join("server").join("terms-accepted.json").exists());
     }
 
     #[test]

@@ -27,7 +27,9 @@ Item {
             fillColor: root.filled ? root.color : "transparent"
             capStyle: ShapePath.RoundCap
             joinStyle: ShapePath.RoundJoin
-            PathSvg { path: Glyphs.paths[root.name] || "" }
+            PathSvg {
+                path: Glyphs.paths[root.name] || ""
+            }
         }
     }
 }

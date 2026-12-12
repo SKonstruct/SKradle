@@ -6,10 +6,12 @@ Item {
     id: root
     visible: false
     function copy(text) {
-        edit.text = text
-        edit.selectAll()
-        edit.copy()
-        edit.text = ""
+        edit.text = text;
+        edit.selectAll();
+        edit.copy();
+        edit.text = "";
     }
-    TextEdit { id: edit }
+    TextEdit {
+        id: edit
+    }
 }

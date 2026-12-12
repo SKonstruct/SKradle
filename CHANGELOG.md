@@ -101,6 +101,8 @@ history has the rest.
 
 ### Fixed
 
+- **Event banners**: a picture that changes behind the same address is fetched again after 30 days (the old one stays
+  if that fails).
 - **Game wouldn't start after a Steam update**: Steam replaces the game's resource bundles without unpacking them, which
   left old files in place and made the game quit at start. A launch now rebuilds them when the bundles changed.
 

@@ -134,10 +134,7 @@ impl qobject::ServerBook {
         let (id, name) = (QString::from(id), QString::from(name));
         // A probe result for a server that is gone, or moved to another address, is stale.
         let live: HashSet<&str> = rows.iter().map(|r| r.id.as_str()).collect();
-        self.as_mut()
-            .rust_mut()
-            .results
-            .retain(|k, _| live.contains(k.as_str()));
+        self.as_mut().rust_mut().results.retain(|k, _| live.contains(k.as_str()));
         self.as_mut().rust_mut().rows = rows;
         self.as_mut().set_entries(QString::from(json.as_str()));
         self.as_mut().set_selected_id(id);
@@ -156,8 +153,7 @@ impl qobject::ServerBook {
     }
 
     fn remember_error(mut self: Pin<&mut Self>, failed: bool) {
-        self.as_mut()
-            .set_error(QString::from(if failed { "write" } else { "" }));
+        self.as_mut().set_error(QString::from(if failed { "write" } else { "" }));
     }
 
     pub fn reload(self: Pin<&mut Self>) {
@@ -277,52 +273,29 @@ impl qobject::ServerBook {
             self.as_mut().rust_mut().inflight.insert(row.id.clone());
             // Until the first answer there is nothing to show but "checking"; later rounds keep the last result.
             if !self.results.contains_key(&row.id) {
-                self.as_mut().rust_mut().results.insert(
-                    row.id.clone(),
-                    Probe {
-                        state: "checking",
-                        ms: 0,
-                    },
-                );
+                self.as_mut().rust_mut().results.insert(row.id.clone(), Probe { state: "checking", ms: 0 });
             }
             let thread: CxxQtThread<qobject::ServerBook> = self.qt_thread();
             let (id, host, port) = (row.id.clone(), row.host.clone(), row.port);
-            let spawned = std::thread::Builder::new()
-                .name("skradle-probe".into())
-                .spawn(move || {
-                    let took = net::probe_tcp(&host, port, PROBE_TIMEOUT);
-                    let _ = thread.queue(move |mut model| {
-                        model.as_mut().rust_mut().inflight.remove(&id);
-                        // Only a server still in the list at the same address gets the answer.
-                        let current = model
-                            .rows
-                            .iter()
-                            .any(|r| r.id == id && r.host == host && r.port == port);
-                        if current {
-                            let probe = match took {
-                                Some(d) => Probe {
-                                    state: "up",
-                                    ms: millis(d),
-                                },
-                                None => Probe {
-                                    state: "down",
-                                    ms: 0,
-                                },
-                            };
-                            model.as_mut().rust_mut().results.insert(id, probe);
-                        }
-                        model.show_probes();
-                    });
+            let spawned = std::thread::Builder::new().name("skradle-probe".into()).spawn(move || {
+                let took = net::probe_tcp(&host, port, PROBE_TIMEOUT);
+                let _ = thread.queue(move |mut model| {
+                    model.as_mut().rust_mut().inflight.remove(&id);
+                    // Only a server still in the list at the same address gets the answer.
+                    let current = model.rows.iter().any(|r| r.id == id && r.host == host && r.port == port);
+                    if current {
+                        let probe = match took {
+                            Some(d) => Probe { state: "up", ms: millis(d) },
+                            None => Probe { state: "down", ms: 0 },
+                        };
+                        model.as_mut().rust_mut().results.insert(id, probe);
+                    }
+                    model.show_probes();
                 });
+            });
             if spawned.is_err() {
                 self.as_mut().rust_mut().inflight.remove(&row.id);
-                self.as_mut().rust_mut().results.insert(
-                    row.id,
-                    Probe {
-                        state: "down",
-                        ms: 0,
-                    },
-                );
+                self.as_mut().rust_mut().results.insert(row.id, Probe { state: "down", ms: 0 });
             }
         }
         self.show_probes();
@@ -335,55 +308,24 @@ impl qobject::ServerBook {
             self.reload_rows();
             return;
         }
-        let row =
-            |id: &str, name: &str, host: &str, port: u16, kind: &'static str, selected: bool| {
-                Entry {
-                    id: id.into(),
-                    name: name.into(),
-                    host: host.into(),
-                    port,
-                    address: servers::address_text(host, port),
-                    kind,
-                    selected,
-                    public_key: String::new(),
-                    getdown_url: String::new(),
-                    content_url: String::new(),
-                }
-            };
+        let row = |id: &str, name: &str, host: &str, port: u16, kind: &'static str, selected: bool| Entry {
+            id: id.into(),
+            name: name.into(),
+            host: host.into(),
+            port,
+            address: servers::address_text(host, port),
+            kind,
+            selected,
+            public_key: String::new(),
+            getdown_url: String::new(),
+            content_url: String::new(),
+        };
         let rows = vec![
-            row(
-                "official",
-                "Official",
-                "game.spiralknights.com",
-                47624,
-                "official",
-                false,
-            ),
-            row(
-                "a",
-                "Haven Community",
-                "haven.example.org",
-                47624,
-                "saved",
-                true,
-            ),
+            row("official", "Official", "game.spiralknights.com", 47624, "official", false),
+            row("a", "Haven Community", "haven.example.org", 47624, "saved", true),
             row("b", "Friends only", "192.168.1.40", 47700, "saved", false),
-            row(
-                "c",
-                "Old test realm",
-                "test.example.org",
-                47624,
-                "saved",
-                false,
-            ),
-            row(
-                "local-server",
-                "Local Server",
-                "127.0.0.1",
-                47624,
-                "local",
-                false,
-            ),
+            row("c", "Old test realm", "test.example.org", 47624, "saved", false),
+            row("local-server", "Local Server", "127.0.0.1", 47624, "local", false),
         ];
         let result = |state, ms| Probe { state, ms };
         let results = BTreeMap::from([

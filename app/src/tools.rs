@@ -67,24 +67,13 @@ fn version_text(runtime: &Runtime) -> String {
 /// the graphics agent can load in it.
 pub fn java_info(machine: &Machine, game_root: &Path, java_override: &str) -> JavaInfo {
     let minimum = plan::java_minimum(game_root);
-    let install = Install {
-        path: game_root.to_path_buf(),
-        kind: Kind::Custom,
-    };
+    let install = Install { path: game_root.to_path_buf(), kind: Kind::Custom };
     let needed_major = minimum / 1_000_000;
     let custom = !java_override.trim().is_empty();
-    let all = runtime::find_runtimes(
-        &machine.runtime_env,
-        Some(game_root),
-        machine.managed_dir.as_deref(),
-    );
+    let all = runtime::find_runtimes(&machine.runtime_env, Some(game_root), machine.managed_dir.as_deref());
     match plan::pick_java(machine, &install, java_override, minimum) {
         Ok(chosen) => {
-            let pool = if custom {
-                std::slice::from_ref(&chosen)
-            } else {
-                &all[..]
-            };
+            let pool = if custom { std::slice::from_ref(&chosen) } else { &all[..] };
             let agent = if runtime::pick_for_graphics_agent(pool, minimum).is_some() {
                 AgentJava::Ok
             } else {
@@ -92,11 +81,7 @@ pub fn java_info(machine: &Machine, game_root: &Path, java_override: &str) -> Ja
             };
             JavaInfo {
                 version: version_text(&chosen),
-                source: if custom {
-                    "custom"
-                } else {
-                    source_name(chosen.source)
-                },
+                source: if custom { "custom" } else { source_name(chosen.source) },
                 problem: JavaProblem::None,
                 needed_major,
                 agent,
@@ -108,31 +93,19 @@ pub fn java_info(machine: &Machine, game_root: &Path, java_override: &str) -> Ja
                 LaunchError::CustomJavaTooOld { found, .. } => JavaProblem::CustomTooOld { found },
                 _ => JavaProblem::NotFound,
             };
-            JavaInfo {
-                version: String::new(),
-                source: "",
-                problem,
-                needed_major,
-                agent: AgentJava::Missing,
-            }
+            JavaInfo { version: String::new(), source: "", problem, needed_major, agent: AgentJava::Missing }
         }
     }
 }
 
 /// Where the graphics agent (`skgfx-agent.jar`) lives.
 pub fn agent_dir() -> PathBuf {
-    dirs::data_dir()
-        .unwrap_or_else(|| PathBuf::from("."))
-        .join("SKradle")
-        .join("skgfx")
+    dirs::data_dir().unwrap_or_else(|| PathBuf::from(".")).join("SKradle").join("skgfx")
 }
 
 /// Where the downloaded editors pack lives.
 pub fn pack_dir() -> PathBuf {
-    dirs::data_dir()
-        .unwrap_or_else(|| PathBuf::from("."))
-        .join("SKradle")
-        .join("editors")
+    dirs::data_dir().unwrap_or_else(|| PathBuf::from(".")).join("SKradle").join("editors")
 }
 
 /// What the editors pack offers on this machine.
@@ -154,23 +127,13 @@ fn java_minimum_for(game_root: &Path, editor: Editor, pack: Option<&Installed>) 
 }
 
 /// The pack's state as the Tools section needs it: whether it is installed and whether a Java it runs on exists.
-pub fn pack_access(
-    machine: &Machine,
-    game_root: &Path,
-    java_override: &str,
-    pack: Option<&Installed>,
-) -> PackAccess {
+pub fn pack_access(machine: &Machine, game_root: &Path, java_override: &str, pack: Option<&Installed>) -> PackAccess {
     let Some(pack) = pack else {
         return PackAccess::Missing;
     };
-    let install = Install {
-        path: game_root.to_path_buf(),
-        kind: Kind::Custom,
-    };
+    let install = Install { path: game_root.to_path_buf(), kind: Kind::Custom };
     let minimum = java_minimum_for(game_root, Editor::ModelViewer, Some(pack));
-    PackAccess::Installed {
-        java_ok: plan::pick_java(machine, &install, java_override, minimum).is_ok(),
-    }
+    PackAccess::Installed { java_ok: plan::pick_java(machine, &install, java_override, minimum).is_ok() }
 }
 
 /// Why an editor cannot start now: `"game"` (no game), `"java"` (no usable Java), `"pack"` (the editors are not
@@ -195,10 +158,7 @@ pub fn editor_blocker(
             PackAccess::Installed { java_ok: true } => {}
         }
     }
-    let install = GameInstall {
-        root: root.to_path_buf(),
-        kind: skradle_core::game::InstallKind::Standalone,
-    };
+    let install = GameInstall { root: root.to_path_buf(), kind: skradle_core::game::InstallKind::Standalone };
     if !editors::missing_resources(&install, editor).is_empty() {
         return Some("files");
     }
@@ -206,34 +166,18 @@ pub fn editor_blocker(
 }
 
 /// Starts an editor detached from the launcher.
-pub fn launch_editor(
-    machine: &Machine,
-    game_root: &Path,
-    java_override: &str,
-    editor: Editor,
-) -> Result<(), String> {
-    let install = Install {
-        path: game_root.to_path_buf(),
-        kind: Kind::Custom,
-    };
-    let pack = editor
-        .needs_pack()
-        .then(|| editor_pack::installed(&pack_dir()));
+pub fn launch_editor(machine: &Machine, game_root: &Path, java_override: &str, editor: Editor) -> Result<(), String> {
+    let install = Install { path: game_root.to_path_buf(), kind: Kind::Custom };
+    let pack = editor.needs_pack().then(|| editor_pack::installed(&pack_dir()));
     let pack = match pack {
         Some(None) => return Err("the editors have not been downloaded yet".to_owned()),
         Some(Some(p)) => Some(p),
         None => None,
     };
-    let java = plan::pick_java(
-        machine,
-        &install,
-        java_override,
-        java_minimum_for(game_root, editor, pack.as_ref()),
-    )
-    .map_err(|e| e.message())?;
+    let java = plan::pick_java(machine, &install, java_override, java_minimum_for(game_root, editor, pack.as_ref()))
+        .map_err(|e| e.message())?;
     let core_install = install.to_core();
-    let inputs =
-        Inputs::read(&core_install).map_err(|e| format!("could not read the game's files: {e}"))?;
+    let inputs = Inputs::read(&core_install).map_err(|e| format!("could not read the game's files: {e}"))?;
     let command = editors::editor_command_for(
         &core_install,
         &java.java_executable(machine.os),
@@ -245,40 +189,34 @@ pub fn launch_editor(
     )
     .map_err(|e| e.to_string())?;
     let mut process = command.to_command();
-    process
-        .stdin(std::process::Stdio::null())
-        .stdout(std::process::Stdio::null());
+    process.stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null());
     process.stderr(std::process::Stdio::piped());
     // java.exe is a console program: hide its window.
     #[cfg(windows)]
     std::os::windows::process::CommandExt::creation_flags(&mut process, 0x0800_0000);
     let started = std::time::Instant::now();
-    let mut child = process
-        .spawn()
-        .map_err(|e| format!("could not start the editor: {e}"))?;
+    let mut child = process.spawn().map_err(|e| format!("could not start the editor: {e}"))?;
     skradle_core::log::info("tools", format!("started {editor:?}: {process:?}"));
     // Reaps the child and logs the start of its stderr on failure; Java errors are otherwise silent.
-    let _ = std::thread::Builder::new()
-        .name("skradle-editor-wait".into())
-        .spawn(move || {
-            use std::io::Read;
-            let mut head = Vec::new();
-            if let Some(stderr) = child.stderr.as_mut() {
-                let _ = stderr.take(4096).read_to_end(&mut head);
-                let _ = std::io::copy(stderr, &mut std::io::sink());
-            }
-            match child.wait() {
-                Ok(status) if !status.success() => skradle_core::log::warn(
-                    "tools",
-                    format!(
-                        "{editor:?} ended with {status} after {:.1}s: {}",
-                        started.elapsed().as_secs_f32(),
-                        String::from_utf8_lossy(&head).trim()
-                    ),
+    let _ = std::thread::Builder::new().name("skradle-editor-wait".into()).spawn(move || {
+        use std::io::Read;
+        let mut head = Vec::new();
+        if let Some(stderr) = child.stderr.as_mut() {
+            let _ = stderr.take(4096).read_to_end(&mut head);
+            let _ = std::io::copy(stderr, &mut std::io::sink());
+        }
+        match child.wait() {
+            Ok(status) if !status.success() => skradle_core::log::warn(
+                "tools",
+                format!(
+                    "{editor:?} ended with {status} after {:.1}s: {}",
+                    started.elapsed().as_secs_f32(),
+                    String::from_utf8_lossy(&head).trim()
                 ),
-                _ => {}
-            }
-        });
+            ),
+            _ => {}
+        }
+    });
     Ok(())
 }
 
@@ -319,8 +257,7 @@ mod tests {
 
     const GETDOWN: &str = include_str!("../../core/tests/fixtures/getdown.txt");
     const TRIMMED: &str = "JAVA_VERSION=\"25.0.1\"\nMODULES=\"java.base java.desktop\"\n";
-    const FULL: &str =
-        "JAVA_VERSION=\"25.0.3\"\nMODULES=\"java.base java.desktop java.instrument\"\n";
+    const FULL: &str = "JAVA_VERSION=\"25.0.3\"\nMODULES=\"java.base java.desktop java.instrument\"\n";
     const OLD: &str = "JAVA_VERSION=\"17.0.9\"\nMODULES=\"java.base java.instrument\"\n";
 
     fn make_java(home: &Path, release: &str) {
@@ -348,15 +285,7 @@ mod tests {
             make_java(&dir.path().join("jdk"), release);
             env.java_home = Some(dir.path().join("jdk"));
         }
-        World {
-            machine: Machine {
-                os: Os::Linux,
-                runtime_env: env,
-                managed_dir: None,
-            },
-            game,
-            dir,
-        }
+        World { machine: Machine { os: Os::Linux, runtime_env: env, managed_dir: None }, game, dir }
     }
 
     #[test]
@@ -373,10 +302,7 @@ mod tests {
     fn a_full_runtime_found_on_the_machine_can_load_the_agent() {
         let w = world(Some(TRIMMED), Some(FULL));
         let info = java_info(&w.machine, &w.game, "");
-        assert_eq!(
-            info.source, "game",
-            "the game's own runtime still runs the game"
-        );
+        assert_eq!(info.source, "game", "the game's own runtime still runs the game");
         assert_eq!(info.agent, AgentJava::Ok);
     }
 
@@ -390,20 +316,12 @@ mod tests {
         assert_eq!(info.agent, AgentJava::Ok);
 
         let nothing = w.dir.path().join("nothing").display().to_string();
-        assert_eq!(
-            java_info(&w.machine, &w.game, &nothing).problem,
-            JavaProblem::CustomInvalid
-        );
+        assert_eq!(java_info(&w.machine, &w.game, &nothing).problem, JavaProblem::CustomInvalid);
 
         let old = w.dir.path().join("old");
         make_java(&old, OLD);
         let info = java_info(&w.machine, &w.game, &old.display().to_string());
-        assert_eq!(
-            info.problem,
-            JavaProblem::CustomTooOld {
-                found: "17.0.9".into()
-            }
-        );
+        assert_eq!(info.problem, JavaProblem::CustomTooOld { found: "17.0.9".into() });
     }
 
     #[test]
@@ -422,54 +340,27 @@ mod tests {
         let bare = world(None, None);
         let none = java_info(&bare.machine, &bare.game, "");
         let missing = PackAccess::Missing;
-        assert_eq!(
-            editor_blocker(None, &ok, Editor::Crucible, &missing),
-            Some("game")
-        );
-        assert_eq!(
-            editor_blocker(Some(&w.game), &none, Editor::Crucible, &missing),
-            Some("java")
-        );
-        assert_eq!(
-            editor_blocker(Some(&w.game), &ok, Editor::Crucible, &missing),
-            Some("files")
-        );
+        assert_eq!(editor_blocker(None, &ok, Editor::Crucible, &missing), Some("game"));
+        assert_eq!(editor_blocker(Some(&w.game), &none, Editor::Crucible, &missing), Some("java"));
+        assert_eq!(editor_blocker(Some(&w.game), &ok, Editor::Crucible, &missing), Some("files"));
         fs::write(w.game.join("crucible.jar"), b"jar").unwrap();
         fs::create_dir_all(w.game.join("crucible/rsrc/config")).unwrap();
-        assert_eq!(
-            editor_blocker(Some(&w.game), &ok, Editor::Crucible, &missing),
-            None
-        );
+        assert_eq!(editor_blocker(Some(&w.game), &ok, Editor::Crucible, &missing), None);
     }
 
     #[test]
     fn the_pack_editors_wait_for_the_download_and_for_a_new_enough_java() {
         let w = world(Some(TRIMMED), None);
         let ok = java_info(&w.machine, &w.game, "");
-        let blocker =
-            |pack: &PackAccess| editor_blocker(Some(&w.game), &ok, Editor::ModelViewer, pack);
+        let blocker = |pack: &PackAccess| editor_blocker(Some(&w.game), &ok, Editor::ModelViewer, pack);
         assert_eq!(blocker(&PackAccess::Missing), Some("pack"));
-        assert_eq!(
-            blocker(&PackAccess::Installed { java_ok: false }),
-            Some("javapack")
-        );
+        assert_eq!(blocker(&PackAccess::Installed { java_ok: false }), Some("javapack"));
         assert_eq!(blocker(&PackAccess::Installed { java_ok: true }), None);
-        assert_eq!(
-            editor_blocker(
-                Some(&w.game),
-                &ok,
-                Editor::SceneEditor,
-                &PackAccess::Missing
-            ),
-            Some("pack")
-        );
+        assert_eq!(editor_blocker(Some(&w.game), &ok, Editor::SceneEditor, &PackAccess::Missing), Some("pack"));
         // The game's own editor does not care about the pack.
         fs::write(w.game.join("crucible.jar"), b"jar").unwrap();
         fs::create_dir_all(w.game.join("crucible/rsrc/config")).unwrap();
-        assert_eq!(
-            editor_blocker(Some(&w.game), &ok, Editor::Crucible, &PackAccess::Missing),
-            None
-        );
+        assert_eq!(editor_blocker(Some(&w.game), &ok, Editor::Crucible, &PackAccess::Missing), None);
     }
 
     #[test]

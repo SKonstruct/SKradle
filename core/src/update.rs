@@ -15,8 +15,7 @@ use crate::net::{Client, DownloadOptions, NetError, Progress};
 pub const REPO: &str = "SKonstruct/SKradle";
 /// The release list, newest first. Not `releases/latest`: that answers 404 while nothing is published, which cannot be
 /// told from a wrong address, and it never shows what a draft or pre-release hides.
-pub const RELEASES_URL: &str =
-    "https://api.github.com/repos/SKonstruct/SKradle/releases?per_page=20";
+pub const RELEASES_URL: &str = "https://api.github.com/repos/SKonstruct/SKradle/releases?per_page=20";
 const DOWNLOAD_PREFIX: &str = "https://github.com/SKonstruct/SKradle/releases/download/";
 const MAX_API_BYTES: u64 = 2 << 20;
 const MAX_INSTALLER_BYTES: u64 = 1 << 30;
@@ -203,48 +202,34 @@ fn convert(raw: RawRelease) -> Option<Release> {
         return None;
     }
     let version = Version::parse(&raw.tag_name)?;
-    let assets = raw
-        .assets
-        .into_iter()
-        .filter_map(|a| {
-            let sha256 = a.digest?.strip_prefix("sha256:")?.to_ascii_lowercase();
-            let valid_name = is_plain_file_name(&a.name);
-            let valid_url = a.browser_download_url.starts_with(DOWNLOAD_PREFIX)
-                && !a.browser_download_url[DOWNLOAD_PREFIX.len()..].contains("..");
-            let valid_hash = sha256.len() == 64 && sha256.bytes().all(|b| b.is_ascii_hexdigit());
-            (valid_name && valid_url && valid_hash && a.size > 0 && a.size <= MAX_INSTALLER_BYTES)
-                .then_some(Asset {
-                    name: a.name,
-                    url: a.browser_download_url,
-                    size: a.size,
-                    sha256,
-                })
-        })
-        .collect();
-    Some(Release {
-        version,
-        notes: raw.body.unwrap_or_default(),
-        assets,
-    })
+    let assets =
+        raw.assets
+            .into_iter()
+            .filter_map(|a| {
+                let sha256 = a.digest?.strip_prefix("sha256:")?.to_ascii_lowercase();
+                let valid_name = is_plain_file_name(&a.name);
+                let valid_url = a.browser_download_url.starts_with(DOWNLOAD_PREFIX)
+                    && !a.browser_download_url[DOWNLOAD_PREFIX.len()..].contains("..");
+                let valid_hash = sha256.len() == 64 && sha256.bytes().all(|b| b.is_ascii_hexdigit());
+                (valid_name && valid_url && valid_hash && a.size > 0 && a.size <= MAX_INSTALLER_BYTES)
+                    .then_some(Asset { name: a.name, url: a.browser_download_url, size: a.size, sha256 })
+            })
+            .collect();
+    Some(Release { version, notes: raw.body.unwrap_or_default(), assets })
 }
 
 /// Parses one release object. Drafts, pre-releases and versions that are not plain `x.y.z` are rejected by returning
 /// `Ok(None)`; assets that are unusable (no SHA-256, a URL outside this project's releases) are dropped.
 pub fn parse_release(json: &str) -> Result<Option<Release>, UpdateError> {
-    let raw: RawRelease =
-        serde_json::from_str(json).map_err(|e| UpdateError::Malformed(e.to_string()))?;
+    let raw: RawRelease = serde_json::from_str(json).map_err(|e| UpdateError::Malformed(e.to_string()))?;
     Ok(convert(raw))
 }
 
 /// Parses GitHub's release list and returns the highest usable release, or `Ok(None)` when there is none (an empty
 /// list, or only drafts, pre-releases and odd tags). Anything that is not a list of releases is malformed.
 pub fn parse_releases(json: &str) -> Result<Option<Release>, UpdateError> {
-    let raw: Vec<RawRelease> =
-        serde_json::from_str(json).map_err(|e| UpdateError::Malformed(e.to_string()))?;
-    Ok(raw
-        .into_iter()
-        .filter_map(convert)
-        .max_by_key(|release| release.version))
+    let raw: Vec<RawRelease> = serde_json::from_str(json).map_err(|e| UpdateError::Malformed(e.to_string()))?;
+    Ok(raw.into_iter().filter_map(convert).max_by_key(|release| release.version))
 }
 
 /// The update to offer, if any: the release is newer than `current`, was not skipped by the player, and has the
@@ -261,34 +246,20 @@ pub fn pick_update(
     }
     let wanted = asset_name(release.version, os, arch);
     let asset = release.assets.iter().find(|a| a.name == wanted)?;
-    Some(Update {
-        version: release.version,
-        notes: release.notes.clone(),
-        asset: asset.clone(),
-    })
+    Some(Update { version: release.version, notes: release.notes.clone(), asset: asset.clone() })
 }
 
 /// What to tell the player about `release` for this build: the [`Outcome`] of comparing them.
-pub fn decide(
-    release: Option<&Release>,
-    current: Version,
-    os: Os,
-    arch: Arch,
-    skipped: Option<Version>,
-) -> Outcome {
+pub fn decide(release: Option<&Release>, current: Version, os: Os, arch: Arch, skipped: Option<Version>) -> Outcome {
     let Some(release) = release else {
         return Outcome::NoReleases;
     };
     if release.version <= current || skipped == Some(release.version) {
-        return Outcome::UpToDate {
-            latest: release.version,
-        };
+        return Outcome::UpToDate { latest: release.version };
     }
     match pick_update(release, current, os, arch, skipped) {
         Some(update) => Outcome::Available(update),
-        None => Outcome::NoInstaller {
-            version: release.version,
-        },
+        None => Outcome::NoInstaller { version: release.version },
     }
 }
 
@@ -341,8 +312,7 @@ pub fn download(
     }
     std::fs::create_dir_all(dir)?;
     let dest = dir.join(&update.asset.name);
-    let options =
-        DownloadOptions::new(update.asset.size.max(1)).with_sha256(update.asset.sha256.clone());
+    let options = DownloadOptions::new(update.asset.size.max(1)).with_sha256(update.asset.sha256.clone());
     client.download(&update.asset.url, &dest, &options, progress)?;
     Ok(dest)
 }
@@ -377,13 +347,7 @@ mod tests {
             "linux-x64.AppImage",
         ]
         .iter()
-        .map(|suffix| {
-            asset_json(
-                &format!("SKradle-1.3.0-{suffix}"),
-                Some(&digest),
-                DOWNLOAD_PREFIX,
-            )
-        })
+        .map(|suffix| asset_json(&format!("SKradle-1.3.0-{suffix}"), Some(&digest), DOWNLOAD_PREFIX))
         .collect()
     }
 
@@ -393,27 +357,11 @@ mod tests {
 
     #[test]
     fn versions_parse_and_order() {
-        assert_eq!(
-            v("1.2.3"),
-            Version {
-                major: 1,
-                minor: 2,
-                patch: 3
-            }
-        );
+        assert_eq!(v("1.2.3"), Version { major: 1, minor: 2, patch: 3 });
         assert_eq!(v("v1.2.3"), v("1.2.3"));
         assert!(v("1.10.0") > v("1.9.9"));
         assert!(v("2.0.0") > v("1.99.99"));
-        for bad in [
-            "",
-            "1",
-            "1.2",
-            "1.2.3.4",
-            "1.2.3-beta",
-            "1.2.x",
-            "v",
-            "1..3",
-        ] {
+        for bad in ["", "1", "1.2", "1.2.3.4", "1.2.3-beta", "1.2.x", "v", "1..3"] {
             assert_eq!(Version::parse(bad), None, "{bad:?}");
         }
         assert_eq!(v("1.2.3").to_string(), "1.2.3");
@@ -422,25 +370,14 @@ mod tests {
 
     #[test]
     fn asset_names_follow_the_convention() {
-        assert_eq!(
-            asset_name(v("1.3.0"), Os::MacOs, Arch::Arm64),
-            "SKradle-1.3.0-macos-arm64.dmg"
-        );
-        assert_eq!(
-            asset_name(v("1.3.0"), Os::Windows, Arch::X64),
-            "SKradle-1.3.0-windows-x64-installer.exe"
-        );
-        assert_eq!(
-            asset_name(v("1.3.0"), Os::Linux, Arch::X64),
-            "SKradle-1.3.0-linux-x64.AppImage"
-        );
+        assert_eq!(asset_name(v("1.3.0"), Os::MacOs, Arch::Arm64), "SKradle-1.3.0-macos-arm64.dmg");
+        assert_eq!(asset_name(v("1.3.0"), Os::Windows, Arch::X64), "SKradle-1.3.0-windows-x64-installer.exe");
+        assert_eq!(asset_name(v("1.3.0"), Os::Linux, Arch::X64), "SKradle-1.3.0-linux-x64.AppImage");
     }
 
     #[test]
     fn offers_a_newer_release_with_the_right_installer() {
-        let release = parse_release(&release_json("v1.3.0", "", &good_assets()))
-            .unwrap()
-            .unwrap();
+        let release = parse_release(&release_json("v1.3.0", "", &good_assets())).unwrap().unwrap();
         assert_eq!(release.version, v("1.3.0"));
         assert_eq!(release.assets.len(), 5);
         let update = pick_update(&release, v("1.2.0"), Os::MacOs, Arch::Arm64, None).unwrap();
@@ -451,64 +388,21 @@ mod tests {
 
     #[test]
     fn offers_nothing_when_current_skipped_or_missing_the_platform() {
-        let release = parse_release(&release_json("v1.3.0", "", &good_assets()))
-            .unwrap()
-            .unwrap();
-        assert_eq!(
-            pick_update(&release, v("1.3.0"), Os::MacOs, Arch::Arm64, None),
-            None,
-            "already current"
-        );
-        assert_eq!(
-            pick_update(&release, v("1.4.0"), Os::MacOs, Arch::Arm64, None),
-            None,
-            "newer than the release"
-        );
-        assert_eq!(
-            pick_update(
-                &release,
-                v("1.2.0"),
-                Os::MacOs,
-                Arch::Arm64,
-                Some(v("1.3.0"))
-            ),
-            None,
-            "skipped"
-        );
-        assert!(pick_update(
-            &release,
-            v("1.2.0"),
-            Os::MacOs,
-            Arch::Arm64,
-            Some(v("1.2.5"))
-        )
-        .is_some());
-        assert_eq!(
-            pick_update(&release, v("1.2.0"), Os::Linux, Arch::Arm64, None),
-            None,
-            "no Linux arm64 installer"
-        );
+        let release = parse_release(&release_json("v1.3.0", "", &good_assets())).unwrap().unwrap();
+        assert_eq!(pick_update(&release, v("1.3.0"), Os::MacOs, Arch::Arm64, None), None, "already current");
+        assert_eq!(pick_update(&release, v("1.4.0"), Os::MacOs, Arch::Arm64, None), None, "newer than the release");
+        assert_eq!(pick_update(&release, v("1.2.0"), Os::MacOs, Arch::Arm64, Some(v("1.3.0"))), None, "skipped");
+        assert!(pick_update(&release, v("1.2.0"), Os::MacOs, Arch::Arm64, Some(v("1.2.5"))).is_some());
+        assert_eq!(pick_update(&release, v("1.2.0"), Os::Linux, Arch::Arm64, None), None, "no Linux arm64 installer");
     }
 
     #[test]
     fn drafts_prereleases_and_odd_tags_are_ignored() {
         let assets = good_assets();
-        assert_eq!(
-            parse_release(&release_json("v1.3.0", r#""draft":true,"#, &assets)).unwrap(),
-            None
-        );
-        assert_eq!(
-            parse_release(&release_json("v1.3.0", r#""prerelease":true,"#, &assets)).unwrap(),
-            None
-        );
-        assert_eq!(
-            parse_release(&release_json("nightly", "", &assets)).unwrap(),
-            None
-        );
-        assert_eq!(
-            parse_release(&release_json("v1.3.0-rc1", "", &assets)).unwrap(),
-            None
-        );
+        assert_eq!(parse_release(&release_json("v1.3.0", r#""draft":true,"#, &assets)).unwrap(), None);
+        assert_eq!(parse_release(&release_json("v1.3.0", r#""prerelease":true,"#, &assets)).unwrap(), None);
+        assert_eq!(parse_release(&release_json("nightly", "", &assets)).unwrap(), None);
+        assert_eq!(parse_release(&release_json("v1.3.0-rc1", "", &assets)).unwrap(), None);
     }
 
     #[test]
@@ -516,16 +410,8 @@ mod tests {
         let digest = format!("sha256:{SHA}");
         let assets = vec![
             asset_json("SKradle-1.3.0-macos-arm64.dmg", None, DOWNLOAD_PREFIX),
-            asset_json(
-                "SKradle-1.3.0-macos-x64.dmg",
-                Some("md5:abc"),
-                DOWNLOAD_PREFIX,
-            ),
-            asset_json(
-                "SKradle-1.3.0-linux-x64.AppImage",
-                Some("sha256:xyz"),
-                DOWNLOAD_PREFIX,
-            ),
+            asset_json("SKradle-1.3.0-macos-x64.dmg", Some("md5:abc"), DOWNLOAD_PREFIX),
+            asset_json("SKradle-1.3.0-linux-x64.AppImage", Some("sha256:xyz"), DOWNLOAD_PREFIX),
             asset_json(
                 "SKradle-1.3.0-windows-x64-installer.exe",
                 Some(&digest),
@@ -541,23 +427,15 @@ mod tests {
             asset_json(".", Some(&digest), DOWNLOAD_PREFIX),
             asset_json("SKradle-1.3.0-ok.zip", Some(&digest), DOWNLOAD_PREFIX),
         ];
-        let release = parse_release(&release_json("v1.3.0", "", &assets))
-            .unwrap()
-            .unwrap();
+        let release = parse_release(&release_json("v1.3.0", "", &assets)).unwrap().unwrap();
         let names: Vec<_> = release.assets.iter().map(|a| a.name.as_str()).collect();
         assert_eq!(names, ["SKradle-1.3.0-ok.zip"]);
     }
 
     #[test]
     fn malformed_json_is_an_error() {
-        assert!(matches!(
-            parse_release("not json"),
-            Err(UpdateError::Malformed(_))
-        ));
-        assert!(matches!(
-            parse_release("{}"),
-            Err(UpdateError::Malformed(_))
-        ));
+        assert!(matches!(parse_release("not json"), Err(UpdateError::Malformed(_))));
+        assert!(matches!(parse_release("{}"), Err(UpdateError::Malformed(_))));
     }
 
     fn list(releases: &[String]) -> String {
@@ -571,15 +449,9 @@ mod tests {
     #[test]
     fn nothing_published_yet_is_a_calm_answer_in_every_form() {
         // The list is empty.
-        assert_eq!(
-            outcome(Ok("[]".into()), "1.0.0").unwrap(),
-            Outcome::NoReleases
-        );
+        assert_eq!(outcome(Ok("[]".into()), "1.0.0").unwrap(), Outcome::NoReleases);
         // The repository answers 404 (nothing there yet).
-        assert_eq!(
-            outcome(Err(NetError::Status(404)), "1.0.0").unwrap(),
-            Outcome::NoReleases
-        );
+        assert_eq!(outcome(Err(NetError::Status(404)), "1.0.0").unwrap(), Outcome::NoReleases);
         // Only drafts and pre-releases.
         let assets = good_assets();
         let only_hidden = list(&[
@@ -587,23 +459,14 @@ mod tests {
             release_json("v1.4.0", r#""prerelease":true,"#, &assets),
             release_json("nightly", "", &assets),
         ]);
-        assert_eq!(
-            outcome(Ok(only_hidden), "1.0.0").unwrap(),
-            Outcome::NoReleases
-        );
+        assert_eq!(outcome(Ok(only_hidden), "1.0.0").unwrap(), Outcome::NoReleases);
     }
 
     #[test]
     fn a_release_that_is_not_newer_is_up_to_date() {
         let body = list(&[release_json("v1.3.0", "", &good_assets())]);
-        assert_eq!(
-            outcome(Ok(body.clone()), "1.3.0").unwrap(),
-            Outcome::UpToDate { latest: v("1.3.0") }
-        );
-        assert_eq!(
-            outcome(Ok(body), "2.0.0").unwrap(),
-            Outcome::UpToDate { latest: v("1.3.0") }
-        );
+        assert_eq!(outcome(Ok(body.clone()), "1.3.0").unwrap(), Outcome::UpToDate { latest: v("1.3.0") });
+        assert_eq!(outcome(Ok(body), "2.0.0").unwrap(), Outcome::UpToDate { latest: v("1.3.0") });
     }
 
     #[test]
@@ -625,29 +488,13 @@ mod tests {
     fn a_newer_release_without_an_installer_for_this_machine_says_so() {
         // Only Windows installers exist; this is macOS.
         let digest = format!("sha256:{SHA}");
-        let assets = vec![asset_json(
-            "SKradle-1.3.0-windows-x64-installer.exe",
-            Some(&digest),
-            DOWNLOAD_PREFIX,
-        )];
+        let assets = vec![asset_json("SKradle-1.3.0-windows-x64-installer.exe", Some(&digest), DOWNLOAD_PREFIX)];
         let body = list(&[release_json("v1.3.0", "", &assets)]);
-        assert_eq!(
-            outcome(Ok(body), "1.0.0").unwrap(),
-            Outcome::NoInstaller {
-                version: v("1.3.0")
-            }
-        );
+        assert_eq!(outcome(Ok(body), "1.0.0").unwrap(), Outcome::NoInstaller { version: v("1.3.0") });
         // An installer without a published SHA-256 does not count either.
-        let no_hash = vec![asset_json(
-            "SKradle-1.3.0-macos-arm64.dmg",
-            None,
-            DOWNLOAD_PREFIX,
-        )];
+        let no_hash = vec![asset_json("SKradle-1.3.0-macos-arm64.dmg", None, DOWNLOAD_PREFIX)];
         let body = list(&[release_json("v1.3.0", "", &no_hash)]);
-        assert!(matches!(
-            outcome(Ok(body), "1.0.0").unwrap(),
-            Outcome::NoInstaller { .. }
-        ));
+        assert!(matches!(outcome(Ok(body), "1.0.0").unwrap(), Outcome::NoInstaller { .. }));
     }
 
     #[test]
@@ -659,14 +506,7 @@ mod tests {
             }
             other => panic!("{other:?}"),
         }
-        let skipped = outcome_from_response(
-            Ok(body),
-            v("1.0.0"),
-            Os::MacOs,
-            Arch::Arm64,
-            Some(v("1.3.0")),
-        )
-        .unwrap();
+        let skipped = outcome_from_response(Ok(body), v("1.0.0"), Os::MacOs, Arch::Arm64, Some(v("1.3.0"))).unwrap();
         assert_eq!(skipped, Outcome::UpToDate { latest: v("1.3.0") });
     }
 
@@ -678,36 +518,18 @@ mod tests {
         assert_eq!(kind(NetError::Status(502)), Failure::Server);
         assert_eq!(kind(NetError::Status(401)), Failure::Other);
         assert_eq!(kind(NetError::Request("timeout".into())), Failure::Offline);
-        assert_eq!(
-            kind(NetError::Io(io::Error::new(io::ErrorKind::TimedOut, "t"))),
-            Failure::Offline
-        );
+        assert_eq!(kind(NetError::Io(io::Error::new(io::ErrorKind::TimedOut, "t"))), Failure::Offline);
         assert_eq!(kind(NetError::TooLarge { limit: 1 }), Failure::Malformed);
-        assert_eq!(
-            failure_of(&NetError::Checksum {
-                expected: "a".into(),
-                actual: "b".into()
-            }),
-            Failure::Checksum
-        );
+        assert_eq!(failure_of(&NetError::Checksum { expected: "a".into(), actual: "b".into() }), Failure::Checksum);
     }
 
     #[test]
     fn malformed_release_lists_are_failures_not_silence() {
-        for body in [
-            "not json",
-            "{}",
-            "{\"tag_name\":\"v1.0.0\"}",
-            "[{\"x\":1}]",
-            "",
-        ] {
+        for body in ["not json", "{}", "{\"tag_name\":\"v1.0.0\"}", "[{\"x\":1}]", ""] {
             let error = outcome(Ok(body.into()), "1.0.0").unwrap_err();
             assert_eq!(error.failure(), Failure::Malformed, "{body:?}");
         }
         // A list with one release that has the fields but an odd tag is just "nothing usable".
-        assert_eq!(
-            outcome(Ok(list(&[release_json("x", "", &[])])), "1.0.0").unwrap(),
-            Outcome::NoReleases
-        );
+        assert_eq!(outcome(Ok(list(&[release_json("x", "", &[])])), "1.0.0").unwrap(), Outcome::NoReleases);
     }
 }

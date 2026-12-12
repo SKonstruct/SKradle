@@ -72,11 +72,7 @@ pub fn validate(src: &Path) -> Result<Mod, Refusal> {
     if scanned.parts.is_empty() {
         return refuse("it is a modpack with no readable mods inside");
     }
-    if scanned
-        .parts
-        .iter()
-        .all(|p| p.applicable_files().next().is_none() && p.info.locale_changes() == 0)
-    {
+    if scanned.parts.iter().all(|p| p.applicable_files().next().is_none() && p.info.locale_changes() == 0) {
         return refuse("it holds no files a mod could change");
     }
     Ok(scanned)
@@ -103,11 +99,7 @@ fn copy_to(src: &Path, dest: &Path) -> io::Result<()> {
 /// Validates `src` and copies it into `mods_dir` (created when missing). Never replaces an existing file.
 pub fn import_file(src: &Path, mods_dir: &Path) -> Result<Imported, Refusal> {
     validate(src)?;
-    let name = src
-        .file_name()
-        .and_then(|n| n.to_str())
-        .unwrap_or_default()
-        .to_owned();
+    let name = src.file_name().and_then(|n| n.to_str()).unwrap_or_default().to_owned();
     if let Err(e) = fs::create_dir_all(mods_dir) {
         return refuse(format!("the mods folder cannot be created: {e}"));
     }
@@ -126,12 +118,7 @@ pub fn import_file(src: &Path, mods_dir: &Path) -> Result<Imported, Refusal> {
             let candidate = numbered(&name, n);
             let dest = mods_dir.join(&candidate);
             match fs::hard_link(&tmp, &dest) {
-                Ok(()) => {
-                    return Ok(Imported {
-                        file_name: candidate,
-                        renamed: n > 1,
-                    })
-                }
+                Ok(()) => return Ok(Imported { file_name: candidate, renamed: n > 1 }),
                 Err(e) if e.kind() == io::ErrorKind::AlreadyExists => continue,
                 Err(_) => {
                     // No hard links here (some file systems): a check, then a rename.
@@ -139,10 +126,7 @@ pub fn import_file(src: &Path, mods_dir: &Path) -> Result<Imported, Refusal> {
                         continue;
                     }
                     return match fs::rename(&tmp, &dest) {
-                        Ok(()) => Ok(Imported {
-                            file_name: candidate,
-                            renamed: n > 1,
-                        }),
+                        Ok(()) => Ok(Imported { file_name: candidate, renamed: n > 1 }),
                         Err(e) => refuse(format!("could not be saved: {e}")),
                     };
                 }
@@ -176,19 +160,11 @@ mod tests {
         let mods_dir = mods.path().join("mods");
         let p = write(src.path(), "Nice.zip", &good());
         let got = import_file(&p, &mods_dir).unwrap();
-        assert_eq!(
-            got,
-            Imported {
-                file_name: "Nice.zip".into(),
-                renamed: false
-            }
-        );
+        assert_eq!(got, Imported { file_name: "Nice.zip".into(), renamed: false });
         assert_eq!(fs::read(mods_dir.join("Nice.zip")).unwrap(), good());
         assert!(p.exists(), "the source stays");
-        let names: Vec<_> = fs::read_dir(&mods_dir)
-            .unwrap()
-            .map(|e| e.unwrap().file_name().into_string().unwrap())
-            .collect();
+        let names: Vec<_> =
+            fs::read_dir(&mods_dir).unwrap().map(|e| e.unwrap().file_name().into_string().unwrap()).collect();
         assert_eq!(names, ["Nice.zip"]);
     }
 
@@ -212,23 +188,10 @@ mod tests {
         let mods = tempfile::tempdir().unwrap();
         let cases: Vec<(PathBuf, &str)> = vec![
             (write(src.path(), "notes.txt", b"x"), "not a .zip"),
-            (
-                write(src.path(), "broken.zip", b"not a zip"),
-                "not a usable mod",
-            ),
+            (write(src.path(), "broken.zip", b"not a zip"), "not a usable mod"),
             (write(src.path(), ".hidden.zip", &good()), "hidden"),
-            (
-                write(src.path(), "empty.zip", &simple_zip(&[("mod.json", b"{}")])),
-                "no files",
-            ),
-            (
-                write(
-                    src.path(),
-                    "evil.zip",
-                    &simple_zip(&[("../escape.png", b"x")]),
-                ),
-                "not a usable mod",
-            ),
+            (write(src.path(), "empty.zip", &simple_zip(&[("mod.json", b"{}")])), "no files"),
+            (write(src.path(), "evil.zip", &simple_zip(&[("../escape.png", b"x")])), "not a usable mod"),
             (src.path().join("missing.zip"), "cannot be read"),
         ];
         for (path, want) in cases {
@@ -238,10 +201,7 @@ mod tests {
         fs::create_dir(src.path().join("folder.zip")).unwrap();
         let err = import_file(&src.path().join("folder.zip"), mods.path()).unwrap_err();
         assert!(err.0.contains("folder"), "{err}");
-        assert!(
-            fs::read_dir(mods.path()).unwrap().next().is_none(),
-            "a refused file leaves nothing in the folder"
-        );
+        assert!(fs::read_dir(mods.path()).unwrap().next().is_none(), "a refused file leaves nothing in the folder");
     }
 
     #[cfg(unix)]
@@ -252,21 +212,14 @@ mod tests {
         let real = write(src.path(), "real.zip", &good());
         let link = src.path().join("link.zip");
         std::os::unix::fs::symlink(&real, &link).unwrap();
-        assert!(import_file(&link, mods.path())
-            .unwrap_err()
-            .0
-            .contains("link"));
+        assert!(import_file(&link, mods.path()).unwrap_err().0.contains("link"));
     }
 
     #[test]
     fn an_empty_modpack_is_refused() {
         let src = tempfile::tempdir().unwrap();
         let mods = tempfile::tempdir().unwrap();
-        let p = write(
-            src.path(),
-            "p.modpack",
-            &simple_zip(&[("readme.txt", b"x")]),
-        );
+        let p = write(src.path(), "p.modpack", &simple_zip(&[("readme.txt", b"x")]));
         assert!(import_file(&p, mods.path()).is_err());
     }
 

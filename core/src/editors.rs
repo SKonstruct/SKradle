@@ -121,12 +121,7 @@ impl Editor {
 
 /// The paths of `editor.required_paths()` that are not in the game folder.
 pub fn missing_resources(install: &GameInstall, editor: Editor) -> Vec<&'static str> {
-    editor
-        .required_paths()
-        .iter()
-        .copied()
-        .filter(|path| !install.root.join(path).exists())
-        .collect()
+    editor.required_paths().iter().copied().filter(|path| !install.root.join(path).exists()).collect()
 }
 
 /// The command that starts `editor` for this machine's OS and CPU. `java` must satisfy the game's `java_version` (and
@@ -138,15 +133,7 @@ pub fn editor_command(
     inputs: &Inputs,
     pack_jar: Option<&Path>,
 ) -> Result<CommandSpec, ConfigError> {
-    editor_command_for(
-        install,
-        java,
-        editor,
-        inputs,
-        pack_jar,
-        Os::current(),
-        std::env::consts::ARCH,
-    )
+    editor_command_for(install, java, editor, inputs, pack_jar, Os::current(), std::env::consts::ARCH)
 }
 
 /// What the pack's editors need on a current Java: Swing and LWJGL reach into the JDK, and the game's own flags (written
@@ -179,26 +166,18 @@ pub fn editor_command_for(
     if editor.needs_pack() {
         let jar = pack_jar.ok_or(ConfigError::MissingEditorPack)?;
         options.classpath_prefix.push(jar.to_path_buf());
-        options
-            .jvm_args
-            .extend(PACK_JVM_ARGS.iter().map(|a| (*a).to_owned()));
+        options.jvm_args.extend(PACK_JVM_ARGS.iter().map(|a| (*a).to_owned()));
         if os == Os::Linux {
             // LWJGL would pick EGL on a Wayland session, but the editors' AWT canvas still needs GLX.
-            options
-                .jvm_args
-                .push("-Dorg.lwjgl.opengl.contextAPI=native".to_owned());
+            options.jvm_args.push("-Dorg.lwjgl.opengl.contextAPI=native".to_owned());
         }
     }
     if editor == Editor::Crucible {
         // The game's own (relative) value, repeated in case an older `getdown.txt` lacks it: the editor resolves it
         // against `resource_dir`, and an absolute path breaks it (see the module docs).
-        options
-            .jvm_args
-            .push("-Dcrucible.dir=../crucible".to_owned());
+        options.jvm_args.push("-Dcrucible.dir=../crucible".to_owned());
     }
-    direct::command_with_env(install, java, inputs, &options, os, arch, &|n| {
-        std::env::var(n).ok()
-    })
+    direct::command_with_env(install, java, inputs, &options, os, arch, &|n| std::env::var(n).ok())
 }
 
 #[cfg(test)]
@@ -208,10 +187,7 @@ mod tests {
     use crate::getdown_launch::FIXTURE;
 
     fn install(root: &Path) -> GameInstall {
-        GameInstall {
-            root: root.to_path_buf(),
-            kind: InstallKind::Steam,
-        }
+        GameInstall { root: root.to_path_buf(), kind: InstallKind::Steam }
     }
 
     fn inputs() -> Inputs {
@@ -245,22 +221,13 @@ mod tests {
     #[test]
     fn crucible_uses_its_app_id_class_and_the_games_relative_resource_folder() {
         let args = args(Editor::Crucible);
-        assert_eq!(
-            args.last().unwrap(),
-            "com.threerings.projectx.tools.CrucibleSceneEditor"
-        );
+        assert_eq!(args.last().unwrap(), "com.threerings.projectx.tools.CrucibleSceneEditor");
         // Never an absolute path: the editor resolves the value against resource_dir and an absolute one breaks it.
-        let dirs: Vec<_> = args
-            .iter()
-            .filter(|a| a.starts_with("-Dcrucible.dir="))
-            .collect();
+        let dirs: Vec<_> = args.iter().filter(|a| a.starts_with("-Dcrucible.dir=")).collect();
         assert!(!dirs.is_empty());
         assert!(dirs.iter().all(|a| **a == "-Dcrucible.dir=../crucible"));
         assert!(
-            args.iter()
-                .position(|a| a == "-Dcrucible.dir=../crucible")
-                .unwrap()
-                < args.len() - 1,
+            args.iter().position(|a| a == "-Dcrucible.dir=../crucible").unwrap() < args.len() - 1,
             "JVM flags come before the class"
         );
     }
@@ -268,10 +235,7 @@ mod tests {
     #[test]
     fn the_scene_editor_comes_from_the_pack_not_from_the_games_server_dependent_class() {
         let args = args(Editor::SceneEditor);
-        assert_eq!(
-            args.last().unwrap(),
-            "com.lucasluqui.spiralview.SceneEditorHook"
-        );
+        assert_eq!(args.last().unwrap(), "com.lucasluqui.spiralview.SceneEditorHook");
         assert!(args[1].starts_with(&format!("{PACK}:")));
     }
 
@@ -287,44 +251,23 @@ mod tests {
     #[test]
     fn the_pack_editors_put_the_pack_in_front_of_the_game_and_open_the_jdk() {
         for (editor, class) in [
-            (
-                Editor::Silverweave,
-                "com.lucasluqui.silverweave.SilverweaveTool",
-            ),
-            (
-                Editor::SceneEditor,
-                "com.lucasluqui.spiralview.SceneEditorHook",
-            ),
-            (
-                Editor::ModelViewer,
-                "com.lucasluqui.spiralview.ModelViewerHook",
-            ),
-            (
-                Editor::ParticleEditor,
-                "com.lucasluqui.spiralview.ParticleEditorHook",
-            ),
-            (
-                Editor::InterfaceTester,
-                "com.lucasluqui.spiralview.InterfaceTesterHook",
-            ),
+            (Editor::Silverweave, "com.lucasluqui.silverweave.SilverweaveTool"),
+            (Editor::SceneEditor, "com.lucasluqui.spiralview.SceneEditorHook"),
+            (Editor::ModelViewer, "com.lucasluqui.spiralview.ModelViewerHook"),
+            (Editor::ParticleEditor, "com.lucasluqui.spiralview.ParticleEditorHook"),
+            (Editor::InterfaceTester, "com.lucasluqui.spiralview.InterfaceTesterHook"),
         ] {
             let args = args(editor);
             assert_eq!(args.last().unwrap(), class);
             assert_eq!(args[0], "-classpath");
-            assert!(
-                args[1].starts_with(&format!("{PACK}:")),
-                "the pack comes first: {}",
-                args[1]
-            );
+            assert!(args[1].starts_with(&format!("{PACK}:")), "the pack comes first: {}", args[1]);
             assert!(args[1].contains("code/projectx-pcode.jar"));
             assert!(args.contains(&"--add-opens=java.base/java.lang=ALL-UNNAMED".to_owned()));
             assert!(args.contains(&"-Dorg.lwjgl.opengl.contextAPI=native".to_owned()));
             assert!(editor.needs_pack());
         }
         assert!(!Editor::Crucible.needs_pack());
-        assert!(!args(Editor::Crucible)
-            .iter()
-            .any(|a| a.contains("skradle-editors")));
+        assert!(!args(Editor::Crucible).iter().any(|a| a.contains("skradle-editors")));
     }
 
     #[test]
@@ -353,10 +296,7 @@ mod tests {
     fn reports_missing_editor_resources() {
         let dir = tempfile::tempdir().unwrap();
         let install = install(dir.path());
-        assert_eq!(
-            missing_resources(&install, Editor::Crucible),
-            ["crucible.jar", "crucible/rsrc/config"]
-        );
+        assert_eq!(missing_resources(&install, Editor::Crucible), ["crucible.jar", "crucible/rsrc/config"]);
         assert!(missing_resources(&install, Editor::SceneEditor).is_empty());
         std::fs::write(dir.path().join("crucible.jar"), b"").unwrap();
         std::fs::create_dir_all(dir.path().join("crucible/rsrc/config")).unwrap();

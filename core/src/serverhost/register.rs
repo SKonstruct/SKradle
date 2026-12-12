@@ -122,11 +122,7 @@ pub struct JoinInfo {
 
 /// The join details for `host` (a LAN or VPN address or a name the player chose). `None` for `host` uses the
 /// computer's primary address, if it can be found.
-pub fn join_info(
-    layout: &ServerLayout,
-    config: &HostConfig,
-    host: Option<&str>,
-) -> Result<JoinInfo, RegisterError> {
+pub fn join_info(layout: &ServerLayout, config: &HostConfig, host: Option<&str>) -> Result<JoinInfo, RegisterError> {
     let host = match host.map(str::trim).filter(|h| !h.is_empty()) {
         Some(host) => host.to_owned(),
         None => primary_address().map_or_else(|| LOOPBACK.to_owned(), |ip| ip.to_string()),
@@ -172,11 +168,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let layout = ServerLayout::new(dir.path());
         std::fs::create_dir_all(layout.keys_dir()).unwrap();
-        std::fs::write(
-            layout.keys_dir().join("private.pk8"),
-            b"PRIVATE-DO-NOT-READ",
-        )
-        .unwrap();
+        std::fs::write(layout.keys_dir().join("private.pk8"), b"PRIVATE-DO-NOT-READ").unwrap();
         if let Some(key) = key {
             std::fs::write(layout.public_key(), key).unwrap();
         }
@@ -186,11 +178,7 @@ mod tests {
     #[test]
     fn the_local_entry_points_at_loopback_with_the_generated_key() {
         let (_d, layout) = with_key(Some(&format!("  {KEY}\n")));
-        let config = HostConfig {
-            lan: true,
-            game_port: 50000,
-            web_port: 50001,
-        };
+        let config = HostConfig { lan: true, game_port: 50000, web_port: 50001 };
         let server = local_server(&layout, &config).unwrap();
         assert_eq!(server.id, LOCAL_SERVER_ID);
         assert_eq!(server.name, "Local Server");
@@ -208,16 +196,10 @@ mod tests {
     #[test]
     fn a_missing_or_damaged_key_is_reported() {
         let (_d, layout) = with_key(None);
-        assert!(matches!(
-            local_server(&layout, &HostConfig::default()),
-            Err(RegisterError::NoKey)
-        ));
+        assert!(matches!(local_server(&layout, &HostConfig::default()), Err(RegisterError::NoKey)));
         for bad in ["", "not a key", "abc#", "#10001", "zz#10001"] {
             std::fs::write(layout.public_key(), bad).unwrap();
-            assert!(
-                matches!(read_public_key(&layout), Err(RegisterError::BadKey)),
-                "{bad:?}"
-            );
+            assert!(matches!(read_public_key(&layout), Err(RegisterError::BadKey)), "{bad:?}");
         }
     }
 
@@ -261,11 +243,7 @@ mod tests {
             content_url: String::new(),
         })
         .unwrap();
-        let err = register(
-            &mut list,
-            local_server(&layout, &HostConfig::default()).unwrap(),
-        )
-        .unwrap_err();
+        let err = register(&mut list, local_server(&layout, &HostConfig::default()).unwrap()).unwrap_err();
         assert!(matches!(err, RegisterError::Invalid(Problem::Duplicate)));
         assert_eq!(list.servers.len(), 1);
     }
@@ -273,11 +251,7 @@ mod tests {
     #[test]
     fn join_info_carries_the_chosen_host_the_port_and_the_public_key_only() {
         let (_d, layout) = with_key(Some(KEY));
-        let config = HostConfig {
-            lan: true,
-            game_port: 47624,
-            web_port: 8080,
-        };
+        let config = HostConfig { lan: true, game_port: 47624, web_port: 8080 };
         let info = join_info(&layout, &config, Some(" 10.8.0.2 ")).unwrap();
         assert_eq!(
             info,
@@ -292,10 +266,7 @@ mod tests {
         assert!(!format!("{info:?}").contains("PRIVATE"));
         let local_only = join_info(&layout, &HostConfig::default(), Some("10.8.0.2")).unwrap();
         assert!(!local_only.reachable_by_others);
-        assert!(matches!(
-            join_info(&layout, &config, Some("bad host/x")),
-            Err(RegisterError::Invalid(Problem::Host))
-        ));
+        assert!(matches!(join_info(&layout, &config, Some("bad host/x")), Err(RegisterError::Invalid(Problem::Host))));
     }
 
     #[test]

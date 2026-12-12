@@ -76,20 +76,11 @@ pub fn timestamp(secs: u64) -> String {
     let day = doy - (153 * mp + 2) / 5 + 1;
     let month = if mp < 10 { mp + 3 } else { mp - 9 };
     let year = if month <= 2 { year + 1 } else { year };
-    format!(
-        "{year:04}{month:02}{day:02}_{:02}{:02}{:02}",
-        rem / 3600,
-        rem % 3600 / 60,
-        rem % 60
-    )
+    format!("{year:04}{month:02}{day:02}_{:02}{:02}{:02}", rem / 3600, rem % 3600 / 60, rem % 60)
 }
 
 fn clean_label(label: &str) -> String {
-    label
-        .chars()
-        .map(|c| if c.is_ascii_alphanumeric() { c } else { '-' })
-        .take(40)
-        .collect()
+    label.chars().map(|c| if c.is_ascii_alphanumeric() { c } else { '-' }).take(40).collect()
 }
 
 /// A backup folder name that does not exist yet.
@@ -123,12 +114,7 @@ fn finish(layout: &ServerLayout, tmp: &Path, info: &BackupInfo) -> io::Result<()
 }
 
 /// Copies `data/` and `config/` into a new backup and prunes the oldest beyond [`KEEP`].
-pub fn create(
-    layout: &ServerLayout,
-    stopped: &Stopped<'_>,
-    label: Option<&str>,
-    now: u64,
-) -> io::Result<BackupInfo> {
+pub fn create(layout: &ServerLayout, stopped: &Stopped<'_>, label: Option<&str>, now: u64) -> io::Result<BackupInfo> {
     let info = create_unpruned(layout, stopped, label, now)?;
     prune(layout, KEEP, None)?;
     Ok(info)
@@ -146,18 +132,9 @@ fn create_unpruned(
     remove_all(&tmp)?;
     let result = (|| {
         let mut bytes = copy_tree(&layout.data_dir(), &tmp.join("data"), &skip_runtime_files)?;
-        bytes += copy_tree(
-            &layout.config_dir(),
-            &tmp.join("config"),
-            &skip_runtime_files,
-        )?;
+        bytes += copy_tree(&layout.config_dir(), &tmp.join("config"), &skip_runtime_files)?;
         fs::create_dir_all(&tmp)?;
-        let info = BackupInfo {
-            name: name.clone(),
-            created_at: now,
-            label: label.map(str::to_owned),
-            bytes,
-        };
+        let info = BackupInfo { name: name.clone(), created_at: now, label: label.map(str::to_owned), bytes };
         finish(layout, &tmp, &info)?;
         Ok(info)
     })();
@@ -181,20 +158,15 @@ pub fn list(layout: &ServerLayout) -> io::Result<Vec<BackupInfo>> {
         if !is_valid_backup_name(&name) || !entry.file_type().is_ok_and(|t| t.is_dir()) {
             continue;
         }
-        let Some(mut info) = fs::read_to_string(entry.path().join(META))
-            .ok()
-            .and_then(|t| serde_json::from_str::<BackupInfo>(&t).ok())
+        let Some(mut info) =
+            fs::read_to_string(entry.path().join(META)).ok().and_then(|t| serde_json::from_str::<BackupInfo>(&t).ok())
         else {
             continue;
         };
         info.name = name;
         found.push(info);
     }
-    found.sort_by(|a, b| {
-        b.created_at
-            .cmp(&a.created_at)
-            .then_with(|| b.name.cmp(&a.name))
-    });
+    found.sort_by(|a, b| b.created_at.cmp(&a.created_at).then_with(|| b.name.cmp(&a.name)));
     Ok(found)
 }
 
@@ -210,10 +182,7 @@ fn prune(layout: &ServerLayout, keep: usize, protect: Option<&str>) -> io::Resul
 
 /// Deletes one backup by name.
 pub fn delete(layout: &ServerLayout, name: &str) -> io::Result<()> {
-    let dir = layout
-        .backup_dir(name)
-        .filter(|d| d.join(META).is_file())
-        .ok_or_else(|| invalid("no such backup"))?;
+    let dir = layout.backup_dir(name).filter(|d| d.join(META).is_file()).ok_or_else(|| invalid("no such backup"))?;
     remove_all(&dir)
 }
 
@@ -247,26 +216,15 @@ fn replace_dir(source: &Path, target: &Path) -> io::Result<()> {
 
 /// Puts a backup's `data/` and `config/` back. The current state is backed up first (`before-restore`) and put
 /// back if the restore fails halfway.
-pub fn restore(
-    layout: &ServerLayout,
-    stopped: &Stopped<'_>,
-    name: &str,
-    now: u64,
-) -> io::Result<()> {
-    let source = layout
-        .backup_dir(name)
-        .filter(|d| d.join(META).is_file())
-        .ok_or_else(|| invalid("no such backup"))?;
+pub fn restore(layout: &ServerLayout, stopped: &Stopped<'_>, name: &str, now: u64) -> io::Result<()> {
+    let source = layout.backup_dir(name).filter(|d| d.join(META).is_file()).ok_or_else(|| invalid("no such backup"))?;
     if !source.join("data").is_dir() && !source.join("config").is_dir() {
         return Err(invalid("the backup holds no data or configuration"));
     }
     // Not pruned yet: with the folder full, the oldest backup may be the very one being restored.
     let safety = create_unpruned(layout, stopped, Some("before-restore"), now)?;
     let safety_dir = layout.backups_dir().join(&safety.name);
-    let pairs = [
-        (source.join("data"), layout.data_dir()),
-        (source.join("config"), layout.config_dir()),
-    ];
+    let pairs = [(source.join("data"), layout.data_dir()), (source.join("config"), layout.config_dir())];
     let mut replaced = Vec::new();
     let result = (|| {
         for (from, to) in &pairs {
@@ -282,11 +240,7 @@ pub fn restore(
         for to in replaced {
             let name = to.file_name().unwrap_or_default();
             let earlier = safety_dir.join(name);
-            let _ = if earlier.is_dir() {
-                replace_dir(&earlier, to)
-            } else {
-                remove_all(to)
-            };
+            let _ = if earlier.is_dir() { replace_dir(&earlier, to) } else { remove_all(to) };
         }
         return Err(e);
     }
@@ -295,12 +249,7 @@ pub fn restore(
 
 /// Retires the current `data/` into a backup named `...-reset` and leaves no `data/` for a fresh start. With
 /// `keep_keys` the server's key pair is put back.
-pub fn reset(
-    layout: &ServerLayout,
-    _stopped: &Stopped<'_>,
-    keep_keys: bool,
-    now: u64,
-) -> io::Result<BackupInfo> {
+pub fn reset(layout: &ServerLayout, _stopped: &Stopped<'_>, keep_keys: bool, now: u64) -> io::Result<BackupInfo> {
     fs::create_dir_all(layout.backups_dir())?;
     let name = fresh_name(layout, now, Some("reset"));
     let tmp = tmp_dir(layout, &name);
@@ -314,12 +263,7 @@ pub fn reset(
             bytes = super::fsx::tree_size(&data);
             fs::rename(&data, tmp.join("data"))?;
         }
-        let info = BackupInfo {
-            name: name.clone(),
-            created_at: now,
-            label: Some("reset".to_owned()),
-            bytes,
-        };
+        let info = BackupInfo { name: name.clone(), created_at: now, label: Some("reset".to_owned()), bytes };
         finish(layout, &tmp, &info)?;
         Ok(info)
     })();
@@ -384,10 +328,7 @@ mod tests {
         assert_eq!(info.name, "20231114_221320-manual");
         let dir = layout.backups_dir().join(&info.name);
         assert_eq!(fs::read(dir.join("data/tortodrone.db")).unwrap(), b"db v1");
-        assert_eq!(
-            fs::read(dir.join("data/tortodrone.db-wal")).unwrap(),
-            b"wal v1"
-        );
+        assert_eq!(fs::read(dir.join("data/tortodrone.db-wal")).unwrap(), b"wal v1");
         assert!(!dir.join("data/server.lock").exists());
         assert!(dir.join("config/server.yml").is_file());
         assert!(info.bytes > 0);
@@ -435,24 +376,12 @@ mod tests {
         fs::write(layout.data_dir().join("extra"), b"x").unwrap();
         restore(&layout, &stopped(), &original.name, 200).unwrap();
         assert_eq!(fs::read(layout.database()).unwrap(), b"db v1");
-        assert_eq!(
-            fs::read(layout.server_yml()).unwrap(),
-            b"server-port: 47624\n"
-        );
+        assert_eq!(fs::read(layout.server_yml()).unwrap(), b"server-port: 47624\n");
         assert!(!layout.data_dir().join("extra").exists());
-        let safety = list(&layout)
-            .unwrap()
-            .into_iter()
-            .find(|i| i.label.as_deref() == Some("before-restore"))
-            .unwrap();
+        let safety = list(&layout).unwrap().into_iter().find(|i| i.label.as_deref() == Some("before-restore")).unwrap();
         let kept = layout.backups_dir().join(safety.name);
         assert_eq!(fs::read(kept.join("data/tortodrone.db")).unwrap(), b"db v2");
-        for leftover in [
-            "data.restoring",
-            "data.replaced",
-            "config.restoring",
-            "config.replaced",
-        ] {
+        for leftover in ["data.restoring", "data.replaced", "config.restoring", "config.replaced"] {
             assert!(!layout.root().join(leftover).exists(), "{leftover}");
         }
     }
@@ -471,10 +400,7 @@ mod tests {
         restore(&layout, &stopped(), &oldest.name, 1000).unwrap();
         assert_eq!(fs::read(layout.database()).unwrap(), b"oldest state");
         let names: Vec<_> = list(&layout).unwrap().into_iter().map(|i| i.name).collect();
-        assert!(
-            names.contains(&oldest.name),
-            "the source survives the prune"
-        );
+        assert!(names.contains(&oldest.name), "the source survives the prune");
         assert!(names.len() <= KEEP + 1);
     }
 
@@ -486,10 +412,7 @@ mod tests {
             assert!(delete(&layout, name).is_err(), "{name:?}");
         }
         assert_eq!(fs::read(layout.database()).unwrap(), b"db v1");
-        assert!(
-            list(&layout).unwrap().is_empty(),
-            "no safety backup for a refused restore"
-        );
+        assert!(list(&layout).unwrap().is_empty(), "no safety backup for a refused restore");
     }
 
     #[cfg(unix)]
@@ -503,11 +426,7 @@ mod tests {
         fs::write(layout.database(), b"db v2").unwrap();
         fs::write(layout.server_yml(), b"server-port: 2\n").unwrap();
         assert!(restore(&layout, &stopped(), &good.name, 200).is_err());
-        assert_eq!(
-            fs::read(layout.database()).unwrap(),
-            b"db v2",
-            "data put back"
-        );
+        assert_eq!(fs::read(layout.database()).unwrap(), b"db v2", "data put back");
         assert_eq!(fs::read(layout.server_yml()).unwrap(), b"server-port: 2\n");
     }
 
@@ -522,10 +441,7 @@ mod tests {
         fs::remove_dir_all(layout.data_dir()).unwrap();
         fs::write(layout.server_yml(), b"server-port: 2\n").unwrap();
         assert!(restore(&layout, &stopped(), &good.name, 200).is_err());
-        assert!(
-            !layout.data_dir().exists(),
-            "data/ was restored then not undone"
-        );
+        assert!(!layout.data_dir().exists(), "data/ was restored then not undone");
         assert_eq!(fs::read(layout.server_yml()).unwrap(), b"server-port: 2\n");
     }
 
@@ -535,21 +451,11 @@ mod tests {
         let info = reset(&layout, &stopped(), true, 300).unwrap();
         assert!(info.name.ends_with("-reset"));
         assert!(!layout.database().exists());
-        assert_eq!(
-            fs::read(layout.keys_dir().join("public.txt")).unwrap(),
-            b"abc#10001"
-        );
-        assert_eq!(
-            fs::read(layout.keys_dir().join("private.pk8")).unwrap(),
-            b"secret"
-        );
+        assert_eq!(fs::read(layout.keys_dir().join("public.txt")).unwrap(), b"abc#10001");
+        assert_eq!(fs::read(layout.keys_dir().join("private.pk8")).unwrap(), b"secret");
         let kept = layout.backups_dir().join(&info.name);
         assert_eq!(fs::read(kept.join("data/tortodrone.db")).unwrap(), b"db v1");
-        assert_eq!(
-            fs::read(layout.server_yml()).unwrap(),
-            b"server-port: 47624\n",
-            "config untouched"
-        );
+        assert_eq!(fs::read(layout.server_yml()).unwrap(), b"server-port: 47624\n", "config untouched");
     }
 
     #[test]

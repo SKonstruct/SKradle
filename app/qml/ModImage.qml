@@ -44,7 +44,11 @@ Item {
             source: root.source
             visible: root.shown
             opacity: root.canMask || !root.shown ? 0 : 1   // masked: the effect below draws it
-            Behavior on opacity { NumberAnimation { duration: Motion.base } }
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: Motion.base
+                }
+            }
             asynchronous: true
             cache: true
             smooth: true
@@ -58,14 +62,22 @@ Item {
             anchors.fill: parent
             visible: false
             layer.enabled: root.canMask
-            Rectangle { anchors.fill: parent; radius: root.radius; color: "black" }
+            Rectangle {
+                anchors.fill: parent
+                radius: root.radius
+                color: "black"
+            }
         }
         // The shader is only created where the renderer has shaders.
         Loader {
             anchors.fill: parent
             active: root.canMask && root.shown
             opacity: active ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: Motion.base } }
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: Motion.base
+                }
+            }
             sourceComponent: MultiEffect {
                 source: pic
                 maskEnabled: true

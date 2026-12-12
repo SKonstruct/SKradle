@@ -32,19 +32,13 @@ impl Dsn {
         let (key, rest) = rest.split_once('@')?;
         let (host, project_id) = rest.split_once('/')?;
         let plain = |s: &str, extra: &[char]| {
-            !s.is_empty()
-                && s.chars()
-                    .all(|c| c.is_ascii_alphanumeric() || extra.contains(&c))
+            !s.is_empty() && s.chars().all(|c| c.is_ascii_alphanumeric() || extra.contains(&c))
         };
         (plain(key, &[])
             && plain(host, &['.', '-'])
             && plain(project_id, &[])
             && project_id.bytes().all(|b| b.is_ascii_digit()))
-        .then(|| Dsn {
-            key: key.to_owned(),
-            host: host.to_owned(),
-            project_id: project_id.to_owned(),
-        })
+        .then(|| Dsn { key: key.to_owned(), host: host.to_owned(), project_id: project_id.to_owned() })
     }
 
     pub fn envelope_url(&self) -> String {
@@ -52,11 +46,7 @@ impl Dsn {
     }
 
     pub fn auth_header(&self) -> String {
-        format!(
-            "Sentry sentry_version=7, sentry_key={}, sentry_client=skradle/{}",
-            self.key,
-            env!("CARGO_PKG_VERSION")
-        )
+        format!("Sentry sentry_version=7, sentry_key={}, sentry_client=skradle/{}", self.key, env!("CARGO_PKG_VERSION"))
     }
 }
 
@@ -79,14 +69,8 @@ impl Scrubber {
     }
 
     pub fn from_environment() -> Self {
-        let home = std::env::var("HOME")
-            .or_else(|_| std::env::var("USERPROFILE"))
-            .ok()
-            .filter(|h| h.len() > 3);
-        let username = std::env::var("USER")
-            .or_else(|_| std::env::var("USERNAME"))
-            .ok()
-            .filter(|u| u.len() > 1);
+        let home = std::env::var("HOME").or_else(|_| std::env::var("USERPROFILE")).ok().filter(|h| h.len() > 3);
+        let username = std::env::var("USER").or_else(|_| std::env::var("USERNAME")).ok().filter(|u| u.len() > 1);
         Self::new(home, username)
     }
 
@@ -104,13 +88,16 @@ impl Scrubber {
         out = ipv4().replace_all(&out, "<ip>").into_owned();
         out = hex_run().replace_all(&out, "<token>").into_owned();
         out = key_like_run()
-            .replace_all(&out, |caps: &regex::Captures| {
-                if looks_like_secret(&caps[0]) {
-                    "<token>".to_owned()
-                } else {
-                    caps[0].to_owned()
-                }
-            })
+            .replace_all(
+                &out,
+                |caps: &regex::Captures| {
+                    if looks_like_secret(&caps[0]) {
+                        "<token>".to_owned()
+                    } else {
+                        caps[0].to_owned()
+                    }
+                },
+            )
             .into_owned();
         out
     }
@@ -118,16 +105,12 @@ impl Scrubber {
 
 fn user_folder() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| {
-        Regex::new(r"(?i)([/\\](?:users|home)[/\\])[^/\\\s:]+([/\\]?)").expect("valid regex")
-    })
+    RE.get_or_init(|| Regex::new(r"(?i)([/\\](?:users|home)[/\\])[^/\\\s:]+([/\\]?)").expect("valid regex"))
 }
 
 fn email() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| {
-        Regex::new(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}").expect("valid regex")
-    })
+    RE.get_or_init(|| Regex::new(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}").expect("valid regex"))
 }
 
 fn ipv4() -> &'static Regex {
@@ -228,10 +211,7 @@ impl Reporter {
             scrubber: Scrubber::from_environment(),
             counter: AtomicU64::new(0),
             // Short timeouts: a report is sent from a panic hook and must not keep a dying program waiting.
-            client: Client::with_timeouts(
-                std::time::Duration::from_secs(3),
-                std::time::Duration::from_secs(6),
-            ),
+            client: Client::with_timeouts(std::time::Duration::from_secs(3), std::time::Duration::from_secs(6)),
         })
     }
 
@@ -250,11 +230,9 @@ impl Reporter {
             return;
         }
         let this = Arc::clone(self);
-        let _ = std::thread::Builder::new()
-            .name("skradle-report".into())
-            .spawn(move || {
-                let _ = this.send_now(&report);
-            });
+        let _ = std::thread::Builder::new().name("skradle-report".into()).spawn(move || {
+            let _ = this.send_now(&report);
+        });
     }
 
     /// Sends a report now and waits for the answer, for tools and tests that check a Sentry project. Does nothing
@@ -268,18 +246,9 @@ impl Reporter {
 
     fn send_now(&self, report: &Report) -> Result<(), crate::net::NetError> {
         let Some(dsn) = &self.dsn else { return Ok(()) };
-        let now = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .unwrap_or_default();
+        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default();
         let id = self.event_id(now.as_nanos());
-        let body = build_envelope(
-            report,
-            dsn,
-            &id,
-            now.as_secs(),
-            &self.scrubber,
-            &self.release,
-        );
+        let body = build_envelope(report, dsn, &id, now.as_secs(), &self.scrubber, &self.release);
         self.client
             .post(
                 &dsn.envelope_url(),
@@ -303,10 +272,7 @@ impl Reporter {
         std::panic::set_hook(Box::new(move |info| {
             previous(info);
             if this.is_active() {
-                let location = info
-                    .location()
-                    .map(|l| format!("{}:{}", l.file(), l.line()))
-                    .unwrap_or_default();
+                let location = info.location().map(|l| format!("{}:{}", l.file(), l.line())).unwrap_or_default();
                 let message = info
                     .payload()
                     .downcast_ref::<&str>()
@@ -342,16 +308,9 @@ mod tests {
         let dsn = Dsn::parse("https://abc123def456@o1.ingest.example.io/4501234").unwrap();
         assert_eq!(
             dsn,
-            Dsn {
-                key: "abc123def456".into(),
-                host: "o1.ingest.example.io".into(),
-                project_id: "4501234".into()
-            }
+            Dsn { key: "abc123def456".into(), host: "o1.ingest.example.io".into(), project_id: "4501234".into() }
         );
-        assert_eq!(
-            dsn.envelope_url(),
-            "https://o1.ingest.example.io/api/4501234/envelope/"
-        );
+        assert_eq!(dsn.envelope_url(), "https://o1.ingest.example.io/api/4501234/envelope/");
         assert!(dsn.auth_header().contains("sentry_key=abc123def456"));
         for bad in [
             "",
@@ -375,32 +334,13 @@ mod tests {
             s.scrub("/Users/alice/Library/Application Support/Steam/x.jar"),
             "~/Library/Application Support/Steam/x.jar"
         );
-        assert_eq!(
-            s.scrub(r"C:\Users\Someone\AppData\Local\x"),
-            r"C:\Users\<user>\AppData\Local\x"
-        );
-        assert_eq!(
-            s.scrub("/home/bob/.local/share/x"),
-            "/home/<user>/.local/share/x"
-        );
-        assert_eq!(
-            s.scrub("connect to 192.168.1.20:47624 failed"),
-            "connect to <ip>:47624 failed"
-        );
-        assert_eq!(
-            s.scrub("mail me at someone@example.com now"),
-            "mail me at <email> now"
-        );
-        assert_eq!(
-            s.scrub("key 3f2a9c4e8b7d1a6f5e0c9b8a7d6e5f4a3b2c1d0e done"),
-            "key <token> done"
-        );
+        assert_eq!(s.scrub(r"C:\Users\Someone\AppData\Local\x"), r"C:\Users\<user>\AppData\Local\x");
+        assert_eq!(s.scrub("/home/bob/.local/share/x"), "/home/<user>/.local/share/x");
+        assert_eq!(s.scrub("connect to 192.168.1.20:47624 failed"), "connect to <ip>:47624 failed");
+        assert_eq!(s.scrub("mail me at someone@example.com now"), "mail me at <email> now");
+        assert_eq!(s.scrub("key 3f2a9c4e8b7d1a6f5e0c9b8a7d6e5f4a3b2c1d0e done"), "key <token> done");
         assert_eq!(s.scrub("hello alice, welcome"), "hello <user>, welcome");
-        assert_eq!(
-            s.scrub("version 1.2.3 is fine"),
-            "version 1.2.3 is fine",
-            "versions are not IPs"
-        );
+        assert_eq!(s.scrub("version 1.2.3 is fine"), "version 1.2.3 is fine", "versions are not IPs");
         assert_eq!(s.scrub("nothing sensitive"), "nothing sensitive");
     }
 
@@ -430,18 +370,11 @@ mod tests {
         assert_eq!(header["event_id"], id);
         let item: serde_json::Value = serde_json::from_str(lines[1]).unwrap();
         assert_eq!(item["type"], "event");
-        assert_eq!(
-            item["length"].as_u64().unwrap() as usize,
-            lines[2].len(),
-            "the declared length is the payload's"
-        );
+        assert_eq!(item["length"].as_u64().unwrap() as usize, lines[2].len(), "the declared length is the payload's");
         let event: serde_json::Value = serde_json::from_str(lines[2]).unwrap();
         assert_eq!(event["level"], "fatal");
         assert_eq!(event["release"], "0.1.0");
-        assert_eq!(
-            event["message"]["formatted"],
-            "failed at ~/secret/file from <ip>"
-        );
+        assert_eq!(event["message"]["formatted"], "failed at ~/secret/file from <ip>");
         assert_eq!(event["extra"]["backtrace"], "frame 0: ~/src/main.rs:10");
         assert!(!envelope.contains("alice") && !envelope.contains("10.0.0.5"));
     }
@@ -449,22 +382,10 @@ mod tests {
     #[test]
     fn long_messages_are_clipped() {
         let dsn = Dsn::parse("https://abc@sentry.example.io/42").unwrap();
-        let report = Report {
-            level: Level::Error,
-            message: "x".repeat(10_000),
-            backtrace: None,
-            tags: BTreeMap::new(),
-        };
-        let envelope = build_envelope(
-            &report,
-            &dsn,
-            "0".repeat(32).as_str(),
-            1,
-            &Scrubber::default(),
-            "0",
-        );
-        let event: serde_json::Value =
-            serde_json::from_str(envelope.lines().nth(2).unwrap()).unwrap();
+        let report =
+            Report { level: Level::Error, message: "x".repeat(10_000), backtrace: None, tags: BTreeMap::new() };
+        let envelope = build_envelope(&report, &dsn, "0".repeat(32).as_str(), 1, &Scrubber::default(), "0");
+        let event: serde_json::Value = serde_json::from_str(envelope.lines().nth(2).unwrap()).unwrap();
         assert!(event["message"]["formatted"].as_str().unwrap().len() <= MAX_MESSAGE_CHARS);
     }
 
@@ -480,12 +401,7 @@ mod tests {
         off.set_enabled(false);
         assert!(!off.is_active());
         // Capturing while inactive returns at once and does nothing.
-        none.capture(Report {
-            level: Level::Error,
-            message: "x".into(),
-            backtrace: None,
-            tags: BTreeMap::new(),
-        });
+        none.capture(Report { level: Level::Error, message: "x".into(), backtrace: None, tags: BTreeMap::new() });
     }
 
     #[test]
@@ -505,33 +421,18 @@ mod tests {
                      at /rustc/90b35a6239c3d8bdabc530a6a0816f7ff89a3a43/library/std/src/panicking.rs:697\n     \
                      at core/src/serverhost/engine/exchange_swap_in_rollback.rs:310";
         let out = s.scrub(trace);
-        assert!(
-            out.contains("skradle_core::serverhost::process::ServerHost::start_locked"),
-            "{out}"
-        );
+        assert!(out.contains("skradle_core::serverhost::process::ServerHost::start_locked"), "{out}");
         assert!(out.contains("library/std/src/panicking.rs:697"), "{out}");
-        assert!(
-            out.contains("core/src/serverhost/engine/exchange_swap_in_rollback.rs:310"),
-            "{out}"
-        );
-        assert!(
-            out.contains("/rustc/<token>/"),
-            "the compiler's 40-digit commit hash is a hex token: {out}"
-        );
+        assert!(out.contains("core/src/serverhost/engine/exchange_swap_in_rollback.rs:310"), "{out}");
+        assert!(out.contains("/rustc/<token>/"), "the compiler's 40-digit commit hash is a hex token: {out}");
     }
 
     #[test]
     fn real_keys_are_still_caught() {
         let s = Scrubber::default();
-        assert_eq!(
-            s.scrub("key=3f2a9c4e8b7d1a6f5e0c9b8a7d6e5f4a3b2c1d0e end"),
-            "key=<token> end"
-        );
+        assert_eq!(s.scrub("key=3f2a9c4e8b7d1a6f5e0c9b8a7d6e5f4a3b2c1d0e end"), "key=<token> end");
         let base64_key = "dGhpcyBpcyBhIHNlY3JldCBrZXkgd2l0aCBtaXhlZCBDYXNlIDEyMw";
-        assert_eq!(
-            s.scrub(&format!("token {base64_key} end")),
-            "token <token> end"
-        );
+        assert_eq!(s.scrub(&format!("token {base64_key} end")), "token <token> end");
         assert_eq!(
             s.scrub("zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"),
             "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
@@ -544,17 +445,9 @@ mod tests {
         let dsn = Dsn::parse("https://abc@sentry.example.io/42").unwrap();
         let secret = "3f2a9c4e8b7d1a6f5e0c9b8a7d6e5f4a3b2c1d0e";
         let message = format!("{}{secret}", "x ".repeat(MAX_MESSAGE_CHARS / 2 - 10));
-        let report = Report {
-            level: Level::Error,
-            message,
-            backtrace: None,
-            tags: BTreeMap::new(),
-        };
+        let report = Report { level: Level::Error, message, backtrace: None, tags: BTreeMap::new() };
         let envelope = build_envelope(&report, &dsn, &"0".repeat(32), 1, &Scrubber::default(), "0");
-        assert!(
-            !envelope.contains("3f2a9c4e8b7d1a6f5e"),
-            "not even the start of the key leaks"
-        );
+        assert!(!envelope.contains("3f2a9c4e8b7d1a6f5e"), "not even the start of the key leaks");
     }
 
     #[test]

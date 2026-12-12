@@ -42,12 +42,7 @@ pub struct LogsRust {
 impl Default for LogsRust {
     fn default() -> Self {
         Self {
-            folder: QString::from(
-                log::folder()
-                    .map(|p| p.to_string_lossy().into_owned())
-                    .unwrap_or_default()
-                    .as_str(),
-            ),
+            folder: QString::from(log::folder().map(|p| p.to_string_lossy().into_owned()).unwrap_or_default().as_str()),
         }
     }
 }
@@ -65,8 +60,7 @@ pub fn file_manager_command() -> &'static str {
 
 impl qobject::Logs {
     pub fn open_app_folder(&self) {
-        let Some(folder) = log::folder().and_then(|f| f.parent().map(std::path::Path::to_path_buf))
-        else {
+        let Some(folder) = log::folder().and_then(|f| f.parent().map(std::path::Path::to_path_buf)) else {
             return;
         };
         let mut command = std::process::Command::new(file_manager_command());

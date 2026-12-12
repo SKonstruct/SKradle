@@ -178,20 +178,10 @@ impl qobject::ServerHost {
         server_host::global().reset_admin_password();
     }
     pub fn admin_password(&self) -> QString {
-        QString::from(
-            server_host::global()
-                .admin_password()
-                .unwrap_or_default()
-                .as_str(),
-        )
+        QString::from(server_host::global().admin_password().unwrap_or_default().as_str())
     }
     pub fn sign_in_script(&self, origin: &QString) -> QString {
-        QString::from(
-            server_host::global()
-                .sign_in_script(&origin.to_string())
-                .unwrap_or_default()
-                .as_str(),
-        )
+        QString::from(server_host::global().sign_in_script(&origin.to_string()).unwrap_or_default().as_str())
     }
     pub fn console_since(&self, cursor: i32) -> QString {
         let (lines, next, live) = server_host::global().console_since(cursor.max(0) as u64);
@@ -211,25 +201,11 @@ impl qobject::ServerHost {
         if ok && !secret {
             with_console(|c| c.history.push(&command));
         }
-        let echo = if ok {
-            console::echo(&command, secret)
-        } else {
-            String::new()
-        };
-        QString::from(
-            serde_json::json!({ "ok": ok, "echo": echo })
-                .to_string()
-                .as_str(),
-        )
+        let echo = if ok { console::echo(&command, secret) } else { String::new() };
+        QString::from(serde_json::json!({ "ok": ok, "echo": echo }).to_string().as_str())
     }
     pub fn console_recall(&self, older: bool, current: &QString) -> QString {
-        let shown = with_console(|c| {
-            if older {
-                c.history.older(&current.to_string())
-            } else {
-                c.history.newer()
-            }
-        });
+        let shown = with_console(|c| if older { c.history.older(&current.to_string()) } else { c.history.newer() });
         QString::from(shown.unwrap_or_else(|| current.to_string()).as_str())
     }
     pub fn dismiss(&self) {
@@ -268,18 +244,16 @@ impl Initialize for qobject::ServerHost {
         let thread: CxxQtThread<qobject::ServerHost> = self.qt_thread();
         let mut last = first;
         // Ends when the QObject is gone (the queue call then fails).
-        let _ = std::thread::Builder::new()
-            .name("skradle-host-poll".into())
-            .spawn(move || loop {
-                std::thread::sleep(Duration::from_millis(300));
-                let now = server_host::global().snapshot();
-                if now == last {
-                    continue;
-                }
-                last = now.clone();
-                if thread.queue(move |model| model.apply(&now)).is_err() {
-                    break;
-                }
-            });
+        let _ = std::thread::Builder::new().name("skradle-host-poll".into()).spawn(move || loop {
+            std::thread::sleep(Duration::from_millis(300));
+            let now = server_host::global().snapshot();
+            if now == last {
+                continue;
+            }
+            last = now.clone();
+            if thread.queue(move |model| model.apply(&now)).is_err() {
+                break;
+            }
+        });
     }
 }

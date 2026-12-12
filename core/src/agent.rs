@@ -78,16 +78,11 @@ fn is_hex64(s: &str) -> bool {
 /// The newest installable release in a GitHub releases listing (JSON), or `None` when no release carries the jar with
 /// a SHA-256 digest. Drafts and pre-releases are skipped.
 pub fn pick_latest(json: &str) -> Result<Option<Release>, AgentError> {
-    let value: serde_json::Value =
-        serde_json::from_str(json).map_err(|e| AgentError::BadListing(e.to_string()))?;
-    let releases = value
-        .as_array()
-        .ok_or_else(|| AgentError::BadListing("not a list".into()))?;
+    let value: serde_json::Value = serde_json::from_str(json).map_err(|e| AgentError::BadListing(e.to_string()))?;
+    let releases = value.as_array().ok_or_else(|| AgentError::BadListing("not a list".into()))?;
     let mut best: Option<Release> = None;
     for release in releases {
-        if release["draft"].as_bool().unwrap_or(false)
-            || release["prerelease"].as_bool().unwrap_or(false)
-        {
+        if release["draft"].as_bool().unwrap_or(false) || release["prerelease"].as_bool().unwrap_or(false) {
             continue;
         }
         let Some(tag) = release["tag_name"].as_str() else {
@@ -100,36 +95,23 @@ pub fn pick_latest(json: &str) -> Result<Option<Release>, AgentError> {
         if tag != format!("v{version}") {
             continue;
         }
-        let Some(asset) = release["assets"]
-            .as_array()
-            .and_then(|a| a.iter().find(|a| a["name"].as_str() == Some(JAR_NAME)))
+        let Some(asset) =
+            release["assets"].as_array().and_then(|a| a.iter().find(|a| a["name"].as_str() == Some(JAR_NAME)))
         else {
             continue;
         };
-        let Some(digest) = asset["digest"]
-            .as_str()
-            .and_then(|d| d.strip_prefix("sha256:"))
-            .filter(|d| is_hex64(d))
+        let Some(digest) = asset["digest"].as_str().and_then(|d| d.strip_prefix("sha256:")).filter(|d| is_hex64(d))
         else {
             continue;
         };
-        let Some(size) = asset["size"]
-            .as_u64()
-            .filter(|s| (1..=MAX_JAR_BYTES).contains(s))
-        else {
+        let Some(size) = asset["size"].as_u64().filter(|s| (1..=MAX_JAR_BYTES).contains(s)) else {
             continue;
         };
         let url = format!("{DOWNLOAD_PREFIX}{tag}/{JAR_NAME}");
         if asset["browser_download_url"].as_str() != Some(&url) {
             continue;
         }
-        let candidate = Release {
-            version,
-            tag: tag.to_owned(),
-            url,
-            sha256: digest.to_ascii_lowercase(),
-            size,
-        };
+        let candidate = Release { version, tag: tag.to_owned(), url, sha256: digest.to_ascii_lowercase(), size };
         if best.as_ref().is_none_or(|b| candidate.version > b.version) {
             best = Some(candidate);
         }
@@ -191,9 +173,7 @@ pub fn installed(dir: &Path) -> Installed {
     }
     match std::fs::read_to_string(dir.join(RECORD_NAME)) {
         Ok(text) => match serde_json::from_str::<Record>(&text) {
-            Ok(record) if record.schema == 1 && record.size == meta.len() => {
-                Installed::Release { record, jar }
-            }
+            Ok(record) if record.schema == 1 && record.size == meta.len() => Installed::Release { record, jar },
             // A damaged or mismatched record: a download that did not finish. Not trusted, and replaced.
             _ => Installed::Missing,
         },
@@ -232,14 +212,9 @@ pub fn download(
     let jar = dir.join(JAR_NAME);
     let options = DownloadOptions::new(release.size).with_sha256(release.sha256.clone());
     client.download(&release.url, &jar, &options, progress)?;
-    let record = Record {
-        schema: 1,
-        version: release.version.to_string(),
-        sha256: release.sha256.clone(),
-        size: release.size,
-    };
-    let text =
-        serde_json::to_string_pretty(&record).map_err(|e| AgentError::BadListing(e.to_string()))?;
+    let record =
+        Record { schema: 1, version: release.version.to_string(), sha256: release.sha256.clone(), size: release.size };
+    let text = serde_json::to_string_pretty(&record).map_err(|e| AgentError::BadListing(e.to_string()))?;
     let part = dir.join(format!("{RECORD_NAME}.part"));
     std::fs::write(&part, text)?;
     std::fs::rename(&part, dir.join(RECORD_NAME))?;
@@ -285,12 +260,7 @@ mod tests {
     }
 
     fn record(version: &str, size: u64) -> Record {
-        Record {
-            schema: 1,
-            version: version.into(),
-            sha256: "ab".repeat(32),
-            size,
-        }
+        Record { schema: 1, version: version.into(), sha256: "ab".repeat(32), size }
     }
 
     #[test]
@@ -299,69 +269,38 @@ mod tests {
         assert_eq!(installed(dir.path()), Installed::Missing);
 
         std::fs::write(dir.path().join(JAR_NAME), vec![0u8; 10]).unwrap();
-        assert!(
-            matches!(installed(dir.path()), Installed::Local { .. }),
-            "no record: by hand"
-        );
+        assert!(matches!(installed(dir.path()), Installed::Local { .. }), "no record: by hand");
 
-        let write = |r: &Record| {
-            std::fs::write(
-                dir.path().join(RECORD_NAME),
-                serde_json::to_string(r).unwrap(),
-            )
-            .unwrap()
-        };
+        let write =
+            |r: &Record| std::fs::write(dir.path().join(RECORD_NAME), serde_json::to_string(r).unwrap()).unwrap();
         write(&record("1.0.0", 10));
         let found = installed(dir.path());
         assert_eq!(found.version(), Some("1.0.0"));
         assert_eq!(found.jar(), Some(dir.path().join(JAR_NAME).as_path()));
 
         write(&record("1.0.0", 11));
-        assert_eq!(
-            installed(dir.path()),
-            Installed::Missing,
-            "a jar of the wrong size"
-        );
+        assert_eq!(installed(dir.path()), Installed::Missing, "a jar of the wrong size");
 
         std::fs::write(dir.path().join(RECORD_NAME), "{ broken").unwrap();
-        assert_eq!(
-            installed(dir.path()),
-            Installed::Missing,
-            "a damaged record"
-        );
+        assert_eq!(installed(dir.path()), Installed::Missing, "a damaged record");
     }
 
     #[test]
     fn newer_releases_are_noticed_and_a_hand_installed_jar_is_left_alone() {
-        let latest = pick_latest(&format!("[{}]", release("v1.1.0", "")))
-            .unwrap()
-            .unwrap();
-        let on = |v: &str| Installed::Release {
-            record: record(v, 1),
-            jar: PathBuf::from("x"),
-        };
+        let latest = pick_latest(&format!("[{}]", release("v1.1.0", ""))).unwrap().unwrap();
+        let on = |v: &str| Installed::Release { record: record(v, 1), jar: PathBuf::from("x") };
         assert_eq!(status(&Installed::Missing, &latest), Status::NotInstalled);
         assert_eq!(status(&on("1.0.0"), &latest), Status::UpdateAvailable);
         assert_eq!(status(&on("1.1.0"), &latest), Status::UpToDate);
         assert_eq!(status(&on("1.2.0"), &latest), Status::UpToDate);
-        assert_eq!(
-            status(
-                &Installed::Local {
-                    jar: PathBuf::from("x")
-                },
-                &latest
-            ),
-            Status::UpToDate
-        );
+        assert_eq!(status(&Installed::Local { jar: PathBuf::from("x") }, &latest), Status::UpToDate);
     }
 
     /// Reads the real release listing (network, api.github.com only) and downloads nothing.
     #[test]
     #[ignore = "needs network access to api.github.com"]
     fn the_real_listing_offers_a_release() {
-        let latest = fetch_latest(&Client::new())
-            .unwrap()
-            .expect("a published release");
+        let latest = fetch_latest(&Client::new()).unwrap().expect("a published release");
         println!("{} {} bytes {}", latest.tag, latest.size, latest.sha256);
     }
 }

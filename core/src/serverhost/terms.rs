@@ -66,10 +66,7 @@ pub fn accept(layout: &ServerLayout, now: u64) -> io::Result<Acceptance> {
 
 /// The current time as seconds since the epoch (0 if the clock is before it).
 pub fn now_secs() -> u64 {
-    std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_secs())
-        .unwrap_or(0)
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
 }
 
 #[cfg(test)]
@@ -99,11 +96,8 @@ mod tests {
         assert!(!is_accepted(&layout));
         std::fs::write(layout.terms_record(), "not json").unwrap();
         assert!(!is_accepted(&layout));
-        std::fs::write(
-            layout.terms_record(),
-            r#"{"licence":"Other","url":"u","termsVersion":1,"acceptedAt":1}"#,
-        )
-        .unwrap();
+        std::fs::write(layout.terms_record(), r#"{"licence":"Other","url":"u","termsVersion":1,"acceptedAt":1}"#)
+            .unwrap();
         assert!(!is_accepted(&layout));
     }
 

@@ -18,35 +18,14 @@ pub mod qobject {
         #[qml_singleton]
         /// "searching" until the first scan ends, then "ready" or "notfound".
         #[qproperty(QString, state, READ, WRITE, NOTIFY)]
-        #[qproperty(
-            QStringList,
-            install_paths,
-            cxx_name = "installPaths",
-            READ,
-            WRITE,
-            NOTIFY
-        )]
+        #[qproperty(QStringList, install_paths, cxx_name = "installPaths", READ, WRITE, NOTIFY)]
         /// "steam", "standalone" or "custom", one per path.
-        #[qproperty(
-            QStringList,
-            install_kinds,
-            cxx_name = "installKinds",
-            READ,
-            WRITE,
-            NOTIFY
-        )]
+        #[qproperty(QStringList, install_kinds, cxx_name = "installKinds", READ, WRITE, NOTIFY)]
         #[qproperty(QString, selected_path, cxx_name = "selectedPath", READ, WRITE, NOTIFY)]
         #[qproperty(QString, selected_kind, cxx_name = "selectedKind", READ, WRITE, NOTIFY)]
         #[qproperty(QString, game_version, cxx_name = "gameVersion", READ, WRITE, NOTIFY)]
         /// The heap limit `extra.txt` sets in the selected install, in MB; 0 when it sets none.
-        #[qproperty(
-            i32,
-            detected_memory_mb,
-            cxx_name = "detectedMemoryMb",
-            READ,
-            WRITE,
-            NOTIFY
-        )]
+        #[qproperty(i32, detected_memory_mb, cxx_name = "detectedMemoryMb", READ, WRITE, NOTIFY)]
         /// The reason the last folder choice was refused ("" when it was accepted).
         #[qproperty(QString, error, READ, WRITE, NOTIFY)]
         type GameModel = super::GameModelRust;
@@ -132,26 +111,17 @@ pub struct Snapshot {
 /// Scans the machine with `env` and resolves the result against the settings.
 pub fn scan(settings: &Settings, env: &Env) -> Snapshot {
     let found = game::locate(env);
-    let custom = settings
-        .custom_game_path
-        .as_deref()
-        .map(std::path::Path::new);
+    let custom = settings.custom_game_path.as_deref().map(std::path::Path::new);
     let saved = settings.game_path.as_deref().map(std::path::Path::new);
     let resolved = discovery::resolve(found, custom, saved);
     let (version, memory_mb) = match resolved.selected_install() {
         Some(Install { path, .. }) => (
             discovery::game_version(path),
-            std::fs::read_to_string(path.join("extra.txt"))
-                .ok()
-                .and_then(|t| memory::xmx_mb(&t)),
+            std::fs::read_to_string(path.join("extra.txt")).ok().and_then(|t| memory::xmx_mb(&t)),
         ),
         None => (None, None),
     };
-    Snapshot {
-        resolved,
-        version,
-        memory_mb,
-    }
+    Snapshot { resolved, version, memory_mb }
 }
 
 /// The state to show: what was found, unless a screenshot forces one.
@@ -178,21 +148,11 @@ impl qobject::GameModel {
         self.as_mut().set_install_paths(paths);
         self.as_mut().set_install_kinds(kinds);
         self.as_mut().set_selected_path(QString::from(
-            selected
-                .as_ref()
-                .map_or_else(String::new, |i| i.path.to_string_lossy().into_owned())
-                .as_str(),
+            selected.as_ref().map_or_else(String::new, |i| i.path.to_string_lossy().into_owned()).as_str(),
         ));
-        self.as_mut().set_selected_kind(QString::from(
-            selected.as_ref().map_or("", |i| i.kind.as_str()),
-        ));
-        self.as_mut()
-            .set_game_version(QString::from(snapshot.version.unwrap_or_default().as_str()));
-        self.as_mut().set_detected_memory_mb(
-            snapshot
-                .memory_mb
-                .map_or(0, |m| i32::try_from(m).unwrap_or(i32::MAX)),
-        );
+        self.as_mut().set_selected_kind(QString::from(selected.as_ref().map_or("", |i| i.kind.as_str())));
+        self.as_mut().set_game_version(QString::from(snapshot.version.unwrap_or_default().as_str()));
+        self.as_mut().set_detected_memory_mb(snapshot.memory_mb.map_or(0, |m| i32::try_from(m).unwrap_or(i32::MAX)));
         let state = shown_state(found, &self.forced);
         self.set_state(QString::from(state));
     }
@@ -207,16 +167,14 @@ impl qobject::GameModel {
     fn rescan(mut self: Pin<&mut Self>) {
         let id = self.as_mut().next_scan();
         let thread: CxxQtThread<qobject::GameModel> = self.qt_thread();
-        let spawned = std::thread::Builder::new()
-            .name("skradle-scan".into())
-            .spawn(move || {
-                let snapshot = scan(&settings::global().get(), &Env::current());
-                let _ = thread.queue(move |model| {
-                    if model.scan_id == id {
-                        model.apply(snapshot);
-                    }
-                });
+        let spawned = std::thread::Builder::new().name("skradle-scan".into()).spawn(move || {
+            let snapshot = scan(&settings::global().get(), &Env::current());
+            let _ = thread.queue(move |model| {
+                if model.scan_id == id {
+                    model.apply(snapshot);
+                }
             });
+        });
         if spawned.is_err() {
             // No thread, no scan: say "not found" rather than searching forever.
             self.set_state(QString::from("notfound"));
@@ -238,25 +196,26 @@ impl qobject::GameModel {
         let chosen = discovery::path_from_url_text(&folder.to_qstring().to_string());
         let id = self.as_mut().next_scan();
         let thread = self.qt_thread();
-        let _ = std::thread::Builder::new()
-            .name("skradle-folder".into())
-            .spawn(move || match discovery::validate_folder(&chosen) {
-                Ok(dir) => {
-                    let text = dir.to_string_lossy().into_owned();
-                    settings::global().update(|s| {
-                        s.custom_game_path = Some(text.clone());
-                        s.game_path = Some(text);
-                    });
-                    let snapshot = scan(&settings::global().get(), &Env::current());
-                    let _ = thread.queue(move |model| {
-                        if model.scan_id == id {
-                            model.apply(snapshot);
-                        }
-                    });
-                }
-                Err(e) => {
-                    let message = QString::from(e.message().as_str());
-                    let _ = thread.queue(move |model| model.set_error(message));
+        let _ =
+            std::thread::Builder::new().name("skradle-folder".into()).spawn(move || {
+                match discovery::validate_folder(&chosen) {
+                    Ok(dir) => {
+                        let text = dir.to_string_lossy().into_owned();
+                        settings::global().update(|s| {
+                            s.custom_game_path = Some(text.clone());
+                            s.game_path = Some(text);
+                        });
+                        let snapshot = scan(&settings::global().get(), &Env::current());
+                        let _ = thread.queue(move |model| {
+                            if model.scan_id == id {
+                                model.apply(snapshot);
+                            }
+                        });
+                    }
+                    Err(e) => {
+                        let message = QString::from(e.message().as_str());
+                        let _ = thread.queue(move |model| model.set_error(message));
+                    }
                 }
             });
     }
@@ -329,9 +288,7 @@ mod tests {
     #[test]
     fn scan_finds_steam_reads_version_and_memory() {
         let home = tempfile::tempdir().unwrap();
-        let game = home
-            .path()
-            .join("Library/Application Support/Steam/steamapps/common/Spiral Knights");
+        let game = home.path().join("Library/Application Support/Steam/steamapps/common/Spiral Knights");
         make_game(&game, Some("-Xmx4096M\n"));
         let snap = scan(&Settings::default(), &env(home.path()));
         assert_eq!(snap.resolved.selected, Some(0));
@@ -342,9 +299,7 @@ mod tests {
     #[test]
     fn scan_honours_the_custom_folder_and_the_saved_choice() {
         let home = tempfile::tempdir().unwrap();
-        let steam = home
-            .path()
-            .join("Library/Application Support/Steam/steamapps/common/Spiral Knights");
+        let steam = home.path().join("Library/Application Support/Steam/steamapps/common/Spiral Knights");
         make_game(&steam, None);
         let custom = tempfile::tempdir().unwrap();
         make_game(custom.path(), Some("-Xmx1g\n"));

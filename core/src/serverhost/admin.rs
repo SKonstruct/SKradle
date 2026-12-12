@@ -42,19 +42,13 @@ pub struct Credentials {
 
 impl fmt::Debug for Credentials {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("Credentials")
-            .field("username", &self.username)
-            .field("password", &"***")
-            .finish()
+        f.debug_struct("Credentials").field("username", &self.username).field("password", &"***").finish()
     }
 }
 
 impl Credentials {
     pub fn new(username: &str, password: String) -> Self {
-        Self {
-            username: username.to_owned(),
-            password,
-        }
+        Self { username: username.to_owned(), password }
     }
 
     /// The password as a [`Secret`], for answering the engine's prompt.
@@ -94,10 +88,7 @@ pub fn load(layout: &ServerLayout) -> Option<Credentials> {
     let text = std::fs::read_to_string(credentials_path(layout)).ok()?;
     let credentials: Credentials = serde_json::from_str(&text).ok()?;
     let ok = (3..=64).contains(&credentials.username.len())
-        && credentials
-            .username
-            .bytes()
-            .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
+        && credentials.username.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')
         && (8..=128).contains(&credentials.password.chars().count())
         && !credentials.password.chars().any(char::is_control);
     ok.then_some(credentials)
@@ -160,19 +151,12 @@ pub fn store(layout: &ServerLayout, credentials: &Credentials) -> io::Result<()>
 #[cfg(unix)]
 fn create_private(path: &std::path::Path) -> io::Result<std::fs::File> {
     use std::os::unix::fs::OpenOptionsExt;
-    std::fs::OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .mode(0o600)
-        .open(path)
+    std::fs::OpenOptions::new().write(true).create_new(true).mode(0o600).open(path)
 }
 
 #[cfg(not(unix))]
 fn create_private(path: &std::path::Path) -> io::Result<std::fs::File> {
-    std::fs::OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .open(path)
+    std::fs::OpenOptions::new().write(true).create_new(true).open(path)
 }
 
 /// Best effort: remove inherited permissions and grant only the current user. Failures are ignored; not verified.
@@ -181,11 +165,7 @@ fn restrict_windows_acl(path: &std::path::Path) {
     if let Some(user) = std::env::var_os("USERNAME") {
         let mut grant = user;
         grant.push(":F");
-        let _ = std::process::Command::new("icacls")
-            .arg(path)
-            .args(["/inheritance:r", "/grant:r"])
-            .arg(grant)
-            .output();
+        let _ = std::process::Command::new("icacls").arg(path).args(["/inheritance:r", "/grant:r"]).arg(grant).output();
     }
 }
 
@@ -235,22 +215,12 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let layout = ServerLayout::new(dir.path());
         ensure(&layout).unwrap();
-        let mode = std::fs::metadata(credentials_path(&layout))
-            .unwrap()
-            .permissions()
-            .mode();
+        let mode = std::fs::metadata(credentials_path(&layout)).unwrap().permissions().mode();
         assert_eq!(mode & 0o777, 0o600);
         assert!(!sibling(&credentials_path(&layout), "tmp").exists());
         // Replacing keeps it private.
-        store(
-            &layout,
-            &Credentials::new("skradle", "another-password-1".into()),
-        )
-        .unwrap();
-        let mode = std::fs::metadata(credentials_path(&layout))
-            .unwrap()
-            .permissions()
-            .mode();
+        store(&layout, &Credentials::new("skradle", "another-password-1".into())).unwrap();
+        let mode = std::fs::metadata(credentials_path(&layout)).unwrap().permissions().mode();
         assert_eq!(mode & 0o777, 0o600);
     }
 

@@ -22,12 +22,22 @@ Item {
     readonly property int tagsCol: width < 760 ? 132 : 148
 
     readonly property var all: {
-        if (shotEmpty) return []
-        try { return JSON.parse(ModsModel.items) } catch (e) { return [] }
+        if (shotEmpty)
+            return [];
+        try {
+            return JSON.parse(ModsModel.items);
+        } catch (e) {
+            return [];
+        }
     }
     readonly property var tags: {
-        if (shotEmpty) return []
-        try { return JSON.parse(ModsModel.tags) } catch (e) { return [] }
+        if (shotEmpty)
+            return [];
+        try {
+            return JSON.parse(ModsModel.tags);
+        } catch (e) {
+            return [];
+        }
     }
     // A warning filter or a type whose mods are all gone falls back to "any".
     readonly property int warnCount: all.filter(m => m.warning).length
@@ -35,35 +45,76 @@ Item {
     readonly property string activeTag: tags.some(t => t.id === tag) ? tag : ""
     readonly property string needle: query.trim().toLowerCase()
     function passStatus(m, st) {
-        return st === "all" || (st === "enabled" ? m.enabled : st === "disabled" ? !m.enabled : m.warning)
+        return st === "all" || (st === "enabled" ? m.enabled : st === "disabled" ? !m.enabled : m.warning);
     }
-    function passTag(m, t) { return t === "" || m.tags.indexOf(t) >= 0 }
-    function passText(m) { return needle.length === 0 || m.search.indexOf(needle) >= 0 }
+    function passTag(m, t) {
+        return t === "" || m.tags.indexOf(t) >= 0;
+    }
+    function passText(m) {
+        return needle.length === 0 || m.search.indexOf(needle) >= 0;
+    }
     readonly property var shown: all.filter(m => passStatus(m, activeStatus) && passTag(m, activeTag) && passText(m))
     // Chip counts say what the chip would show given the other two filters, so a count always matches the list.
-    function statusCount(st) { return all.filter(m => passStatus(m, st) && passTag(m, activeTag) && passText(m)).length }
-    function tagCount(t) { return all.filter(m => passStatus(m, activeStatus) && passTag(m, t) && passText(m)).length }
+    function statusCount(st) {
+        return all.filter(m => passStatus(m, st) && passTag(m, activeTag) && passText(m)).length;
+    }
+    function tagCount(t) {
+        return all.filter(m => passStatus(m, activeStatus) && passTag(m, t) && passText(m)).length;
+    }
     // The order can be changed while nothing is filtered (positions in the shown list are positions in the whole one).
     readonly property bool canReorder: !filtering && all.length > 1 && gameOk && !busy && !ModsModel.autoSort
     function moveMod(index, steps) {
-        const to = Math.max(0, Math.min(all.length - 1, index + steps))
-        if (to !== index && index >= 0 && index < shown.length) ModsModel.moveMod(shown[index].file, to)
+        const to = Math.max(0, Math.min(all.length - 1, index + steps));
+        if (to !== index && index >= 0 && index < shown.length)
+            ModsModel.moveMod(shown[index].file, to);
     }
     readonly property bool filtering: activeStatus !== "all" || activeTag !== "" || needle.length > 0
     // What the two filters offer: the status segments (Warnings only when there are some) and the types.
     readonly property var statusModel: {
-        const m = [{ id: "all", label: qsTr("All"), badge: String(statusCount("all")) },
-                   { id: "enabled", label: qsTr("Enabled"), badge: String(statusCount("enabled")) },
-                   { id: "disabled", label: qsTr("Disabled"), badge: String(statusCount("disabled")) }]
-        if (warnCount > 0) m.push({ id: "warning", label: qsTr("Warnings"), badge: String(statusCount("warning")) })
-        return m
+        const m = [
+            {
+                id: "all",
+                label: qsTr("All"),
+                badge: String(statusCount("all"))
+            },
+            {
+                id: "enabled",
+                label: qsTr("Enabled"),
+                badge: String(statusCount("enabled"))
+            },
+            {
+                id: "disabled",
+                label: qsTr("Disabled"),
+                badge: String(statusCount("disabled"))
+            }
+        ];
+        if (warnCount > 0)
+            m.push({
+                id: "warning",
+                label: qsTr("Warnings"),
+                badge: String(statusCount("warning"))
+            });
+        return m;
     }
     readonly property var typeModel: {
-        const m = [{ id: "", label: qsTr("All types") }]
-        for (const t of tags) m.push({ id: t.id, label: ModsText.tagLabel(t.id) + " (" + tagCount(t.id) + ")" })
-        return m
+        const m = [
+            {
+                id: "",
+                label: qsTr("All types")
+            }
+        ];
+        for (const t of tags)
+            m.push({
+                id: t.id,
+                label: ModsText.tagLabel(t.id) + " (" + tagCount(t.id) + ")"
+            });
+        return m;
     }
-    function clearFilters() { search.text = ""; status = "all"; tag = "" }
+    function clearFilters() {
+        search.text = "";
+        status = "all";
+        tag = "";
+    }
     readonly property int enabledCount: all.filter(m => m.enabled).length
 
     property var sel: ({})                 // file name -> true
@@ -74,150 +125,280 @@ Item {
     readonly property var selectedFiles: shown.filter(m => sel[m.file] === true).map(m => m.file)
     readonly property bool busy: ModsModel.busy
 
-    function setSearch(t) { search.text = t; query = t }
+    function setSearch(t) {
+        search.text = t;
+        query = t;
+    }
     function resetShot() {
-        dropForced = false; shotEmpty = false; setSearch(""); status = "all"; tag = ""
-        sel = ({}); cur = -1; issues = []; confirm.close(); keyboardNav = false
-        ModsModel.forcePack("")
-        help.close()
+        dropForced = false;
+        shotEmpty = false;
+        setSearch("");
+        status = "all";
+        tag = "";
+        sel = ({});
+        cur = -1;
+        issues = [];
+        confirm.close();
+        keyboardNav = false;
+        ModsModel.forcePack("");
+        help.close();
     }
     function shotState(name) {
         switch (name) {
-        case "selected": sel = ({ [all[0].file]: true, [all[1].file]: true }); cur = 1; anchorIndex = 0; break
-        case "focus": cur = 2; keyboardNav = true; rowsScope.forceActiveFocus(); break
-        case "tag": tag = "textures"; break
-        case "enabled": status = "enabled"; break
-        case "disabled": status = "disabled"; break
-        case "warning": status = "warning"; break
-        case "combo": status = "enabled"; tag = "textures"; setSearch("s"); break
-        case "long": setSearch("texture"); break
-        case "scroll1": Qt.callLater(() => scroller.contentY = 900); break
-        case "scroll2": Qt.callLater(() => scroller.contentY = scroller.contentHeight - scroller.height); break
-        case "nomatch": status = "warning"; tag = "audio"; break
-        case "empty": shotEmpty = true; break
-        case "confirm": sel = ({ [all[0].file]: true }); askRemove(selectedFiles); break
-        case "issues": issues = [{ file: "notes.txt", text: qsTr("not a .zip, .jar or .modpack file"), bad: true }, { file: "Sharp HUD.zip", text: qsTr("added as Sharp HUD (2).zip"), bad: false }]; break
-        case "pack-update": ModsModel.forcePack("update"); break
-        case "pack-syncing": ModsModel.forcePack("syncing"); break
-        case "pack-report": ModsModel.forcePack("report"); break
-        case "pack-error": ModsModel.forcePack("error"); break
-        case "help": Qt.callLater(() => help.open()); break
+        case "selected":
+            sel = ({
+                    [all[0].file]: true,
+                    [all[1].file]: true
+                });
+            cur = 1;
+            anchorIndex = 0;
+            break;
+        case "focus":
+            cur = 2;
+            keyboardNav = true;
+            rowsScope.forceActiveFocus();
+            break;
+        case "tag":
+            tag = "textures";
+            break;
+        case "enabled":
+            status = "enabled";
+            break;
+        case "disabled":
+            status = "disabled";
+            break;
+        case "warning":
+            status = "warning";
+            break;
+        case "combo":
+            status = "enabled";
+            tag = "textures";
+            setSearch("s");
+            break;
+        case "long":
+            setSearch("texture");
+            break;
+        case "scroll1":
+            Qt.callLater(() => scroller.contentY = 900);
+            break;
+        case "scroll2":
+            Qt.callLater(() => scroller.contentY = scroller.contentHeight - scroller.height);
+            break;
+        case "nomatch":
+            status = "warning";
+            tag = "audio";
+            break;
+        case "empty":
+            shotEmpty = true;
+            break;
+        case "confirm":
+            sel = ({
+                    [all[0].file]: true
+                });
+            askRemove(selectedFiles);
+            break;
+        case "issues":
+            issues = [
+                {
+                    file: "notes.txt",
+                    text: qsTr("not a .zip, .jar or .modpack file"),
+                    bad: true
+                },
+                {
+                    file: "Sharp HUD.zip",
+                    text: qsTr("added as Sharp HUD (2).zip"),
+                    bad: false
+                }
+            ];
+            break;
+        case "pack-update":
+            ModsModel.forcePack("update");
+            break;
+        case "pack-syncing":
+            ModsModel.forcePack("syncing");
+            break;
+        case "pack-report":
+            ModsModel.forcePack("report");
+            break;
+        case "pack-error":
+            ModsModel.forcePack("error");
+            break;
+        case "help":
+            Qt.callLater(() => help.open());
+            break;
         }
     }
 
-    function load() { ModsModel.refresh(GameModel.gameVersion) }
-    Component.onCompleted: {
-        load()
-        if (!AppEnv.selftest && AppEnv.shotDir === "" && gameOk) ModsModel.checkPack()
+    function load() {
+        ModsModel.refresh(GameModel.gameVersion);
     }
-    Connections { target: GameModel; function onGameVersionChanged() { page.load() } }
+    Component.onCompleted: {
+        load();
+        if (!AppEnv.selftest && AppEnv.shotDir === "" && gameOk)
+            ModsModel.checkPack();
+    }
+    Connections {
+        target: GameModel
+        function onGameVersionChanged() {
+            page.load();
+        }
+    }
 
     // Keep the selection and the focused row valid whenever the list or the filter changes.
     onShownChanged: {
-        const keep = {}
-        for (const m of shown) if (sel[m.file] === true) keep[m.file] = true
-        sel = keep
-        if (cur >= shown.length) cur = shown.length - 1
-        if (anchorIndex >= shown.length) anchorIndex = -1
+        const keep = {};
+        for (const m of shown)
+            if (sel[m.file] === true)
+                keep[m.file] = true;
+        sel = keep;
+        if (cur >= shown.length)
+            cur = shown.length - 1;
+        if (anchorIndex >= shown.length)
+            anchorIndex = -1;
     }
 
     function selectRange(a, b, add) {
-        const next = add ? Object.assign({}, sel) : {}
-        for (let i = Math.min(a, b); i <= Math.max(a, b); ++i) next[shown[i].file] = true
-        sel = next
+        const next = add ? Object.assign({}, sel) : {};
+        for (let i = Math.min(a, b); i <= Math.max(a, b); ++i)
+            next[shown[i].file] = true;
+        sel = next;
     }
     function clickRow(i, mods) {
-        keyboardNav = false
-        const f = shown[i].file
-        const multi = (mods & (Qt.ControlModifier | Qt.MetaModifier)) !== 0
+        keyboardNav = false;
+        const f = shown[i].file;
+        const multi = (mods & (Qt.ControlModifier | Qt.MetaModifier)) !== 0;
         if ((mods & Qt.ShiftModifier) && anchorIndex >= 0) {
-            selectRange(anchorIndex, i, multi)
+            selectRange(anchorIndex, i, multi);
         } else if (multi) {
-            const next = Object.assign({}, sel)
-            if (next[f]) delete next[f]; else next[f] = true
-            sel = next
-            anchorIndex = i
+            const next = Object.assign({}, sel);
+            if (next[f])
+                delete next[f];
+            else
+                next[f] = true;
+            sel = next;
+            anchorIndex = i;
         } else {
-            sel = ({ [f]: true })
-            anchorIndex = i
+            sel = ({
+                    [f]: true
+                });
+            anchorIndex = i;
         }
-        cur = i
-        rowsScope.forceActiveFocus(Qt.MouseFocusReason)
+        cur = i;
+        rowsScope.forceActiveFocus(Qt.MouseFocusReason);
     }
-    function selectAll() { selectRange(0, shown.length - 1, false); if (cur < 0) cur = 0 }
-    function clearSelection() { sel = ({}); anchorIndex = -1 }
+    function selectAll() {
+        selectRange(0, shown.length - 1, false);
+        if (cur < 0)
+            cur = 0;
+    }
+    function clearSelection() {
+        sel = ({});
+        anchorIndex = -1;
+    }
     function moveFocus(delta, extend) {
-        if (shown.length === 0) return
-        const next = Math.max(0, Math.min(shown.length - 1, (cur < 0 ? (delta > 0 ? -1 : shown.length) : cur) + delta))
+        if (shown.length === 0)
+            return;
+        const next = Math.max(0, Math.min(shown.length - 1, (cur < 0 ? (delta > 0 ? -1 : shown.length) : cur) + delta));
         if (extend) {
-            if (anchorIndex < 0) anchorIndex = cur < 0 ? next : cur
-            selectRange(anchorIndex, next, false)
+            if (anchorIndex < 0)
+                anchorIndex = cur < 0 ? next : cur;
+            selectRange(anchorIndex, next, false);
         }
-        cur = next
-        keyboardNav = true
-        ensureVisible(next)
+        cur = next;
+        keyboardNav = true;
+        ensureVisible(next);
     }
     function ensureVisible(i) {
-        const it = rows.itemAt(i)
-        if (!it) return
-        const y = it.mapToItem(scroller.contentItem, 0, 0).y
-        if (y < scroller.contentY + Theme.s2) scroller.contentY = Math.max(0, y - Theme.s2)
+        const it = rows.itemAt(i);
+        if (!it)
+            return;
+        const y = it.mapToItem(scroller.contentItem, 0, 0).y;
+        if (y < scroller.contentY + Theme.s2)
+            scroller.contentY = Math.max(0, y - Theme.s2);
         else if (y + it.height > scroller.contentY + scroller.height - Theme.s2)
-            scroller.contentY = y + it.height - scroller.height + Theme.s2
+            scroller.contentY = y + it.height - scroller.height + Theme.s2;
     }
     // What an action applies to: the selection, else the focused row.
     function targets() {
-        if (selectedFiles.length > 0) return selectedFiles
-        return cur >= 0 && cur < shown.length ? [shown[cur].file] : []
+        if (selectedFiles.length > 0)
+            return selectedFiles;
+        return cur >= 0 && cur < shown.length ? [shown[cur].file] : [];
     }
 
     function setEnabled(files, on) {
-        if (files.length === 0 || busy || !gameOk) return
-        ModsModel.setEnabled(JSON.stringify(files), on)
+        if (files.length === 0 || busy || !gameOk)
+            return;
+        ModsModel.setEnabled(JSON.stringify(files), on);
     }
     function toggleTargets() {
-        const t = targets()
-        if (t.length === 0) return
-        const anyOff = all.some(m => t.indexOf(m.file) >= 0 && !m.enabled)
-        setEnabled(t, anyOff)
+        const t = targets();
+        if (t.length === 0)
+            return;
+        const anyOff = all.some(m => t.indexOf(m.file) >= 0 && !m.enabled);
+        setEnabled(t, anyOff);
     }
     property var pendingRemove: []
     function askRemove(files) {
-        if (files.length === 0 || busy || !gameOk) return
-        pendingRemove = files
-        confirm.open()
+        if (files.length === 0 || busy || !gameOk)
+            return;
+        pendingRemove = files;
+        confirm.open();
     }
     function addUrls(urls) {
-        if (!gameOk || busy || urls.length === 0) return
-        ModsModel.add(JSON.stringify(Array.from(urls, u => u.toString())))
+        if (!gameOk || busy || urls.length === 0)
+            return;
+        ModsModel.add(JSON.stringify(Array.from(urls, u => u.toString())));
     }
     function openFolder() {
-        const url = ModsModel.ensureFolder()
-        if (url === "" || !Qt.openUrlExternally(url)) Data.toast(qsTr("Could not open the mods folder."))
+        const url = ModsModel.ensureFolder();
+        if (url === "" || !Qt.openUrlExternally(url))
+            Data.toast(qsTr("Could not open the mods folder."));
     }
 
     Connections {
         target: ModsModel
         function onResultChanged() {
-            let r
-            try { r = JSON.parse(ModsModel.result) } catch (e) { return }
-            const out = []
-            for (const p of r.renamed) out.push({ file: p[0], text: qsTr("added as %1 because that name was taken").arg(p[1]), bad: false })
-            for (const f of r.failed) out.push({ file: f[0], text: r.kind === "add" ? qsTr("not added: %1").arg(f[1]) : f[1], bad: true })
-            page.issues = out
-            let msg
+            let r;
+            try {
+                r = JSON.parse(ModsModel.result);
+            } catch (e) {
+                return;
+            }
+            const out = [];
+            for (const p of r.renamed)
+                out.push({
+                    file: p[0],
+                    text: qsTr("added as %1 because that name was taken").arg(p[1]),
+                    bad: false
+                });
+            for (const f of r.failed)
+                out.push({
+                    file: f[0],
+                    text: r.kind === "add" ? qsTr("not added: %1").arg(f[1]) : f[1],
+                    bad: true
+                });
+            page.issues = out;
+            let msg;
             switch (r.kind) {
             case "add":
-                msg = r.ok > 0 ? qsTr("%n mod(s) added", "", r.ok) : qsTr("No mods were added")
-                if (r.failed.length > 0 && r.ok > 0) msg += qsTr(", %n not added", "", r.failed.length)
-                else if (r.failed.length > 0) msg += qsTr(" (%n file(s) refused)", "", r.failed.length)
-                break
-            case "enable": msg = qsTr("%n mod(s) enabled", "", r.ok); break
-            case "disable": msg = qsTr("%n mod(s) disabled", "", r.ok); break
-            default: msg = qsTr("%n mod(s) removed", "", r.ok)
+                msg = r.ok > 0 ? qsTr("%n mod(s) added", "", r.ok) : qsTr("No mods were added");
+                if (r.failed.length > 0 && r.ok > 0)
+                    msg += qsTr(", %n not added", "", r.failed.length);
+                else if (r.failed.length > 0)
+                    msg += qsTr(" (%n file(s) refused)", "", r.failed.length);
+                break;
+            case "enable":
+                msg = qsTr("%n mod(s) enabled", "", r.ok);
+                break;
+            case "disable":
+                msg = qsTr("%n mod(s) disabled", "", r.ok);
+                break;
+            default:
+                msg = qsTr("%n mod(s) removed", "", r.ok);
             }
-            if (r.kind !== "add" && r.failed.length > 0) msg += qsTr(", %n failed", "", r.failed.length)
-            Data.toast(msg)
+            if (r.kind !== "add" && r.failed.length > 0)
+                msg += qsTr(", %n failed", "", r.failed.length);
+            Data.toast(msg);
         }
     }
 
@@ -225,10 +406,7 @@ Item {
         id: scaffold
         anchors.fill: parent
         title: qsTr("Mods")
-        subtitle: !page.gameOk ? qsTr("Mods are applied when the game starts.")
-                  : page.all.length === 0 ? qsTr("Add mods, or install SirDank\u2019s Modpack.")
-                  : page.filtering ? qsTr("Showing %1 of %2 mods").arg(page.shown.length).arg(page.all.length)
-                  : qsTr("%1 of %2 enabled").arg(page.enabledCount).arg(page.all.length)
+        subtitle: !page.gameOk ? qsTr("Mods are applied when the game starts.") : page.all.length === 0 ? qsTr("Add mods, or install SirDank\u2019s Modpack.") : page.filtering ? qsTr("Showing %1 of %2 mods").arg(page.shown.length).arg(page.all.length) : qsTr("%1 of %2 enabled").arg(page.enabledCount).arg(page.all.length)
         actions: [
             PackButton {
                 id: packBtn
@@ -261,8 +439,7 @@ Item {
             Banner {
                 visible: !page.gameOk && page.all.length > 0
                 kind: "warn"
-                text: GameModel.state === "searching" ? qsTr("Looking for Spiral Knights\u2026")
-                      : qsTr("Spiral Knights was not found, so mods are switched off here. Set up the game on the Home page first.")
+                text: GameModel.state === "searching" ? qsTr("Looking for Spiral Knights\u2026") : qsTr("Spiral Knights was not found, so mods are switched off here. Set up the game on the Home page first.")
                 actionText: GameModel.state === "searching" ? "" : qsTr("Open Home")
                 onAction: Data.navigate(0)
             }
@@ -270,23 +447,36 @@ Item {
             // What the last modpack sync did, or why it failed: only when there is something to say.
             Banner {
                 id: packNote
-                readonly property var report: { try { return ModsModel.packReport === "" ? null : JSON.parse(ModsModel.packReport) } catch (e) { return null } }
+                readonly property var report: {
+                    try {
+                        return ModsModel.packReport === "" ? null : JSON.parse(ModsModel.packReport);
+                    } catch (e) {
+                        return null;
+                    }
+                }
                 readonly property bool failed: ModsModel.packState === "error"
                 readonly property bool bad: failed || (report !== null && report.failed.length > 0)
                 visible: (failed || (report !== null && ModsModel.packState !== "syncing")) && (page.gameOk || page.all.length > 0)
                 kind: bad ? "warn" : "info"
                 title: qsTr("SirDank\u2019s Modpack")
                 text: {
-                    if (failed) return ModsModel.packMessage
-                    if (!report) return ""
-                    const parts = [qsTr("%n downloaded", "", report.downloaded.length)]
-                    if (report.skipped > 0) parts.push(qsTr("%n already current", "", report.skipped))
-                    if (report.deleted.length > 0) parts.push(qsTr("%n removed", "", report.deleted.length))
-                    if (report.failed.length > 0) parts.push(qsTr("%n failed", "", report.failed.length))
-                    const lines = [(report.cancelled ? qsTr("Stopped. ") : "") + parts.join(", ")]
-                    for (const f of report.failed) lines.push(f[0] + ": " + f[1])
-                    for (const d of report.deleted) lines.push(qsTr("Removed %1 (dropped from SirDank\u2019s Modpack)").arg(d))
-                    return lines.join("\n")
+                    if (failed)
+                        return ModsModel.packMessage;
+                    if (!report)
+                        return "";
+                    const parts = [qsTr("%n downloaded", "", report.downloaded.length)];
+                    if (report.skipped > 0)
+                        parts.push(qsTr("%n already current", "", report.skipped));
+                    if (report.deleted.length > 0)
+                        parts.push(qsTr("%n removed", "", report.deleted.length));
+                    if (report.failed.length > 0)
+                        parts.push(qsTr("%n failed", "", report.failed.length));
+                    const lines = [(report.cancelled ? qsTr("Stopped. ") : "") + parts.join(", ")];
+                    for (const f of report.failed)
+                        lines.push(f[0] + ": " + f[1]);
+                    for (const d of report.deleted)
+                        lines.push(qsTr("Removed %1 (dropped from SirDank\u2019s Modpack)").arg(d));
+                    return lines.join("\n");
                 }
                 dismissible: report !== null && !failed
                 onDismissed: ModsModel.dismissReport()
@@ -319,9 +509,16 @@ Item {
                         placeholderText: qsTr("Search mods")
                         label: qsTr("Search mods")
                         onTextChanged: page.query = text
-                        Keys.onEscapePressed: (event) => { if (text.length > 0) text = ""; else event.accepted = false }
+                        Keys.onEscapePressed: event => {
+                            if (text.length > 0)
+                                text = "";
+                            else
+                                event.accepted = false;
+                        }
                     }
-                    Item { Layout.fillWidth: true }
+                    Item {
+                        Layout.fillWidth: true
+                    }
                     IconButton {
                         id: helpBtn
                         glyph: "question"
@@ -349,8 +546,8 @@ Item {
                 typeModel: page.typeModel
                 status: page.activeStatus
                 tag: page.activeTag
-                onStatusPicked: (id) => page.status = id
-                onTagPicked: (id) => page.tag = id
+                onStatusPicked: id => page.status = id
+                onTagPicked: id => page.tag = id
             }
 
             Txt {
@@ -358,8 +555,7 @@ Item {
                 visible: page.all.length > 1 && !ModsModel.autoSort
                 kind: "caption"
                 color: Theme.textSecondary
-                text: page.filtering ? qsTr("Clear the search and filters to change the order.")
-                    : qsTr("Drag the handle (or press Alt with the arrow keys) to change the order. A mod lower in the list wins when two change the same file.")
+                text: page.filtering ? qsTr("Clear the search and filters to change the order.") : qsTr("Drag the handle (or press Alt with the arrow keys) to change the order. A mod lower in the list wins when two change the same file.")
             }
 
             // The rows: one tab stop, arrow keys inside.
@@ -371,27 +567,56 @@ Item {
                 implicitHeight: rowCol.implicitHeight
                 Accessible.role: Accessible.List
                 Accessible.name: qsTr("Installed mods")
-                onActiveFocusChanged: if (activeFocus && page.cur < 0 && page.shown.length > 0) page.cur = 0
+                onActiveFocusChanged: if (activeFocus && page.cur < 0 && page.shown.length > 0)
+                    page.cur = 0
 
-                Keys.onPressed: (event) => {
-                    if (event.matches(StandardKey.SelectAll)) { page.selectAll(); event.accepted = true; return }
+                Keys.onPressed: event => {
+                    if (event.matches(StandardKey.SelectAll)) {
+                        page.selectAll();
+                        event.accepted = true;
+                        return;
+                    }
                     switch (event.key) {
                     case Qt.Key_Up:
-                        if ((event.modifiers & Qt.AltModifier) && page.canReorder && page.cur >= 0) { page.moveMod(page.cur, -1); page.cur = Math.max(0, page.cur - 1) }
-                        else page.moveFocus(-1, event.modifiers & Qt.ShiftModifier)
-                        event.accepted = true; break
+                        if ((event.modifiers & Qt.AltModifier) && page.canReorder && page.cur >= 0) {
+                            page.moveMod(page.cur, -1);
+                            page.cur = Math.max(0, page.cur - 1);
+                        } else
+                            page.moveFocus(-1, event.modifiers & Qt.ShiftModifier);
+                        event.accepted = true;
+                        break;
                     case Qt.Key_Down:
-                        if ((event.modifiers & Qt.AltModifier) && page.canReorder && page.cur >= 0) { page.moveMod(page.cur, 1); page.cur = Math.min(page.shown.length - 1, page.cur + 1) }
-                        else page.moveFocus(1, event.modifiers & Qt.ShiftModifier)
-                        event.accepted = true; break
-                    case Qt.Key_Home: page.moveFocus(-page.shown.length, event.modifiers & Qt.ShiftModifier); event.accepted = true; break
-                    case Qt.Key_End: page.moveFocus(page.shown.length, event.modifiers & Qt.ShiftModifier); event.accepted = true; break
-                    case Qt.Key_Space: page.keyboardNav = true; page.toggleTargets(); event.accepted = true; break
+                        if ((event.modifiers & Qt.AltModifier) && page.canReorder && page.cur >= 0) {
+                            page.moveMod(page.cur, 1);
+                            page.cur = Math.min(page.shown.length - 1, page.cur + 1);
+                        } else
+                            page.moveFocus(1, event.modifiers & Qt.ShiftModifier);
+                        event.accepted = true;
+                        break;
+                    case Qt.Key_Home:
+                        page.moveFocus(-page.shown.length, event.modifiers & Qt.ShiftModifier);
+                        event.accepted = true;
+                        break;
+                    case Qt.Key_End:
+                        page.moveFocus(page.shown.length, event.modifiers & Qt.ShiftModifier);
+                        event.accepted = true;
+                        break;
+                    case Qt.Key_Space:
+                        page.keyboardNav = true;
+                        page.toggleTargets();
+                        event.accepted = true;
+                        break;
                     case Qt.Key_Delete:
-                    case Qt.Key_Backspace: page.askRemove(page.targets()); event.accepted = true; break
+                    case Qt.Key_Backspace:
+                        page.askRemove(page.targets());
+                        event.accepted = true;
+                        break;
                     case Qt.Key_Escape:
-                        if (page.selectedFiles.length > 0) { page.clearSelection(); event.accepted = true }
-                        break
+                        if (page.selectedFiles.length > 0) {
+                            page.clearSelection();
+                            event.accepted = true;
+                        }
+                        break;
                     }
                 }
 
@@ -412,10 +637,10 @@ Item {
                             canToggle: page.gameOk && !page.busy
                             reorderable: page.canReorder
                             rowStep: height + rowCol.spacing
-                            onMoveRequested: (steps) => page.moveMod(index, steps)
+                            onMoveRequested: steps => page.moveMod(index, steps)
                             showFocus: rowsScope.activeFocus && page.keyboardNav && page.cur === index
-                            onClicked: (mods) => page.clickRow(index, mods)
-                            onToggled: (on) => page.setEnabled([modelData.file], on)
+                            onClicked: mods => page.clickRow(index, mods)
+                            onToggled: on => page.setEnabled([modelData.file], on)
                         }
                     }
                 }
@@ -466,7 +691,7 @@ Item {
         id: drops
         anchors.fill: parent
         enabled: page.gameOk && !page.busy
-        onDropped: (drop) => page.addUrls(drop.urls)
+        onDropped: drop => page.addUrls(drop.urls)
     }
     DropZone {
         anchors.fill: parent
@@ -486,25 +711,35 @@ Item {
         padding: Theme.s4
         modal: false
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
-        background: Card { fill: Theme.overlay; elevation: 2; radius: Theme.rMd }
+        background: Card {
+            fill: Theme.overlay
+            elevation: 2
+            radius: Theme.rMd
+        }
         contentItem: ColumnLayout {
             spacing: Theme.s2
-            Txt { text: qsTr("Selecting and switching"); kind: "heading"; Accessible.role: Accessible.Heading }
+            Txt {
+                text: qsTr("Selecting and switching")
+                kind: "heading"
+                Accessible.role: Accessible.Heading
+            }
             Repeater {
-                model: [[qsTr("Click"), qsTr("Select one mod")],
-                        [page.cmd + " + " + qsTr("click"), qsTr("Add or remove one")],
-                        [qsTr("Shift + click"), qsTr("Select a range")],
-                        [page.cmd + " + A", qsTr("Select all")],
-                        [qsTr("Up, Down"), qsTr("Move")],
-                        [qsTr("Space"), qsTr("Switch on or off")],
-                        [qsTr("Delete"), qsTr("Remove")],
-                        [qsTr("Esc"), qsTr("Clear the selection")]]
+                model: [[qsTr("Click"), qsTr("Select one mod")], [page.cmd + " + " + qsTr("click"), qsTr("Add or remove one")], [qsTr("Shift + click"), qsTr("Select a range")], [page.cmd + " + A", qsTr("Select all")], [qsTr("Up, Down"), qsTr("Move")], [qsTr("Space"), qsTr("Switch on or off")], [qsTr("Delete"), qsTr("Remove")], [qsTr("Esc"), qsTr("Clear the selection")]]
                 delegate: RowLayout {
                     required property var modelData
                     Layout.fillWidth: true
                     spacing: Theme.s3
-                    Txt { Layout.preferredWidth: 112; text: modelData[0]; font.weight: Font.Medium; wrapMode: Text.NoWrap }
-                    Txt { Layout.fillWidth: true; text: modelData[1]; color: Theme.textSecondary }
+                    Txt {
+                        Layout.preferredWidth: 112
+                        text: modelData[0]
+                        font.weight: Font.Medium
+                        wrapMode: Text.NoWrap
+                    }
+                    Txt {
+                        Layout.fillWidth: true
+                        text: modelData[1]
+                        color: Theme.textSecondary
+                    }
                 }
             }
         }
@@ -521,8 +756,7 @@ Item {
     ConfirmDialog {
         id: confirm
         title: qsTr("Remove %n mod(s)?", "", page.pendingRemove.length)
-        message: (page.pendingRemove.length <= 4 ? page.pendingRemove.join("\n") + "\n\n" : "")
-                 + qsTr("The files are deleted from the mods folder. This cannot be undone.")
+        message: (page.pendingRemove.length <= 4 ? page.pendingRemove.join("\n") + "\n\n" : "") + qsTr("The files are deleted from the mods folder. This cannot be undone.")
         confirmText: qsTr("Remove")
         danger: true
         onConfirmed: ModsModel.remove(JSON.stringify(page.pendingRemove))

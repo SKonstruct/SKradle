@@ -63,21 +63,10 @@ pub fn parse(markdown: &str) -> Vec<Version> {
             return;
         };
         match version.sections.last_mut() {
-            Some(section) => section.items.push(Item {
-                html,
-                bullet,
-                level,
-            }),
+            Some(section) => section.items.push(Item { html, bullet, level }),
             None if !bullet => version.intro.push(html),
             // A bullet before any `###`: give it a nameless section.
-            None => version.sections.push(Section {
-                name: String::new(),
-                items: vec![Item {
-                    html,
-                    bullet,
-                    level,
-                }],
-            }),
+            None => version.sections.push(Section { name: String::new(), items: vec![Item { html, bullet, level }] }),
         }
     }
 
@@ -99,10 +88,7 @@ pub fn parse(markdown: &str) -> Vec<Version> {
         if let Some(heading) = line.strip_prefix("### ") {
             flush(&mut versions, &mut open);
             if let Some(version) = versions.last_mut() {
-                version.sections.push(Section {
-                    name: plain_text(heading),
-                    items: Vec::new(),
-                });
+                version.sections.push(Section { name: plain_text(heading), items: Vec::new() });
             }
             continue;
         }
@@ -156,12 +142,7 @@ fn version_heading(text: &str) -> Version {
     };
     let rest = rest.trim_start_matches(['-', '\u{2013}', '\u{2014}', ' ']);
     let date = rest.split_whitespace().next().map(str::to_owned);
-    Version {
-        title: plain_text(&title),
-        date: date.filter(|d| !d.is_empty()),
-        intro: Vec::new(),
-        sections: Vec::new(),
-    }
+    Version { title: plain_text(&title), date: date.filter(|d| !d.is_empty()), intro: Vec::new(), sections: Vec::new() }
 }
 
 /// `[name]: https://...` (a link reference definition at the end of the file).
@@ -169,8 +150,7 @@ fn is_reference_definition(line: &str) -> bool {
     let Some(rest) = line.strip_prefix('[') else {
         return false;
     };
-    rest.split_once("]:")
-        .is_some_and(|(label, target)| !label.contains(']') && !target.trim().is_empty())
+    rest.split_once("]:").is_some_and(|(label, target)| !label.contains(']') && !target.trim().is_empty())
 }
 
 /// A bullet line: `- text`, `* text`, `+ text`, with up to 1 nesting level (two or more leading spaces or a tab).
@@ -180,9 +160,7 @@ fn bullet_start(line: &str) -> Option<(u8, &str)> {
     if matches!(rest, "-" | "*" | "+") {
         return Some((u8::from(indent >= 2), ""));
     }
-    let body = ["- ", "* ", "+ "]
-        .iter()
-        .find_map(|marker| rest.strip_prefix(marker))?;
+    let body = ["- ", "* ", "+ "].iter().find_map(|marker| rest.strip_prefix(marker))?;
     Some((u8::from(indent >= 2), body.trim_start()))
 }
 
@@ -401,11 +379,7 @@ mod tests {
         assert!(!versions.is_empty());
         assert_eq!(versions[0].title, "Unreleased");
         assert_eq!(versions[0].date, None);
-        let names: Vec<&str> = versions[0]
-            .sections
-            .iter()
-            .map(|s| s.name.as_str())
-            .collect();
+        let names: Vec<&str> = versions[0].sections.iter().map(|s| s.name.as_str()).collect();
         assert!(names.contains(&"Added"), "{names:?}");
         for version in &versions {
             assert!(!version.title.is_empty());
@@ -439,18 +413,10 @@ mod tests {
                   ## [1.0.0]\n- Five.\n\n\
                   [Unreleased]: https://example.org/compare\n[1.2.0]: https://example.org/x\n";
         let v = parse(md);
-        let heads: Vec<_> = v
-            .iter()
-            .map(|v| (v.title.as_str(), v.date.as_deref()))
-            .collect();
+        let heads: Vec<_> = v.iter().map(|v| (v.title.as_str(), v.date.as_deref())).collect();
         assert_eq!(
             heads,
-            [
-                ("Unreleased", None),
-                ("1.2.0", Some("2026-03-04")),
-                ("1.1.0", Some("2026-02-01")),
-                ("1.0.0", None)
-            ]
+            [("Unreleased", None), ("1.2.0", Some("2026-03-04")), ("1.1.0", Some("2026-02-01")), ("1.0.0", None)]
         );
         assert_eq!(v[1].sections.len(), 2);
         assert_eq!(v[1].sections[1].name, "Changed");
@@ -469,10 +435,7 @@ mod tests {
                   - Next:\n  - nested one\n  - nested two\n* Star bullet\n\n\
                   A closing paragraph.\n";
         let v = parse(md);
-        assert_eq!(
-            v[0].intro,
-            ["A paragraph about the release continuing here."]
-        );
+        assert_eq!(v[0].intro, ["A paragraph about the release continuing here."]);
         let items = &v[0].sections[0].items;
         assert_eq!(items[0].html, "First line second line third line.");
         assert_eq!(items[1].html, "Next:");
@@ -486,10 +449,7 @@ mod tests {
 
     #[test]
     fn inline_markdown_becomes_escaped_rich_text() {
-        assert_eq!(
-            inline_html("**bold** and *it* and `c<d>`"),
-            "<b>bold</b> and <i>it</i> and <tt>c&lt;d&gt;</tt>"
-        );
+        assert_eq!(inline_html("**bold** and *it* and `c<d>`"), "<b>bold</b> and <i>it</i> and <tt>c&lt;d&gt;</tt>");
         assert_eq!(
             inline_html("[the site](https://example.org/a?b=1&c=2) now"),
             "<a href=\"https://example.org/a?b=1&amp;c=2\">the site</a> now"
@@ -498,22 +458,10 @@ mod tests {
             inline_html("**bold with `code` and [a link](https://example.org)**"),
             "<b>bold with <tt>code</tt> and <a href=\"https://example.org\">a link</a></b>"
         );
-        assert_eq!(
-            inline_html("*italic **inner bold** more*"),
-            "<i>italic <b>inner bold</b> more</i>"
-        );
-        assert_eq!(
-            inline_html("a < b & c > d \"q\""),
-            "a &lt; b &amp; c &gt; d &quot;q&quot;"
-        );
-        assert_eq!(
-            inline_html(r"\*not italic\* and \[x\]"),
-            "*not italic* and [x]"
-        );
-        assert_eq!(
-            inline_html("``double `tick` code``"),
-            "<tt>double `tick` code</tt>"
-        );
+        assert_eq!(inline_html("*italic **inner bold** more*"), "<i>italic <b>inner bold</b> more</i>");
+        assert_eq!(inline_html("a < b & c > d \"q\""), "a &lt; b &amp; c &gt; d &quot;q&quot;");
+        assert_eq!(inline_html(r"\*not italic\* and \[x\]"), "*not italic* and [x]");
+        assert_eq!(inline_html("``double `tick` code``"), "<tt>double `tick` code</tt>");
     }
 
     #[test]
@@ -529,10 +477,7 @@ mod tests {
             let html = inline_html(&format!("[label]({url})"));
             assert_eq!(html, "label", "{url}");
         }
-        assert_eq!(
-            inline_html("[l](https://example.org/x \"title\")"),
-            "<a href=\"https://example.org/x\">l</a>"
-        );
+        assert_eq!(inline_html("[l](https://example.org/x \"title\")"), "<a href=\"https://example.org/x\">l</a>");
         let html = inline_html("<script>alert(1)</script> <a href=\"x\">y</a> <b>z</b>");
         assert!(!html.contains('<') || !html.contains("<script"), "{html}");
         assert_eq!(
@@ -552,10 +497,7 @@ mod tests {
         assert_eq!(inline_html("`unclosed"), "`unclosed");
         assert_eq!(inline_html("[unclosed"), "[unclosed");
         assert_eq!(inline_html("[label] no link"), "[label] no link");
-        assert_eq!(
-            inline_html("[a](https://example.org"),
-            "[a](https://example.org"
-        );
+        assert_eq!(inline_html("[a](https://example.org"), "[a](https://example.org");
         assert_eq!(inline_html("****"), "****");
         assert_eq!(inline_html(""), "");
         assert_eq!(inline_html("\\"), "\\");
@@ -575,11 +517,7 @@ mod tests {
         assert!(v[0].sections.is_empty() && v[0].intro.is_empty());
         // Code fences are skipped; Windows line endings and a missing final newline work.
         let v = parse("## [1.0.0]\r\n### Added\r\n- One\r\n```\r\n- not an item\r\n```\r\n- Two");
-        let texts: Vec<_> = v[0].sections[0]
-            .items
-            .iter()
-            .map(|i| i.html.as_str())
-            .collect();
+        let texts: Vec<_> = v[0].sections[0].items.iter().map(|i| i.html.as_str()).collect();
         assert_eq!(texts, ["One", "Two"]);
         // A heading with markup and an empty bullet.
         let v = parse("## [1.0.0]\n### **Added** `x`\n-\n- \n- Real\n");
@@ -589,8 +527,7 @@ mod tests {
 
     #[test]
     fn the_json_has_the_shape_the_viewer_reads() {
-        let json =
-            serde_json::to_value(parse("## [1.0.0] - 2026-01-01\n### Added\n- **x**\n")).unwrap();
+        let json = serde_json::to_value(parse("## [1.0.0] - 2026-01-01\n### Added\n- **x**\n")).unwrap();
         assert_eq!(
             json,
             serde_json::json!([{

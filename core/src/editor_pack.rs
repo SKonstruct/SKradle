@@ -86,10 +86,7 @@ pub fn parse_manifest(text: &str) -> Result<Manifest, PackError> {
     }
     let build_ok = !manifest.build.is_empty()
         && manifest.build.len() <= 96
-        && manifest
-            .build
-            .chars()
-            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-'));
+        && manifest.build.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-'));
     if !build_ok {
         return Err(bad("the build name"));
     }
@@ -144,10 +141,7 @@ pub fn status(installed: Option<&Installed>, remote: &Manifest) -> Status {
 
 /// Asks GitHub for the published manifest.
 pub fn fetch_manifest(client: &Client) -> Result<Manifest, PackError> {
-    let text = client.get_text(
-        &format!("{RELEASE_BASE}{MANIFEST_NAME}"),
-        MAX_MANIFEST_BYTES,
-    )?;
+    let text = client.get_text(&format!("{RELEASE_BASE}{MANIFEST_NAME}"), MAX_MANIFEST_BYTES)?;
     parse_manifest(&text)
 }
 
@@ -161,23 +155,14 @@ pub fn download(
     std::fs::create_dir_all(dir)?;
     let jar = dir.join(JAR_NAME);
     let options = DownloadOptions::new(manifest.jar.size).with_sha256(manifest.jar.sha256.clone());
-    client.download(
-        &format!("{RELEASE_BASE}{JAR_NAME}"),
-        &jar,
-        &options,
-        progress,
-    )?;
+    client.download(&format!("{RELEASE_BASE}{JAR_NAME}"), &jar, &options, progress)?;
     save_manifest(dir, manifest)?;
-    Ok(Installed {
-        manifest: manifest.clone(),
-        jar,
-    })
+    Ok(Installed { manifest: manifest.clone(), jar })
 }
 
 /// Writes `manifest` as the one for the jar in `dir`, all or nothing.
 pub fn save_manifest(dir: &Path, manifest: &Manifest) -> Result<(), PackError> {
-    let text =
-        serde_json::to_string_pretty(manifest).map_err(|e| PackError::Manifest(e.to_string()))?;
+    let text = serde_json::to_string_pretty(manifest).map_err(|e| PackError::Manifest(e.to_string()))?;
     let part = dir.join(format!("{MANIFEST_NAME}.part"));
     std::fs::write(&part, text)?;
     std::fs::rename(&part, dir.join(MANIFEST_NAME))?;
@@ -217,10 +202,7 @@ mod tests {
             "{}".to_owned(),
         ];
         for text in cases {
-            assert!(
-                matches!(parse_manifest(&text), Err(PackError::Manifest(_))),
-                "{text}"
-            );
+            assert!(matches!(parse_manifest(&text), Err(PackError::Manifest(_))), "{text}");
         }
     }
 
@@ -250,10 +232,7 @@ mod tests {
     fn newer_builds_are_noticed_and_the_same_build_is_not_downloaded_again() {
         let remote = parse_manifest(&good()).unwrap();
         assert_eq!(status(None, &remote), Status::NotInstalled);
-        let same = Installed {
-            manifest: remote.clone(),
-            jar: PathBuf::from("x"),
-        };
+        let same = Installed { manifest: remote.clone(), jar: PathBuf::from("x") };
         assert_eq!(status(Some(&same), &remote), Status::UpToDate);
         let mut older = same.clone();
         older.manifest.build = "0000000-1.2.0-1111111".into();

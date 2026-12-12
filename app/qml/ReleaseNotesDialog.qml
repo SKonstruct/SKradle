@@ -12,19 +12,32 @@ ServerDialog {
     title: qsTr("Release notes")
     subtitle: qsTr("What changed in SKradle. You have version %1.").arg(AppEnv.version)
 
-    readonly property var versions: { try { return JSON.parse(ReleaseNotes.json) } catch (e) { return [] } }
+    readonly property var versions: {
+        try {
+            return JSON.parse(ReleaseNotes.json);
+        } catch (e) {
+            return [];
+        }
+    }
     property var openSet: []                       // by index: is the block open
     readonly property bool allOpen: versions.length > 0 && versions.every((v, i) => openSet[i] === true)
     onFocusFirst: closeButton.forceActiveFocus()
     onAboutToShow: setAll(false, true)
 
-    function show(opener) { openFrom(opener) }
-    function toggle(i) { const a = openSet.slice(); a[i] = !(a[i] === true); openSet = a }
+    function show(opener) {
+        openFrom(opener);
+    }
+    function toggle(i) {
+        const a = openSet.slice();
+        a[i] = !(a[i] === true);
+        openSet = a;
+    }
     // Opens or closes every block; `keepNewest` leaves only the newest open (the state the dialog starts in).
     function setAll(open, keepNewest) {
-        const a = []
-        for (let i = 0; i < versions.length; i++) a.push(keepNewest ? i === 0 : open)
-        openSet = a
+        const a = [];
+        for (let i = 0; i < versions.length; i++)
+            a.push(keepNewest ? i === 0 : open);
+        openSet = a;
     }
 
     SButton {

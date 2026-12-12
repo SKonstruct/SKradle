@@ -36,9 +36,7 @@ pub mod ffi {
     }
 }
 
-pub use ffi::{
-    has_window, init_app, init_webview, quit_app, register_engine, webview_backend_available,
-};
+pub use ffi::{has_window, init_app, init_webview, quit_app, register_engine, webview_backend_available};
 
 /// Installs the translator for `language`; returns the catalogue in use (empty for the English source text).
 pub fn set_language(language: &str) -> String {

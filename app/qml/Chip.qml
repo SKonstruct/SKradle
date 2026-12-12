@@ -19,43 +19,60 @@ AbstractButton {
     Accessible.role: Accessible.RadioButton
     Accessible.checked: selected
     scale: down ? 0.96 : 1
-    Behavior on scale { NumberAnimation { duration: Motion.instant } }
+    Behavior on scale {
+        NumberAnimation {
+            duration: Motion.instant
+        }
+    }
 
     background: Rectangle {
         radius: root.radius
         color: root.selected ? Theme.stateSelected : (root.hovered ? Theme.stateHover : "transparent")
         border.width: 1
         border.color: root.selected ? Theme.accentFg : Theme.border
-        Behavior on color { ColorAnimation { duration: Motion.fast } }
-        Behavior on border.color { ColorAnimation { duration: Motion.fast } }
+        Behavior on color {
+            ColorAnimation {
+                duration: Motion.fast
+            }
+        }
+        Behavior on border.color {
+            ColorAnimation {
+                duration: Motion.fast
+            }
+        }
     }
-    contentItem: Item { Row {
-        id: row
-        spacing: Theme.s1
-        height: parent.height
-        anchors.horizontalCenter: parent.horizontalCenter
-        Icon {
-            visible: root.selected
-            name: "check"; size: 14; stroke: 2.4; color: Theme.accentFg
-            anchors.verticalCenter: parent.verticalCenter
-        }
-        Txt {
-            text: root.text
-            kind: "caption"
-            wrapMode: Text.NoWrap
-            font.weight: root.selected ? Font.DemiBold : Font.Medium
-            color: root.selected ? Theme.text : Theme.textSecondary
+    contentItem: Item {
+        Row {
+            id: row
+            spacing: Theme.s1
             height: parent.height
+            anchors.horizontalCenter: parent.horizontalCenter
+            Icon {
+                visible: root.selected
+                name: "check"
+                size: 14
+                stroke: 2.4
+                color: Theme.accentFg
+                anchors.verticalCenter: parent.verticalCenter
+            }
+            Txt {
+                text: root.text
+                kind: "caption"
+                wrapMode: Text.NoWrap
+                font.weight: root.selected ? Font.DemiBold : Font.Medium
+                color: root.selected ? Theme.text : Theme.textSecondary
+                height: parent.height
+            }
+            Txt {
+                visible: root.badge.length > 0
+                text: root.badge
+                kind: "micro"
+                numeric: true
+                wrapMode: Text.NoWrap
+                color: Theme.textSecondary
+                height: parent.height
+            }
         }
-        Txt {
-            visible: root.badge.length > 0
-            text: root.badge
-            kind: "micro"
-            numeric: true
-            wrapMode: Text.NoWrap
-            color: Theme.textSecondary
-            height: parent.height
-        }
-    } }
+    }
     FocusRing {}
 }

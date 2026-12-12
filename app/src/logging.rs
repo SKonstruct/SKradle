@@ -20,21 +20,16 @@ pub fn start(options: &Options) {
     };
     log::init(&dir, dirs::home_dir().as_deref());
     log::install_panic_hook();
-    log::info(
-        "app",
-        format!("SKradle {} starting", env!("CARGO_PKG_VERSION")),
-    );
+    log::info("app", format!("SKradle {} starting", env!("CARGO_PKG_VERSION")));
 }
 
 /// Writes the session header once the install and Java are known. Runs on a thread: discovery reads Steam's files.
 pub fn write_header_in_background() {
-    let _ = std::thread::Builder::new()
-        .name("skradle-session".into())
-        .spawn(|| {
-            for line in log::session_header(&detect()) {
-                log::info("session", line);
-            }
-        });
+    let _ = std::thread::Builder::new().name("skradle-session".into()).spawn(|| {
+        for line in log::session_header(&detect()) {
+            log::info("session", line);
+        }
+    });
 }
 
 fn detect() -> Session {
@@ -44,11 +39,7 @@ fn detect() -> Session {
     let java = install.as_ref().and_then(|install| {
         let minimum = crate::launch::plan::java_minimum(&install.path);
         let managed: Option<PathBuf> = dirs::data_dir().map(|d| d.join("SKradle").join("runtimes"));
-        let runtimes = runtime::find_runtimes(
-            &RuntimeEnv::current(),
-            Some(&install.path),
-            managed.as_deref(),
-        );
+        let runtimes = runtime::find_runtimes(&RuntimeEnv::current(), Some(&install.path), managed.as_deref());
         runtime::pick_for_game(&runtimes, minimum).map(|r| {
             let v = r.release.version;
             format!("{}.{}.{} ({:?})", v.major, v.minor, v.patch, r.source)

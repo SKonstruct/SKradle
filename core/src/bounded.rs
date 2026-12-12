@@ -10,20 +10,12 @@ use std::path::Path;
 /// A missing file keeps its `NotFound` error so callers can treat it as empty.
 pub fn read_regular(path: &Path, limit: u64) -> io::Result<Vec<u8>> {
     if !fs::symlink_metadata(path)?.is_file() {
-        return Err(io::Error::new(
-            io::ErrorKind::InvalidData,
-            "not a regular file",
-        ));
+        return Err(io::Error::new(io::ErrorKind::InvalidData, "not a regular file"));
     }
     let mut bytes = Vec::new();
-    File::open(path)?
-        .take(limit.saturating_add(1))
-        .read_to_end(&mut bytes)?;
+    File::open(path)?.take(limit.saturating_add(1)).read_to_end(&mut bytes)?;
     if bytes.len() as u64 > limit {
-        return Err(io::Error::new(
-            io::ErrorKind::InvalidData,
-            format!("larger than {limit} bytes"),
-        ));
+        return Err(io::Error::new(io::ErrorKind::InvalidData, format!("larger than {limit} bytes")));
     }
     Ok(bytes)
 }
@@ -53,14 +45,8 @@ mod tests {
     #[test]
     fn a_missing_file_stays_not_found_and_a_folder_is_refused() {
         let dir = tempfile::tempdir().unwrap();
-        assert_eq!(
-            read_regular(&dir.path().join("no"), 10).unwrap_err().kind(),
-            io::ErrorKind::NotFound
-        );
-        assert_eq!(
-            read_regular(dir.path(), 10).unwrap_err().kind(),
-            io::ErrorKind::InvalidData
-        );
+        assert_eq!(read_regular(&dir.path().join("no"), 10).unwrap_err().kind(), io::ErrorKind::NotFound);
+        assert_eq!(read_regular(dir.path(), 10).unwrap_err().kind(), io::ErrorKind::InvalidData);
     }
 
     #[cfg(unix)]
@@ -71,9 +57,6 @@ mod tests {
         fs::write(&target, b"secret").unwrap();
         let link = dir.path().join("link");
         std::os::unix::fs::symlink(&target, &link).unwrap();
-        assert_eq!(
-            read_regular(&link, 100).unwrap_err().kind(),
-            io::ErrorKind::InvalidData
-        );
+        assert_eq!(read_regular(&link, 100).unwrap_err().kind(), io::ErrorKind::InvalidData);
     }
 }

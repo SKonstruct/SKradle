@@ -29,9 +29,7 @@ ForEach-Object { $_.ProcessId }";
 
 /// The arguments of the PowerShell call that lists the game's process ids.
 pub fn probe_args() -> Vec<OsString> {
-    ["-NoProfile", "-NonInteractive", "-Command", SCRIPT]
-        .map(OsString::from)
-        .to_vec()
+    ["-NoProfile", "-NonInteractive", "-Command", SCRIPT].map(OsString::from).to_vec()
 }
 
 /// The folder as the game's command line spells it: backslashes, no trailing separator (the updater expands `.`
@@ -49,17 +47,12 @@ pub fn root_text(root: &Path) -> String {
 
 /// The arguments that end a process and its children.
 pub fn taskkill_args(pid: u32) -> Vec<OsString> {
-    ["/PID", &pid.to_string(), "/T", "/F"]
-        .map(OsString::from)
-        .to_vec()
+    ["/PID", &pid.to_string(), "/T", "/F"].map(OsString::from).to_vec()
 }
 
 /// The process ids PowerShell printed, one per line; anything else is ignored.
 pub fn parse_pids(output: &str) -> Vec<u32> {
-    output
-        .lines()
-        .filter_map(|line| line.trim().parse().ok())
-        .collect()
+    output.lines().filter_map(|line| line.trim().parse().ok()).collect()
 }
 
 #[cfg(test)]
@@ -79,15 +72,9 @@ mod tests {
 
     #[test]
     fn hostile_folder_names_stay_out_of_the_command() {
-        for name in [
-            "C:\\Games\\[SK]\\Spiral Knights",
-            "C:\\Games\\\u{2018}; calc; \u{2019}",
-            "C:\\Games\\a'b*c?d$e`f",
-        ] {
-            let args: Vec<String> = probe_args()
-                .iter()
-                .map(|a| a.to_string_lossy().into_owned())
-                .collect();
+        for name in ["C:\\Games\\[SK]\\Spiral Knights", "C:\\Games\\\u{2018}; calc; \u{2019}", "C:\\Games\\a'b*c?d$e`f"]
+        {
+            let args: Vec<String> = probe_args().iter().map(|a| a.to_string_lossy().into_owned()).collect();
             assert!(args.iter().all(|a| !a.contains(name)), "{name}");
             assert_eq!(root_text(Path::new(name)), name);
         }
@@ -95,31 +82,19 @@ mod tests {
 
     #[test]
     fn the_folder_is_spelled_the_way_the_game_does() {
-        assert_eq!(
-            root_text(Path::new("C:/Games/Spiral Knights")),
-            "C:\\Games\\Spiral Knights"
-        );
-        assert_eq!(
-            root_text(Path::new("C:\\Games\\Spiral Knights\\")),
-            "C:\\Games\\Spiral Knights"
-        );
+        assert_eq!(root_text(Path::new("C:/Games/Spiral Knights")), "C:\\Games\\Spiral Knights");
+        assert_eq!(root_text(Path::new("C:\\Games\\Spiral Knights\\")), "C:\\Games\\Spiral Knights");
         assert_eq!(root_text(Path::new("C:/")), "C:\\");
     }
 
     #[test]
     fn taskkill_gets_a_numeric_id_only() {
-        assert_eq!(
-            taskkill_args(4242),
-            ["/PID", "4242", "/T", "/F"].map(OsString::from).to_vec()
-        );
+        assert_eq!(taskkill_args(4242), ["/PID", "4242", "/T", "/F"].map(OsString::from).to_vec());
     }
 
     #[test]
     fn process_ids_are_read_from_lines() {
-        assert_eq!(
-            parse_pids("1234\r\n 5678 \r\nnot a number\r\n\r\n"),
-            [1234, 5678]
-        );
+        assert_eq!(parse_pids("1234\r\n 5678 \r\nnot a number\r\n\r\n"), [1234, 5678]);
         assert!(parse_pids("").is_empty());
         assert!(parse_pids("-5\nabc").is_empty());
     }

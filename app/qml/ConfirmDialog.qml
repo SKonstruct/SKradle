@@ -9,17 +9,31 @@ ServerDialog {
     property string message
     property string confirmText: qsTr("Confirm")
     property bool danger: false
-    signal confirmed()
+    signal confirmed
 
     onFocusFirst: cancelBtn.forceActiveFocus()
-    Txt { Layout.fillWidth: true; text: dlg.message; paragraph: true; color: Theme.textSecondary }
+    Txt {
+        Layout.fillWidth: true
+        text: dlg.message
+        paragraph: true
+        color: Theme.textSecondary
+    }
     buttons: [
-        Item { Layout.fillWidth: true },
-        SButton { id: cancelBtn; text: qsTr("Cancel"); onClicked: dlg.close() },
+        Item {
+            Layout.fillWidth: true
+        },
+        SButton {
+            id: cancelBtn
+            text: qsTr("Cancel")
+            onClicked: dlg.close()
+        },
         SButton {
             text: dlg.confirmText
             variant: dlg.danger ? "danger-primary" : "primary"
-            onClicked: { dlg.close(); dlg.confirmed() }
+            onClicked: {
+                dlg.close();
+                dlg.confirmed();
+            }
         }
     ]
 }

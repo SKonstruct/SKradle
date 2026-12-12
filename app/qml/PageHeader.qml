@@ -30,7 +30,10 @@ RowLayout {
             color: Theme.textSecondary
         }
     }
-    Item { Layout.fillWidth: true; visible: root.title.length === 0 }
+    Item {
+        Layout.fillWidth: true
+        visible: root.title.length === 0
+    }
     RowLayout {
         id: actionRow
         Layout.alignment: Qt.AlignTop | Qt.AlignRight

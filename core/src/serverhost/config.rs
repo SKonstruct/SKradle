@@ -77,11 +77,7 @@ pub struct HostConfig {
 
 impl Default for HostConfig {
     fn default() -> Self {
-        Self {
-            lan: false,
-            game_port: DEFAULT_GAME_PORT,
-            web_port: DEFAULT_WEB_PORT,
-        }
+        Self { lan: false, game_port: DEFAULT_GAME_PORT, web_port: DEFAULT_WEB_PORT }
     }
 }
 
@@ -94,9 +90,7 @@ impl HostConfig {
             return Err(ConfigError::BadPort("the web port must be 1-65535"));
         }
         if self.game_port == self.web_port {
-            return Err(ConfigError::BadPort(
-                "the game port and the web port must differ",
-            ));
+            return Err(ConfigError::BadPort("the game port and the web port must differ"));
         }
         Ok(())
     }
@@ -123,11 +117,7 @@ impl HostConfig {
 
     /// The content (News) URL a player at `host` puts in the server entry.
     pub fn content_url(&self, host: &str) -> String {
-        let host = if host.contains(':') && !host.starts_with('[') {
-            format!("[{host}]")
-        } else {
-            host.to_owned()
-        };
+        let host = if host.contains(':') && !host.starts_with('[') { format!("[{host}]") } else { host.to_owned() };
         format!("http://{host}:{}/", self.web_port)
     }
 
@@ -325,10 +315,7 @@ fn scan(text: &str) -> Result<Vec<Line<'_>>, ConfigError> {
         }
         seen.push(name);
         let comment_at = comment_start(rest);
-        lines.push(Line::Key {
-            name,
-            comment: &rest[comment_at..],
-        });
+        lines.push(Line::Key { name, comment: &rest[comment_at..] });
     }
     Ok(lines)
 }
@@ -381,9 +368,7 @@ fn value_of(raw: &str) -> String {
 /// double-quoted. The managed values are all of the first kind.
 fn quote(value: &str) -> String {
     let plain = !value.is_empty()
-        && value
-            .bytes()
-            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b'_' | b'/' | b':'));
+        && value.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'-' | b'_' | b'/' | b':'));
     if plain {
         value.to_owned()
     } else {
@@ -397,9 +382,7 @@ mod tests {
 
     #[test]
     fn a_last_line_without_a_newline_gets_the_files_own_line_ending() {
-        let out = cfg(false)
-            .apply("max-clients: 16\r\nserver-port: 1")
-            .unwrap();
+        let out = cfg(false).apply("max-clients: 16\r\nserver-port: 1").unwrap();
         assert!(!out.replace("\r\n", "").contains('\n'), "{out:?}");
         assert!(out.contains("server-port: 47624\r\n"), "{out:?}");
     }
@@ -421,11 +404,7 @@ mod tests {
     const SHIPPED: &str = "# Restart the server after editing.\nserver-ip: 0.0.0.0\nserver-port: 47624\nmax-clients: 16\nlog-mode: normal\n# Shown once in chat.\nwelcome-message: Welcome to Tortodrone!\n\nwebui-enabled: true\nwebui-public-url: 0.0.0.0\n# One shared HTTP port.\nwebui/content_url-port: 8080\nwebui-tls-mode: http\n";
 
     fn cfg(lan: bool) -> HostConfig {
-        HostConfig {
-            lan,
-            game_port: 47624,
-            web_port: 8080,
-        }
+        HostConfig { lan, game_port: 47624, web_port: 8080 }
     }
 
     #[test]
@@ -433,10 +412,7 @@ mod tests {
         let out = cfg(false).apply(SHIPPED).unwrap();
         let expected = SHIPPED
             .replace("server-ip: 0.0.0.0", "server-ip: 127.0.0.1")
-            .replace(
-                "webui-public-url: 0.0.0.0",
-                "webui-public-url: http://127.0.0.1:8080",
-            );
+            .replace("webui-public-url: 0.0.0.0", "webui-public-url: http://127.0.0.1:8080");
         assert_eq!(out, expected);
         assert!(out.contains("# One shared HTTP port.\n"));
         assert_eq!(cfg(false).apply(&out).unwrap(), out, "idempotent");
@@ -453,13 +429,9 @@ mod tests {
 
     #[test]
     fn missing_keys_are_added_and_unknown_keys_and_comments_survive() {
-        let out = HostConfig {
-            lan: false,
-            game_port: 5000,
-            web_port: 5001,
-        }
-        .apply("# mine\nfuture-setting: 3 # keep\nmax-clients: 4")
-        .unwrap();
+        let out = HostConfig { lan: false, game_port: 5000, web_port: 5001 }
+            .apply("# mine\nfuture-setting: 3 # keep\nmax-clients: 4")
+            .unwrap();
         assert!(out.starts_with("# mine\nfuture-setting: 3 # keep\nmax-clients: 4\n"));
         for line in [
             "server-ip: 127.0.0.1",
@@ -475,13 +447,7 @@ mod tests {
     }
 
     fn apply_twice(text: &str) -> String {
-        HostConfig {
-            lan: false,
-            game_port: 5000,
-            web_port: 5001,
-        }
-        .apply(text)
-        .unwrap()
+        HostConfig { lan: false, game_port: 5000, web_port: 5001 }.apply(text).unwrap()
     }
 
     #[test]
@@ -494,13 +460,9 @@ mod tests {
 
     #[test]
     fn a_legacy_news_port_is_dropped() {
-        let out = HostConfig {
-            lan: false,
-            game_port: 47624,
-            web_port: 9000,
-        }
-        .apply("news-port: 8080\nmax-clients: 8\n")
-        .unwrap();
+        let out = HostConfig { lan: false, game_port: 47624, web_port: 9000 }
+            .apply("news-port: 8080\nmax-clients: 8\n")
+            .unwrap();
         assert!(!out.contains("news-port"));
         assert!(out.contains("webui/content_url-port: 9000"));
         assert!(out.contains("max-clients: 8"));
@@ -528,24 +490,14 @@ mod tests {
         layout.ensure().unwrap();
         std::fs::write(layout.server_yml(), "a: 1\n  b\n").unwrap();
         assert!(cfg(false).write(&layout).is_err());
-        assert_eq!(
-            std::fs::read_to_string(layout.server_yml()).unwrap(),
-            "a: 1\n  b\n"
-        );
+        assert_eq!(std::fs::read_to_string(layout.server_yml()).unwrap(), "a: 1\n  b\n");
     }
 
     #[test]
     fn ports_are_validated() {
         for (game, web) in [(0, 8080), (47624, 0), (8080, 8080)] {
-            let c = HostConfig {
-                lan: false,
-                game_port: game,
-                web_port: web,
-            };
-            assert!(
-                matches!(c.apply(""), Err(ConfigError::BadPort(_))),
-                "{game} {web}"
-            );
+            let c = HostConfig { lan: false, game_port: game, web_port: web };
+            assert!(matches!(c.apply(""), Err(ConfigError::BadPort(_))), "{game} {web}");
         }
     }
 
@@ -557,10 +509,7 @@ mod tests {
         let written = read(&cfg(true).apply(SHIPPED).unwrap()).unwrap();
         assert!(written.is_launcher_configured());
         // A hand edit that points the origin elsewhere is not.
-        let edited = cfg(true)
-            .apply(SHIPPED)
-            .unwrap()
-            .replace("http://127.0.0.1:8080", "http://192.168.1.5:8080");
+        let edited = cfg(true).apply(SHIPPED).unwrap().replace("http://127.0.0.1:8080", "http://192.168.1.5:8080");
         assert!(!read(&edited).unwrap().is_launcher_configured());
     }
 
@@ -590,13 +539,9 @@ mod tests {
         assert!(!read(&same).unwrap().is_launcher_configured());
         // A bind the launcher does not write.
         assert!(!edit("server-ip: 127.0.0.1", "server-ip: 192.168.1.50"));
-        assert!(!read(&good.replace("server-ip: 127.0.0.1\n", ""))
-            .unwrap()
-            .is_launcher_configured());
+        assert!(!read(&good.replace("server-ip: 127.0.0.1\n", "")).unwrap().is_launcher_configured());
         // A legacy news-port line.
-        assert!(!read(&format!("{good}news-port: 8080\n"))
-            .unwrap()
-            .is_launcher_configured());
+        assert!(!read(&format!("{good}news-port: 8080\n")).unwrap().is_launcher_configured());
     }
 
     #[test]
@@ -605,11 +550,7 @@ mod tests {
         let layout = ServerLayout::new(dir.path());
         layout.ensure().unwrap();
         assert_eq!(read_file(&layout).unwrap(), Current::default());
-        let wanted = HostConfig {
-            lan: true,
-            game_port: 40000,
-            web_port: 40001,
-        };
+        let wanted = HostConfig { lan: true, game_port: 40000, web_port: 40001 };
         wanted.write(&layout).unwrap();
         let now = read_file(&layout).unwrap();
         assert_eq!(now.host_config(), wanted);

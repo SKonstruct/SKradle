@@ -56,15 +56,8 @@ mod windows {
                 return;
             }
             let name: Vec<u16> = "CONOUT$\0".encode_utf16().collect();
-            let console = CreateFileW(
-                name.as_ptr(),
-                GENERIC_WRITE,
-                FILE_SHARE_WRITE,
-                null_mut(),
-                OPEN_EXISTING,
-                0,
-                null_mut(),
-            );
+            let console =
+                CreateFileW(name.as_ptr(), GENERIC_WRITE, FILE_SHARE_WRITE, null_mut(), OPEN_EXISTING, 0, null_mut());
             if missing(console) {
                 return;
             }

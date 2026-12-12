@@ -145,9 +145,7 @@ impl LaunchError {
                 "No Java was found. Spiral Knights needs Java %1 or newer; install one and try again.",
                 &[&java_name(*n)],
             ),
-            LaunchError::NoJava { needed: None } => {
-                tr("No Java was found. Install Java and try again.")
-            }
+            LaunchError::NoJava { needed: None } => tr("No Java was found. Install Java and try again."),
             LaunchError::JavaTooOld { found, needed } => tr_args(
                 "The Java on this computer (version %1) is too old. Spiral Knights needs Java %2 or newer.",
                 &[found, &java_name(*needed)],
@@ -160,9 +158,7 @@ impl LaunchError {
                 "The Java you chose (%1) is version %2, but Spiral Knights needs Java %3 or newer.",
                 &[path, found, &java_name(*needed)],
             ),
-            LaunchError::ExtraTxt(e) => {
-                tr_args("Could not apply the memory limit to the game folder: %1", &[e])
-            }
+            LaunchError::ExtraTxt(e) => tr_args("Could not apply the memory limit to the game folder: %1", &[e]),
             LaunchError::Spawn(e) => tr_args("Could not start the updater: %1", &[e]),
             LaunchError::UpdaterFailed { code, detail } => {
                 if detail.is_empty() {
@@ -171,22 +167,16 @@ impl LaunchError {
                     tr_args("The game's updater stopped (%1): %2", &[&exit(code), detail])
                 }
             }
-            LaunchError::NothingStarted => {
-                tr("The updater finished but the game did not start. Try again.")
-            }
+            LaunchError::NothingStarted => tr("The updater finished but the game did not start. Try again."),
             LaunchError::Refused(why) => why.clone(),
-            LaunchError::Prepare(why) => tr_args(
-                "The game was not started because a step before it failed: %1",
-                &[why],
-            ),
+            LaunchError::Prepare(why) => {
+                tr_args("The game was not started because a step before it failed: %1", &[why])
+            }
             LaunchError::GameFailed { code, detail } => {
                 if detail.is_empty() {
                     tr_args("The game stopped right after it started (%1).", &[&exit(code)])
                 } else {
-                    tr_args(
-                        "The game stopped right after it started (%1): %2",
-                        &[&exit(code), detail],
-                    )
+                    tr_args("The game stopped right after it started (%1): %2", &[&exit(code), detail])
                 }
             }
         }
@@ -280,10 +270,7 @@ impl Status {
 
     /// A launch begins: no network is involved, so it starts in the launching phase.
     pub fn begin(&mut self) {
-        *self = Status {
-            phase: Phase::Launching,
-            ..Status::default()
-        };
+        *self = Status { phase: Phase::Launching, ..Status::default() };
     }
 
     /// Whether a new launch may start now.
@@ -293,10 +280,7 @@ impl Status {
 
     /// Whether there is something to stop.
     pub fn can_stop(&self) -> bool {
-        matches!(
-            self.phase,
-            Phase::Updating | Phase::Launching | Phase::Running
-        )
+        matches!(self.phase, Phase::Updating | Phase::Launching | Phase::Running)
     }
 }
 
@@ -305,10 +289,7 @@ mod tests {
     use super::*;
 
     fn status(phase: Phase) -> Status {
-        Status {
-            phase,
-            ..Status::default()
-        }
+        Status { phase, ..Status::default() }
     }
 
     #[test]
@@ -345,9 +326,7 @@ mod tests {
     #[test]
     fn failure_keeps_the_message_until_the_next_launch() {
         let mut s = status(Phase::Updating);
-        s.apply(Event::Failed(LaunchError::NoJava {
-            needed: Some(25_000_000),
-        }));
+        s.apply(Event::Failed(LaunchError::NoJava { needed: Some(25_000_000) }));
         assert_eq!(s.phase, Phase::Error);
         assert!(s.message.contains("Java 25 or newer"), "{}", s.message);
         assert!(s.can_start() && !s.can_stop());
@@ -380,21 +359,12 @@ mod tests {
     fn error_messages_read_well() {
         assert_eq!(java_name(25_000_000), "25");
         assert_eq!(java_name(21_000_500), "21.0.5");
-        let too_old = LaunchError::JavaTooOld {
-            found: "17.0.9".into(),
-            needed: 25_000_000,
-        };
+        let too_old = LaunchError::JavaTooOld { found: "17.0.9".into(), needed: 25_000_000 };
         assert_eq!(
             too_old.message(),
             "The Java on this computer (version 17.0.9) is too old. Spiral Knights needs Java 25 or newer."
         );
-        let failed = LaunchError::UpdaterFailed {
-            code: Some(2),
-            detail: String::new(),
-        };
-        assert_eq!(
-            failed.message(),
-            "The game's updater stopped (exit code 2)."
-        );
+        let failed = LaunchError::UpdaterFailed { code: Some(2), detail: String::new() };
+        assert_eq!(failed.message(), "The game's updater stopped (exit code 2).");
     }
 }

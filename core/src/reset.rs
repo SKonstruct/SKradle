@@ -72,25 +72,16 @@ pub fn reset(root: &Path) -> Result<ResetReport, ResetError> {
 }
 
 /// [`reset`] with the source of original jars supplied.
-pub fn reset_game_files(
-    root: &Path,
-    source: &dyn PristineSource,
-) -> Result<ResetReport, ResetError> {
+pub fn reset_game_files(root: &Path, source: &dyn PristineSource) -> Result<ResetReport, ResetError> {
     for file in ["getdown.txt", "digest2.txt"] {
         if !fs::symlink_metadata(root.join(file)).is_ok_and(|m| m.is_file()) {
             return Err(ResetError::NotInstalled(format!("{file} is missing")));
         }
     }
-    let options = ApplyOptions {
-        rebuild_resources: true,
-        ..ApplyOptions::default()
-    };
-    let report =
-        apply_with(root, None, options, source).map_err(|e| ResetError::Restore(e.to_string()))?;
+    let options = ApplyOptions { rebuild_resources: true, ..ApplyOptions::default() };
+    let report = apply_with(root, None, options, source).map_err(|e| ResetError::Restore(e.to_string()))?;
     Ok(ResetReport {
-        changed: report.resource_files_written
-            + report.resource_files_restored
-            + report.resource_files_removed,
+        changed: report.resource_files_written + report.resource_files_restored + report.resource_files_removed,
         warnings: report.warnings,
     })
 }
@@ -111,10 +102,7 @@ mod tests {
         let tmp = tempfile::tempdir().unwrap();
         fs::write(tmp.path().join("getdown.txt"), b"version = 1\n").unwrap();
         fs::write(tmp.path().join("keep.txt"), b"keep").unwrap();
-        assert!(matches!(
-            reset_game_files(tmp.path(), &NoSource),
-            Err(ResetError::NotInstalled(_))
-        ));
+        assert!(matches!(reset_game_files(tmp.path(), &NoSource), Err(ResetError::NotInstalled(_))));
         assert_eq!(fs::read(tmp.path().join("keep.txt")).unwrap(), b"keep");
     }
 
@@ -131,10 +119,7 @@ mod tests {
             fs::create_dir_all(path.parent().unwrap()).unwrap();
             fs::write(path, bytes).unwrap();
         }
-        assert!(matches!(
-            reset_game_files(tmp.path(), &NoSource),
-            Err(ResetError::Restore(_))
-        ));
+        assert!(matches!(reset_game_files(tmp.path(), &NoSource), Err(ResetError::Restore(_))));
         for rel in ["code/config.jar", "rsrc/loose/a.png", "digest2.txt"] {
             assert!(tmp.path().join(rel).exists(), "{rel} must stay");
         }

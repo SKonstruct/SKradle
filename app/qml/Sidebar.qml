@@ -14,25 +14,38 @@ Rectangle {
     property var items: []            // [{ label, icon }]
     property var itemRefs: []
     signal activated(int index)
-    signal toggleCollapsed()
+    signal toggleCollapsed
 
     width: targetWidth
     color: Theme.sidebar
     clip: true
-    Behavior on width { NumberAnimation { duration: Motion.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.standard } }
+    Behavior on width {
+        NumberAnimation {
+            duration: Motion.slow
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Motion.standard
+        }
+    }
 
     // Hairline on the content side.
     Rectangle {
         anchors.right: parent.right
-        width: 1; height: parent.height
+        width: 1
+        height: parent.height
         color: Theme.border
     }
 
     Item {
         id: brand
-        x: Theme.s3; y: Theme.s5
-        width: root.targetWidth - 2 * Theme.s3; height: Theme.hLg
-        Logo { x: Theme.s2; anchors.verticalCenter: parent.verticalCenter; size: 32 }
+        x: Theme.s3
+        y: Theme.s5
+        width: root.targetWidth - 2 * Theme.s3
+        height: Theme.hLg
+        Logo {
+            x: Theme.s2
+            anchors.verticalCenter: parent.verticalCenter
+            size: 32
+        }
         Txt {
             x: Theme.s2 + 32 + Theme.s3
             anchors.verticalCenter: parent.verticalCenter
@@ -40,7 +53,11 @@ Rectangle {
             kind: "heading"
             wrapMode: Text.NoWrap
             opacity: root.collapsed ? 0 : 1
-            Behavior on opacity { NumberAnimation { duration: root.collapsed ? Motion.instant : Motion.base } }
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: root.collapsed ? Motion.instant : Motion.base
+                }
+            }
         }
     }
 
@@ -49,22 +66,40 @@ Rectangle {
     property int topDur: 0
     property int botDur: 0
     property bool pillReady: false
-    Behavior on pillTop { enabled: root.pillReady; NumberAnimation { duration: root.topDur; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.standard } }
-    Behavior on pillBottom { enabled: root.pillReady; NumberAnimation { duration: root.botDur; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.standard } }
+    Behavior on pillTop {
+        enabled: root.pillReady
+        NumberAnimation {
+            duration: root.topDur
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Motion.standard
+        }
+    }
+    Behavior on pillBottom {
+        enabled: root.pillReady
+        NumberAnimation {
+            duration: root.botDur
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Motion.standard
+        }
+    }
 
     function syncPill() {
-        const it = rep.itemAt(current)
-        if (!it) return
-        const top = navCol.y + it.y
-        const bottom = top + it.height
-        const down = top > pillTop
-        topDur = down ? Motion.pillTrail : Motion.pillLead
-        botDur = down ? Motion.pillLead : Motion.pillTrail
-        pillTop = top
-        pillBottom = bottom
+        const it = rep.itemAt(current);
+        if (!it)
+            return;
+        const top = navCol.y + it.y;
+        const bottom = top + it.height;
+        const down = top > pillTop;
+        topDur = down ? Motion.pillTrail : Motion.pillLead;
+        botDur = down ? Motion.pillLead : Motion.pillTrail;
+        pillTop = top;
+        pillBottom = bottom;
     }
     onCurrentChanged: syncPill()
-    Component.onCompleted: { syncPill(); pillReady = true }
+    Component.onCompleted: {
+        syncPill();
+        pillReady = true;
+    }
 
     Item {
         id: pill
@@ -80,7 +115,8 @@ Rectangle {
         // Accent bar rides along with the pill.
         Rectangle {
             x: 0
-            width: 3; radius: Theme.rXs / 2
+            width: 3
+            radius: Theme.rXs / 2
             height: Math.min(parent.height - Theme.s4, 20)
             anchors.verticalCenter: parent.verticalCenter
             color: Theme.accent
@@ -89,7 +125,8 @@ Rectangle {
 
     ColumnLayout {
         id: navCol
-        x: Theme.s3; y: Theme.s5 + Theme.hLg + Theme.s6
+        x: Theme.s3
+        y: Theme.s5 + Theme.hLg + Theme.s6
         width: root.targetWidth - 2 * Theme.s3
         spacing: Theme.s1
         Repeater {
@@ -112,10 +149,13 @@ Rectangle {
     }
 
     function focusItem(i) {
-        const n = items.length
-        const idx = (i + n) % n
-        const it = rep.itemAt(idx)
-        if (it) { it.forceActiveFocus(Qt.TabFocusReason); activated(idx) }
+        const n = items.length;
+        const idx = (i + n) % n;
+        const it = rep.itemAt(idx);
+        if (it) {
+            it.forceActiveFocus(Qt.TabFocusReason);
+            activated(idx);
+        }
     }
 
     IconButton {
@@ -125,6 +165,12 @@ Rectangle {
         glyph: "panel"
         tip: root.collapsed ? qsTr("Expand sidebar") : qsTr("Collapse sidebar")
         onClicked: root.toggleCollapsed()
-        Behavior on x { NumberAnimation { duration: Motion.slow; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.standard } }
+        Behavior on x {
+            NumberAnimation {
+                duration: Motion.slow
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Motion.standard
+            }
+        }
     }
 }

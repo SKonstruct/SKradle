@@ -15,13 +15,7 @@ QtObject {
     id: t
 
     property SystemPalette sys: SystemPalette {}
-    readonly property bool dark: AppEnv.scheme === "dark" ? true
-        : AppEnv.scheme === "light" ? false
-        : Settings.theme === "dark" ? true
-        : Settings.theme === "light" ? false
-        : Qt.styleHints.colorScheme === Qt.ColorScheme.Dark ? true
-        : Qt.styleHints.colorScheme === Qt.ColorScheme.Light ? false
-        : sys.window.hslLightness < 0.5
+    readonly property bool dark: AppEnv.scheme === "dark" ? true : AppEnv.scheme === "light" ? false : Settings.theme === "dark" ? true : Settings.theme === "light" ? false : Qt.styleHints.colorScheme === Qt.ColorScheme.Dark ? true : Qt.styleHints.colorScheme === Qt.ColorScheme.Light ? false : sys.window.hslLightness < 0.5
 
     readonly property color accent: "#AB4A81"
     // Hover/pressed keep white text at >= 4.5:1 (AA): #B04F86 = 4.9:1 on white text, #AB4A81 = 5.2:1

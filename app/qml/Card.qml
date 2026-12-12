@@ -17,10 +17,18 @@ Item {
 
     transform: Translate {
         y: root.raised ? -2 : 0
-        Behavior on y { NumberAnimation { duration: Motion.fast; easing.type: Easing.OutCubic } }
+        Behavior on y {
+            NumberAnimation {
+                duration: Motion.fast
+                easing.type: Easing.OutCubic
+            }
+        }
     }
 
-    Elevation { level: root.elevation; radius: root.radius }
+    Elevation {
+        level: root.elevation
+        radius: root.radius
+    }
     Rectangle {
         id: surface
         anchors.fill: parent

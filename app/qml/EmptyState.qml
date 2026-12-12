@@ -13,8 +13,8 @@ Item {
     property string actionText
     property string actionGlyph
     property string linkText
-    signal action()
-    signal link()
+    signal action
+    signal link
 
     Layout.fillWidth: true
     implicitHeight: col.implicitHeight + 2 * Theme.s6
@@ -27,9 +27,28 @@ Item {
         anchors.horizontalCenter: parent.horizontalCenter
         y: Theme.s6
         spacing: Theme.s2
-        Icon { Layout.alignment: Qt.AlignHCenter; name: root.glyph; size: 28; color: Theme.textSecondary }
-        Txt { Layout.fillWidth: true; Layout.topMargin: Theme.s1; horizontalAlignment: Text.AlignHCenter; text: root.title; kind: "heading"; Accessible.role: Accessible.Heading }
-        Txt { Layout.fillWidth: true; visible: root.text.length > 0; horizontalAlignment: Text.AlignHCenter; text: root.text; paragraph: true; color: Theme.textSecondary }
+        Icon {
+            Layout.alignment: Qt.AlignHCenter
+            name: root.glyph
+            size: 28
+            color: Theme.textSecondary
+        }
+        Txt {
+            Layout.fillWidth: true
+            Layout.topMargin: Theme.s1
+            horizontalAlignment: Text.AlignHCenter
+            text: root.title
+            kind: "heading"
+            Accessible.role: Accessible.Heading
+        }
+        Txt {
+            Layout.fillWidth: true
+            visible: root.text.length > 0
+            horizontalAlignment: Text.AlignHCenter
+            text: root.text
+            paragraph: true
+            color: Theme.textSecondary
+        }
         SButton {
             Layout.alignment: Qt.AlignHCenter
             Layout.topMargin: Theme.s2

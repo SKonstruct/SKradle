@@ -61,19 +61,12 @@ fn read_state(dir: &Path) -> io::Result<State> {
         Ok(b) => b,
         Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(State::default()),
         Err(e) if e.kind() == io::ErrorKind::InvalidData => {
-            return Err(io::Error::new(
-                io::ErrorKind::InvalidData,
-                format!("the mods state file cannot be used: {e}"),
-            ))
+            return Err(io::Error::new(io::ErrorKind::InvalidData, format!("the mods state file cannot be used: {e}")))
         }
         Err(e) => return Err(e),
     };
-    serde_json::from_slice(&bytes).map_err(|e| {
-        io::Error::new(
-            io::ErrorKind::InvalidData,
-            format!("the mods state file is damaged: {e}"),
-        )
-    })
+    serde_json::from_slice(&bytes)
+        .map_err(|e| io::Error::new(io::ErrorKind::InvalidData, format!("the mods state file is damaged: {e}")))
 }
 
 /// A plain file name: one component, not hidden, with a mod extension.
@@ -109,10 +102,7 @@ fn in_chosen_order(mut names: Vec<String>, order: &[String]) -> Vec<String> {
 /// Moves a mod to position `to` (0 is applied first) in the apply order and remembers the whole order.
 pub fn move_mod(dir: &Path, file_name: &str, to: usize) -> io::Result<()> {
     if !is_mod_file_name(file_name) {
-        return Err(io::Error::new(
-            io::ErrorKind::InvalidInput,
-            "not a mod file name",
-        ));
+        return Err(io::Error::new(io::ErrorKind::InvalidInput, "not a mod file name"));
     }
     let mut names = mod_file_names(dir)?;
     let Some(from) = names.iter().position(|n| n == file_name) else {
@@ -156,9 +146,7 @@ pub fn conflicts(mods: &[InstalledMod]) -> Vec<Conflict> {
         };
         for part in &scanned.parts {
             for file in part.applicable_files() {
-                let list = writers
-                    .entry((part.kind == Kind::Class, file.path.as_str()))
-                    .or_default();
+                let list = writers.entry((part.kind == Kind::Class, file.path.as_str())).or_default();
                 if list.last() != Some(&i) {
                     list.push(i);
                 }
@@ -166,8 +154,7 @@ pub fn conflicts(mods: &[InstalledMod]) -> Vec<Conflict> {
         }
     }
     let mut pairs: BTreeMap<(usize, usize), (usize, Vec<String>)> = BTreeMap::new();
-    let mut shared: Vec<(&(bool, &str), &Vec<usize>)> =
-        writers.iter().filter(|(_, w)| w.len() > 1).collect();
+    let mut shared: Vec<(&(bool, &str), &Vec<usize>)> = writers.iter().filter(|(_, w)| w.len() > 1).collect();
     shared.sort_by(|a, b| a.0.cmp(b.0));
     for ((_, path), who) in shared {
         for (k, &a) in who.iter().enumerate() {
@@ -202,35 +189,19 @@ fn sorted_names(dir: &Path) -> io::Result<Vec<String>> {
         .filter_map(|e| e.file_name().into_string().ok())
         .filter(|n| is_mod_file_name(n))
         .collect();
-    names.sort_by(|a, b| {
-        a.to_lowercase()
-            .cmp(&b.to_lowercase())
-            .then_with(|| a.cmp(b))
-    });
+    names.sort_by(|a, b| a.to_lowercase().cmp(&b.to_lowercase()).then_with(|| a.cmp(b)));
     Ok(names)
 }
 
 /// How many files a scanned mod changes (0 for one that cannot be read).
 fn files_changed(m: &InstalledMod) -> usize {
-    m.parsed.as_ref().map_or(0, |scanned| {
-        scanned
-            .parts
-            .iter()
-            .map(|part| part.applicable_files().count())
-            .sum()
-    })
+    m.parsed.as_ref().map_or(0, |scanned| scanned.parts.iter().map(|part| part.applicable_files().count()).sum())
 }
 
 /// The automatic order: the mods that change the most files first, so a small, targeted mod comes later and wins a
 /// conflict against a broad one (a total order, so it agrees for every pair); equal ones by name.
 fn optimal(mods: &mut [InstalledMod]) {
-    mods.sort_by_cached_key(|m| {
-        (
-            std::cmp::Reverse(files_changed(m)),
-            m.file_name.to_lowercase(),
-            m.file_name.clone(),
-        )
-    });
+    mods.sort_by_cached_key(|m| (std::cmp::Reverse(files_changed(m)), m.file_name.to_lowercase(), m.file_name.clone()));
 }
 
 /// Scans every mod in `dir`, in the order they are applied: the player's own when they chose it, else [`optimal`].
@@ -275,17 +246,10 @@ pub fn set_auto_sort(dir: &Path, on: bool) -> io::Result<()> {
 /// Switches a mod on or off. The file does not have to exist (a disabled entry for a missing mod is harmless).
 pub fn set_enabled(dir: &Path, file_name: &str, enabled: bool) -> io::Result<()> {
     if !is_mod_file_name(file_name) {
-        return Err(io::Error::new(
-            io::ErrorKind::InvalidInput,
-            "not a mod file name",
-        ));
+        return Err(io::Error::new(io::ErrorKind::InvalidInput, "not a mod file name"));
     }
     let mut state = read_state(dir)?;
-    let changed = if enabled {
-        state.disabled.remove(file_name)
-    } else {
-        state.disabled.insert(file_name.to_owned())
-    };
+    let changed = if enabled { state.disabled.remove(file_name) } else { state.disabled.insert(file_name.to_owned()) };
     if !changed {
         return Ok(());
     }
@@ -299,18 +263,12 @@ pub fn set_enabled(dir: &Path, file_name: &str, enabled: bool) -> io::Result<()>
 /// refused. A mod a modpack sync wrote comes back at the next sync while the pack still has it.
 pub fn remove(dir: &Path, file_name: &str) -> io::Result<()> {
     if !is_mod_file_name(file_name) {
-        return Err(io::Error::new(
-            io::ErrorKind::InvalidInput,
-            "not a mod file name",
-        ));
+        return Err(io::Error::new(io::ErrorKind::InvalidInput, "not a mod file name"));
     }
     let path = dir.join(file_name);
     let meta = fs::symlink_metadata(&path)?;
     if meta.is_dir() {
-        return Err(io::Error::new(
-            io::ErrorKind::InvalidInput,
-            "a folder is not a mod file",
-        ));
+        return Err(io::Error::new(io::ErrorKind::InvalidInput, "a folder is not a mod file"));
     }
     fs::remove_file(&path)?;
     // A damaged state file must not turn a successful removal into an error.
@@ -342,9 +300,7 @@ mod tests {
         let dir = mods_dir();
         let names = mod_file_names(dir.path()).unwrap();
         assert_eq!(names, ["A.zip", "b.zip", "c.JAR", "d.modpack"]);
-        assert!(mod_file_names(&dir.path().join("missing"))
-            .unwrap()
-            .is_empty());
+        assert!(mod_file_names(&dir.path().join("missing")).unwrap().is_empty());
     }
 
     #[test]
@@ -352,78 +308,46 @@ mod tests {
         let dir = mods_dir();
         move_mod(dir.path(), "d.modpack", 0).unwrap();
         move_mod(dir.path(), "A.zip", 3).unwrap();
-        assert_eq!(
-            mod_file_names(dir.path()).unwrap(),
-            ["d.modpack", "b.zip", "c.JAR", "A.zip"]
-        );
+        assert_eq!(mod_file_names(dir.path()).unwrap(), ["d.modpack", "b.zip", "c.JAR", "A.zip"]);
         // The order is written for people to read, and a mod added later takes effect (it comes last).
         let json = fs::read_to_string(dir.path().join(STATE_FILE)).unwrap();
         assert!(json.contains("\"order\": [\n    \"d.modpack\","), "{json}");
         fs::write(dir.path().join("0new.zip"), simple_zip(&[("a.png", b"1")])).unwrap();
-        assert_eq!(
-            mod_file_names(dir.path()).unwrap(),
-            ["d.modpack", "b.zip", "c.JAR", "A.zip", "0new.zip"]
-        );
+        assert_eq!(mod_file_names(dir.path()).unwrap(), ["d.modpack", "b.zip", "c.JAR", "A.zip", "0new.zip"]);
         // Moving past the end puts it last; unknown or unsafe names are refused.
         move_mod(dir.path(), "d.modpack", 99).unwrap();
-        assert_eq!(
-            mod_file_names(dir.path()).unwrap().last().unwrap(),
-            "d.modpack"
-        );
+        assert_eq!(mod_file_names(dir.path()).unwrap().last().unwrap(), "d.modpack");
         assert!(move_mod(dir.path(), "nope.zip", 0).is_err());
         assert!(move_mod(dir.path(), "../x.zip", 0).is_err());
         // The list follows the order too, so the engine applies in it.
-        let listed: Vec<_> = list(dir.path())
-            .unwrap()
-            .into_iter()
-            .map(|m| m.file_name)
-            .collect();
+        let listed: Vec<_> = list(dir.path()).unwrap().into_iter().map(|m| m.file_name).collect();
         assert_eq!(listed, mod_file_names(dir.path()).unwrap());
     }
 
     #[test]
     fn mods_that_change_the_same_files_are_reported_with_the_later_one_winning() {
         let dir = tempfile::tempdir().unwrap();
-        let both = simple_zip(&[
-            ("texture/a.png", b"1"),
-            ("texture/b.png", b"1"),
-            ("only1.png", b"1"),
-        ]);
-        let other = simple_zip(&[
-            ("texture/a.png", b"2"),
-            ("texture/b.png", b"2"),
-            ("only2.png", b"2"),
-        ]);
+        let both = simple_zip(&[("texture/a.png", b"1"), ("texture/b.png", b"1"), ("only1.png", b"1")]);
+        let other = simple_zip(&[("texture/a.png", b"2"), ("texture/b.png", b"2"), ("only2.png", b"2")]);
         let third = simple_zip(&[("texture/a.png", b"3")]);
         fs::write(dir.path().join("1_first.zip"), &both).unwrap();
         fs::write(dir.path().join("2_second.zip"), &other).unwrap();
         fs::write(dir.path().join("3_third.zip"), &third).unwrap();
         let listed = list(dir.path()).unwrap();
         let found = conflicts(&listed);
-        let pair = |l: &str, w: &str| {
-            found
-                .iter()
-                .find(|c| c.loser == l && c.winner == w)
-                .map(|c| c.count)
-        };
+        let pair = |l: &str, w: &str| found.iter().find(|c| c.loser == l && c.winner == w).map(|c| c.count);
         assert_eq!(pair("1_first.zip", "2_second.zip"), Some(2));
         assert_eq!(pair("1_first.zip", "3_third.zip"), Some(1));
         assert_eq!(pair("2_second.zip", "3_third.zip"), Some(1));
-        assert!(found
-            .iter()
-            .all(|c| !c.examples.is_empty() && c.examples.len() <= 3));
+        assert!(found.iter().all(|c| !c.examples.is_empty() && c.examples.len() <= 3));
         // Moving the first to the end makes it the winner of those files.
         move_mod(dir.path(), "1_first.zip", 2).unwrap();
         let again = conflicts(&list(dir.path()).unwrap());
-        assert!(again
-            .iter()
-            .any(|c| c.loser == "2_second.zip" && c.winner == "1_first.zip"));
+        assert!(again.iter().any(|c| c.loser == "2_second.zip" && c.winner == "1_first.zip"));
         // A switched-off mod conflicts with nothing.
         set_enabled(dir.path(), "3_third.zip", false).unwrap();
         let off = conflicts(&list(dir.path()).unwrap());
-        assert!(off
-            .iter()
-            .all(|c| c.loser != "3_third.zip" && c.winner != "3_third.zip"));
+        assert!(off.iter().all(|c| c.loser != "3_third.zip" && c.winner != "3_third.zip"));
     }
 
     #[test]
@@ -432,24 +356,10 @@ mod tests {
         assert!(list(dir.path()).unwrap().iter().all(|m| m.enabled));
         set_enabled(dir.path(), "b.zip", false).unwrap();
         let listed = list(dir.path()).unwrap();
-        let state: Vec<_> = listed
-            .iter()
-            .map(|m| (m.file_name.as_str(), m.enabled))
-            .collect();
-        assert_eq!(
-            state,
-            [
-                ("A.zip", true),
-                ("b.zip", false),
-                ("c.JAR", true),
-                ("d.modpack", true)
-            ]
-        );
+        let state: Vec<_> = listed.iter().map(|m| (m.file_name.as_str(), m.enabled)).collect();
+        assert_eq!(state, [("A.zip", true), ("b.zip", false), ("c.JAR", true), ("d.modpack", true)]);
         let json = fs::read_to_string(dir.path().join(STATE_FILE)).unwrap();
-        assert!(
-            json.contains("\"disabled\"") && json.contains("b.zip"),
-            "{json}"
-        );
+        assert!(json.contains("\"disabled\"") && json.contains("b.zip"), "{json}");
         set_enabled(dir.path(), "b.zip", true).unwrap();
         assert!(list(dir.path()).unwrap().iter().all(|m| m.enabled));
     }
@@ -473,23 +383,13 @@ mod tests {
         assert!(list(dir.path()).is_err());
         assert!(set_enabled(dir.path(), "b.zip", false).is_err());
         fs::write(dir.path().join(STATE_FILE), b"{}").unwrap();
-        assert!(
-            list(dir.path()).is_ok(),
-            "a state file without the key is fine"
-        );
+        assert!(list(dir.path()).is_ok(), "a state file without the key is fine");
     }
 
     #[test]
     fn set_enabled_refuses_names_that_are_not_mod_files() {
         let dir = mods_dir();
-        for bad in [
-            "../x.zip",
-            "a/b.zip",
-            "x.txt",
-            ".hidden.zip",
-            "",
-            "a\\b.zip",
-        ] {
+        for bad in ["../x.zip", "a/b.zip", "x.txt", ".hidden.zip", "", "a\\b.zip"] {
             assert!(set_enabled(dir.path(), bad, false).is_err(), "{bad:?}");
         }
         assert!(!dir.path().join(STATE_FILE).exists());
@@ -524,11 +424,7 @@ mod tests {
     }
 
     fn names(dir: &Path) -> Vec<String> {
-        list(dir)
-            .unwrap()
-            .into_iter()
-            .map(|m| m.file_name)
-            .collect()
+        list(dir).unwrap().into_iter().map(|m| m.file_name).collect()
     }
 
     #[test]
@@ -536,10 +432,7 @@ mod tests {
         let dir = sized_dir();
         assert!(auto_sort(dir.path()).unwrap());
         // Most files first so the small, targeted mods come later and win; equal ones by name.
-        assert_eq!(
-            names(dir.path()),
-            ["big.zip", "mid.zip", "Alpha.zip", "small.zip"]
-        );
+        assert_eq!(names(dir.path()), ["big.zip", "mid.zip", "Alpha.zip", "small.zip"]);
     }
 
     #[test]
@@ -548,43 +441,25 @@ mod tests {
         set_auto_sort(dir.path(), false).unwrap();
         assert!(!auto_sort(dir.path()).unwrap());
         // Not back to alphabetical: the order that was shown stays.
-        assert_eq!(
-            names(dir.path()),
-            ["big.zip", "mid.zip", "Alpha.zip", "small.zip"]
-        );
+        assert_eq!(names(dir.path()), ["big.zip", "mid.zip", "Alpha.zip", "small.zip"]);
         move_mod(dir.path(), "small.zip", 0).unwrap();
-        assert_eq!(
-            names(dir.path()),
-            ["small.zip", "big.zip", "mid.zip", "Alpha.zip"]
-        );
+        assert_eq!(names(dir.path()), ["small.zip", "big.zip", "mid.zip", "Alpha.zip"]);
         // A mod added meanwhile comes last, as before.
         fs::write(dir.path().join("new.zip"), simple_zip(&[("a.png", b"1")])).unwrap();
         assert_eq!(names(dir.path()).last().unwrap(), "new.zip");
         set_auto_sort(dir.path(), true).unwrap();
         assert!(auto_sort(dir.path()).unwrap());
-        assert_eq!(
-            names(dir.path()),
-            ["big.zip", "mid.zip", "Alpha.zip", "new.zip", "small.zip"]
-        );
+        assert_eq!(names(dir.path()), ["big.zip", "mid.zip", "Alpha.zip", "new.zip", "small.zip"]);
     }
 
     #[test]
     fn an_order_the_player_already_chose_stays_theirs_until_they_switch_it_on() {
         let dir = sized_dir();
-        fs::write(
-            dir.path().join(STATE_FILE),
-            br#"{"order": ["small.zip", "mid.zip", "big.zip", "Alpha.zip"]}"#,
-        )
-        .unwrap();
+        fs::write(dir.path().join(STATE_FILE), br#"{"order": ["small.zip", "mid.zip", "big.zip", "Alpha.zip"]}"#)
+            .unwrap();
         assert!(!auto_sort(dir.path()).unwrap());
-        assert_eq!(
-            names(dir.path()),
-            ["small.zip", "mid.zip", "big.zip", "Alpha.zip"]
-        );
+        assert_eq!(names(dir.path()), ["small.zip", "mid.zip", "big.zip", "Alpha.zip"]);
         set_auto_sort(dir.path(), true).unwrap();
-        assert_eq!(
-            names(dir.path()),
-            ["big.zip", "mid.zip", "Alpha.zip", "small.zip"]
-        );
+        assert_eq!(names(dir.path()), ["big.zip", "mid.zip", "Alpha.zip", "small.zip"]);
     }
 }

@@ -61,10 +61,7 @@ impl Surroundings {
             server: crate::servers::selected_server_from(&settings::config_dir()),
             // The same folder the Mods page manages (it honours SKRADLE_MODS_DIR); no folder means nothing to apply.
             mods_dir: crate::mods_host::mods_dir().filter(|p| p.is_dir()),
-            agent_jar: data
-                .as_ref()
-                .map(|d| d.join("skgfx").join("skgfx-agent.jar"))
-                .filter(|p| p.is_file()),
+            agent_jar: data.as_ref().map(|d| d.join("skgfx").join("skgfx-agent.jar")).filter(|p| p.is_file()),
             known_remote_version: data.as_deref().and_then(pending::read),
             steam_running: false,
             data_dir: data,
@@ -87,21 +84,12 @@ impl Effects for Deferred<'_> {
         self.inner.clean_extra_txt(game_root)
     }
 
-    fn apply_mods(
-        &mut self,
-        game_root: &Path,
-        mods_dir: &Path,
-        options: ApplyOptions,
-    ) -> Result<Vec<String>, String> {
+    fn apply_mods(&mut self, game_root: &Path, mods_dir: &Path, options: ApplyOptions) -> Result<Vec<String>, String> {
         (self.report)(Step::Mods);
         self.inner.apply_mods(game_root, mods_dir, options)
     }
 
-    fn apply_connection(
-        &mut self,
-        game_root: &Path,
-        server: Option<&Server>,
-    ) -> Result<(), String> {
+    fn apply_connection(&mut self, game_root: &Path, server: Option<&Server>) -> Result<(), String> {
         (self.report)(Step::Server);
         self.inner.apply_connection(game_root, server)
     }
@@ -128,10 +116,7 @@ fn graphics_settings(settings: &Settings) -> GraphicsSettings {
 /// extra arguments (which come last and win).
 pub fn direct_options(settings: &Settings) -> DirectOptions {
     DirectOptions {
-        memory: settings.memory_mb.map(|mb| Memory {
-            initial_mb: None,
-            max_mb: Some(mb),
-        }),
+        memory: settings.memory_mb.map(|mb| Memory { initial_mb: None, max_mb: Some(mb) }),
         collector: match settings.collector {
             Collector::Default => GarbageCollector::Default,
             Collector::G1 => GarbageCollector::G1,
@@ -167,11 +152,7 @@ pub fn prepare(
     // Checks the player's own Java first, so its problems keep their precise messages.
     let chosen = plan::pick_java(machine, install, &settings.java_path, minimum)?;
     let runtimes: Vec<Runtime> = if settings.java_path.trim().is_empty() {
-        runtime::find_runtimes(
-            &machine.runtime_env,
-            Some(&install.path),
-            machine.managed_dir.as_deref(),
-        )
+        runtime::find_runtimes(&machine.runtime_env, Some(&install.path), machine.managed_dir.as_deref())
     } else {
         vec![chosen]
     };
@@ -188,10 +169,7 @@ pub fn prepare(
         .map(|jar| agent_args(jar, &graphics_settings(settings)));
     // Only what is known locally: Steam keeps its own install up to date, so it is never "pending".
     let update_pending = install.kind != Kind::Steam
-        && pending::is_pending(
-            &game_files.getdown_txt,
-            around.known_remote_version.as_deref(),
-        );
+        && pending::is_pending(&game_files.getdown_txt, around.known_remote_version.as_deref());
     log::info(
         "launch",
         format!(
@@ -233,8 +211,7 @@ pub fn prepare(
         eprintln!("skradle: {warning}");
         log::info("launch", format!("warning: {warning}"));
     }
-    let launched = core_plan::execute(&plan, effects)
-        .map_err(|failure| LaunchError::Prepare(failure.message))?;
+    let launched = core_plan::execute(&plan, effects).map_err(|failure| LaunchError::Prepare(failure.message))?;
     for note in &launched.notes {
         eprintln!("skradle: {note}");
         log::info("mods", note);
@@ -242,8 +219,7 @@ pub fn prepare(
     if launched.kind == LaunchKind::Updater {
         // The updater starts the game with the game's own settings, so the limit goes into `extra.txt`.
         if let Some(mb) = settings.memory_mb {
-            memory::write_limit(&install.path, mb)
-                .map_err(|e| LaunchError::ExtraTxt(e.to_string()))?;
+            memory::write_limit(&install.path, mb).map_err(|e| LaunchError::ExtraTxt(e.to_string()))?;
         }
     }
     Ok((launched.handle, launched.kind))
@@ -256,10 +232,7 @@ pub fn ensure_steam(waiter: &mut dyn Waiter, ctx: &Context<'_>) -> Result<(), La
     let mut on_wait = |state: ClientState| {
         if !reported {
             reported = true;
-            log::info(
-                "steam",
-                format!("Steam is {}: starting it and waiting", state.describe()),
-            );
+            log::info("steam", format!("Steam is {}: starting it and waiting", state.describe()));
             (ctx.sink)(Event::Phase(Phase::Launching, Step::Steam));
         }
     };
@@ -274,10 +247,7 @@ pub fn ensure_steam(waiter: &mut dyn Waiter, ctx: &Context<'_>) -> Result<(), La
     match outcome {
         Waited::AlreadyReady => log::info("steam", "Steam is running and signed in"),
         Waited::BecameReady { started } => {
-            log::info(
-                "steam",
-                format!("Steam is ready (SKradle started it: {started})"),
-            );
+            log::info("steam", format!("Steam is ready (SKradle started it: {started})"));
             (ctx.sink)(Event::Phase(Phase::Launching, Step::Preparing));
         }
         Waited::Cancelled => log::info("steam", "cancelled while waiting for Steam"),
@@ -285,8 +255,7 @@ pub fn ensure_steam(waiter: &mut dyn Waiter, ctx: &Context<'_>) -> Result<(), La
     }
     match outcome {
         Waited::Cancelled => Err(LaunchError::Refused(tr("Cancelled."))),
-        other => steam::wait_failure(other)
-            .map_or(Ok(()), |f| Err(LaunchError::Refused(steam_failure_text(f)))),
+        other => steam::wait_failure(other).map_or(Ok(()), |f| Err(LaunchError::Refused(steam_failure_text(f)))),
     }
 }
 
@@ -322,45 +291,33 @@ pub const ALT_MEMORY_MB: u32 = 512;
 /// player closes it themselves. Steam installs must already have Steam running, which a first client implies.
 pub fn start_alt(mut request: Request) -> Result<(), LaunchError> {
     if request.install.kind == Kind::Custom {
-        request.install.kind =
-            discovery::detect_kind(&request.install.path, &game::locate(&Env::current()));
+        request.install.kind = discovery::detect_kind(&request.install.path, &game::locate(&Env::current()));
     }
     let settings = &mut request.settings;
     settings.memory_mb = Some(ALT_MEMORY_MB);
     settings.collector = Collector::Serial;
     settings.graphics_enabled = false;
-    settings.extra_jvm_args = format!("{} -XX:SoftRefLRUPolicyMSPerMB=10", settings.extra_jvm_args)
-        .trim()
-        .to_owned();
+    settings.extra_jvm_args = format!("{} -XX:SoftRefLRUPolicyMSPerMB=10", settings.extra_jvm_args).trim().to_owned();
     log::info("launch", "alt client requested");
     let machine = Machine::current();
     let mut around = Surroundings::detect();
     around.steam_running = true;
     let report = |_: Step| {};
-    let mut effects = Deferred {
-        inner: RealEffects,
-        report: &report,
-    };
+    let mut effects = Deferred { inner: RealEffects, report: &report };
     let (spec, kind) = prepare(&request, &machine, &around, &mut effects)?;
     if kind != LaunchKind::Direct {
-        return Err(LaunchError::Refused(
-            tr("The game needs an update first. Launch it the normal way once, then start the other client."),
-        ));
+        return Err(LaunchError::Refused(tr(
+            "The game needs an update first. Launch it the normal way once, then start the other client.",
+        )));
     }
     let mut command = spec.to_command();
-    command
-        .stdin(std::process::Stdio::null())
-        .stdout(std::process::Stdio::null())
-        .stderr(std::process::Stdio::null());
+    command.stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null());
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
         command.creation_flags(super::winprobe::CREATE_NO_WINDOW);
     }
-    command
-        .spawn()
-        .map(|_| ())
-        .map_err(|e| LaunchError::Spawn(e.to_string()))
+    command.spawn().map(|_| ()).map_err(|e| LaunchError::Spawn(e.to_string()))
 }
 
 /// Starts the game the way the core's planner decides.
@@ -370,9 +327,7 @@ pub struct PlannedLauncher {
 
 impl PlannedLauncher {
     pub fn new() -> Self {
-        Self {
-            timing: Timing::default(),
-        }
+        Self { timing: Timing::default() }
     }
 }
 
@@ -385,8 +340,7 @@ impl Launcher for PlannedLauncher {
             let mut around = Surroundings::detect();
             // The launch button only knows the folder: work out whether this is a Steam install.
             if request.install.kind == Kind::Custom {
-                request.install.kind =
-                    discovery::detect_kind(&request.install.path, &game::locate(&Env::current()));
+                request.install.kind = discovery::detect_kind(&request.install.path, &game::locate(&Env::current()));
             }
             let core_kind = request.install.to_core().kind;
             let private = around.server.is_some();
@@ -396,10 +350,7 @@ impl Launcher for PlannedLauncher {
                     "launch requested: {} install at {}, server {}",
                     request.install.kind.as_str(),
                     request.install.path.display(),
-                    around
-                        .server
-                        .as_ref()
-                        .map_or("official", |s| s.host.as_str())
+                    around.server.as_ref().map_or("official", |s| s.host.as_str())
                 ),
             );
             if steam::needs_client(core_kind, private) {
@@ -408,13 +359,9 @@ impl Launcher for PlannedLauncher {
             } else {
                 log::debug("steam", "no Steam sign-in needed for this launch");
             }
-            let local_getdown = std::fs::read_to_string(request.install.path.join("getdown.txt"))
-                .unwrap_or_default();
+            let local_getdown = std::fs::read_to_string(request.install.path.join("getdown.txt")).unwrap_or_default();
             let report = |step: Step| (ctx.sink)(Event::Phase(Phase::Launching, step));
-            let mut effects = Deferred {
-                inner: RealEffects,
-                report: &report,
-            };
+            let mut effects = Deferred { inner: RealEffects, report: &report };
             let (spec, kind) = prepare(&request, &machine, &around, &mut effects)?;
             // Standalone installs check for a newer game in the background, after the launch is already going.
             if kind == LaunchKind::Direct && request.install.kind != Kind::Steam {
@@ -424,12 +371,7 @@ impl Launcher for PlannedLauncher {
             }
             Ok((spec, kind))
         });
-        Ok(Box::new(supervisor::start_prepared(
-            prepared,
-            game_root,
-            self.timing,
-            sink,
-        )))
+        Ok(Box::new(supervisor::start_prepared(prepared, game_root, self.timing, sink)))
     }
 }
 
@@ -476,8 +418,7 @@ mod tests {
     use std::fs;
 
     const GETDOWN: &str = include_str!("../../../core/tests/fixtures/getdown.txt");
-    const FULL: &str =
-        "JAVA_VERSION=\"25.0.3\"\nMODULES=\"java.base java.desktop java.instrument\"\n";
+    const FULL: &str = "JAVA_VERSION=\"25.0.3\"\nMODULES=\"java.base java.desktop java.instrument\"\n";
 
     /// Records what the planner asked for; "start the game" returns the command.
     #[derive(Default)]
@@ -495,12 +436,7 @@ mod tests {
             self.calls.push("clean");
             Ok(())
         }
-        fn apply_mods(
-            &mut self,
-            _: &Path,
-            _: &Path,
-            options: ApplyOptions,
-        ) -> Result<Vec<String>, String> {
+        fn apply_mods(&mut self, _: &Path, _: &Path, options: ApplyOptions) -> Result<Vec<String>, String> {
             self.calls.push("mods");
             self.mod_options.push(options);
             Ok(vec![])
@@ -541,19 +477,10 @@ mod tests {
         fs::write(java.join("release"), FULL).unwrap();
         fs::write(java.join("bin/java"), b"").unwrap();
         World {
-            request: Request {
-                install: Install {
-                    path: game,
-                    kind: Kind::Custom,
-                },
-                settings: Settings::default(),
-            },
+            request: Request { install: Install { path: game, kind: Kind::Custom }, settings: Settings::default() },
             machine: Machine {
                 os: Os::Linux,
-                runtime_env: RuntimeEnv {
-                    java_home: Some(java),
-                    path: vec![],
-                },
+                runtime_env: RuntimeEnv { java_home: Some(java), path: vec![] },
                 managed_dir: None,
             },
             dir,
@@ -561,10 +488,7 @@ mod tests {
     }
 
     fn around() -> Surroundings {
-        Surroundings {
-            arch: "x86_64".into(),
-            ..Surroundings::default()
-        }
+        Surroundings { arch: "x86_64".into(), ..Surroundings::default() }
     }
 
     fn private_server() -> Server {
@@ -619,49 +543,26 @@ mod tests {
     #[test]
     fn waiting_for_steam_shows_the_steam_step_and_then_goes_on() {
         let stop = std::sync::atomic::AtomicBool::new(false);
-        let mut steam = FakeSteam {
-            polls: 0,
-            after: Some(3),
-            now: Default::default(),
-        };
+        let mut steam = FakeSteam { polls: 0, after: Some(3), now: Default::default() };
         let (result, events) = run_ensure(&mut steam, &stop);
         assert!(result.is_ok());
-        assert_eq!(
-            events.first(),
-            Some(&Event::Phase(Phase::Launching, Step::Steam))
-        );
-        assert_eq!(
-            events.last(),
-            Some(&Event::Phase(Phase::Launching, Step::Preparing))
-        );
+        assert_eq!(events.first(), Some(&Event::Phase(Phase::Launching, Step::Steam)));
+        assert_eq!(events.last(), Some(&Event::Phase(Phase::Launching, Step::Preparing)));
     }
 
     #[test]
     fn steam_that_never_comes_up_is_an_actionable_error() {
         let stop = std::sync::atomic::AtomicBool::new(false);
-        let mut steam = FakeSteam {
-            polls: 0,
-            after: None,
-            now: Default::default(),
-        };
+        let mut steam = FakeSteam { polls: 0, after: None, now: Default::default() };
         let (result, _) = run_ensure(&mut steam, &stop);
-        let Err(LaunchError::Refused(text)) = result else {
-            panic!("expected an error")
-        };
-        assert!(
-            text.contains("did not start") && text.contains("launch again"),
-            "{text}"
-        );
+        let Err(LaunchError::Refused(text)) = result else { panic!("expected an error") };
+        assert!(text.contains("did not start") && text.contains("launch again"), "{text}");
     }
 
     #[test]
     fn a_cancelled_wait_ends_without_an_error_message_for_the_player() {
         let stop = std::sync::atomic::AtomicBool::new(true);
-        let mut steam = FakeSteam {
-            polls: 0,
-            after: None,
-            now: Default::default(),
-        };
+        let mut steam = FakeSteam { polls: 0, after: None, now: Default::default() };
         let (result, _) = run_ensure(&mut steam, &stop);
         assert!(result.is_err());
     }
@@ -670,42 +571,27 @@ mod tests {
     fn a_steam_install_that_cannot_start_steam_gets_the_plain_error() {
         let mut w = world();
         w.request.install.kind = Kind::Steam;
-        let around = Surroundings {
-            steam_running: false,
-            ..around()
-        };
+        let around = Surroundings { steam_running: false, ..around() };
         let mut fx = Recorder::default();
         let error = prepare(&w.request, &w.machine, &around, &mut fx).unwrap_err();
-        assert!(
-            matches!(&error, LaunchError::Refused(t) if t.starts_with("Steam is not running."))
-        );
+        assert!(matches!(&error, LaunchError::Refused(t) if t.starts_with("Steam is not running.")));
     }
 
     #[test]
     fn a_steam_install_with_steam_running_carries_the_app_id() {
         let mut w = world();
         w.request.install.kind = Kind::Steam;
-        let around = Surroundings {
-            steam_running: true,
-            ..around()
-        };
+        let around = Surroundings { steam_running: true, ..around() };
         let mut fx = Recorder::default();
         let (spec, _) = prepare(&w.request, &w.machine, &around, &mut fx).unwrap();
-        let names: Vec<_> = spec
-            .env
-            .iter()
-            .map(|(k, _)| k.to_string_lossy().into_owned())
-            .collect();
+        let names: Vec<_> = spec.env.iter().map(|(k, _)| k.to_string_lossy().into_owned()).collect();
         assert_eq!(names, ["SteamAppId", "SteamGameId"]);
     }
 
     #[test]
     fn a_standalone_install_never_asks_for_steam() {
         let w = world();
-        let around = Surroundings {
-            steam_running: false,
-            ..around()
-        };
+        let around = Surroundings { steam_running: false, ..around() };
         let mut fx = Recorder::default();
         let (spec, _) = prepare(&w.request, &w.machine, &around, &mut fx).unwrap();
         assert!(spec.env.is_empty());
@@ -719,10 +605,7 @@ mod tests {
         assert_eq!(kind, LaunchKind::Direct);
         assert_eq!(fx.calls.last(), Some(&"spawn"));
         assert!(fx.calls.contains(&"connection"));
-        assert!(
-            !fx.calls.contains(&"mods"),
-            "no mods folder, nothing to apply"
-        );
+        assert!(!fx.calls.contains(&"mods"), "no mods folder, nothing to apply");
         assert!(spec.program.ends_with("bin/java"), "{:?}", spec.program);
     }
 
@@ -734,28 +617,16 @@ mod tests {
         let book = Book::new(config.join(page::FILE));
         let id = page::save(
             &book,
-            &Draft {
-                name: "Haven".into(),
-                address: "haven.example".into(),
-                port: "9001".into(),
-                ..Draft::default()
-            },
+            &Draft { name: "Haven".into(), address: "haven.example".into(), port: "9001".into(), ..Draft::default() },
         )
         .unwrap();
         page::select(&book, &id).unwrap();
 
         // What a launch after a restart reads, then plans with.
-        let around = Surroundings {
-            server: page::selected_server_from(&config),
-            ..around()
-        };
+        let around = Surroundings { server: page::selected_server_from(&config), ..around() };
         let mut fx = Recorder::default();
         prepare(&w.request, &w.machine, &around, &mut fx).unwrap();
-        let sent = fx
-            .connection
-            .clone()
-            .flatten()
-            .expect("a server was passed on");
+        let sent = fx.connection.clone().flatten().expect("a server was passed on");
         assert_eq!((sent.host.as_str(), sent.port), ("haven.example", 9001));
         let props = servers::desired_properties(Some(&sent));
         assert_eq!(props["server_host"], "haven.example");
@@ -763,10 +634,7 @@ mod tests {
 
         // Choosing Official again gives the game Official's settings, nothing of the private server.
         page::select(&book, page::OFFICIAL_ID).unwrap();
-        let around = Surroundings {
-            server: page::selected_server_from(&config),
-            ..around
-        };
+        let around = Surroundings { server: page::selected_server_from(&config), ..around };
         let mut fx = Recorder::default();
         prepare(&w.request, &w.machine, &around, &mut fx).unwrap();
         assert_eq!(fx.connection, Some(None));
@@ -778,10 +646,7 @@ mod tests {
         let mods = w.dir.path().join("mods");
         fs::create_dir_all(&mods).unwrap();
         let mut fx = Recorder::default();
-        let around = Surroundings {
-            mods_dir: Some(mods),
-            ..around()
-        };
+        let around = Surroundings { mods_dir: Some(mods), ..around() };
         prepare(&w.request, &w.machine, &around, &mut fx).unwrap();
         let at = |name| fx.calls.iter().position(|c| *c == name).unwrap();
         assert!(at("mods") < at("connection") && at("connection") < at("spawn"));
@@ -792,10 +657,7 @@ mod tests {
         let mut w = world();
         w.request.settings.memory_mb = Some(3072);
         let mut fx = Recorder::default();
-        let around = Surroundings {
-            known_remote_version: Some("99999999999".into()),
-            ..around()
-        };
+        let around = Surroundings { known_remote_version: Some("99999999999".into()), ..around() };
         let (_, kind) = prepare(&w.request, &w.machine, &around, &mut fx).unwrap();
         assert_eq!(kind, LaunchKind::Updater);
         assert!(!fx.calls.contains(&"connection"));
@@ -821,10 +683,7 @@ mod tests {
     #[test]
     fn a_failed_step_stops_the_launch_before_the_game_starts() {
         let w = world();
-        let mut fx = Recorder {
-            fail_connection: true,
-            ..Recorder::default()
-        };
+        let mut fx = Recorder { fail_connection: true, ..Recorder::default() };
         let error = prepare(&w.request, &w.machine, &around(), &mut fx).unwrap_err();
         assert!(matches!(error, LaunchError::Prepare(_)), "{error:?}");
         assert!(error.message().contains("config.jar is locked"));
@@ -839,10 +698,7 @@ mod tests {
         let jar = w.dir.path().join("skgfx-agent.jar");
         fs::write(&jar, b"jar").unwrap();
         let mut fx = Recorder::default();
-        let around = Surroundings {
-            agent_jar: Some(jar.clone()),
-            ..around()
-        };
+        let around = Surroundings { agent_jar: Some(jar.clone()), ..around() };
         let (spec, kind) = prepare(&w.request, &w.machine, &around, &mut fx).unwrap();
         assert_eq!(kind, LaunchKind::Direct);
         let agent = format!("-javaagent:{}", jar.display());
@@ -856,18 +712,11 @@ mod tests {
         // The game's own trimmed runtime (no java.instrument) next to a full JDK on JAVA_HOME.
         let own = w.request.install.path.join("java_vm");
         fs::create_dir_all(own.join("bin")).unwrap();
-        fs::write(
-            own.join("release"),
-            "JAVA_VERSION=\"25.0.3\"\nMODULES=\"java.base java.desktop\"\n",
-        )
-        .unwrap();
+        fs::write(own.join("release"), "JAVA_VERSION=\"25.0.3\"\nMODULES=\"java.base java.desktop\"\n").unwrap();
         fs::write(own.join("bin/java"), b"").unwrap();
         let jar = w.dir.path().join("skgfx-agent.jar");
         fs::write(&jar, b"jar").unwrap();
-        let around = Surroundings {
-            agent_jar: Some(jar),
-            ..around()
-        };
+        let around = Surroundings { agent_jar: Some(jar), ..around() };
         // Off (the default), with options the player had set before: nothing of the agent is passed.
         assert!(!w.request.settings.graphics_enabled);
         w.request.settings.render_scale = 150;
@@ -878,9 +727,7 @@ mod tests {
         // On: the agent is passed and the JDK that can load it runs the game instead.
         w.request.settings.graphics_enabled = true;
         let (spec, _) = prepare(&w.request, &w.machine, &around, &mut Recorder::default()).unwrap();
-        assert!(arg_strings(&spec)
-            .iter()
-            .any(|a| a.starts_with("-javaagent:")));
+        assert!(arg_strings(&spec).iter().any(|a| a.starts_with("-javaagent:")));
         assert!(!spec.program.starts_with(&own), "{:?}", spec.program);
         // Off with the player's own Java: that Java still wins.
         w.request.settings.graphics_enabled = false;
@@ -902,10 +749,7 @@ mod tests {
     }
 
     fn arg_strings(spec: &CommandSpec) -> Vec<String> {
-        spec.args
-            .iter()
-            .map(|a| a.to_string_lossy().into_owned())
-            .collect()
+        spec.args.iter().map(|a| a.to_string_lossy().into_owned()).collect()
     }
 
     #[test]
@@ -916,26 +760,13 @@ mod tests {
         w.request.settings.disable_explicit_gc = true;
         w.request.settings.extra_jvm_args = "-Dplayer=1 -Xss4m".into();
         // The game's own extra.txt names another collector and its own heap: both are replaced.
-        fs::write(
-            w.request.install.path.join("extra.txt"),
-            "-XX:+UseG1GC\n-Xmx2g\n-Dgame=1\n",
-        )
-        .unwrap();
+        fs::write(w.request.install.path.join("extra.txt"), "-XX:+UseG1GC\n-Xmx2g\n-Dgame=1\n").unwrap();
         let mut fx = Recorder::default();
         let (spec, kind) = prepare(&w.request, &w.machine, &around(), &mut fx).unwrap();
         assert_eq!(kind, LaunchKind::Direct);
         let args = arg_strings(&spec);
-        let at = |flag: &str| {
-            args.iter()
-                .position(|a| a == flag)
-                .unwrap_or_else(|| panic!("{flag} in {args:?}"))
-        };
-        assert_eq!(
-            args.iter()
-                .filter(|a| a.starts_with("-XX:+Use") && a.ends_with("GC"))
-                .count(),
-            1
-        );
+        let at = |flag: &str| args.iter().position(|a| a == flag).unwrap_or_else(|| panic!("{flag} in {args:?}"));
+        assert_eq!(args.iter().filter(|a| a.starts_with("-XX:+Use") && a.ends_with("GC")).count(), 1);
         assert!(!args.contains(&"-XX:+UseG1GC".to_owned()) && !args.contains(&"-Xmx2g".to_owned()));
         // game flags, then memory, collector, explicit GC, then the player's arguments last, then the class.
         assert!(at("-Dgame=1") < at("-Xmx6144M"));
@@ -952,17 +783,9 @@ mod tests {
         let mut fx = Recorder::default();
         let (spec, _) = prepare(&w.request, &w.machine, &around(), &mut fx).unwrap();
         let args = arg_strings(&spec);
-        let collectors: Vec<_> = args
-            .iter()
-            .filter(|a| a.starts_with("-XX:+Use") && a.ends_with("GC"))
-            .collect();
+        let collectors: Vec<_> = args.iter().filter(|a| a.starts_with("-XX:+Use") && a.ends_with("GC")).collect();
         assert_eq!(collectors, ["-XX:+UseG1GC"], "{args:?}");
-        assert_eq!(
-            args.iter()
-                .filter(|a| *a == "-XX:+DisableExplicitGC")
-                .count(),
-            1
-        );
+        assert_eq!(args.iter().filter(|a| *a == "-XX:+DisableExplicitGC").count(), 1);
         assert!(args.contains(&"-Xmx4096M".to_owned()), "{args:?}");
     }
 
@@ -975,10 +798,7 @@ mod tests {
             let mods = w.dir.path().join("mods");
             fs::create_dir_all(&mods).unwrap();
             let mut fx = Recorder::default();
-            let around = Surroundings {
-                mods_dir: Some(mods),
-                ..around()
-            };
+            let around = Surroundings { mods_dir: Some(mods), ..around() };
             prepare(&w.request, &w.machine, &around, &mut fx).unwrap();
             fx.mod_options
         };
@@ -987,11 +807,7 @@ mod tests {
         let dirty = mods_for(false, false);
         assert_eq!(
             dirty,
-            [ApplyOptions {
-                keep_modified_originals: true,
-                keep_added_files: true,
-                ..ApplyOptions::default()
-            }]
+            [ApplyOptions { keep_modified_originals: true, keep_added_files: true, ..ApplyOptions::default() }]
         );
         assert!(!mods_for(true, false)[0].keep_modified_originals);
         assert!(mods_for(true, false)[0].keep_added_files);

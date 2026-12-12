@@ -47,17 +47,13 @@ fn main() {
     // Tests and screenshot runs never touch the player's own settings; their throw-away folder goes at the end.
     let mut run_dir = None;
     let mut mods_fixture_dir = None;
-    if (options.selftest || options.shots.is_some())
-        && std::env::var_os("SKRADLE_CONFIG_DIR").is_none()
-    {
+    if (options.selftest || options.shots.is_some()) && std::env::var_os("SKRADLE_CONFIG_DIR").is_none() {
         let dir = std::env::temp_dir().join(format!("skradle-run-{}", std::process::id()));
         std::env::set_var("SKRADLE_CONFIG_DIR", &dir);
         run_dir = Some(dir);
     }
     // The same for the mods folder: a throw-away one with a few real mods in it.
-    if (options.selftest || options.shots.is_some())
-        && std::env::var_os("SKRADLE_MODS_DIR").is_none()
-    {
+    if (options.selftest || options.shots.is_some()) && std::env::var_os("SKRADLE_MODS_DIR").is_none() {
         let dir = std::env::temp_dir().join(format!("skradle-mods-{}", std::process::id()));
         if mods_host::write_fixtures(&dir).is_ok() {
             std::env::set_var("SKRADLE_MODS_DIR", &dir);
@@ -68,9 +64,7 @@ fn main() {
         }
     }
     // No reports from the self-test or screenshot runs, which are not a player's session.
-    reporter::init(
-        settings::global().get().crash_reports && !(options.selftest || options.shots.is_some()),
-    );
+    reporter::init(settings::global().get().crash_reports && !(options.selftest || options.shots.is_some()));
 
     logging::start(&options);
 
@@ -100,9 +94,7 @@ fn main() {
     let mut engine = QQmlApplicationEngine::new();
     if let Some(mut engine) = engine.as_mut() {
         bridge::glue::register_engine(engine.as_mut());
-        bridge::glue::set_language(&bridge::settings_model::language_for(
-            &settings::global().get().language,
-        ));
+        bridge::glue::set_language(&bridge::settings_model::language_for(&settings::global().get().language));
         engine.as_mut().load(&QUrl::from(MAIN_QML));
     }
     // A QML load error leaves no window; without this check the event loop would run forever, windowless.

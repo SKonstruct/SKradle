@@ -18,21 +18,9 @@ pub mod qobject {
         #[qproperty(bool, reduce_motion, cxx_name = "reduceMotion", READ, CONSTANT)]
         #[qproperty(QString, scheme, READ, CONSTANT)]
         #[qproperty(QString, style_name, cxx_name = "styleName", READ, CONSTANT)]
-        #[qproperty(
-            bool,
-            web_view_available,
-            cxx_name = "webViewAvailable",
-            READ,
-            CONSTANT
-        )]
+        #[qproperty(bool, web_view_available, cxx_name = "webViewAvailable", READ, CONSTANT)]
         /// True when a Discord application id is built in, so the Discord setting can have an effect.
-        #[qproperty(
-            bool,
-            discord_configured,
-            cxx_name = "discordConfigured",
-            READ,
-            CONSTANT
-        )]
+        #[qproperty(bool, discord_configured, cxx_name = "discordConfigured", READ, CONSTANT)]
         #[qproperty(QString, version, READ, CONSTANT)]
         #[qproperty(QString, qt_version, cxx_name = "qtVersion", READ, CONSTANT)]
         #[qproperty(i32, initial_page, cxx_name = "initialPage", READ, CONSTANT)]
@@ -102,13 +90,7 @@ impl Default for AppEnvRust {
             initial_collapsed: o.collapsed,
             initial_width: o.width,
             initial_height: o.height,
-            shot_dir: QString::from(
-                o.shots
-                    .as_ref()
-                    .map(|p| p.display().to_string())
-                    .unwrap_or_default()
-                    .as_str(),
-            ),
+            shot_dir: QString::from(o.shots.as_ref().map(|p| p.display().to_string()).unwrap_or_default().as_str()),
             shot_prefix: QString::from(o.prefix.as_str()),
         }
     }
@@ -121,9 +103,7 @@ impl qobject::AppEnv {
 
     fn local_path(&self, url: &QUrl) -> QString {
         QString::from(
-            crate::discovery::local_path_from_url_text(&url.to_qstring().to_string())
-                .to_string_lossy()
-                .as_ref(),
+            crate::discovery::local_path_from_url_text(&url.to_qstring().to_string()).to_string_lossy().as_ref(),
         )
     }
 
@@ -136,9 +116,7 @@ impl qobject::AppEnv {
         let warnings = super::glue::qml_warning_count();
         let ok = ok && warnings == 0;
         let text = if warnings > 0 {
-            QString::from(
-                format!("{text}; {warnings} QML warning(s), see the messages above").as_str(),
-            )
+            QString::from(format!("{text}; {warnings} QML warning(s), see the messages above").as_str())
         } else {
             text.clone()
         };

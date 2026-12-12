@@ -33,10 +33,16 @@ Control {
             border.color: Theme.borderStrong
             RowLayout {
                 id: chipRow
-                x: Theme.s3; y: Theme.s2
+                x: Theme.s3
+                y: Theme.s2
                 width: chip.width - 2 * Theme.s3
                 spacing: Theme.s2
-                Icon { name: root.icon; size: 16; color: Theme.textSecondary; Layout.alignment: Qt.AlignVCenter }
+                Icon {
+                    name: root.icon
+                    size: 16
+                    color: Theme.textSecondary
+                    Layout.alignment: Qt.AlignVCenter
+                }
                 Txt {
                     Layout.fillWidth: true
                     text: root.reason
@@ -47,6 +53,12 @@ Control {
             }
         }
     }
-    FocusRing { grow: -2 }
-    Tip { text: root.reason; wanted: root.hovered || root.visualFocus; delay: 350 }
+    FocusRing {
+        grow: -2
+    }
+    Tip {
+        text: root.reason
+        wanted: root.hovered || root.visualFocus
+        delay: 350
+    }
 }

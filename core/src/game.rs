@@ -130,9 +130,7 @@ pub fn locate(env: &Env) -> Vec<GameInstall> {
 pub fn steam_roots(env: &Env) -> Vec<PathBuf> {
     let home = env.home.as_deref();
     match env.os {
-        Os::MacOs => home
-            .map(|h| vec![h.join("Library/Application Support/Steam")])
-            .unwrap_or_default(),
+        Os::MacOs => home.map(|h| vec![h.join("Library/Application Support/Steam")]).unwrap_or_default(),
         Os::Linux => home
             .map(|h| {
                 vec![
@@ -144,10 +142,7 @@ pub fn steam_roots(env: &Env) -> Vec<PathBuf> {
             })
             .unwrap_or_default(),
         Os::Windows => {
-            let base = env
-                .program_files_x86
-                .clone()
-                .unwrap_or_else(|| PathBuf::from(r"C:\Program Files (x86)"));
+            let base = env.program_files_x86.clone().unwrap_or_else(|| PathBuf::from(r"C:\Program Files (x86)"));
             // Where the registry says Steam is comes first (it may be on another drive); the usual place stays as a
             // fallback.
             let mut roots: Vec<PathBuf> = env.steam_path.iter().cloned().collect();
@@ -173,10 +168,7 @@ pub fn steam_libraries(steam_root: &Path) -> Vec<PathBuf> {
             continue;
         };
         for (_, entry) in folders.entries() {
-            let path = entry
-                .get("path")
-                .and_then(vdf::Value::as_str)
-                .or_else(|| entry.as_str());
+            let path = entry.get("path").and_then(vdf::Value::as_str).or_else(|| entry.as_str());
             if let Some(path) = path.filter(|p| !p.is_empty()) {
                 let path = PathBuf::from(path);
                 if !libraries.contains(&path) {
@@ -219,33 +211,19 @@ pub fn standalone_candidates(env: &Env) -> Vec<PathBuf> {
         Os::Windows => env
             .local_app_data
             .as_deref()
-            .map(|base| {
-                vec![
-                    base.join("Spiral Knights"),
-                    base.join("Spiral Knights").join("app"),
-                ]
-            })
+            .map(|base| vec![base.join("Spiral Knights"), base.join("Spiral Knights").join("app")])
             .unwrap_or_default(),
         Os::MacOs => env
             .home
             .as_deref()
             .map(|h| {
-                vec![
-                    h.join("Library/Application Support/Spiral Knights"),
-                    h.join("Library/Application Support/spiral"),
-                ]
+                vec![h.join("Library/Application Support/Spiral Knights"), h.join("Library/Application Support/spiral")]
             })
             .unwrap_or_default(),
         Os::Linux => env
             .home
             .as_deref()
-            .map(|h| {
-                vec![
-                    h.join("Spiral Knights"),
-                    h.join("spiral"),
-                    h.join(".local/share/Spiral Knights"),
-                ]
-            })
+            .map(|h| vec![h.join("Spiral Knights"), h.join("spiral"), h.join(".local/share/Spiral Knights")])
             .unwrap_or_default(),
     }
 }
@@ -257,14 +235,8 @@ mod tests {
     #[test]
     fn the_steam_folder_is_read_from_registry_output_and_comes_first() {
         let out = "\r\nHKEY_CURRENT_USER\\Software\\Valve\\Steam\r\n    SteamPath    REG_SZ    D:/Games/Steam\r\n\r\n";
-        assert_eq!(
-            parse_reg_steam_path(out),
-            Some(PathBuf::from("D:/Games/Steam"))
-        );
-        assert_eq!(
-            parse_reg_steam_path("ERROR: The system was unable to find the specified registry key"),
-            None
-        );
+        assert_eq!(parse_reg_steam_path(out), Some(PathBuf::from("D:/Games/Steam")));
+        assert_eq!(parse_reg_steam_path("ERROR: The system was unable to find the specified registry key"), None);
         let env = Env {
             os: Os::Windows,
             home: None,
@@ -338,10 +310,7 @@ mod tests {
         make_game(&other.path().join("steamapps/common/SK Custom Folder"));
         let found = locate(&mac_env(home.path()));
         assert_eq!(found.len(), 1);
-        assert_eq!(
-            found[0].root,
-            other.path().join("steamapps/common/SK Custom Folder")
-        );
+        assert_eq!(found[0].root, other.path().join("steamapps/common/SK Custom Folder"));
     }
 
     #[test]
@@ -365,11 +334,7 @@ mod tests {
     #[test]
     fn finds_a_standalone_install_and_skips_folders_without_a_game() {
         let home = tempfile::tempdir().unwrap();
-        make_game(
-            &home
-                .path()
-                .join("Library/Application Support/Spiral Knights"),
-        );
+        make_game(&home.path().join("Library/Application Support/Spiral Knights"));
         fs::create_dir_all(home.path().join("Library/Application Support/spiral")).unwrap();
         let found = locate(&mac_env(home.path()));
         assert_eq!(found.len(), 1);
@@ -379,18 +344,13 @@ mod tests {
     #[test]
     fn lists_each_install_once() {
         let home = tempfile::tempdir().unwrap();
-        let game = home
-            .path()
-            .join("Library/Application Support/Steam/steamapps/common/Spiral Knights");
+        let game = home.path().join("Library/Application Support/Steam/steamapps/common/Spiral Knights");
         make_game(&game);
         // Reachable both as a Steam library and, through a symlink-free duplicate, as a library entry.
         let steam = home.path().join("Library/Application Support/Steam");
         fs::write(
             steam.join("steamapps/libraryfolders.vdf"),
-            format!(
-                "\"libraryfolders\" {{ \"0\" {{ \"path\" \"{}\" }} }}",
-                vdf_path(&steam)
-            ),
+            format!("\"libraryfolders\" {{ \"0\" {{ \"path\" \"{}\" }} }}", vdf_path(&steam)),
         )
         .unwrap();
         assert_eq!(locate(&mac_env(home.path())).len(), 1);
@@ -398,13 +358,7 @@ mod tests {
 
     #[test]
     fn nothing_found_without_a_home() {
-        let env = Env {
-            os: Os::Linux,
-            home: None,
-            program_files_x86: None,
-            steam_path: None,
-            local_app_data: None,
-        };
+        let env = Env { os: Os::Linux, home: None, program_files_x86: None, steam_path: None, local_app_data: None };
         assert!(locate(&env).is_empty());
     }
 
@@ -417,10 +371,7 @@ mod tests {
             steam_path: None,
             local_app_data: Some(PathBuf::from(r"C:\Users\me\AppData\Local")),
         };
-        assert_eq!(
-            steam_roots(&env),
-            vec![PathBuf::from(r"D:\PF86").join("Steam")]
-        );
+        assert_eq!(steam_roots(&env), vec![PathBuf::from(r"D:\PF86").join("Steam")]);
         assert_eq!(standalone_candidates(&env).len(), 2);
     }
 

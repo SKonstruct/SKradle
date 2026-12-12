@@ -60,12 +60,7 @@ use super::terms;
 
 pub const MIN_JAVA_MAJOR: u32 = 25;
 /// Modules the engine's code imports from the JDK, beyond `java.base`.
-pub const SERVER_MODULES: [&str; 4] = [
-    "java.sql",
-    "jdk.httpserver",
-    "java.management",
-    "java.logging",
-];
+pub const SERVER_MODULES: [&str; 4] = ["java.sql", "jdk.httpserver", "java.management", "java.logging"];
 pub const DEFAULT_JVM_ARGS: [&str; 4] = [
     "-Djava.awt.headless=true",
     "--enable-native-access=ALL-UNNAMED",
@@ -78,10 +73,7 @@ const MAX_LINE_BYTES: usize = 8 * 1024;
 /// modules in [`SERVER_MODULES`].
 pub fn supports_server(release: &JavaRelease) -> bool {
     release.version.major >= MIN_JAVA_MAJOR
-        && release
-            .modules
-            .as_ref()
-            .is_none_or(|m| SERVER_MODULES.iter().all(|needed| m.contains(*needed)))
+        && release.modules.as_ref().is_none_or(|m| SERVER_MODULES.iter().all(|needed| m.contains(*needed)))
 }
 
 /// The first runtime that can run the engine, in the order given (see `runtime::find_runtimes`).
@@ -148,12 +140,7 @@ pub fn command_spec(layout: &ServerLayout, options: &HostOptions) -> CommandSpec
             args.push(dir.clone().into_os_string());
         }
     }
-    CommandSpec {
-        program: options.java.clone(),
-        args,
-        cwd: layout.root().to_path_buf(),
-        env: Vec::new(),
-    }
+    CommandSpec { program: options.java.clone(), args, cwd: layout.root().to_path_buf(), env: Vec::new() }
 }
 
 /// A bounded buffer of the engine's output lines with a cursor, so a viewer can ask for what is new.
@@ -166,11 +153,7 @@ pub struct LogBuffer {
 
 impl LogBuffer {
     pub fn new(capacity: usize) -> Self {
-        Self {
-            capacity: capacity.max(1),
-            lines: VecDeque::new(),
-            next: 0,
-        }
+        Self { capacity: capacity.max(1), lines: VecDeque::new(), next: 0 }
     }
 
     pub fn push(&mut self, line: String) {
@@ -184,12 +167,7 @@ impl LogBuffer {
     /// The lines with a sequence number of at least `cursor`, and the cursor to pass next time. Lines that fell
     /// out of the buffer are gone.
     pub fn since(&self, cursor: u64) -> (Vec<String>, u64) {
-        let lines = self
-            .lines
-            .iter()
-            .filter(|(n, _)| *n >= cursor)
-            .map(|(_, l)| l.clone())
-            .collect();
+        let lines = self.lines.iter().filter(|(n, _)| *n >= cursor).map(|(_, l)| l.clone()).collect();
         (lines, self.next)
     }
 
@@ -272,10 +250,7 @@ pub enum HostError {
 impl fmt::Display for HostError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            HostError::Reentrant => write!(
-                f,
-                "a server lifecycle call was made from inside another one"
-            ),
+            HostError::Reentrant => write!(f, "a server lifecycle call was made from inside another one"),
             HostError::NotInstalled => write!(f, "the server engine is not installed"),
             HostError::NoJava => write!(f, "the Java runtime for the server was not found"),
             HostError::NotConfigured => write!(f, "the server is not configured for the WebUI yet"),
@@ -289,11 +264,7 @@ impl fmt::Display for HostError {
                         ports::PortUse::Web => "web",
                     };
                     if c.same_as_other {
-                        write!(
-                            f,
-                            "the {which} port {} is also the other listener's port",
-                            c.port
-                        )?;
+                        write!(f, "the {which} port {} is also the other listener's port", c.port)?;
                     } else {
                         write!(f, "the {which} port {} is in use", c.port)?;
                     }
@@ -450,9 +421,7 @@ impl Run {
 
     fn send_line(&self, text: &str) -> io::Result<()> {
         let mut guard = lock(&self.stdin);
-        let stdin = guard
-            .as_mut()
-            .ok_or_else(|| io::Error::new(io::ErrorKind::BrokenPipe, "no console"))?;
+        let stdin = guard.as_mut().ok_or_else(|| io::Error::new(io::ErrorKind::BrokenPipe, "no console"))?;
         stdin.write_all(text.as_bytes())?;
         stdin.write_all(b"\n")?;
         stdin.flush()
@@ -465,10 +434,7 @@ impl Run {
     fn refresh_exit(&self) {
         let exited = {
             let mut child = lock(&self.child);
-            child
-                .as_mut()
-                .and_then(|c| c.try_wait().ok().flatten())
-                .map(|status| status.code())
+            child.as_mut().and_then(|c| c.try_wait().ok().flatten()).map(|status| status.code())
         };
         if let Some(code) = exited {
             let mut state = lock(&self.state);
@@ -513,11 +479,8 @@ impl Run {
             state.log.push(line.clone());
             if line.contains("Done! Listening on ") && line.contains("(TCP)") {
                 state.game_ready = true;
-                state.listening = line
-                    .split("Listening on ")
-                    .nth(1)
-                    .and_then(|r| r.split(" (").next())
-                    .map(str::to_owned);
+                state.listening =
+                    line.split("Listening on ").nth(1).and_then(|r| r.split(" (").next()).map(str::to_owned);
             }
             if let Some((_, rest)) = line.split_once("Server startup failed:") {
                 state.failure = Some(StartupFailure::classify(rest));
@@ -547,22 +510,14 @@ impl Run {
     }
 
     /// Runs a console exchange: sends the command and answers its prompts as they come. Needs a running process.
-    fn run_script(
-        &self,
-        script: PromptScript,
-        timeout: Duration,
-        abort: &AtomicBool,
-    ) -> Result<Outcome, HostError> {
+    fn run_script(&self, script: PromptScript, timeout: Duration, abort: &AtomicBool) -> Result<Outcome, HostError> {
         let command = script.command().to_owned();
         {
             let mut state = lock(&self.state);
             if state.exit.is_some() {
                 return Err(HostError::NotRunning);
             }
-            state.script = Some(ActiveScript {
-                script,
-                outcome: None,
-            });
+            state.script = Some(ActiveScript { script, outcome: None });
         }
         let result = match self.send_line(&command) {
             Err(_) => Err(HostError::NotRunning),
@@ -694,19 +649,13 @@ impl ServerHost {
         }
         let guard = lock(&self.lifecycle);
         *lock(&self.owner) = Some(me);
-        Ok(LifecycleGuard {
-            host: self,
-            _lock: guard,
-        })
+        Ok(LifecycleGuard { host: self, _lock: guard })
     }
 
     /// True while some lifecycle call is in progress.
     pub fn is_busy(&self) -> bool {
         // Only a held lock means busy; a lock poisoned by a panicked call is free again.
-        matches!(
-            self.lifecycle.try_lock(),
-            Err(std::sync::TryLockError::WouldBlock)
-        )
+        matches!(self.lifecycle.try_lock(), Err(std::sync::TryLockError::WouldBlock))
     }
 
     fn current(&self) -> Option<Arc<Run>> {
@@ -729,9 +678,7 @@ impl ServerHost {
         };
         run.refresh_exit();
         // Read the settings before taking the state lock: the output readers wait on it.
-        let web_ui_url = config::read_file(&self.layout)
-            .ok()
-            .map(|c| c.host_config().web_ui_url());
+        let web_ui_url = config::read_file(&self.layout).ok().map(|c| c.host_config().web_ui_url());
         let mut state = lock(&run.state);
         if let Some(code) = state.exit {
             match state.phase {
@@ -752,11 +699,7 @@ impl ServerHost {
             listening: state.listening.clone(),
             web: state.web,
             admin: state.admin.clone(),
-            pid: if state.exit.is_none() {
-                state.pid
-            } else {
-                None
-            },
+            pid: if state.exit.is_none() { state.pid } else { None },
             exit_code: state.exit.flatten(),
             web_ui_url,
         }
@@ -788,9 +731,7 @@ impl ServerHost {
     pub fn configure(&self, config: &HostConfig) -> Result<(), HostError> {
         let _guard = self.lifecycle()?;
         if self.is_alive() {
-            return Err(HostError::Config(ConfigError::BadPort(
-                "stop the server before changing its settings",
-            )));
+            return Err(HostError::Config(ConfigError::BadPort("stop the server before changing its settings")));
         }
         self.layout.ensure()?;
         config.write(&self.layout)?;
@@ -859,11 +800,7 @@ impl ServerHost {
         let engine_had_accounts = admin::engine_has_accounts(&self.layout);
         let spec = command_spec(&self.layout, &self.options);
         let mut command = spec.to_command();
-        command
-            .env_remove("_JAVA_OPTIONS")
-            .stdin(Stdio::piped())
-            .stdout(Stdio::piped())
-            .stderr(Stdio::piped());
+        command.env_remove("_JAVA_OPTIONS").stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped());
         // A background server must not open a console window of its own.
         #[cfg(windows)]
         {
@@ -882,19 +819,16 @@ impl ServerHost {
         let stderr = child.stderr.take();
         *lock(&run.child) = Some(child);
         *lock(&self.run) = Some(run.clone());
-        for stream in [
-            stdout.map(|s| Box::new(s) as Box<dyn Read + Send>),
-            stderr.map(|s| Box::new(s) as Box<dyn Read + Send>),
-        ] {
+        for stream in
+            [stdout.map(|s| Box::new(s) as Box<dyn Read + Send>), stderr.map(|s| Box::new(s) as Box<dyn Read + Send>)]
+        {
             let reader_run = run.clone();
-            let spawned = thread::Builder::new()
-                .name("server-output".into())
-                .spawn(move || {
-                    if let Some(stream) = stream {
-                        read_lines(stream, |line| reader_run.handle_line(line));
-                    }
-                    reader_run.reader_done();
-                });
+            let spawned = thread::Builder::new().name("server-output".into()).spawn(move || {
+                if let Some(stream) = stream {
+                    read_lines(stream, |line| reader_run.handle_line(line));
+                }
+                reader_run.reader_done();
+            });
             if let Err(e) = spawned {
                 // Without its readers the engine would run unobserved (and block on a full pipe): end it and
                 // forget the run, so nothing mistakes it for a started server.
@@ -1009,10 +943,7 @@ impl ServerHost {
                 WebProbe::NotListening => {}
             }
             run.refresh_exit();
-            if Instant::now() >= deadline
-                || self.abort.load(Ordering::SeqCst)
-                || lock(&run.state).exit.is_some()
-            {
+            if Instant::now() >= deadline || self.abort.load(Ordering::SeqCst) || lock(&run.state).exit.is_some() {
                 return WebState::NotAnswering;
             }
             thread::sleep(Duration::from_millis(100));
@@ -1031,21 +962,13 @@ impl ServerHost {
         let timeout = self.options.prompt_timeout;
         let secret = credentials.secret();
         if reset {
-            match run.run_script(
-                PromptScript::webui_password(&credentials.username, &secret),
-                timeout,
-                &self.abort,
-            )? {
+            match run.run_script(PromptScript::webui_password(&credentials.username, &secret), timeout, &self.abort)? {
                 Outcome::Done => return Ok(admin::mark_applied(&self.layout)?),
                 // The account is missing (a reset of the database): create it instead.
                 Outcome::Refused(_) => {}
             }
         }
-        match run.run_script(
-            PromptScript::webui_user(&credentials.username, &secret),
-            timeout,
-            &self.abort,
-        )? {
+        match run.run_script(PromptScript::webui_user(&credentials.username, &secret), timeout, &self.abort)? {
             Outcome::Done => Ok(admin::mark_applied(&self.layout)?),
             Outcome::Refused(why) => Err(HostError::Console(why)),
         }
@@ -1055,14 +978,10 @@ impl ServerHost {
     /// `webui user` when the account is gone) and returns the new credentials. The server must be running.
     pub fn reset_admin_password(&self) -> Result<Credentials, HostError> {
         let _guard = self.lifecycle()?;
-        let run = self
-            .current()
-            .filter(|_| self.is_alive())
-            .ok_or(HostError::NotRunning)?;
+        let run = self.current().filter(|_| self.is_alive()).ok_or(HostError::NotRunning)?;
         self.apply_admin(&run, true)?;
         lock(&run.state).admin = AdminState::Ready;
-        admin::load(&self.layout)
-            .ok_or_else(|| HostError::Io(io::Error::other("credentials missing")))
+        admin::load(&self.layout).ok_or_else(|| HostError::Io(io::Error::other("credentials missing")))
     }
 
     /// The stored administrator credentials, to show the player.
@@ -1098,11 +1017,7 @@ impl ServerHost {
             return Ok(StopKind::NotRunning);
         }
         // Not abortable: a stop sets the abort flag, and this is the stop itself.
-        let _ = run.run_script(
-            PromptScript::shutdown(),
-            self.options.prompt_timeout.min(timeout),
-            &NEVER,
-        );
+        let _ = run.run_script(PromptScript::shutdown(), self.options.prompt_timeout.min(timeout), &NEVER);
         if exited(run, timeout) {
             self.reap(run)?;
             return Ok(StopKind::Graceful);
@@ -1179,30 +1094,20 @@ impl ServerHost {
     }
 
     pub fn backup(&self, label: Option<&str>) -> Result<WhileStopped<BackupInfo>, HostError> {
-        self.run_stopped(|layout, proof| {
-            Ok(backups::create(layout, proof, label, terms::now_secs())?)
-        })
+        self.run_stopped(|layout, proof| Ok(backups::create(layout, proof, label, terms::now_secs())?))
     }
 
     pub fn restore(&self, name: &str) -> Result<WhileStopped<()>, HostError> {
-        self.run_stopped(|layout, proof| {
-            Ok(backups::restore(layout, proof, name, terms::now_secs())?)
-        })
+        self.run_stopped(|layout, proof| Ok(backups::restore(layout, proof, name, terms::now_secs())?))
     }
 
     pub fn reset(&self, keep_keys: bool) -> Result<WhileStopped<BackupInfo>, HostError> {
-        self.run_stopped(|layout, proof| {
-            Ok(backups::reset(layout, proof, keep_keys, terms::now_secs())?)
-        })
+        self.run_stopped(|layout, proof| Ok(backups::reset(layout, proof, keep_keys, terms::now_secs())?))
     }
 
     /// Installs the newest engine release (with the licence accepted), after backing up `data/` and `config/`: no
     /// backup, no update. The server is stopped for it; restart it afterwards.
-    pub fn update_engine(
-        &self,
-        client: &Client,
-        progress: &mut dyn FnMut(Stage),
-    ) -> Result<UpdateReport, HostError> {
+    pub fn update_engine(&self, client: &Client, progress: &mut dyn FnMut(Stage)) -> Result<UpdateReport, HostError> {
         // Looking is free: only an update that will really be installed stops the server and takes a backup (which
         // also prunes the oldest). The licence and the version are checked first.
         let release = match engine::check_latest(client, &self.layout)? {
@@ -1217,17 +1122,11 @@ impl ServerHost {
         };
         self.run_stopped(|layout, proof| {
             let first_install = !layout.server_yml().exists();
-            let backup =
-                if layout.data_dir().exists() || layout.config_dir().join("server.yml").exists() {
-                    Some(backups::create(
-                        layout,
-                        proof,
-                        Some("before-update"),
-                        terms::now_secs(),
-                    )?)
-                } else {
-                    None
-                };
+            let backup = if layout.data_dir().exists() || layout.config_dir().join("server.yml").exists() {
+                Some(backups::create(layout, proof, Some("before-update"), terms::now_secs())?)
+            } else {
+                None
+            };
             let installed = engine::install_release(client, layout, &release, progress)?;
             finish_install(layout, first_install)?;
             Ok((engine::UpdateOutcome::Installed(installed), backup))
@@ -1307,10 +1206,7 @@ mod tests {
         let args: Vec<_> = spec.args.iter().map(|a| a.to_str().unwrap()).collect();
         let jar = args.iter().position(|a| *a == "-jar").unwrap();
         assert_eq!(args[jar - 1], "-Xmx1g");
-        assert_eq!(
-            &args[args.len() - 2..],
-            ["--client", "/games/Spiral Knights"]
-        );
+        assert_eq!(&args[args.len() - 2..], ["--client", "/games/Spiral Knights"]);
         assert!(!args.contains(&"--skip-client-assets"));
     }
 
@@ -1321,10 +1217,7 @@ mod tests {
         // No module list: a full runtime.
         assert!(supports_server(&release("JAVA_VERSION=\"25.0.1\"\n")));
         let game = "JAVA_VERSION=\"25.0.1\"\nMODULES=\"java.base java.desktop java.logging jdk.unsupported\"\n";
-        assert!(
-            !supports_server(&release(game)),
-            "the game's trimmed runtime has no java.sql"
-        );
+        assert!(!supports_server(&release(game)), "the game's trimmed runtime has no java.sql");
         assert!(!supports_server(&release(
             "JAVA_VERSION=\"21.0.5\"\nMODULES=\"java.base java.sql jdk.httpserver java.management java.logging\"\n"
         )));
@@ -1357,24 +1250,16 @@ mod tests {
     #[test]
     fn startup_failures_are_told_apart() {
         use StartupFailure::*;
+        assert!(matches!(StartupFailure::classify(" Address already in use (Bind failed)"), GamePortBusy(_)));
         assert!(matches!(
-            StartupFailure::classify(" Address already in use (Bind failed)"),
-            GamePortBusy(_)
-        ));
-        assert!(matches!(
-            StartupFailure::classify(
-                " Cannot bind shared HTTP listener on 0.0.0.0:8080: Address already in use"
-            ),
+            StartupFailure::classify(" Cannot bind shared HTTP listener on 0.0.0.0:8080: Address already in use"),
             WebPortBusy(_)
         ));
         assert!(matches!(
             StartupFailure::classify(" Another server is using this JAR's data directory"),
             DataLocked(_)
         ));
-        assert!(matches!(
-            StartupFailure::classify(" Unsupported database schema 99"),
-            Other(_)
-        ));
+        assert!(matches!(StartupFailure::classify(" Unsupported database schema 99"), Other(_)));
     }
 
     #[test]
@@ -1399,12 +1284,7 @@ mod tests {
         data.extend_from_slice(b"\nnext\ntail");
         let mut lines = Vec::new();
         read_lines(&data[..], |l| lines.push(l));
-        assert_eq!(
-            lines.len(),
-            5,
-            "{:?}",
-            lines.iter().map(String::len).collect::<Vec<_>>()
-        );
+        assert_eq!(lines.len(), 5, "{:?}", lines.iter().map(String::len).collect::<Vec<_>>());
         assert_eq!(lines[0].len(), MAX_LINE_BYTES);
         assert_eq!(lines[1], "after");
         assert_eq!(lines[2].len(), MAX_LINE_BYTES - 1);
@@ -1428,10 +1308,7 @@ mod tests {
         assert!(now.is_launcher_configured());
         assert_eq!(now.host_config(), HostConfig::default());
         // A LAN choice made later survives an update.
-        let lan = HostConfig {
-            lan: true,
-            ..HostConfig::default()
-        };
+        let lan = HostConfig { lan: true, ..HostConfig::default() };
         lan.write(&layout).unwrap();
         finish_install(&layout, false).unwrap();
         assert_eq!(config::read_file(&layout).unwrap().host_config(), lan);
@@ -1506,10 +1383,7 @@ done
                 let mut buf = [0u8; 512];
                 let _ = stream.read(&mut buf);
                 let _ = stream.write_all(
-                    format!(
-                        "HTTP/1.1 {status} X\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{{}}"
-                    )
-                    .as_bytes(),
+                    format!("HTTP/1.1 {status} X\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{{}}").as_bytes(),
                 );
             }
         });
@@ -1521,11 +1395,7 @@ done
         l.local_addr().unwrap().port()
     }
 
-    fn fixture_with(
-        script: &str,
-        tweak: impl FnOnce(&mut HostOptions),
-        web_status: u16,
-    ) -> Fixture {
+    fn fixture_with(script: &str, tweak: impl FnOnce(&mut HostOptions), web_status: u16) -> Fixture {
         let dir = tempfile::tempdir().unwrap();
         let layout = engine::testkit::accepted_layout(dir.path());
         engine::testkit::install(&layout, "0.40.17", &[]);
@@ -1538,11 +1408,7 @@ done
         while game_port == web_port {
             game_port = free_port();
         }
-        let config = HostConfig {
-            lan: false,
-            game_port,
-            web_port,
-        };
+        let config = HostConfig { lan: false, game_port, web_port };
         config.write(&layout).unwrap();
         let mut options = HostOptions::new(java);
         options.check_ports = false;
@@ -1550,12 +1416,7 @@ done
         options.shutdown_timeout = Duration::from_millis(600);
         options.prompt_timeout = Duration::from_secs(3);
         tweak(&mut options);
-        Fixture {
-            host: Arc::new(ServerHost::new(layout.clone(), options)),
-            layout,
-            config,
-            _dir: dir,
-        }
+        Fixture { host: Arc::new(ServerHost::new(layout.clone(), options)), layout, config, _dir: dir }
     }
 
     fn fixture(script: &str) -> Fixture {
@@ -1584,10 +1445,7 @@ done
         assert_eq!(status.listening.as_deref(), Some("127.0.0.1:47624"));
         assert_eq!(status.web, WebState::Ready);
         assert_eq!(status.admin, AdminState::Ready);
-        assert_eq!(
-            status.web_ui_url,
-            Some(format!("http://127.0.0.1:{}/admin/", f.config.web_port))
-        );
+        assert_eq!(status.web_ui_url, Some(format!("http://127.0.0.1:{}/admin/", f.config.web_port)));
         assert!(status.pid.is_some());
 
         // The engine saw the command and the generated password twice, and the buffer never did.
@@ -1597,18 +1455,14 @@ done
         assert_eq!(received[1], credentials.reveal_password());
         assert_eq!(received[2], credentials.reveal_password());
         let (log, _) = f.host.log_since(0);
-        assert!(log
-            .iter()
-            .all(|l| !l.contains(credentials.reveal_password())));
+        assert!(log.iter().all(|l| !l.contains(credentials.reveal_password())));
         assert!(log.iter().any(|l| l.ends_with("setup code: [hidden]")));
         assert!(log.iter().all(|l| !l.contains("12345678")));
 
         assert_eq!(f.host.stop().unwrap(), StopKind::Graceful);
         assert_eq!(f.host.status().phase, Phase::Stopped);
         assert_eq!(f.host.status().pid, None);
-        assert!(f
-            .received()
-            .ends_with(&["shutdown".to_owned(), "SHUT DOWN PROCESS".to_owned()]));
+        assert!(f.received().ends_with(&["shutdown".to_owned(), "SHUT DOWN PROCESS".to_owned()]));
         assert_eq!(f.host.stop().unwrap(), StopKind::NotRunning);
     }
 
@@ -1649,10 +1503,7 @@ done
     }
 
     fn count_applied(f: &Fixture) -> usize {
-        f.received()
-            .into_iter()
-            .filter(|l| l.starts_with("webui user"))
-            .count()
+        f.received().into_iter().filter(|l| l.starts_with("webui user")).count()
     }
 
     #[test]
@@ -1665,10 +1516,7 @@ done
         assert!(f.received().contains(&"webui password skradle".to_owned()));
         assert_eq!(f.host.admin_credentials().unwrap(), after);
         f.host.stop().unwrap();
-        assert!(matches!(
-            f.host.reset_admin_password(),
-            Err(HostError::NotRunning)
-        ));
+        assert!(matches!(f.host.reset_admin_password(), Err(HostError::NotRunning)));
     }
 
     #[test]
@@ -1684,10 +1532,7 @@ done
         let received = f.received();
         assert!(received.contains(&"webui password skradle".to_owned()));
         assert_eq!(
-            received
-                .iter()
-                .filter(|l| l.starts_with("webui user"))
-                .count(),
+            received.iter().filter(|l| l.starts_with("webui user")).count(),
             2,
             "once at start, once as the fallback"
         );
@@ -1729,11 +1574,7 @@ while true; do sleep 0.05; done
         f.host.start().unwrap();
         let began = Instant::now();
         assert_eq!(f.host.stop().unwrap(), StopKind::Terminated);
-        assert!(
-            began.elapsed() < Duration::from_secs(5),
-            "{:?}",
-            began.elapsed()
-        );
+        assert!(began.elapsed() < Duration::from_secs(5), "{:?}", began.elapsed());
         assert_eq!(f.host.status().phase, Phase::Stopped);
     }
 
@@ -1754,10 +1595,7 @@ while true; do sleep 0.05; done
         );
         let pid = f.host.start().unwrap().pid.unwrap();
         assert_eq!(f.host.stop().unwrap(), StopKind::Killed);
-        let alive = Command::new("kill")
-            .args(["-0", &pid.to_string()])
-            .output()
-            .unwrap();
+        let alive = Command::new("kill").args(["-0", &pid.to_string()]).output().unwrap();
         assert!(!alive.status.success());
     }
 
@@ -1800,15 +1638,12 @@ exit 1
 
     #[test]
     fn an_early_crash_reports_the_exit_code_and_the_last_lines() {
-        let script =
-            "echo 'Exception in thread \"main\" java.lang.UnsupportedClassVersionError'\nexit 3\n";
+        let script = "echo 'Exception in thread \"main\" java.lang.UnsupportedClassVersionError'\nexit 3\n";
         let f = fixture_with(script, |_| {}, 200);
         match f.host.start() {
             Err(HostError::EarlyExit { code, tail }) => {
                 assert_eq!(code, Some(3));
-                assert!(tail
-                    .iter()
-                    .any(|l| l.contains("UnsupportedClassVersionError")));
+                assert!(tail.iter().any(|l| l.contains("UnsupportedClassVersionError")));
             }
             other => panic!("{other:?}"),
         }
@@ -1831,11 +1666,7 @@ exit 1
 
     #[test]
     fn a_start_that_never_gets_ready_times_out_and_leaves_no_process() {
-        let f = fixture_with(
-            "sleep 30\n",
-            |o| o.start_timeout = Duration::from_millis(400),
-            200,
-        );
+        let f = fixture_with("sleep 30\n", |o| o.start_timeout = Duration::from_millis(400), 200);
         assert!(matches!(f.host.start(), Err(HostError::StartTimeout)));
         assert!(!f.host.is_alive());
     }
@@ -1847,10 +1678,7 @@ exit 1
         assert_eq!(f.host.start().unwrap().phase, Phase::Running);
         thread::sleep(Duration::from_millis(1200));
         let status = f.host.status();
-        assert!(
-            matches!(status.phase, Phase::Failed(ref why) if why.contains("7")),
-            "{status:?}"
-        );
+        assert!(matches!(status.phase, Phase::Failed(ref why) if why.contains("7")), "{status:?}");
         assert_eq!(status.exit_code, Some(7));
         assert!(!status.game_ready);
     }
@@ -1861,10 +1689,7 @@ exit 1
         let script = format!("{BANNER}IFS= read -r line\nexit 3\n");
         let f = fixture_with(&script, |_| {}, 200);
         let err = f.host.start().unwrap_err();
-        assert!(
-            matches!(err, HostError::EarlyExit { code: Some(3), .. }),
-            "{err}"
-        );
+        assert!(matches!(err, HostError::EarlyExit { code: Some(3), .. }), "{err}");
         let status = f.host.status();
         assert!(matches!(status.phase, Phase::Failed(_)), "{status:?}");
         assert_eq!(status.pid, None);
@@ -1892,13 +1717,7 @@ exit 1
         std::fs::remove_file(f.layout.terms_record()).unwrap();
         let client = Client::new();
         let err = f.host.update_engine(&client, &mut |_| {}).unwrap_err();
-        assert!(
-            matches!(
-                err,
-                HostError::Engine(engine::EngineError::TermsNotAccepted)
-            ),
-            "{err}"
-        );
+        assert!(matches!(err, HostError::Engine(engine::EngineError::TermsNotAccepted)), "{err}");
         assert!(f.host.status().pid.is_some(), "the server is still running");
         assert!(backups::list(&f.layout).unwrap().is_empty());
         f.host.stop().unwrap();
@@ -1914,11 +1733,7 @@ exit 1
 
     #[test]
     fn ports_are_checked_before_the_start_and_both_are_named() {
-        let f = fixture_with(
-            &format!("{BANNER}{SHELL_LOOP}"),
-            |o| o.check_ports = true,
-            200,
-        );
+        let f = fixture_with(&format!("{BANNER}{SHELL_LOOP}"), |o| o.check_ports = true, 200);
         // The web port is held by the test's own listener already.
         match f.host.start() {
             Err(HostError::PortConflict(list)) => {
@@ -1940,11 +1755,7 @@ exit 1
 
     #[test]
     fn status_polling_never_deadlocks_with_lifecycle_calls() {
-        let f = fixture_with(
-            &format!("{BANNER}{SHELL_LOOP}"),
-            |o| o.manage_admin = false,
-            200,
-        );
+        let f = fixture_with(&format!("{BANNER}{SHELL_LOOP}"), |o| o.manage_admin = false, 200);
         let stop = Arc::new(AtomicBool::new(false));
         let pollers: Vec<_> = (0..3)
             .map(|_| {
@@ -1970,10 +1781,7 @@ exit 1
         });
         let began = Instant::now();
         while !cycles.is_finished() {
-            assert!(
-                began.elapsed() < Duration::from_secs(60),
-                "start/stop did not finish: deadlock"
-            );
+            assert!(began.elapsed() < Duration::from_secs(60), "start/stop did not finish: deadlock");
             thread::sleep(Duration::from_millis(20));
         }
         cycles.join().unwrap();
@@ -2034,10 +1842,7 @@ exit 1
         f.host.start().unwrap();
         let run = f.host.current().unwrap();
         f.host.stop().unwrap();
-        assert!(
-            !f.host.terminate(&run),
-            "its number may belong to someone else now"
-        );
+        assert!(!f.host.terminate(&run), "its number may belong to someone else now");
     }
 
     #[test]
@@ -2085,10 +1890,7 @@ exit 1
         };
         f.host.abort.store(true, Ordering::SeqCst);
         let started = Instant::now();
-        assert!(matches!(
-            f.host.wait_for_web(port, &run),
-            WebState::NotAnswering
-        ));
+        assert!(matches!(f.host.wait_for_web(port, &run), WebState::NotAnswering));
         assert!(started.elapsed() < Duration::from_secs(3));
     }
 
@@ -2120,10 +1922,7 @@ exit 1
         release_tx.send(()).unwrap();
         backup.join().unwrap().unwrap();
         let (result, backup_was_done) = starter.join().unwrap();
-        assert!(
-            backup_was_done,
-            "the start only began after the backup ended"
-        );
+        assert!(backup_was_done, "the start only began after the backup ended");
         assert_eq!(result.unwrap().phase, Phase::Running);
         f.host.stop().unwrap();
     }

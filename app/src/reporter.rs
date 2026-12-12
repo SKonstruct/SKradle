@@ -14,11 +14,7 @@ fn build_dsn() -> Option<Dsn> {
 
 /// Starts the reporter with the stored switch and reports panics.
 pub fn init(enabled: bool) {
-    let reporter = Reporter::new(
-        build_dsn(),
-        enabled,
-        format!("skradle@{}", env!("CARGO_PKG_VERSION")),
-    );
+    let reporter = Reporter::new(build_dsn(), enabled, format!("skradle@{}", env!("CARGO_PKG_VERSION")));
     reporter.install_panic_hook();
     let _ = REPORTER.set(reporter);
 }

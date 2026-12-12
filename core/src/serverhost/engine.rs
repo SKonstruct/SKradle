@@ -38,8 +38,7 @@ use super::fsx::{copy_tree, remove_all, sibling, write_atomic};
 use super::layout::{safe_relative, PathError, ServerLayout};
 use super::terms;
 
-pub const RELEASES_API: &str =
-    "https://api.github.com/repos/N0rule/Tortodrone/releases?per_page=10";
+pub const RELEASES_API: &str = "https://api.github.com/repos/N0rule/Tortodrone/releases?per_page=10";
 const DOWNLOAD_PREFIX: &str = "https://github.com/N0rule/Tortodrone/releases/download/";
 
 const MAX_API_BYTES: u64 = 4 * 1024 * 1024;
@@ -123,9 +122,7 @@ impl EngineVersion {
         }
         let mut parts = Vec::new();
         for part in text.split('.') {
-            if part.is_empty()
-                || !part.bytes().all(|b| b.is_ascii_digit())
-                || (part.len() > 1 && part.starts_with('0'))
+            if part.is_empty() || !part.bytes().all(|b| b.is_ascii_digit()) || (part.len() > 1 && part.starts_with('0'))
             {
                 return None;
             }
@@ -134,10 +131,7 @@ impl EngineVersion {
         while parts.len() > 1 && parts.last() == Some(&0) {
             parts.pop();
         }
-        Some(Self {
-            text: text.to_owned(),
-            parts,
-        })
+        Some(Self { text: text.to_owned(), parts })
     }
 
     pub fn as_str(&self) -> &str {
@@ -189,11 +183,8 @@ fn is_hex64(s: &str) -> bool {
 /// The newest installable release in a GitHub releases listing (JSON), or `None` when no release carries the
 /// expected archive with a SHA-256 digest. Drafts are skipped; pre-releases count.
 pub fn pick_latest(json: &str) -> Result<Option<Release>, EngineError> {
-    let value: serde_json::Value =
-        serde_json::from_str(json).map_err(|e| EngineError::BadListing(e.to_string()))?;
-    let releases = value
-        .as_array()
-        .ok_or_else(|| EngineError::BadListing("not a list".into()))?;
+    let value: serde_json::Value = serde_json::from_str(json).map_err(|e| EngineError::BadListing(e.to_string()))?;
+    let releases = value.as_array().ok_or_else(|| EngineError::BadListing("not a list".into()))?;
     let mut best: Option<Release> = None;
     for release in releases {
         if release["draft"].as_bool().unwrap_or(false) {
@@ -210,16 +201,12 @@ pub fn pick_latest(json: &str) -> Result<Option<Release>, EngineError> {
             continue;
         }
         let asset_name = format!("Tortodrone-{tag}.zip");
-        let Some(asset) = release["assets"]
-            .as_array()
-            .and_then(|a| a.iter().find(|a| a["name"].as_str() == Some(&asset_name)))
+        let Some(asset) =
+            release["assets"].as_array().and_then(|a| a.iter().find(|a| a["name"].as_str() == Some(&asset_name)))
         else {
             continue;
         };
-        let Some(digest) = asset["digest"]
-            .as_str()
-            .and_then(|d| d.strip_prefix("sha256:"))
-            .filter(|d| is_hex64(d))
+        let Some(digest) = asset["digest"].as_str().and_then(|d| d.strip_prefix("sha256:")).filter(|d| is_hex64(d))
         else {
             continue;
         };
@@ -275,9 +262,8 @@ pub enum EngineState {
 }
 
 pub fn installed(layout: &ServerLayout) -> EngineState {
-    let record = fs::read_to_string(layout.engine_record())
-        .ok()
-        .and_then(|t| serde_json::from_str::<InstalledEngine>(&t).ok());
+    let record =
+        fs::read_to_string(layout.engine_record()).ok().and_then(|t| serde_json::from_str::<InstalledEngine>(&t).ok());
     let jar_hash = net::sha256_file(&layout.jar()).ok();
     match (record, jar_hash) {
         (Some(r), Some(h)) if r.jar_sha256.eq_ignore_ascii_case(&h) => EngineState::Installed(r),
@@ -335,9 +321,7 @@ fn compare_installed(layout: &ServerLayout, release: Release) -> Latest {
 pub fn check_latest(client: &Client, layout: &ServerLayout) -> Result<Latest, EngineError> {
     require_terms(layout)?;
     let Some(release) = fetch_latest(client)? else {
-        return Err(EngineError::BadListing(
-            "no release has the expected archive and checksum".into(),
-        ));
+        return Err(EngineError::BadListing("no release has the expected archive and checksum".into()));
     };
     Ok(compare_installed(layout, release))
 }
@@ -351,9 +335,7 @@ pub fn update_to_latest(
 ) -> Result<UpdateOutcome, EngineError> {
     match check_latest(client, layout)? {
         Latest::UpToDate(version) => Ok(UpdateOutcome::UpToDate(version)),
-        Latest::Newer(release) => {
-            install_release(client, layout, &release, progress).map(UpdateOutcome::Installed)
-        }
+        Latest::Newer(release) => install_release(client, layout, &release, progress).map(UpdateOutcome::Installed),
     }
 }
 
@@ -392,9 +374,7 @@ pub(crate) fn fetch_archive(
     progress: &mut dyn FnMut(Stage),
 ) -> Result<(), EngineError> {
     let options = DownloadOptions::new(MAX_ARCHIVE_BYTES).with_sha256(sha256);
-    client.download(url, dest, &options, &mut |p| {
-        progress(Stage::Downloading(p))
-    })?;
+    client.download(url, dest, &options, &mut |p| progress(Stage::Downloading(p)))?;
     Ok(())
 }
 
@@ -472,20 +452,16 @@ fn classify(path: &Path) -> Option<(Wanted, PathBuf)> {
         [name] if TERM_FILES.contains(name) => Some((Wanted::Terms, path.to_path_buf())),
         // Older releases kept the licence texts under docs/.
         ["docs", name] if TERM_FILES.contains(name) => Some((Wanted::Terms, PathBuf::from(name))),
-        ["docs", "licenses", rest @ ..] if !rest.is_empty() => Some((
-            Wanted::Terms,
-            std::iter::once("licenses")
-                .chain(rest.iter().copied())
-                .collect(),
-        )),
+        ["docs", "licenses", rest @ ..] if !rest.is_empty() => {
+            Some((Wanted::Terms, std::iter::once("licenses").chain(rest.iter().copied()).collect()))
+        }
         _ => None,
     }
 }
 
 /// Unpacks the wanted entries of `zip` into `staging` and checks the set is complete.
 fn unpack(zip: &Path, staging: &Path, version: &EngineVersion) -> Result<(), EngineError> {
-    let mut archive = zip::ZipArchive::new(File::open(zip)?)
-        .map_err(|e| EngineError::BadArchive(e.to_string()))?;
+    let mut archive = zip::ZipArchive::new(File::open(zip)?).map_err(|e| EngineError::BadArchive(e.to_string()))?;
     if archive.len() > MAX_ENTRIES {
         return Err(EngineError::BadArchive("too many entries".into()));
     }
@@ -498,19 +474,11 @@ fn unpack(zip: &Path, staging: &Path, version: &EngineVersion) -> Result<(), Eng
     // order of the archive).
     let mut targets: HashMap<PathBuf, (usize, bool)> = HashMap::new();
     for index in 0..archive.len() {
-        let entry = archive
-            .by_index(index)
-            .map_err(|e| EngineError::BadArchive(e.to_string()))?;
-        let name = entry
-            .name()
-            .map_err(|e| EngineError::BadArchive(e.to_string()))?
-            .into_owned();
-        let relative =
-            safe_relative(&name).map_err(|e| EngineError::UnsafeEntry(name.clone(), e))?;
+        let entry = archive.by_index(index).map_err(|e| EngineError::BadArchive(e.to_string()))?;
+        let name = entry.name().map_err(|e| EngineError::BadArchive(e.to_string()))?.into_owned();
+        let relative = safe_relative(&name).map_err(|e| EngineError::UnsafeEntry(name.clone(), e))?;
         if entry.is_symlink() || entry.encrypted() {
-            return Err(EngineError::BadArchive(format!(
-                "{name:?} is a link or encrypted"
-            )));
+            return Err(EngineError::BadArchive(format!("{name:?} is a link or encrypted")));
         }
         if entry.is_dir() {
             continue;
@@ -538,24 +506,18 @@ fn unpack(zip: &Path, staging: &Path, version: &EngineVersion) -> Result<(), Eng
     }
     for needed in [Wanted::Jar, Wanted::Version, Wanted::Content, Wanted::Webui] {
         if !plan.iter().any(|(_, kind, _)| *kind == needed) {
-            return Err(EngineError::BadArchive(format!(
-                "no {needed:?} in the archive"
-            )));
+            return Err(EngineError::BadArchive(format!("no {needed:?} in the archive")));
         }
     }
     for needed in ["config/server.yml", "webui/index.html", "LICENSE", "NOTICE"] {
         if !plan.iter().any(|(_, _, t)| t == Path::new(needed)) {
-            return Err(EngineError::BadArchive(format!(
-                "no {needed} in the archive"
-            )));
+            return Err(EngineError::BadArchive(format!("no {needed} in the archive")));
         }
     }
 
     let mut total = 0u64;
     for (index, _, target) in &plan {
-        let mut entry = archive
-            .by_index(*index)
-            .map_err(|e| EngineError::BadArchive(e.to_string()))?;
+        let mut entry = archive.by_index(*index).map_err(|e| EngineError::BadArchive(e.to_string()))?;
         let dest = staging.join(target);
         if let Some(dir) = dest.parent() {
             fs::create_dir_all(dir)?;
@@ -582,13 +544,9 @@ fn unpack(zip: &Path, staging: &Path, version: &EngineVersion) -> Result<(), Eng
         )));
     }
     let mut magic = [0u8; 4];
-    File::open(staging.join("tortodrone.jar"))?
-        .read_exact(&mut magic)
-        .ok();
+    File::open(staging.join("tortodrone.jar"))?.read_exact(&mut magic).ok();
     if &magic != b"PK\x03\x04" {
-        return Err(EngineError::BadArchive(
-            "tortodrone.jar is not a jar".into(),
-        ));
+        return Err(EngineError::BadArchive("tortodrone.jar is not a jar".into()));
     }
     Ok(())
 }
@@ -603,9 +561,7 @@ fn copy_capped(from: &mut impl Read, to: &mut impl Write, cap: u64) -> Result<u6
         }
         done += n as u64;
         if done > cap {
-            return Err(EngineError::BadArchive(
-                "an entry is larger than allowed".into(),
-            ));
+            return Err(EngineError::BadArchive("an entry is larger than allowed".into()));
         }
         to.write_all(&buf[..n])?;
     }
@@ -654,19 +610,13 @@ fn swap_in(layout: &ServerLayout, staging: &Path) -> Result<(), EngineError> {
         if jar.is_file() {
             remove_all(&previous_jar)?;
             fs::rename(&jar, &previous_jar)?;
-            undo.push(Undo::Moved {
-                from: jar.clone(),
-                to: previous_jar.clone(),
-            });
+            undo.push(Undo::Moved { from: jar.clone(), to: previous_jar.clone() });
         }
         for (name, live, previous) in replaced_dirs(layout) {
             if live.is_dir() {
                 remove_all(&previous)?;
                 fs::rename(&live, &previous)?;
-                undo.push(Undo::Moved {
-                    from: live.clone(),
-                    to: previous,
-                });
+                undo.push(Undo::Moved { from: live.clone(), to: previous });
             }
             fs::rename(staging.join(name), &live)?;
             undo.push(Undo::Created(live));
@@ -730,23 +680,14 @@ fn exchange(live: &Path, previous: &Path, undo: &mut Vec<Undo>) -> io::Result<()
     let had_live = live.exists();
     if had_live {
         fs::rename(live, &temp)?;
-        undo.push(Undo::Moved {
-            from: live.to_path_buf(),
-            to: temp.clone(),
-        });
+        undo.push(Undo::Moved { from: live.to_path_buf(), to: temp.clone() });
     }
     fs::rename(previous, live)?;
-    undo.push(Undo::Moved {
-        from: previous.to_path_buf(),
-        to: live.to_path_buf(),
-    });
+    undo.push(Undo::Moved { from: previous.to_path_buf(), to: live.to_path_buf() });
     if had_live {
         fs::rename(&temp, previous)?;
         // Without this step a later failure would delete the stashed live engine at `previous`.
-        undo.push(Undo::Moved {
-            from: temp,
-            to: previous.to_path_buf(),
-        });
+        undo.push(Undo::Moved { from: temp, to: previous.to_path_buf() });
     }
     Ok(())
 }
@@ -778,10 +719,7 @@ pub fn rollback_to_previous(layout: &ServerLayout) -> Result<InstalledEngine, En
         return Err(EngineError::Io(e));
     }
     let record = InstalledEngine {
-        version: old_record
-            .as_ref()
-            .and_then(|r| r.previous_version.clone())
-            .unwrap_or_else(|| "unknown".to_owned()),
+        version: old_record.as_ref().and_then(|r| r.previous_version.clone()).unwrap_or_else(|| "unknown".to_owned()),
         jar_sha256: net::sha256_file(&jar)?,
         archive_sha256: String::new(),
         installed_at: terms::now_secs(),
@@ -808,18 +746,9 @@ pub(crate) mod testkit {
         let mut files: Vec<(String, Vec<u8>)> = vec![
             ("tortodrone.jar".into(), jar_bytes(version)),
             ("VERSION".into(), format!("{version}\n").into_bytes()),
-            (
-                "config/server.yml".into(),
-                b"# default\nserver-port: 47624\n".to_vec(),
-            ),
-            (
-                "config/combat.yml".into(),
-                b"dodgeCooldownMs: 8000\n".to_vec(),
-            ),
-            (
-                "content/maps/haven/map.yml".into(),
-                b"type: town\n".to_vec(),
-            ),
+            ("config/server.yml".into(), b"# default\nserver-port: 47624\n".to_vec()),
+            ("config/combat.yml".into(), b"dodgeCooldownMs: 8000\n".to_vec()),
+            ("content/maps/haven/map.yml".into(), b"type: town\n".to_vec()),
             ("content/items/weapons.yml".into(), b"items: []\n".to_vec()),
             ("LICENSE".into(), b"licence text".to_vec()),
             ("NOTICE".into(), b"Required Notice".to_vec()),
@@ -839,9 +768,7 @@ pub(crate) mod testkit {
         let mut out = io::Cursor::new(Vec::new());
         let mut writer = zip::ZipWriter::new(&mut out);
         for (name, data) in files {
-            writer
-                .start_file(name.as_str(), SimpleFileOptions::default())
-                .unwrap();
+            writer.start_file(name.as_str(), SimpleFileOptions::default()).unwrap();
             writer.write_all(data).unwrap();
         }
         writer.finish().unwrap();
@@ -869,16 +796,11 @@ pub(crate) mod testkit {
     }
 
     /// Installs `version` into `layout` from a generated archive.
-    pub fn install(
-        layout: &ServerLayout,
-        version: &str,
-        extra: &[(&str, &[u8])],
-    ) -> InstalledEngine {
+    pub fn install(layout: &ServerLayout, version: &str, extra: &[(&str, &[u8])]) -> InstalledEngine {
         let zip = release_zip(version, extra);
         let path = layout.root().join("test-release.zip");
         fs::write(&path, &zip).unwrap();
-        let record =
-            install_archive(layout, &path, &release_for(version, &zip), 10, &mut |_| {}).unwrap();
+        let record = install_archive(layout, &path, &release_for(version, &zip), 10, &mut |_| {}).unwrap();
         fs::remove_file(path).unwrap();
         record
     }
@@ -921,15 +843,7 @@ mod tests {
         assert!(v("v0.41") > v("0.40.99"));
         assert_eq!(v("1.0"), v("1.0.0"));
         assert_eq!(v("v0.40.8").to_string(), "0.40.8");
-        for bad in [
-            "",
-            "v",
-            "1..2",
-            "1.x",
-            "1.2-rc1",
-            "../1",
-            "99999999999999999999999",
-        ] {
+        for bad in ["", "v", "1..2", "1.x", "1.2-rc1", "../1", "99999999999999999999999"] {
             assert!(EngineVersion::parse(bad).is_none(), "{bad:?}");
         }
     }
@@ -945,10 +859,7 @@ mod tests {
         let release = pick_latest(&json).unwrap().unwrap();
         assert_eq!(release.tag, "v0.40.17");
         assert!(release.prerelease);
-        assert_eq!(
-            release.sha256,
-            DIGEST["sha256:".len()..].to_ascii_lowercase()
-        );
+        assert_eq!(release.sha256, DIGEST["sha256:".len()..].to_ascii_lowercase());
         assert_eq!(
             release.url,
             "https://github.com/N0rule/Tortodrone/releases/download/v0.40.17/Tortodrone-v0.40.17.zip"
@@ -961,12 +872,7 @@ mod tests {
         let json = listing(&[
             ("v0.50.0", false, true, None),
             ("v0.49.0", false, true, Some("sha256:abc")),
-            (
-                "v0.48.0",
-                false,
-                true,
-                Some("md5:00000000000000000000000000000000"),
-            ),
+            ("v0.48.0", false, true, Some("md5:00000000000000000000000000000000")),
             ("v0.40.1", false, true, Some(DIGEST)),
         ]);
         assert_eq!(pick_latest(&json).unwrap().unwrap().tag, "v0.40.1");
@@ -999,12 +905,7 @@ mod tests {
         assert!(layout.webui_dir().join("index.html").is_file());
         assert!(layout.server_yml().is_file());
         assert!(layout.combat_yml().is_file());
-        for kept in [
-            "LICENSE",
-            "NOTICE",
-            "THIRD-PARTY.md",
-            "licenses/apache-2.0.txt",
-        ] {
+        for kept in ["LICENSE", "NOTICE", "THIRD-PARTY.md", "licenses/apache-2.0.txt"] {
             assert!(layout.root().join(kept).is_file(), "{kept}");
         }
         for skipped in ["README.md", "VERSION"] {
@@ -1020,16 +921,8 @@ mod tests {
     fn the_players_news_edits_survive_an_update() {
         let dir = tempfile::tempdir().unwrap();
         let layout = accepted_layout(dir.path());
-        install(
-            &layout,
-            "0.40.8",
-            &[("content/shared/news/news.yml", b"release default 1")],
-        );
-        fs::write(
-            layout.content_dir().join("shared/news/news.yml"),
-            "edited by the player",
-        )
-        .unwrap();
+        install(&layout, "0.40.8", &[("content/shared/news/news.yml", b"release default 1")]);
+        fs::write(layout.content_dir().join("shared/news/news.yml"), "edited by the player").unwrap();
         fs::write(layout.content_dir().join("shared/news/banner.png"), b"png").unwrap();
         install(
             &layout,
@@ -1040,15 +933,9 @@ mod tests {
             ],
         );
         let news = layout.content_dir().join("shared/news");
-        assert_eq!(
-            fs::read_to_string(news.join("news.yml")).unwrap(),
-            "edited by the player"
-        );
+        assert_eq!(fs::read_to_string(news.join("news.yml")).unwrap(), "edited by the player");
         assert_eq!(fs::read(news.join("banner.png")).unwrap(), b"png");
-        assert!(
-            layout.content_dir().join("maps/new_map/map.yml").is_file(),
-            "the rest is the new release's"
-        );
+        assert!(layout.content_dir().join("maps/new_map/map.yml").is_file(), "the rest is the new release's");
     }
 
     #[test]
@@ -1057,10 +944,7 @@ mod tests {
         let layout = accepted_layout(dir.path());
         fs::write(layout.server_yml(), "server-port: 5000\n# mine\n").unwrap();
         install(&layout, "0.40.17", &[]);
-        assert_eq!(
-            fs::read_to_string(layout.server_yml()).unwrap(),
-            "server-port: 5000\n# mine\n"
-        );
+        assert_eq!(fs::read_to_string(layout.server_yml()).unwrap(), "server-port: 5000\n# mine\n");
         assert!(layout.combat_yml().is_file());
     }
 
@@ -1071,23 +955,10 @@ mod tests {
         let zip = release_zip("0.40.17", &[]);
         let path = dir.path().join("r.zip");
         fs::write(&path, &zip).unwrap();
-        let err = install_archive(
-            &layout,
-            &path,
-            &release_for("0.40.17", &zip),
-            1,
-            &mut |_| {},
-        )
-        .unwrap_err();
+        let err = install_archive(&layout, &path, &release_for("0.40.17", &zip), 1, &mut |_| {}).unwrap_err();
         assert!(matches!(err, EngineError::TermsNotAccepted), "{err}");
         assert!(!layout.jar().exists());
-        let err = install_release(
-            &Client::new(),
-            &layout,
-            &release_for("0.40.17", &zip),
-            &mut |_| {},
-        )
-        .unwrap_err();
+        let err = install_release(&Client::new(), &layout, &release_for("0.40.17", &zip), &mut |_| {}).unwrap_err();
         assert!(matches!(err, EngineError::TermsNotAccepted));
     }
 
@@ -1109,36 +980,19 @@ mod tests {
     fn try_install(
         extra: &[(&str, &[u8])],
         version_in_zip: &str,
-    ) -> (
-        tempfile::TempDir,
-        ServerLayout,
-        Result<InstalledEngine, EngineError>,
-    ) {
+    ) -> (tempfile::TempDir, ServerLayout, Result<InstalledEngine, EngineError>) {
         let dir = tempfile::tempdir().unwrap();
         let layout = accepted_layout(dir.path());
         let zip = release_zip(version_in_zip, extra);
         let path = dir.path().join("r.zip");
         fs::write(&path, &zip).unwrap();
-        let result = install_archive(
-            &layout,
-            &path,
-            &release_for(version_in_zip, &zip),
-            1,
-            &mut |_| {},
-        );
+        let result = install_archive(&layout, &path, &release_for(version_in_zip, &zip), 1, &mut |_| {});
         (dir, layout, result)
     }
 
     #[test]
     fn hostile_entry_names_refuse_the_whole_archive() {
-        for name in [
-            "../evil",
-            "content/../../evil",
-            "/abs/evil",
-            "a\\b",
-            "C:/x",
-            "x/../y",
-        ] {
+        for name in ["../evil", "content/../../evil", "/abs/evil", "a\\b", "C:/x", "x/../y"] {
             let (_dir, layout, result) = try_install(&[(name, b"x")], "0.40.17");
             let err = result.unwrap_err();
             assert!(matches!(err, EngineError::UnsafeEntry(..)), "{name}: {err}");
@@ -1152,28 +1006,14 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let layout = accepted_layout(dir.path());
         install(&layout, "0.40.8", &[]);
-        for missing in [
-            "tortodrone.jar",
-            "VERSION",
-            "webui/index.html",
-            "config/server.yml",
-            "LICENSE",
-            "NOTICE",
-        ] {
-            let files: Vec<(String, Vec<u8>)> = zip_files("0.40.17")
-                .into_iter()
-                .filter(|(n, _)| n != missing)
-                .collect();
+        for missing in ["tortodrone.jar", "VERSION", "webui/index.html", "config/server.yml", "LICENSE", "NOTICE"] {
+            let files: Vec<(String, Vec<u8>)> =
+                zip_files("0.40.17").into_iter().filter(|(n, _)| n != missing).collect();
             let err = install_zip(&layout, "0.40.17", &zip_of(&files)).unwrap_err();
-            assert!(
-                matches!(err, EngineError::BadArchive(_)),
-                "{missing}: {err}"
-            );
+            assert!(matches!(err, EngineError::BadArchive(_)), "{missing}: {err}");
         }
-        let files: Vec<(String, Vec<u8>)> = zip_files("0.40.17")
-            .into_iter()
-            .filter(|(n, _)| !n.starts_with("content/"))
-            .collect();
+        let files: Vec<(String, Vec<u8>)> =
+            zip_files("0.40.17").into_iter().filter(|(n, _)| !n.starts_with("content/")).collect();
         assert!(install_zip(&layout, "0.40.17", &zip_of(&files)).is_err());
         assert_eq!(fs::read(layout.jar()).unwrap(), jar_bytes("0.40.8"));
         assert!(layout.content_dir().join("maps/haven/map.yml").is_file());
@@ -1192,11 +1032,7 @@ mod tests {
             .collect()
     }
 
-    fn install_zip(
-        layout: &ServerLayout,
-        version: &str,
-        zip: &[u8],
-    ) -> Result<InstalledEngine, EngineError> {
+    fn install_zip(layout: &ServerLayout, version: &str, zip: &[u8]) -> Result<InstalledEngine, EngineError> {
         let path = layout.root().join("t.zip");
         fs::write(&path, zip).unwrap();
         let r = install_archive(layout, &path, &release_for(version, zip), 1, &mut |_| {});
@@ -1224,10 +1060,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let layout = accepted_layout(dir.path());
         install_zip(&layout, "0.40.17", &zip_of(&files)).unwrap();
-        assert_eq!(
-            fs::read(layout.root().join("LICENSE")).unwrap(),
-            b"the root licence"
-        );
+        assert_eq!(fs::read(layout.root().join("LICENSE")).unwrap(), b"the root licence");
     }
 
     #[test]
@@ -1238,10 +1071,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let layout = accepted_layout(dir.path());
         let err = install_zip(&layout, "0.40.17", &zip_of(&files)).unwrap_err();
-        assert!(
-            err.to_string().contains("only by case") || err.to_string().contains("twice"),
-            "{err}"
-        );
+        assert!(err.to_string().contains("only by case") || err.to_string().contains("twice"), "{err}");
         assert!(!layout.jar().exists());
     }
 
@@ -1270,14 +1100,10 @@ mod tests {
         let mut out = io::Cursor::new(Vec::new());
         let mut writer = zip::ZipWriter::new(&mut out);
         for (name, data) in zip_files("0.40.17") {
-            writer
-                .start_file(name, SimpleFileOptions::default())
-                .unwrap();
+            writer.start_file(name, SimpleFileOptions::default()).unwrap();
             writer.write_all(&data).unwrap();
         }
-        writer
-            .add_symlink("content/link", "/etc/passwd", SimpleFileOptions::default())
-            .unwrap();
+        writer.add_symlink("content/link", "/etc/passwd", SimpleFileOptions::default()).unwrap();
         writer.finish().unwrap();
         let err = install_zip(&layout, "0.40.17", &out.into_inner()).unwrap_err();
         assert!(matches!(err, EngineError::BadArchive(_)), "{err}");
@@ -1301,14 +1127,8 @@ mod tests {
         install(&layout, "0.40.8", &[("content/maps/old_only.txt", b"old")]);
         let second = install(&layout, "0.40.17", &[("content/maps/new_only.txt", b"new")]);
         assert_eq!(second.previous_version.as_deref(), Some("0.40.8"));
-        assert_eq!(
-            fs::read(layout.previous_jar()).unwrap(),
-            jar_bytes("0.40.8")
-        );
-        assert!(layout
-            .previous_content()
-            .join("maps/old_only.txt")
-            .is_file());
+        assert_eq!(fs::read(layout.previous_jar()).unwrap(), jar_bytes("0.40.8"));
+        assert!(layout.previous_content().join("maps/old_only.txt").is_file());
         assert!(layout.content_dir().join("maps/new_only.txt").is_file());
         assert!(!layout.content_dir().join("maps/old_only.txt").exists());
 
@@ -1317,10 +1137,7 @@ mod tests {
         assert_eq!(back.previous_version.as_deref(), Some("0.40.17"));
         assert_eq!(fs::read(layout.jar()).unwrap(), jar_bytes("0.40.8"));
         assert!(layout.content_dir().join("maps/old_only.txt").is_file());
-        assert_eq!(
-            fs::read(layout.previous_jar()).unwrap(),
-            jar_bytes("0.40.17")
-        );
+        assert_eq!(fs::read(layout.previous_jar()).unwrap(), jar_bytes("0.40.17"));
         assert!(matches!(installed(&layout), EngineState::Installed(r) if r.version == "0.40.8"));
         assert_eq!(rollback_to_previous(&layout).unwrap().version, "0.40.17");
     }
@@ -1350,15 +1167,9 @@ mod tests {
         let Some(result) = result else { return };
         assert!(matches!(result, Err(EngineError::Io(_))));
         assert_eq!(fs::read(layout.jar()).unwrap(), jar_bytes("0.40.17"));
-        assert_eq!(
-            fs::read(layout.previous_jar()).unwrap(),
-            jar_bytes("0.40.8")
-        );
+        assert_eq!(fs::read(layout.previous_jar()).unwrap(), jar_bytes("0.40.8"));
         assert!(layout.content_dir().join("maps/new_only.txt").is_file());
-        assert!(layout
-            .previous_content()
-            .join("maps/old_only.txt")
-            .is_file());
+        assert!(layout.previous_content().join("maps/old_only.txt").is_file());
     }
 
     #[test]
@@ -1375,23 +1186,11 @@ mod tests {
             page_url: String::new(),
         };
         // Nothing installed: anything is newer.
-        assert!(matches!(
-            compare_installed(&layout, release("0.40.17")),
-            Latest::Newer(_)
-        ));
+        assert!(matches!(compare_installed(&layout, release("0.40.17")), Latest::Newer(_)));
         install(&layout, "0.40.17", &[]);
-        assert_eq!(
-            compare_installed(&layout, release("0.40.17")),
-            Latest::UpToDate("0.40.17".into())
-        );
-        assert_eq!(
-            compare_installed(&layout, release("0.40.8")),
-            Latest::UpToDate("0.40.17".into())
-        );
-        assert!(matches!(
-            compare_installed(&layout, release("0.40.18")),
-            Latest::Newer(_)
-        ));
+        assert_eq!(compare_installed(&layout, release("0.40.17")), Latest::UpToDate("0.40.17".into()));
+        assert_eq!(compare_installed(&layout, release("0.40.8")), Latest::UpToDate("0.40.17".into()));
+        assert!(matches!(compare_installed(&layout, release("0.40.18")), Latest::Newer(_)));
     }
 
     #[cfg(unix)]
@@ -1404,20 +1203,12 @@ mod tests {
         fs::write(outside.join("precious.txt"), b"precious").unwrap();
         fs::create_dir_all(layout.config_dir()).unwrap();
         // A dangling link where a default config file would be copied, and a link in place of a licence text.
-        std::os::unix::fs::symlink(
-            outside.join("planted.yml"),
-            layout.config_dir().join("extra.yml"),
-        )
-        .unwrap();
-        std::os::unix::fs::symlink(outside.join("precious.txt"), layout.root().join("LICENSE"))
-            .unwrap();
+        std::os::unix::fs::symlink(outside.join("planted.yml"), layout.config_dir().join("extra.yml")).unwrap();
+        std::os::unix::fs::symlink(outside.join("precious.txt"), layout.root().join("LICENSE")).unwrap();
         install(&layout, "0.40.8", &[("config/extra.yml", b"default: 1\n")]);
         assert!(!outside.join("planted.yml").exists());
         assert_eq!(fs::read(outside.join("precious.txt")).unwrap(), b"precious");
-        assert!(!fs::symlink_metadata(layout.root().join("LICENSE"))
-            .unwrap()
-            .file_type()
-            .is_symlink());
+        assert!(!fs::symlink_metadata(layout.root().join("LICENSE")).unwrap().file_type().is_symlink());
     }
 
     #[test]
@@ -1425,10 +1216,7 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let layout = accepted_layout(dir.path());
         install(&layout, "0.40.8", &[]);
-        assert!(matches!(
-            rollback_to_previous(&layout).unwrap_err(),
-            EngineError::NoPrevious
-        ));
+        assert!(matches!(rollback_to_previous(&layout).unwrap_err(), EngineError::NoPrevious));
         assert_eq!(fs::read(layout.jar()).unwrap(), jar_bytes("0.40.8"));
     }
 
@@ -1464,19 +1252,13 @@ mod tests {
     /// Serves one fixed body to every request on a loopback port.
     fn serve_body(body: Vec<u8>) -> String {
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
-        let url = format!(
-            "http://{}/Tortodrone-v0.40.17.zip",
-            listener.local_addr().unwrap()
-        );
+        let url = format!("http://{}/Tortodrone-v0.40.17.zip", listener.local_addr().unwrap());
         std::thread::spawn(move || {
             for stream in listener.incoming().flatten() {
                 let mut stream = stream;
                 let mut buf = [0u8; 1024];
                 let _ = stream.read(&mut buf);
-                let head = format!(
-                    "HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
-                    body.len()
-                );
+                let head = format!("HTTP/1.1 200 OK\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", body.len());
                 let _ = stream.write_all(head.as_bytes());
                 let _ = stream.write_all(&body);
             }
@@ -1493,19 +1275,9 @@ mod tests {
         let client = Client::plain_http_for_tests();
         let dest = layout.download_path();
         let mut seen = Vec::new();
-        fetch_archive(&client, &url, &net::sha256_hex(&zip), &dest, &mut |s| {
-            seen.push(s)
-        })
-        .unwrap();
+        fetch_archive(&client, &url, &net::sha256_hex(&zip), &dest, &mut |s| seen.push(s)).unwrap();
         assert!(matches!(seen.last(), Some(Stage::Downloading(p)) if p.done == zip.len() as u64));
-        let record = install_archive(
-            &layout,
-            &dest,
-            &release_for("0.40.17", &zip),
-            5,
-            &mut |_| {},
-        )
-        .unwrap();
+        let record = install_archive(&layout, &dest, &release_for("0.40.17", &zip), 5, &mut |_| {}).unwrap();
         assert_eq!(record.archive_sha256, net::sha256_hex(&zip));
 
         // A different body than the digest promised leaves nothing behind.
@@ -1526,10 +1298,7 @@ mod tests {
             &mut |_| {},
         )
         .unwrap_err();
-        assert!(
-            matches!(err, EngineError::Net(NetError::InsecureUrl(_))),
-            "{err}"
-        );
+        assert!(matches!(err, EngineError::Net(NetError::InsecureUrl(_))), "{err}");
     }
 
     #[test]
@@ -1540,19 +1309,8 @@ mod tests {
         let path = dir.path().join("r.zip");
         fs::write(&path, &zip).unwrap();
         let mut stages = Vec::new();
-        install_archive(&layout, &path, &release_for("0.40.17", &zip), 1, &mut |s| {
-            stages.push(s)
-        })
-        .unwrap();
-        assert_eq!(
-            stages,
-            [
-                Stage::Verifying,
-                Stage::Unpacking,
-                Stage::Installing,
-                Stage::Done
-            ]
-        );
+        install_archive(&layout, &path, &release_for("0.40.17", &zip), 1, &mut |s| stages.push(s)).unwrap();
+        assert_eq!(stages, [Stage::Verifying, Stage::Unpacking, Stage::Installing, Stage::Done]);
     }
 
     #[test]

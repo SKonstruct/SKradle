@@ -15,7 +15,11 @@ Item {
 
     visible: shown
     opacity: shown ? 1 : 0
-    Behavior on opacity { NumberAnimation { duration: Motion.base } }
+    Behavior on opacity {
+        NumberAnimation {
+            duration: Motion.base
+        }
+    }
     // The height follows the picture's own proportions (the feed's banners are 800x550, not a wide strip), so
     // nothing is cropped or stretched. `maxHeight` caps it for a narrow, tall picture.
     property int maxHeight: 0
@@ -41,7 +45,11 @@ Item {
         anchors.fill: parent
         visible: false
         layer.enabled: root.canMask
-        Rectangle { anchors.fill: parent; radius: root.radius; color: "black" }
+        Rectangle {
+            anchors.fill: parent
+            radius: root.radius
+            color: "black"
+        }
     }
     Loader {
         anchors.fill: parent

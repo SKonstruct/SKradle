@@ -11,7 +11,9 @@ T.MenuItem {
     rightPadding: Theme.s4
     hoverEnabled: true
     background: Rectangle {
-        x: Theme.s1; width: parent.width - 2 * Theme.s1; height: parent.height
+        x: Theme.s1
+        width: parent.width - 2 * Theme.s1
+        height: parent.height
         radius: Theme.rXs
         color: control.down ? Theme.pressTint : control.highlighted ? (control.danger ? Theme.dangerTint : Theme.accentTint) : "transparent"
     }

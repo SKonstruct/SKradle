@@ -20,7 +20,7 @@ RowLayout {
         label: qsTr("Show by status")
         model: root.statusModel
         currentId: root.status
-        onPicked: (id) => root.statusPicked(id)
+        onPicked: id => root.statusPicked(id)
     }
     SComboBox {
         id: typeBox
@@ -31,7 +31,9 @@ RowLayout {
         currentIndex: Math.max(0, root.typeModel.findIndex(t => t.id === root.tag))
         Accessible.name: qsTr("Show by type")
         Accessible.description: displayText
-        onActivated: (i) => root.tagPicked(root.typeModel[i].id)
+        onActivated: i => root.tagPicked(root.typeModel[i].id)
     }
-    Item { Layout.fillWidth: true }
+    Item {
+        Layout.fillWidth: true
+    }
 }

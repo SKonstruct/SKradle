@@ -1,18 +1,18 @@
 #include "glue.h"
 
 #include <QtCore/QCoreApplication>
+#include <QtCore/QDir>
+#include <QtCore/QFileInfo>
 #include <QtCore/QLibrary>
 #include <QtCore/QLocale>
+#include <QtCore/QPluginLoader>
+#include <QtCore/QPointer>
 #include <QtCore/QTranslator>
 #include <QtGui/QClipboard>
 #include <QtGui/QGuiApplication>
 #include <QtGui/QIcon>
 #include <QtGui/QImage>
 #include <QtQuick/QQuickWindow>
-#include <QtCore/QDir>
-#include <QtCore/QPluginLoader>
-#include <QtCore/QFileInfo>
-#include <QtCore/QPointer>
 #include <atomic>
 #include <mutex>
 #ifdef SKRADLE_WEBVIEW
@@ -34,9 +34,11 @@ std::atomic<QtMessageHandler> g_previous_handler{nullptr};
 // Counts warnings that point into our own QML files (binding errors, undefined values, missing types), so the
 // self-test can fail on them. Everything is still passed on to Qt's normal output.
 void message_handler(QtMsgType type, const QMessageLogContext &context, const QString &message) {
-    // Our QML lives under qrc:/qt/qml/com/skradle/app/ (qml/ and web/); Qt puts the file in the message or in the context.
+    // Our QML lives under qrc:/qt/qml/com/skradle/app/ (qml/ and web/); Qt puts the file in the message or in the
+    // context.
     const QLatin1String ours("qrc:/qt/qml/com/skradle/app/");
-    const bool in_our_qml = message.startsWith(ours) || (context.file && QString::fromUtf8(context.file).startsWith(ours));
+    const bool in_our_qml =
+        message.startsWith(ours) || (context.file && QString::fromUtf8(context.file).startsWith(ours));
     if ((type == QtWarningMsg || type == QtCriticalMsg) && in_our_qml) {
         ++g_qml_warnings;
     }
@@ -46,15 +48,17 @@ void message_handler(QtMsgType type, const QMessageLogContext &context, const QS
         const QByteArray utf8 = message.toUtf8();
         skradle_log_qt(level, utf8.constData());
     }
-    if (const QtMessageHandler previous = g_previous_handler.load()) previous(type, context, message);
-    else std::fprintf(stderr, "%s\n", qPrintable(message));
+    if (const QtMessageHandler previous = g_previous_handler.load())
+        previous(type, context, message);
+    else
+        std::fprintf(stderr, "%s\n", qPrintable(message));
 }
 std::unique_ptr<QTranslator> g_translator;
 
 // Pseudo-localisation: every word grows by about a third and gets accents, which shows clipped or fixed-width text
 // at once. Placeholders (%1) and words with digits keep their shape so the strings still work.
 class PseudoTranslator : public QTranslator {
-public:
+   public:
     QString translate(const char *context, const char *source, const char *disambiguation, int n) const override {
         Q_UNUSED(context);
         Q_UNUSED(disambiguation);
@@ -63,7 +67,8 @@ public:
         const QString text = QString::fromUtf8(source);
         static const QString accentsFrom = QStringLiteral("aeiouAEIOU");
         // Escapes, not raw accents: MSVC reads a source file as the ANSI code page unless told it is UTF-8.
-        static const QString accentsTo = QStringLiteral(u"\u00e1\u00e9\u00ed\u00f6\u00fc\u00c5\u00c9\u00cd\u00d6\u00dc");
+        static const QString accentsTo =
+            QStringLiteral(u"\u00e1\u00e9\u00ed\u00f6\u00fc\u00c5\u00c9\u00cd\u00d6\u00dc");
         static const QString filler = QStringLiteral(u"\u00df\u00fc\u00f6\u00e4enschaft");
         QStringList words = text.split(QLatin1Char(' '));
         for (QString &word : words) {
@@ -184,7 +189,8 @@ QString set_language(const QString &language) {
             names << c;
             if (c.startsWith(QLatin1String("zh_Hans")) || c == QLatin1String("zh") || c == QLatin1String("zh_SG")) {
                 names << QStringLiteral("zh_CN");
-            } else if (c.startsWith(QLatin1String("zh_Hant")) || c == QLatin1String("zh_HK") || c == QLatin1String("zh_MO")) {
+            } else if (c.startsWith(QLatin1String("zh_Hant")) || c == QLatin1String("zh_HK") ||
+                       c == QLatin1String("zh_MO")) {
                 names << QStringLiteral("zh_TW");
             } else if (c == QLatin1String("pt") || c == QLatin1String("pt_PT")) {
                 names << QStringLiteral("pt_BR");

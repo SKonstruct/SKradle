@@ -17,41 +17,61 @@ Item {
     property string signedFor: ""
     function decodeTitle(result) {
         // Some backends answer with a JSON string ("\"Title\""): decode it once instead of stripping quotes.
-        const text = String(result)
+        const text = String(result);
         if (text.length >= 2 && text[0] === '"' && text[text.length - 1] === '"') {
-            try { return JSON.parse(text) } catch (e) { /* not JSON: use as is */ }
+            try {
+                return JSON.parse(text);
+            } catch (e) { /* not JSON: use as is */ }
         }
-        return text
+        return text;
     }
-    function newPage() { pageTitle = ""; titleTries = 0 }
+    function newPage() {
+        pageTitle = "";
+        titleTries = 0;
+    }
     onAddressChanged: newPage()
     Timer {
-        interval: 300; repeat: true; running: view.loadProgress === 100 && root.pageTitle === "" && root.titleTries < 20
+        interval: 300
+        repeat: true
+        running: view.loadProgress === 100 && root.pageTitle === "" && root.titleTries < 20
         onTriggered: {
-            root.titleTries++
-            view.runJavaScript("document.title", (result) => { if (root && result) root.pageTitle = root.decodeTitle(result) })
+            root.titleTries++;
+            view.runJavaScript("document.title", result => {
+                if (root && result)
+                    root.pageTitle = root.decodeTitle(result);
+            });
         }
     }
     onSignInScriptChanged: trySignIn()
     function trySignIn() {
-        const a = String(address)
-        if (signInScript === "" || view.loadProgress !== 100 || signedFor === a) return
-        signedFor = a
-        view.runJavaScript(signInScript)
+        const a = String(address);
+        if (signInScript === "" || view.loadProgress !== 100 || signedFor === a)
+            return;
+        signedFor = a;
+        view.runJavaScript(signInScript);
     }
-    Connections { target: view; function onLoadProgressChanged() { root.trySignIn() } }
+    Connections {
+        target: view
+        function onLoadProgressChanged() {
+            root.trySignIn();
+        }
+    }
     readonly property int loadProgress: view.loadProgress
     signal loadFailed(string reason)
-    function reload() { view.reload() }
+    function reload() {
+        view.reload();
+    }
 
     WebView {
         id: view
         anchors.fill: parent
         url: root.address
-        onLoadingChanged: (request) => {
-            if (request.status === WebView.LoadStartedStatus) root.newPage()
+        onLoadingChanged: request => {
+            if (request.status === WebView.LoadStartedStatus)
+                root.newPage();
             // The view starts with an empty address before the owner sets one; that is not a failure.
-            if (request.status === WebView.LoadFailedStatus && request.url.toString() !== "") root.loadFailed(request.errorString)
+            if (request.status === WebView.LoadFailedStatus && request.url.toString() !== "")
+                root.loadFailed(request.errorString);
         }
     }
 }

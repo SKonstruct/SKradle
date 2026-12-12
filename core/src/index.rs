@@ -202,19 +202,15 @@ pub fn fetch(client: &Client, url: &str) -> Result<Index, IndexError> {
 /// the application stored after its last good check). The caller stores `index.generated_at` when this passes.
 pub fn reject_rollback(index: &Index, newest_seen: Option<u64>) -> Result<(), IndexError> {
     match newest_seen {
-        Some(seen) if index.generated_at < seen => Err(IndexError::RolledBack {
-            newest_seen: seen,
-            got: index.generated_at,
-        }),
+        Some(seen) if index.generated_at < seen => {
+            Err(IndexError::RolledBack { newest_seen: seen, got: index.generated_at })
+        }
         _ => Ok(()),
     }
 }
 
 pub fn unix_now() -> u64 {
-    std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_secs())
-        .unwrap_or(0)
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0)
 }
 
 /// Verifies an envelope: known key, valid signature over the payload bytes, supported schema, plausible and
@@ -223,36 +219,27 @@ pub fn verify(envelope: &str, trusted: &[TrustedKey], now: u64) -> Result<Index,
     if envelope.len() as u64 > MAX_ENVELOPE_BYTES {
         return Err(IndexError::Malformed("envelope too large".into()));
     }
-    let envelope: Envelope =
-        serde_json::from_str(envelope).map_err(|e| IndexError::Malformed(e.to_string()))?;
+    let envelope: Envelope = serde_json::from_str(envelope).map_err(|e| IndexError::Malformed(e.to_string()))?;
     let key = trusted
         .iter()
         .find(|k| k.key_id == envelope.key_id)
         .ok_or_else(|| IndexError::UnknownKey(envelope.key_id.clone()))?;
-    let verifying =
-        VerifyingKey::from_bytes(&key.public_key).map_err(|_| IndexError::BadSignature)?;
+    let verifying = VerifyingKey::from_bytes(&key.public_key).map_err(|_| IndexError::BadSignature)?;
     let signature_bytes = base64::engine::general_purpose::STANDARD
         .decode(envelope.signature.trim())
         .map_err(|_| IndexError::Malformed("signature is not base64".into()))?;
-    let signature_bytes: [u8; 64] = signature_bytes
-        .try_into()
-        .map_err(|_| IndexError::Malformed("signature has the wrong length".into()))?;
+    let signature_bytes: [u8; 64] =
+        signature_bytes.try_into().map_err(|_| IndexError::Malformed("signature has the wrong length".into()))?;
     verifying
-        .verify_strict(
-            envelope.payload.as_bytes(),
-            &Signature::from_bytes(&signature_bytes),
-        )
+        .verify_strict(envelope.payload.as_bytes(), &Signature::from_bytes(&signature_bytes))
         .map_err(|_| IndexError::BadSignature)?;
 
-    let raw: RawIndex = serde_json::from_str(&envelope.payload)
-        .map_err(|e| IndexError::Malformed(e.to_string()))?;
+    let raw: RawIndex = serde_json::from_str(&envelope.payload).map_err(|e| IndexError::Malformed(e.to_string()))?;
     if raw.schema != SCHEMA {
         return Err(IndexError::UnsupportedSchema(raw.schema));
     }
-    let generated_at = parse_rfc3339(&raw.generated_at)
-        .ok_or_else(|| IndexError::Malformed("generatedAt".into()))?;
-    let expires_at =
-        parse_rfc3339(&raw.expires_at).ok_or_else(|| IndexError::Malformed("expiresAt".into()))?;
+    let generated_at = parse_rfc3339(&raw.generated_at).ok_or_else(|| IndexError::Malformed("generatedAt".into()))?;
+    let expires_at = parse_rfc3339(&raw.expires_at).ok_or_else(|| IndexError::Malformed("expiresAt".into()))?;
     if generated_at > now.saturating_add(CLOCK_SKEW_SECS)
         || expires_at <= generated_at
         || expires_at - generated_at > MAX_VALIDITY_SECS
@@ -263,27 +250,15 @@ pub fn verify(envelope: &str, trusted: &[TrustedKey], now: u64) -> Result<Index,
         return Err(IndexError::Expired);
     }
 
-    let mut index = Index {
-        generated_at,
-        expires_at,
-        runtimes: vec![],
-        modules: vec![],
-        skipped: vec![],
-    };
+    let mut index = Index { generated_at, expires_at, runtimes: vec![], modules: vec![], skipped: vec![] };
     for value in raw.runtimes {
-        match serde_json::from_value::<RawRuntime>(value)
-            .map_err(|e| e.to_string())
-            .and_then(runtime_entry)
-        {
+        match serde_json::from_value::<RawRuntime>(value).map_err(|e| e.to_string()).and_then(runtime_entry) {
             Ok(entry) => index.runtimes.push(entry),
             Err(why) => index.skipped.push(format!("runtime: {why}")),
         }
     }
     for value in raw.modules {
-        match serde_json::from_value::<RawModule>(value)
-            .map_err(|e| e.to_string())
-            .and_then(module_entry)
-        {
+        match serde_json::from_value::<RawModule>(value).map_err(|e| e.to_string()).and_then(module_entry) {
             Ok(entry) => index.modules.push(entry),
             Err(why) => index.skipped.push(format!("module: {why}")),
         }
@@ -303,15 +278,11 @@ fn runtime_entry(raw: RawRuntime) -> Result<RuntimeEntry, String> {
         "arm64" => Arch::Arm64,
         other => return Err(format!("{}: unknown arch {other:?}", raw.id)),
     };
-    let java_version = JavaVersion::parse(&raw.java_version)
-        .ok_or_else(|| format!("{}: bad javaVersion", raw.id))?;
+    let java_version = JavaVersion::parse(&raw.java_version).ok_or_else(|| format!("{}: bad javaVersion", raw.id))?;
     check_download(&raw.id, &raw.url, &raw.sha256, raw.size, MAX_RUNTIME_BYTES)?;
     if let Some(home) = &raw.java_home {
         if !is_plain_relative_path(home) {
-            return Err(format!(
-                "{}: javaHome must be a plain relative path",
-                raw.id
-            ));
+            return Err(format!("{}: javaHome must be a plain relative path", raw.id));
         }
     }
     Ok(RuntimeEntry {
@@ -329,12 +300,7 @@ fn runtime_entry(raw: RawRuntime) -> Result<RuntimeEntry, String> {
 
 fn module_entry(raw: RawModule) -> Result<ModuleEntry, String> {
     check_download(&raw.id, &raw.url, &raw.sha256, raw.size, MAX_MODULE_BYTES)?;
-    if raw.id.is_empty()
-        || !raw
-            .id
-            .bytes()
-            .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
-    {
+    if raw.id.is_empty() || !raw.id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_') {
         return Err(format!("{}: bad module id", raw.id));
     }
     Ok(ModuleEntry {
@@ -348,14 +314,9 @@ fn module_entry(raw: RawModule) -> Result<ModuleEntry, String> {
 }
 
 fn check_download(id: &str, url: &str, sha256: &str, size: u64, max: u64) -> Result<(), String> {
-    let rest = url
-        .strip_prefix("https://")
-        .ok_or_else(|| format!("{id}: the URL must be https"))?;
+    let rest = url.strip_prefix("https://").ok_or_else(|| format!("{id}: the URL must be https"))?;
     let host = rest.split(['/', '?', '#']).next().unwrap_or("");
-    if host.is_empty()
-        || host.contains(['@', '\\', ' '])
-        || url.chars().any(|c| c.is_control() || c == ' ')
-    {
+    if host.is_empty() || host.contains(['@', '\\', ' ']) || url.chars().any(|c| c.is_control() || c == ' ') {
         return Err(format!("{id}: bad URL"));
     }
     if sha256.len() != 64 || !sha256.bytes().all(|b| b.is_ascii_hexdigit()) {
@@ -379,8 +340,7 @@ fn is_plain_relative_path(path: &str) -> bool {
 pub fn parse_rfc3339(text: &str) -> Option<u64> {
     // Digits only: `i64::from_str` would also take "+5" and "-5".
     fn number(part: &str) -> Option<i64> {
-        (!part.is_empty() && part.len() <= 9 && part.bytes().all(|b| b.is_ascii_digit()))
-            .then(|| part.parse().ok())?
+        (!part.is_empty() && part.len() <= 9 && part.bytes().all(|b| b.is_ascii_digit())).then(|| part.parse().ok())?
     }
     let (date, time) = text.trim().split_once(['T', 't'])?;
     let mut d = date.split('-');
@@ -448,10 +408,7 @@ mod time_tests {
         ] {
             assert_eq!(parse_rfc3339(bad), None, "{bad}");
         }
-        assert!(
-            parse_rfc3339("2024-02-29T12:00:00Z").is_some(),
-            "a leap day"
-        );
+        assert!(parse_rfc3339("2024-02-29T12:00:00Z").is_some(), "a leap day");
         assert!(parse_rfc3339("2026-11-18T00:00:00-05:30").is_some());
     }
 }
@@ -470,10 +427,7 @@ mod tests {
     }
 
     fn trusted() -> Vec<TrustedKey> {
-        vec![TrustedKey {
-            key_id: "k1",
-            public_key: signing_key().verifying_key().to_bytes(),
-        }]
+        vec![TrustedKey { key_id: "k1", public_key: signing_key().verifying_key().to_bytes() }]
     }
 
     fn payload(extra_runtime: &str) -> String {
@@ -489,10 +443,8 @@ mod tests {
     }
 
     fn envelope_with(payload: &str, key: &SigningKey, key_id: &str) -> String {
-        let signature = base64::engine::general_purpose::STANDARD
-            .encode(key.sign(payload.as_bytes()).to_bytes());
-        serde_json::json!({ "payload": payload, "signature": signature, "keyId": key_id })
-            .to_string()
+        let signature = base64::engine::general_purpose::STANDARD.encode(key.sign(payload.as_bytes()).to_bytes());
+        serde_json::json!({ "payload": payload, "signature": signature, "keyId": key_id }).to_string()
     }
 
     fn good() -> String {
@@ -516,29 +468,18 @@ mod tests {
     #[test]
     fn a_tampered_payload_is_rejected() {
         let tampered = good().replace("5000", "5001");
-        assert!(matches!(
-            verify(&tampered, &trusted(), NOW),
-            Err(IndexError::BadSignature)
-        ));
+        assert!(matches!(verify(&tampered, &trusted(), NOW), Err(IndexError::BadSignature)));
     }
 
     #[test]
     fn an_unknown_key_or_the_wrong_key_is_rejected() {
         assert!(matches!(
-            verify(
-                &envelope_with(&payload(""), &signing_key(), "other"),
-                &trusted(),
-                NOW
-            ),
+            verify(&envelope_with(&payload(""), &signing_key(), "other"), &trusted(), NOW),
             Err(IndexError::UnknownKey(_))
         ));
         let attacker = SigningKey::from_bytes(&[9; 32]);
         assert!(matches!(
-            verify(
-                &envelope_with(&payload(""), &attacker, "k1"),
-                &trusted(),
-                NOW
-            ),
+            verify(&envelope_with(&payload(""), &attacker, "k1"), &trusted(), NOW),
             Err(IndexError::BadSignature)
         ));
         assert!(
@@ -550,19 +491,11 @@ mod tests {
     #[test]
     fn expired_future_and_overlong_indexes_are_rejected() {
         assert!(matches!(
-            verify(
-                &good(),
-                &trusted(),
-                parse_rfc3339("2027-02-01T00:00:00Z").unwrap()
-            ),
+            verify(&good(), &trusted(), parse_rfc3339("2027-02-01T00:00:00Z").unwrap()),
             Err(IndexError::Expired)
         ));
         assert!(matches!(
-            verify(
-                &good(),
-                &trusted(),
-                parse_rfc3339("2026-01-01T00:00:00Z").unwrap()
-            ),
+            verify(&good(), &trusted(), parse_rfc3339("2026-01-01T00:00:00Z").unwrap()),
             Err(IndexError::BadTimes)
         ));
         let long = payload("").replace("2027-01-10", "2030-01-10");
@@ -589,10 +522,7 @@ mod tests {
             assert!(verify(garbage, &trusted(), NOW).is_err(), "{garbage:?}");
         }
         let signed_nonsense = envelope_with("not json", &signing_key(), "k1");
-        assert!(matches!(
-            verify(&signed_nonsense, &trusted(), NOW),
-            Err(IndexError::Malformed(_))
-        ));
+        assert!(matches!(verify(&signed_nonsense, &trusted(), NOW), Err(IndexError::Malformed(_))));
     }
 
     #[test]
@@ -606,12 +536,7 @@ mod tests {
             {{"id":"huge","vendor":"x","javaVersion":"25","os":"linux","arch":"x64","url":"https://example.com/a","sha256":"{SHA}","size":99999999999}},
             {{"nonsense":true}}"#
         );
-        let index = verify(
-            &envelope_with(&payload(&bad), &signing_key(), "k1"),
-            &trusted(),
-            NOW,
-        )
-        .unwrap();
+        let index = verify(&envelope_with(&payload(&bad), &signing_key(), "k1"), &trusted(), NOW).unwrap();
         assert_eq!(index.runtimes.len(), 3, "only the good entries remain");
         assert_eq!(index.skipped.len(), 7);
     }
@@ -619,51 +544,22 @@ mod tests {
     #[test]
     fn an_older_index_than_one_already_seen_is_refused() {
         let index = verify(&good(), &trusted(), NOW).unwrap();
-        assert!(
-            reject_rollback(&index, None).is_ok(),
-            "first run: nothing seen yet"
-        );
-        assert!(
-            reject_rollback(&index, Some(index.generated_at)).is_ok(),
-            "the same index again is fine"
-        );
-        assert!(
-            reject_rollback(&index, Some(index.generated_at - 1)).is_ok(),
-            "a newer one than before"
-        );
-        assert!(matches!(
-            reject_rollback(&index, Some(index.generated_at + 1)),
-            Err(IndexError::RolledBack { .. })
-        ));
+        assert!(reject_rollback(&index, None).is_ok(), "first run: nothing seen yet");
+        assert!(reject_rollback(&index, Some(index.generated_at)).is_ok(), "the same index again is fine");
+        assert!(reject_rollback(&index, Some(index.generated_at - 1)).is_ok(), "a newer one than before");
+        assert!(matches!(reject_rollback(&index, Some(index.generated_at + 1)), Err(IndexError::RolledBack { .. })));
     }
 
     #[test]
     fn dates_parse_in_all_forms() {
         assert_eq!(parse_rfc3339("1970-01-01T00:00:00Z"), Some(0));
-        assert_eq!(
-            parse_rfc3339("2026-11-18T00:00:00Z"),
-            Some(1_795_000_000 - 1_795_000_000 % 86_400)
-        );
-        assert_eq!(
-            parse_rfc3339("2026-11-18T01:00:00+01:00"),
-            parse_rfc3339("2026-11-18T00:00:00Z")
-        );
-        assert_eq!(
-            parse_rfc3339("2026-11-18T00:00:00.123Z"),
-            parse_rfc3339("2026-11-18T00:00:00Z")
-        );
-        assert_eq!(
-            parse_rfc3339("2024-02-29T12:00:00Z").unwrap() % 86_400,
-            12 * 3600
-        );
-        for bad in [
-            "",
-            "2026-13-01T00:00:00Z",
-            "2026-11-18",
-            "yesterday",
-            "2026-11-18T25:00:00Z",
-            "1969-12-31T23:59:59Z",
-        ] {
+        assert_eq!(parse_rfc3339("2026-11-18T00:00:00Z"), Some(1_795_000_000 - 1_795_000_000 % 86_400));
+        assert_eq!(parse_rfc3339("2026-11-18T01:00:00+01:00"), parse_rfc3339("2026-11-18T00:00:00Z"));
+        assert_eq!(parse_rfc3339("2026-11-18T00:00:00.123Z"), parse_rfc3339("2026-11-18T00:00:00Z"));
+        assert_eq!(parse_rfc3339("2024-02-29T12:00:00Z").unwrap() % 86_400, 12 * 3600);
+        for bad in
+            ["", "2026-13-01T00:00:00Z", "2026-11-18", "yesterday", "2026-11-18T25:00:00Z", "1969-12-31T23:59:59Z"]
+        {
             assert_eq!(parse_rfc3339(bad), None, "{bad:?}");
         }
     }

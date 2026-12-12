@@ -69,10 +69,7 @@ impl History {
         }
         let mut samples = stored.samples;
         samples.sort_unstable();
-        Self {
-            all_time_peak: stored.all_time_peak,
-            samples,
-        }
+        Self { all_time_peak: stored.all_time_peak, samples }
     }
 
     /// One sample per line inside an indented file.
@@ -87,11 +84,7 @@ impl History {
             out.push_str(if i == 0 { "\n    " } else { ",\n    " });
             out.push_str(&format!("[{t}, {n}]"));
         }
-        out.push_str(if self.samples.is_empty() {
-            "]\n}\n"
-        } else {
-            "\n  ]\n}\n"
-        });
+        out.push_str(if self.samples.is_empty() { "]\n}\n" } else { "\n  ]\n}\n" });
         out
     }
 
@@ -107,11 +100,7 @@ impl History {
         if self.all_time_peak.is_none_or(|(_, peak)| players > peak) {
             self.all_time_peak = Some((now, players));
         }
-        if self
-            .samples
-            .last()
-            .is_some_and(|(t, _)| (now - t).abs() < MIN_GAP)
-        {
+        if self.samples.last().is_some_and(|(t, _)| (now - t).abs() < MIN_GAP) {
             return false;
         }
         self.samples.push((now, players));
@@ -202,11 +191,7 @@ pub fn snapshot(history: &History, now: i64, tz_offset_min: i32) -> Snapshot {
         _ => 0.0,
     };
 
-    let day: Vec<[i64; 2]> = samples
-        .iter()
-        .filter(|(t, _)| now - t <= DAY)
-        .map(|(t, n)| [*t, i64::from(*n)])
-        .collect();
+    let day: Vec<[i64; 2]> = samples.iter().filter(|(t, _)| now - t <= DAY).map(|(t, n)| [*t, i64::from(*n)]).collect();
     let day_peak = day.iter().map(|p| p[1] as u32).max();
 
     let bucket = |size: i64, keep: i64, shift: i64| -> Vec<[i64; 2]> {
@@ -225,11 +210,8 @@ pub fn snapshot(history: &History, now: i64, tz_offset_min: i32) -> Snapshot {
     let month = bucket(DAY, 30 * DAY, -offset);
 
     // Over the last hour: the latest sample against the average of the samples 30 to 90 minutes ago.
-    let earlier: Vec<f64> = samples
-        .iter()
-        .filter(|(t, _)| (30 * 60..=90 * 60).contains(&(now - t)))
-        .map(|(_, n)| f64::from(*n))
-        .collect();
+    let earlier: Vec<f64> =
+        samples.iter().filter(|(t, _)| (30 * 60..=90 * 60).contains(&(now - t))).map(|(_, n)| f64::from(*n)).collect();
     let trend = match (current, earlier.len()) {
         (Some(c), len) if len > 0 => {
             let before = earlier.iter().sum::<f64>() / len as f64;
@@ -264,17 +246,11 @@ pub fn snapshot(history: &History, now: i64, tz_offset_min: i32) -> Snapshot {
             .max_by(|(_, (sa, ca)), (_, (sb, cb))| (sa * cb).cmp(&(sb * ca)))
             .map(|(i, _)| i)
     };
-    let usual_day_peak_hour = (span_days >= 2.0)
-        .then(|| best(&by_hour))
-        .flatten()
-        .map(|i| i as u32);
+    let usual_day_peak_hour = (span_days >= 2.0).then(|| best(&by_hour)).flatten().map(|i| i as u32);
     let usual_week_peak = (span_days >= 7.0)
         .then(|| best(&by_week))
         .flatten()
-        .map(|i| WeekPeak {
-            weekday: (i / 24) as u32 + 1,
-            hour: (i % 24) as u32,
-        });
+        .map(|i| WeekPeak { weekday: (i / 24) as u32 + 1, hour: (i % 24) as u32 });
 
     Snapshot {
         current,
@@ -331,8 +307,7 @@ pub fn parse_remote(text: &str, tz_offset_min: i32) -> Option<Snapshot> {
     // The service's hours are UTC; shift them into the player's day (and weekday).
     let shift = |weekday: i64, hour: i64| -> (i64, i64) {
         let week_min = 7 * 24 * 60;
-        let at =
-            ((weekday - 1) * 24 * 60 + hour * 60 - i64::from(tz_offset_min)).rem_euclid(week_min);
+        let at = ((weekday - 1) * 24 * 60 + hour * 60 - i64::from(tz_offset_min)).rem_euclid(week_min);
         (at / (24 * 60) + 1, at % (24 * 60) / 60)
     };
     let usual_day_peak_hour = value
@@ -345,23 +320,14 @@ pub fn parse_remote(text: &str, tz_offset_min: i32) -> Option<Snapshot> {
         let d = v.get("day")?.as_i64().filter(|d| (1..=7).contains(d))?;
         let h = v.get("hour")?.as_i64().filter(|h| (0..24).contains(h))?;
         let (weekday, hour) = shift(d, h);
-        Some(WeekPeak {
-            weekday: weekday as u32,
-            hour: hour as u32,
-        })
+        Some(WeekPeak { weekday: weekday as u32, hour: hour as u32 })
     });
     Some(Snapshot {
         current,
-        trend: value
-            .get("trend")
-            .and_then(|v| v.as_i64())
-            .map_or(0, |t| t.signum() as i32),
+        trend: value.get("trend").and_then(|v| v.as_i64()).map_or(0, |t| t.signum() as i32),
         day_peak,
         // The service gives the number only, not when it happened (`t` 0).
-        all_time_peak: value
-            .get("allTimePeak")
-            .and_then(count)
-            .map(|n| Peak { t: 0, n }),
+        all_time_peak: value.get("allTimePeak").and_then(count).map(|n| Peak { t: 0, n }),
         usual_day_peak_hour,
         usual_week_peak,
         day,
@@ -437,10 +403,7 @@ mod tests {
         assert!(week.weekday >= 6, "{week:?}");
         // The same moment, seen from UTC+3: the busiest hour moves with the clock.
         let shifted = snapshot(&h, now, -180);
-        assert_eq!(
-            shifted.usual_day_peak_hour.unwrap(),
-            (s.usual_day_peak_hour.unwrap() + 3) % 24
-        );
+        assert_eq!(shifted.usual_day_peak_hour.unwrap(), (s.usual_day_peak_hour.unwrap() + 3) % 24);
     }
 
     #[test]
@@ -491,13 +454,7 @@ mod tests {
         assert_eq!(s.month.len(), 2);
         // 21:00 UTC is 23:00 at UTC+2; Sunday 23:00 UTC is Monday 01:00.
         assert_eq!(s.usual_day_peak_hour, Some(23));
-        assert_eq!(
-            s.usual_week_peak,
-            Some(WeekPeak {
-                weekday: 1,
-                hour: 1
-            })
-        );
+        assert_eq!(s.usual_week_peak, Some(WeekPeak { weekday: 1, hour: 1 }));
     }
 
     #[test]

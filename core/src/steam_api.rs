@@ -49,9 +49,7 @@ pub fn news_url(count: u32, max_length: u32) -> String {
 }
 
 pub fn players_url(app_id: u32) -> String {
-    format!(
-        "https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid={app_id}"
-    )
+    format!("https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid={app_id}")
 }
 
 /// Steam's count scaled by [`STANDALONE_FACTOR`], rounded to the nearest integer.
@@ -75,13 +73,7 @@ impl PlayerEstimate {
     pub fn from_steam(live_steam: u64, preview_steam: u64) -> Self {
         let live_total = estimate_total(live_steam);
         let preview_total = estimate_total(preview_steam);
-        Self {
-            live_steam,
-            live_total,
-            preview_steam,
-            preview_total,
-            total: live_total.saturating_add(preview_total),
-        }
+        Self { live_steam, live_total, preview_steam, preview_total, total: live_total.saturating_add(preview_total) }
     }
 }
 
@@ -144,9 +136,7 @@ impl Default for HttpSteam {
 
 impl HttpSteam {
     pub fn new() -> Self {
-        Self {
-            client: Client::with_timeouts(Duration::from_secs(4), Duration::from_secs(8)),
-        }
+        Self { client: Client::with_timeouts(Duration::from_secs(4), Duration::from_secs(8)) }
     }
 }
 
@@ -160,10 +150,8 @@ impl SteamApi for HttpSteam {
     }
 
     fn players(&self, app_id: u32) -> Result<u64, SteamError> {
-        let text = self
-            .client
-            .get_text(&players_url(app_id), 64 * 1024)
-            .map_err(|e| SteamError::Network(e.to_string()))?;
+        let text =
+            self.client.get_text(&players_url(app_id), 64 * 1024).map_err(|e| SteamError::Network(e.to_string()))?;
         parse_players(&text)
     }
 }
@@ -195,8 +183,7 @@ struct RawItem {
 
 /// Parses the news answer into cleaned items. Items without a title are dropped.
 pub fn parse_news(json: &str) -> Result<Vec<NewsItem>, SteamError> {
-    let envelope: NewsEnvelope =
-        serde_json::from_str(json).map_err(|e| SteamError::Format(e.to_string()))?;
+    let envelope: NewsEnvelope = serde_json::from_str(json).map_err(|e| SteamError::Format(e.to_string()))?;
     Ok(envelope
         .appnews
         .newsitems
@@ -236,13 +223,10 @@ struct PlayersResponse {
 /// Parses the player-count answer. `result` other than 1 (Steam's "success") or a missing count is an error, so
 /// "0 players" is never shown for a failure.
 pub fn parse_players(json: &str) -> Result<u64, SteamError> {
-    let envelope: PlayersEnvelope =
-        serde_json::from_str(json).map_err(|e| SteamError::Format(e.to_string()))?;
+    let envelope: PlayersEnvelope = serde_json::from_str(json).map_err(|e| SteamError::Format(e.to_string()))?;
     match (envelope.response.result, envelope.response.player_count) {
         (Some(1), Some(count)) => Ok(count),
-        (result, _) => Err(SteamError::Format(format!(
-            "no player count (result {result:?})"
-        ))),
+        (result, _) => Err(SteamError::Format(format!("no player count (result {result:?})"))),
     }
 }
 
@@ -280,44 +264,26 @@ pub fn clean_contents(raw: &str, max_chars: usize) -> String {
     .replace_all(raw, " ")
     .into_owned();
     // An embed whose closing tag was cut off by the length limit.
-    text = re(
-        &CUT_EMBED,
-        r"(?is)\[(img|previewyoutube|video|youtube|carousel)\b[^\]]*\][^\[]*$",
-    )
-    .replace_all(&text, " ")
-    .into_owned();
-    text = re(&PLACEHOLDER, r"\{STEAM_[A-Z_]+\}[^\s\[\]<>]*")
+    text = re(&CUT_EMBED, r"(?is)\[(img|previewyoutube|video|youtube|carousel)\b[^\]]*\][^\[]*$")
         .replace_all(&text, " ")
         .into_owned();
+    text = re(&PLACEHOLDER, r"\{STEAM_[A-Z_]+\}[^\s\[\]<>]*").replace_all(&text, " ").into_owned();
     // Inline tags vanish (so `rejoice[/b]!` keeps its punctuation); block tags and lists separate words.
     text = re(&BBCODE, r"\[/?([A-Za-z0-9*]+)(?:[= ][^\]]*)?\]")
-        .replace_all(&text, |caps: &regex::Captures<'_>| {
-            match caps[1].to_ascii_lowercase().as_str() {
-                "b" | "i" | "u" | "s" | "strike" | "url" | "code" | "color" | "size"
-                | "noparse" => "",
-                _ => " ",
-            }
+        .replace_all(&text, |caps: &regex::Captures<'_>| match caps[1].to_ascii_lowercase().as_str() {
+            "b" | "i" | "u" | "s" | "strike" | "url" | "code" | "color" | "size" | "noparse" => "",
+            _ => " ",
         })
         .into_owned();
-    text = re(&HTML, r"(?s)</?[A-Za-z][^>]*>")
-        .replace_all(&text, " ")
-        .into_owned();
+    text = re(&HTML, r"(?s)</?[A-Za-z][^>]*>").replace_all(&text, " ").into_owned();
     // A tag cut in the middle at the very end: `[b` or `<a hre`.
-    text = re(&CUT_TAG, r"(?s)(\[[^\]\s]*|<[^>]*)$")
-        .replace_all(&text, " ")
-        .into_owned();
+    text = re(&CUT_TAG, r"(?s)(\[[^\]\s]*|<[^>]*)$").replace_all(&text, " ").into_owned();
     text = decode_entities(&text);
-    text = re(&BARE_URL, r"https?://[^\s]+")
-        .replace_all(&text, " ")
-        .into_owned();
+    text = re(&BARE_URL, r"https?://[^\s]+").replace_all(&text, " ").into_owned();
     let joined = text.split_whitespace().collect::<Vec<_>>().join(" ");
     // Steam marks its own cut with dots; ours replaces it.
     let steam_cut = joined.ends_with("...") || joined.ends_with('…');
-    let base = if steam_cut {
-        joined.trim_end_matches(['.', '…']).trim_end().to_owned()
-    } else {
-        joined
-    };
+    let base = if steam_cut { joined.trim_end_matches(['.', '…']).trim_end().to_owned() } else { joined };
     let mut out = truncate_words(&base, max_chars);
     if steam_cut && out == base {
         out.push('…');
@@ -340,35 +306,32 @@ pub fn truncate_words(text: &str, max: usize) -> String {
 
 fn decode_entities(text: &str) -> String {
     static ENTITY: OnceLock<Regex> = OnceLock::new();
-    re(
-        &ENTITY,
-        r"&(#[0-9]{1,7}|#[xX][0-9a-fA-F]{1,6}|[A-Za-z]{2,8});",
-    )
-    .replace_all(text, |caps: &regex::Captures<'_>| {
-        let name = &caps[1];
-        let decoded = match name {
-            "amp" => Some('&'),
-            "lt" => Some('<'),
-            "gt" => Some('>'),
-            "quot" => Some('"'),
-            "apos" => Some('\''),
-            "nbsp" => Some(' '),
-            "hellip" => Some('…'),
-            "ndash" => Some('–'),
-            "mdash" => Some('—'),
-            "rsquo" | "lsquo" => Some('\''),
-            "rdquo" | "ldquo" => Some('"'),
-            _ => name.strip_prefix('#').and_then(|n| {
-                let code = match n.strip_prefix(['x', 'X']) {
-                    Some(hex) => u32::from_str_radix(hex, 16).ok(),
-                    None => n.parse().ok(),
-                };
-                code.and_then(char::from_u32)
-            }),
-        };
-        decoded.map_or_else(|| caps[0].to_owned(), String::from)
-    })
-    .into_owned()
+    re(&ENTITY, r"&(#[0-9]{1,7}|#[xX][0-9a-fA-F]{1,6}|[A-Za-z]{2,8});")
+        .replace_all(text, |caps: &regex::Captures<'_>| {
+            let name = &caps[1];
+            let decoded = match name {
+                "amp" => Some('&'),
+                "lt" => Some('<'),
+                "gt" => Some('>'),
+                "quot" => Some('"'),
+                "apos" => Some('\''),
+                "nbsp" => Some(' '),
+                "hellip" => Some('…'),
+                "ndash" => Some('–'),
+                "mdash" => Some('—'),
+                "rsquo" | "lsquo" => Some('\''),
+                "rdquo" | "ldquo" => Some('"'),
+                _ => name.strip_prefix('#').and_then(|n| {
+                    let code = match n.strip_prefix(['x', 'X']) {
+                        Some(hex) => u32::from_str_radix(hex, 16).ok(),
+                        None => n.parse().ok(),
+                    };
+                    code.and_then(char::from_u32)
+                }),
+            };
+            decoded.map_or_else(|| caps[0].to_owned(), String::from)
+        })
+        .into_owned()
 }
 
 /// What the Home page shows for the news.
@@ -406,10 +369,7 @@ pub fn read_cache(path: &Path) -> Option<(Vec<NewsItem>, i64)> {
 }
 
 fn write_cache(path: &Path, items: &[NewsItem], now: i64) {
-    let file = CacheFile {
-        fetched_at: now,
-        items: items.to_vec(),
-    };
+    let file = CacheFile { fetched_at: now, items: items.to_vec() };
     if let Ok(mut bytes) = serde_json::to_vec_pretty(&file) {
         bytes.push(b'\n');
         if let Some(dir) = path.parent() {
@@ -427,28 +387,16 @@ pub fn load_news(api: &dyn SteamApi, cache: &Path, now: i64) -> NewsFeed {
         Ok(mut items) if !items.is_empty() => {
             items.truncate(NEWS_COUNT as usize);
             write_cache(cache, &items, now);
-            NewsFeed {
-                items,
-                offline: false,
-                fetched_at: now,
-            }
+            NewsFeed { items, offline: false, fetched_at: now }
         }
         // An empty list is a valid answer but not worth replacing the cache with.
         Ok(_) => match read_cache(cache) {
-            Some((items, fetched_at)) => NewsFeed {
-                items,
-                offline: false,
-                fetched_at,
-            },
+            Some((items, fetched_at)) => NewsFeed { items, offline: false, fetched_at },
             None => NewsFeed::default(),
         },
         Err(_) => {
             let (items, fetched_at) = read_cache(cache).unwrap_or_default();
-            NewsFeed {
-                items,
-                offline: true,
-                fetched_at,
-            }
+            NewsFeed { items, offline: true, fetched_at }
         }
     }
 }
@@ -462,10 +410,7 @@ pub struct MinInterval {
 
 impl MinInterval {
     pub fn new(interval: Duration) -> Self {
-        Self {
-            interval,
-            last: None,
-        }
+        Self { interval, last: None }
     }
 
     /// True (and the time is recorded) when `interval` has passed since the last time this returned true.
@@ -497,11 +442,7 @@ mod tests {
 
     impl Fake {
         fn new(news: Result<Vec<NewsItem>, SteamError>) -> Self {
-            Self {
-                news: Mutex::new(news),
-                players: Ok(7),
-                calls: Mutex::new(0),
-            }
+            Self { news: Mutex::new(news), players: Ok(7), calls: Mutex::new(0) }
         }
     }
 
@@ -545,20 +486,11 @@ mod tests {
     fn parses_a_real_news_answer() {
         let items = parse_news(NEWS).unwrap();
         assert_eq!(items.len(), 3);
-        assert_eq!(
-            items[0].title,
-            "Spiked Beasts Rampage Through the Clockworks"
-        );
+        assert_eq!(items[0].title, "Spiked Beasts Rampage Through the Clockworks");
         assert_eq!(items[0].date, 1_794_001_921);
         assert_eq!(items[0].label, "Community Announcements");
-        assert!(items[0]
-            .url
-            .starts_with("https://steamstore-a.akamaihd.net/news/"));
-        assert!(
-            items[0].teaser.starts_with("A Beastly Spike Storm"),
-            "{}",
-            items[0].teaser
-        );
+        assert!(items[0].url.starts_with("https://steamstore-a.akamaihd.net/news/"));
+        assert!(items[0].teaser.starts_with("A Beastly Spike Storm"), "{}", items[0].teaser);
         assert!(items[0].teaser.ends_with('…'), "{}", items[0].teaser);
         for i in &items {
             assert!(i.teaser.chars().count() <= TEASER_CHARS, "{}", i.teaser);
@@ -569,10 +501,7 @@ mod tests {
 
     #[test]
     fn a_missing_news_list_is_empty_and_junk_is_a_format_error() {
-        assert_eq!(
-            parse_news(r#"{"appnews":{"appid":99900}}"#).unwrap(),
-            vec![]
-        );
+        assert_eq!(parse_news(r#"{"appnews":{"appid":99900}}"#).unwrap(), vec![]);
         assert!(matches!(parse_news("<html>"), Err(SteamError::Format(_))));
         assert!(matches!(parse_news("{}"), Err(SteamError::Format(_))));
     }
@@ -599,10 +528,7 @@ mod tests {
     #[test]
     fn parses_the_player_count_and_never_turns_a_failure_into_zero() {
         assert_eq!(parse_players(PLAYERS).unwrap(), 229);
-        assert_eq!(
-            parse_players(r#"{"response":{"player_count":0,"result":1}}"#).unwrap(),
-            0
-        );
+        assert_eq!(parse_players(r#"{"response":{"player_count":0,"result":1}}"#).unwrap(), 0);
         for bad in [
             r#"{"response":{"result":42}}"#,
             r#"{"response":{"player_count":5,"result":42}}"#,
@@ -632,10 +558,7 @@ mod tests {
         for (raw, want) in [
             ("Hello [b]world[/b] and [im", "Hello world and"),
             ("Hello <a href=\"https://exa", "Hello"),
-            (
-                "Hello [img src=\"{STEAM_CLAN_IMAGE}/1/a.jpg\"]{STEAM_CLAN_IMAGE}/1/a",
-                "Hello",
-            ),
+            ("Hello [img src=\"{STEAM_CLAN_IMAGE}/1/a.jpg\"]{STEAM_CLAN_IMAGE}/1/a", "Hello"),
             ("Hello [url=https://x.example/very/long", "Hello"),
             ("Hello {STEAM_CLAN_IMAGE}/7/abc.png world", "Hello world"),
         ] {
@@ -653,14 +576,8 @@ mod tests {
         let emoji = "😀".repeat(100);
         assert_eq!(truncate_words(&emoji, 10).chars().count(), 10);
         // Steam's own "..." is replaced by one ellipsis.
-        assert_eq!(
-            clean_contents("Some text that Steam cut...", 100),
-            "Some text that Steam cut…"
-        );
-        assert_eq!(
-            clean_contents("Complete sentence.", 100),
-            "Complete sentence."
-        );
+        assert_eq!(clean_contents("Some text that Steam cut...", 100), "Some text that Steam cut…");
+        assert_eq!(clean_contents("Complete sentence.", 100), "Complete sentence.");
     }
 
     #[test]
@@ -669,19 +586,13 @@ mod tests {
         let cache = dir.path().join("sub/steam-news.json");
         let online = Fake::new(Ok(vec![item("One"), item("Two")]));
         let feed = load_news(&online, &cache, 1000);
-        assert_eq!(
-            (feed.items.len(), feed.offline, feed.fetched_at),
-            (2, false, 1000)
-        );
+        assert_eq!((feed.items.len(), feed.offline, feed.fetched_at), (2, false, 1000));
 
         let offline = Fake::new(Err(SteamError::Network("down".into())));
         let feed = load_news(&offline, &cache, 2000);
         assert_eq!(feed.items.len(), 2);
         assert!(feed.offline);
-        assert_eq!(
-            feed.fetched_at, 1000,
-            "shows when the cached items are from"
-        );
+        assert_eq!(feed.fetched_at, 1000, "shows when the cached items are from");
         assert_eq!(feed.items[0], item("One"));
     }
 
@@ -691,14 +602,7 @@ mod tests {
         let cache = dir.path().join("steam-news.json");
         let offline = Fake::new(Err(SteamError::Network("down".into())));
         let feed = load_news(&offline, &cache, 5);
-        assert_eq!(
-            feed,
-            NewsFeed {
-                items: vec![],
-                offline: true,
-                fetched_at: 0
-            }
-        );
+        assert_eq!(feed, NewsFeed { items: vec![], offline: true, fetched_at: 0 });
 
         load_news(&Fake::new(Ok(vec![item("Kept")])), &cache, 10);
         let feed = load_news(&Fake::new(Ok(vec![])), &cache, 20);
@@ -762,10 +666,7 @@ mod tests {
         let e = PlayerEstimate::from_steam(1, 1);
         assert_eq!((e.live_total, e.preview_total, e.total), (1, 1, 2));
         let e = PlayerEstimate::from_steam(229, 12);
-        assert_eq!(
-            (e.live_steam, e.live_total, e.preview_steam, e.preview_total),
-            (229, 321, 12, 17)
-        );
+        assert_eq!((e.live_steam, e.live_total, e.preview_steam, e.preview_total), (229, 321, 12, 17));
         assert_eq!(e.total, 338);
     }
 
@@ -800,10 +701,7 @@ mod tests {
         let feed = load_news(&Fake::new(Ok(many.clone())), &cache, 1);
         assert_eq!(feed.items.len(), 3);
         // An older cache with six items shows three.
-        let old = CacheFile {
-            fetched_at: 1,
-            items: many,
-        };
+        let old = CacheFile { fetched_at: 1, items: many };
         std::fs::write(&cache, serde_json::to_vec(&old).unwrap()).unwrap();
         assert_eq!(read_cache(&cache).unwrap().0.len(), 3);
     }

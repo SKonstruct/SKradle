@@ -25,10 +25,7 @@ impl HttpSource {
     /// `None` when the install's `getdown.txt` does not point at a trustworthy game host (see
     /// [`crate::install::expand_appbase`]).
     pub fn from_getdown(config: &GetdownConfig) -> Option<Self> {
-        Some(Self {
-            client: Client::new(),
-            appbase: expand_appbase(config)?,
-        })
+        Some(Self { client: Client::new(), appbase: expand_appbase(config)? })
     }
 }
 
@@ -37,16 +34,12 @@ impl PristineSource for HttpSource {
         // The path comes from digest2.txt, which already limits it; refuse anything odd regardless.
         if rel.is_empty()
             || rel.starts_with('/')
-            || rel
-                .split('/')
-                .any(|p| p.is_empty() || p == "." || p == "..")
+            || rel.split('/').any(|p| p.is_empty() || p == "." || p == "..")
             || rel.contains(['\\', '?', '#'])
         {
             return Err(format!("refusing to fetch {rel:?}"));
         }
-        self.client
-            .get_bytes(&format!("{}/{rel}", self.appbase), max_bytes)
-            .map_err(|e| e.to_string())
+        self.client.get_bytes(&format!("{}/{rel}", self.appbase), max_bytes).map_err(|e| e.to_string())
     }
 }
 
@@ -71,10 +64,7 @@ mod tests {
             ..GetdownConfig::default()
         };
         assert!(HttpSource::from_getdown(&good).is_some());
-        let evil = GetdownConfig {
-            appbase: Some("https://evil.example/spiral/%VERSION%".into()),
-            ..good.clone()
-        };
+        let evil = GetdownConfig { appbase: Some("https://evil.example/spiral/%VERSION%".into()), ..good.clone() };
         assert!(HttpSource::from_getdown(&evil).is_none());
         assert!(HttpSource::from_getdown(&GetdownConfig::default()).is_none());
     }
@@ -88,18 +78,12 @@ mod tests {
         };
         let source = HttpSource::from_getdown(&good).unwrap();
         for bad in ["", "/etc/passwd", "../x", "a//b", "a\\b", "x?y", "a/./b"] {
-            assert!(
-                source.fetch(bad, 10).unwrap_err().contains("refusing"),
-                "{bad:?}"
-            );
+            assert!(source.fetch(bad, 10).unwrap_err().contains("refusing"), "{bad:?}");
         }
     }
 
     #[test]
     fn no_source_fails() {
-        assert_eq!(
-            NoSource("offline".into()).fetch("code/config.jar", 1),
-            Err("offline".into())
-        );
+        assert_eq!(NoSource("offline".into()).fetch("code/config.jar", 1), Err("offline".into()));
     }
 }

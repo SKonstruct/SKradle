@@ -78,12 +78,10 @@ pub type Prepare = Box<dyn FnOnce(&Context<'_>) -> Result<Prepared, LaunchError>
 pub fn start_prepared(prepare: Prepare, game_root: PathBuf, timing: Timing, sink: Sink) -> Handle {
     let stop = Arc::new(AtomicBool::new(false));
     let handle = Handle { stop: stop.clone() };
-    let spawned = std::thread::Builder::new()
-        .name("skradle-launch".into())
-        .spawn({
-            let sink = sink.clone();
-            move || run(prepare, game_root, timing, &stop, &*sink)
-        });
+    let spawned = std::thread::Builder::new().name("skradle-launch".into()).spawn({
+        let sink = sink.clone();
+        move || run(prepare, game_root, timing, &stop, &*sink)
+    });
     if let Err(e) = spawned {
         sink(Event::Failed(LaunchError::Spawn(e.to_string())));
     }
@@ -98,18 +96,16 @@ type Tail = Arc<Mutex<VecDeque<String>>>;
 /// wait for the last lines of an updater that failed (but not forever: a game the updater started keeps the pipe).
 fn capture(stream: impl std::io::Read + Send + 'static, tail: Tail) -> mpsc::Receiver<()> {
     let (done, finished) = mpsc::channel();
-    let _ = std::thread::Builder::new()
-        .name("skradle-output".into())
-        .spawn(move || {
-            for line in BufReader::new(stream).lines().map_while(Result::ok) {
-                let mut tail = tail.lock().unwrap_or_else(|e| e.into_inner());
-                if tail.len() == TAIL_LINES {
-                    tail.pop_front();
-                }
-                tail.push_back(line);
+    let _ = std::thread::Builder::new().name("skradle-output".into()).spawn(move || {
+        for line in BufReader::new(stream).lines().map_while(Result::ok) {
+            let mut tail = tail.lock().unwrap_or_else(|e| e.into_inner());
+            if tail.len() == TAIL_LINES {
+                tail.pop_front();
             }
-            let _ = done.send(());
-        });
+            tail.push_back(line);
+        }
+        let _ = done.send(());
+    });
     finished
 }
 
@@ -123,41 +119,26 @@ fn drain(finished: &[mpsc::Receiver<()>]) {
 }
 
 fn exit_text(status: &std::process::ExitStatus) -> String {
-    status
-        .code()
-        .map_or_else(|| "no exit code".to_owned(), |c| format!("exit code {c}"))
+    status.code().map_or_else(|| "no exit code".to_owned(), |c| format!("exit code {c}"))
 }
 
 /// Writes the end of the game folder's own `launcher.log` to SKradle's log, for a launch that failed early.
 fn log_game_log_tail(game_root: &Path) {
     let lines = skradle_core::log::tail_of(&game_root.join("launcher.log"), 15);
     if !lines.is_empty() {
-        skradle_core::log::warn(
-            "launch",
-            format!("end of the game's launcher.log:\n{}", lines.join("\n")),
-        );
+        skradle_core::log::warn("launch", format!("end of the game's launcher.log:\n{}", lines.join("\n")));
     }
 }
 
 fn tail_text(tail: &Tail) -> String {
     let tail = tail.lock().unwrap_or_else(|e| e.into_inner());
-    let text: Vec<&str> = tail
-        .iter()
-        .map(String::as_str)
-        .filter(|l| !l.trim().is_empty())
-        .collect();
+    let text: Vec<&str> = tail.iter().map(String::as_str).filter(|l| !l.trim().is_empty()).collect();
     let text = text.join(" / ");
     // Long enough to read, short enough for one dialog line.
     text.chars().take(300).collect()
 }
 
-fn run(
-    prepare: Prepare,
-    game_root: PathBuf,
-    timing: Timing,
-    stop: &AtomicBool,
-    sink: &dyn Fn(Event),
-) {
+fn run(prepare: Prepare, game_root: PathBuf, timing: Timing, stop: &AtomicBool, sink: &dyn Fn(Event)) {
     // The window shows work from the first moment, also while mods are applied.
     sink(Event::Phase(Phase::Launching, Step::Preparing));
     let (spec, kind) = match prepare(&Context { stop, sink }) {
@@ -182,33 +163,18 @@ fn run(
     let log_path = game_root.join("launcher.log");
     let mut log = LogTail::at_end(&log_path);
     let mut command = spec.to_command();
-    command
-        .stdin(Stdio::null())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped());
+    command.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
     process_group(&mut command);
     skradle_core::log::info(
         "launch",
         format!(
             "starting {} ({}): program {}, {} arguments, {} variables set ({}), working folder {}",
-            if kind == LaunchKind::Direct {
-                "the game"
-            } else {
-                "the updater"
-            },
-            if kind == LaunchKind::Direct {
-                "direct"
-            } else {
-                "updater"
-            },
+            if kind == LaunchKind::Direct { "the game" } else { "the updater" },
+            if kind == LaunchKind::Direct { "direct" } else { "updater" },
             spec.program.display(),
             spec.args.len(),
             spec.env.len(),
-            spec.env
-                .iter()
-                .map(|(k, _)| k.to_string_lossy().into_owned())
-                .collect::<Vec<_>>()
-                .join(", "),
+            spec.env.iter().map(|(k, _)| k.to_string_lossy().into_owned()).collect::<Vec<_>>().join(", "),
             spec.cwd.display()
         ),
     );
@@ -279,28 +245,15 @@ fn run(
         log_lines.push_back(line);
     }
 
-    skradle_core::log::info(
-        "launch",
-        format!("the updater exited ({})", exit_text(&status)),
-    );
+    skradle_core::log::info("launch", format!("the updater exited ({})", exit_text(&status)));
     if !status.success() {
         drain(&readers);
         log_game_log_tail(&game_root);
         let mut detail = tail_text(&output);
         if detail.is_empty() {
-            detail = log_lines
-                .iter()
-                .rev()
-                .take(2)
-                .rev()
-                .cloned()
-                .collect::<Vec<_>>()
-                .join(" / ");
+            detail = log_lines.iter().rev().take(2).rev().cloned().collect::<Vec<_>>().join(" / ");
         }
-        sink(Event::Failed(LaunchError::UpdaterFailed {
-            code: status.code(),
-            detail,
-        }));
+        sink(Event::Failed(LaunchError::UpdaterFailed { code: status.code(), detail }));
         return;
     }
 
@@ -308,11 +261,7 @@ fn run(
     // Give the group a moment to show up on platforms where it is found by looking.
     let deadline = Instant::now() + Duration::from_secs(3);
     let mut alive = probe.game_alive();
-    while !alive
-        && phase.0 == Phase::Launching
-        && Instant::now() < deadline
-        && !stop.load(Ordering::SeqCst)
-    {
+    while !alive && phase.0 == Phase::Launching && Instant::now() < deadline && !stop.load(Ordering::SeqCst) {
         std::thread::sleep(timing.poll);
         alive = probe.game_alive();
     }
@@ -374,25 +323,15 @@ fn follow_game(
             Ok(Some(status)) => {
                 skradle_core::log::info(
                     "launch",
-                    format!(
-                        "the game exited ({}) after {} s",
-                        exit_text(&status),
-                        started.elapsed().as_secs()
-                    ),
+                    format!("the game exited ({}) after {} s", exit_text(&status), started.elapsed().as_secs()),
                 );
                 if status.success() || started.elapsed() > EARLY {
                     sink(Event::Finished);
                 } else {
                     drain(readers);
                     log_game_log_tail(probe.game_root());
-                    skradle_core::log::error(
-                        "launch",
-                        format!("the game's output ended with: {}", tail_text(output)),
-                    );
-                    sink(Event::Failed(LaunchError::GameFailed {
-                        code: status.code(),
-                        detail: tail_text(output),
-                    }));
+                    skradle_core::log::error("launch", format!("the game's output ended with: {}", tail_text(output)));
+                    sink(Event::Failed(LaunchError::GameFailed { code: status.code(), detail: tail_text(output) }));
                 }
                 return;
             }
@@ -465,11 +404,7 @@ impl GameProbe {
 #[cfg(unix)]
 impl GameProbe {
     fn new(child: &Child, game_root: &Path) -> Self {
-        Self {
-            root_dir: game_root.to_path_buf(),
-            group: child.id(),
-            last_check: Instant::now(),
-        }
+        Self { root_dir: game_root.to_path_buf(), group: child.id(), last_check: Instant::now() }
     }
 
     /// `kill -0 -PGID` succeeds while any process of the group exists.
@@ -522,21 +457,14 @@ fn hidden(command: &mut Command) -> &mut Command {
 #[cfg(not(unix))]
 impl GameProbe {
     fn new(_child: &Child, game_root: &Path) -> Self {
-        Self {
-            root_dir: game_root.to_path_buf(),
-            root: game_root.to_path_buf(),
-            last_check: Instant::now(),
-        }
+        Self { root_dir: game_root.to_path_buf(), root: game_root.to_path_buf(), last_check: Instant::now() }
     }
 
     fn pids(&self) -> Vec<u32> {
         hidden(
             Command::new("powershell")
                 .args(super::winprobe::probe_args())
-                .env(
-                    super::winprobe::ROOT_VARIABLE,
-                    super::winprobe::root_text(&self.root),
-                ),
+                .env(super::winprobe::ROOT_VARIABLE, super::winprobe::root_text(&self.root)),
         )
         .stdin(Stdio::null())
         .stderr(Stdio::null())
@@ -600,12 +528,7 @@ mod tests {
 
     /// Runs `spec` as the game's updater.
     fn start(spec: CommandSpec, game_root: PathBuf, timing: Timing, sink: Sink) -> Handle {
-        start_prepared(
-            Box::new(move |_| Ok((spec, LaunchKind::Updater))),
-            game_root,
-            timing,
-            sink,
-        )
+        start_prepared(Box::new(move |_| Ok((spec, LaunchKind::Updater))), game_root, timing, sink)
     }
 
     fn fast() -> Timing {
@@ -673,9 +596,7 @@ echo '{LOG} Running /g/java_vm/bin/java' >> launcher.log\n{extra}\nsleep 600 >/d
 
     #[test]
     fn reports_when_the_game_exits_by_itself() {
-        let script = format!(
-            "echo '{LOG} Running x' >> launcher.log\nsleep 0.6 >/dev/null 2>&1 &\nsleep 0.1\nexit 0"
-        );
+        let script = format!("echo '{LOG} Running x' >> launcher.log\nsleep 0.6 >/dev/null 2>&1 &\nsleep 0.1\nexit 0");
         let (dir, spec) = fake(&script);
         let events = Arc::new(Events::default());
         let _handle = start(spec, dir.path().to_path_buf(), fast(), events.sink());
@@ -689,15 +610,11 @@ echo '{LOG} Running /g/java_vm/bin/java' >> launcher.log\n{extra}\nsleep 600 >/d
         let events = Arc::new(Events::default());
         let _handle = start(spec, dir.path().to_path_buf(), fast(), events.sink());
         let seen = events.wait_for(|e| matches!(e, Event::Failed(_)));
-        let Some(Event::Failed(LaunchError::UpdaterFailed { code, detail })) = seen.last().cloned()
-        else {
+        let Some(Event::Failed(LaunchError::UpdaterFailed { code, detail })) = seen.last().cloned() else {
             panic!("{seen:?}")
         };
         assert_eq!(code, Some(3));
-        assert!(
-            detail.contains("Unsupported class file version"),
-            "{detail}"
-        );
+        assert!(detail.contains("Unsupported class file version"), "{detail}");
     }
 
     #[test]
@@ -706,10 +623,7 @@ echo '{LOG} Running /g/java_vm/bin/java' >> launcher.log\n{extra}\nsleep 600 >/d
         let events = Arc::new(Events::default());
         let _handle = start(spec, dir.path().to_path_buf(), fast(), events.sink());
         let seen = events.wait_for(|e| matches!(e, Event::Failed(_)));
-        assert_eq!(
-            seen.last(),
-            Some(&Event::Failed(LaunchError::NothingStarted))
-        );
+        assert_eq!(seen.last(), Some(&Event::Failed(LaunchError::NothingStarted)));
     }
 
     #[test]
@@ -724,19 +638,11 @@ echo '{LOG} Running /g/java_vm/bin/java' >> launcher.log\n{extra}\nsleep 600 >/d
         let events = Arc::new(Events::default());
         let _handle = start(spec, dir.path().to_path_buf(), fast(), events.sink());
         let seen = events.wait_for(|e| matches!(e, Event::Failed(_)));
-        assert!(matches!(
-            seen.last(),
-            Some(Event::Failed(LaunchError::Spawn(_)))
-        ));
+        assert!(matches!(seen.last(), Some(Event::Failed(LaunchError::Spawn(_)))));
     }
 
     fn start_direct(spec: CommandSpec, dir: &Path, events: &Arc<Events>) -> Handle {
-        start_prepared(
-            Box::new(move |_| Ok((spec, LaunchKind::Direct))),
-            dir.to_path_buf(),
-            fast(),
-            events.sink(),
-        )
+        start_prepared(Box::new(move |_| Ok((spec, LaunchKind::Direct))), dir.to_path_buf(), fast(), events.sink())
     }
 
     #[test]
@@ -752,11 +658,7 @@ echo '{LOG} Running /g/java_vm/bin/java' >> launcher.log\n{extra}\nsleep 600 >/d
                 _ => None,
             })
             .collect();
-        assert_eq!(
-            phases,
-            [Phase::Launching, Phase::Launching, Phase::Running],
-            "{seen:?}"
-        );
+        assert_eq!(phases, [Phase::Launching, Phase::Launching, Phase::Running], "{seen:?}");
         handle.stop();
         events.wait_for(|e| matches!(e, Event::Stopped));
     }
@@ -796,23 +698,15 @@ echo '{LOG} Running /g/java_vm/bin/java' >> launcher.log\n{extra}\nsleep 600 >/d
             events.sink(),
         );
         let seen = events.wait_for(|e| matches!(e, Event::Failed(_)));
-        assert_eq!(
-            seen.last(),
-            Some(&Event::Failed(LaunchError::Prepare(
-                "config.jar is locked".into()
-            )))
-        );
-        assert!(!seen.iter().any(|e| matches!(
-            e,
-            Event::Phase(Phase::Running, _) | Event::Phase(_, Step::Downloading)
-        )));
+        assert_eq!(seen.last(), Some(&Event::Failed(LaunchError::Prepare("config.jar is locked".into()))));
+        assert!(!seen
+            .iter()
+            .any(|e| matches!(e, Event::Phase(Phase::Running, _) | Event::Phase(_, Step::Downloading))));
     }
 
     #[test]
     fn cancelling_during_the_update_ends_the_updater() {
-        let (dir, spec) = fake(&format!(
-            "echo '{LOG} Application requires update.' >> launcher.log\nsleep 600"
-        ));
+        let (dir, spec) = fake(&format!("echo '{LOG} Application requires update.' >> launcher.log\nsleep 600"));
         let events = Arc::new(Events::default());
         let handle = start(spec, dir.path().to_path_buf(), fast(), events.sink());
         events.wait_for(|e| *e == Event::Phase(Phase::Updating, Step::Downloading));

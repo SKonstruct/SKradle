@@ -44,29 +44,22 @@ impl Digests {
                 || path.starts_with('#')
                 || path.starts_with('/')
                 || path.contains('\\')
-                || path
-                    .split('/')
-                    .any(|p| p.is_empty() || p == "." || p == "..")
+                || path.split('/').any(|p| p.is_empty() || p == "." || p == "..")
                 || hash.len() != 64
                 || !hash.bytes().all(|b| b.is_ascii_hexdigit())
             {
                 continue;
             }
             // The first line for a path wins, as with the updater's own lookup of the first match.
-            map.entry(path.to_owned())
-                .or_insert_with(|| hash.to_ascii_lowercase());
+            map.entry(path.to_owned()).or_insert_with(|| hash.to_ascii_lowercase());
         }
         Self { map }
     }
 
     pub fn read(path: &Path) -> std::io::Result<Self> {
         let bytes = crate::bounded::read_regular(path, MAX_DIGEST_FILE_BYTES)?;
-        let text = String::from_utf8(bytes).map_err(|_| {
-            std::io::Error::new(
-                std::io::ErrorKind::InvalidData,
-                "digest2.txt is not valid text",
-            )
-        })?;
+        let text = String::from_utf8(bytes)
+            .map_err(|_| std::io::Error::new(std::io::ErrorKind::InvalidData, "digest2.txt is not valid text"))?;
         Ok(Self::parse(&text))
     }
 
@@ -101,10 +94,7 @@ impl Digests {
             Err(e) => return Verdict::Unreadable(e.to_string()),
         }
         let actual = if rel.ends_with(".jar") {
-            match File::open(&path)
-                .map_err(JarError::from)
-                .and_then(|f| jar_digest(f, &Limits::BUNDLE))
-            {
+            match File::open(&path).map_err(JarError::from).and_then(|f| jar_digest(f, &Limits::BUNDLE)) {
                 Ok(d) => d,
                 // A jar that cannot be read as a zip is simply not the game's.
                 Err(e) => return Verdict::Unreadable(e.to_string()),
@@ -163,24 +153,18 @@ impl Verdict {
 pub fn jar_digest<R: Read + Seek>(reader: R, limits: &Limits) -> Result<String, JarError> {
     let mut zip = zip::ZipArchive::new(reader)?;
     if zip.len() > limits.max_entries {
-        return Err(JarError::TooManyEntries {
-            limit: limits.max_entries,
-        });
+        return Err(JarError::TooManyEntries { limit: limits.max_entries });
     }
     let mut names: Vec<(String, usize)> = Vec::with_capacity(zip.len());
     let mut total = 0u64;
     for index in 0..zip.len() {
         let file = zip.by_index_raw(index)?;
         if file.size() > limits.max_entry_bytes {
-            return Err(JarError::EntryTooLarge {
-                name: String::from_utf8_lossy(file.name_raw()).into_owned(),
-            });
+            return Err(JarError::EntryTooLarge { name: String::from_utf8_lossy(file.name_raw()).into_owned() });
         }
         total = total.saturating_add(file.size());
         if total > limits.max_total_bytes {
-            return Err(JarError::TotalTooLarge {
-                limit: limits.max_total_bytes,
-            });
+            return Err(JarError::TotalTooLarge { limit: limits.max_total_bytes });
         }
         names.push((String::from_utf8_lossy(file.name_raw()).into_owned(), index));
     }
@@ -193,9 +177,7 @@ pub fn jar_digest<R: Read + Seek>(reader: R, limits: &Limits) -> Result<String, 
         let mut seen = 0u64;
         let mut reader = (&mut file).take(declared.saturating_add(1));
         loop {
-            let n = reader
-                .read(&mut buf)
-                .map_err(|e| JarError::Zip(e.to_string()))?;
+            let n = reader.read(&mut buf).map_err(|e| JarError::Zip(e.to_string()))?;
             if n == 0 {
                 break;
             }
@@ -234,12 +216,7 @@ mod tests {
     #[test]
     fn jar_digest_hashes_contents_in_name_order_without_names() {
         // Written out of order and with a folder entry; META-INF counts like any other entry.
-        let jar = simple_zip(&[
-            ("b.txt", b"B"),
-            ("META-INF/MANIFEST.MF", b"M"),
-            ("d/", b""),
-            ("a.txt", b"A"),
-        ]);
+        let jar = simple_zip(&[("b.txt", b"B"), ("META-INF/MANIFEST.MF", b"M"), ("d/", b""), ("a.txt", b"A")]);
         // Order: META-INF/MANIFEST.MF, a.txt, b.txt, then folder d/ (empty).
         let want = expected(&[b"M", b"A", b"B"]);
         assert_eq!(jar_digest_bytes(&jar, &Limits::BUNDLE).unwrap(), want);
@@ -261,24 +238,15 @@ mod tests {
     fn sorts_names_as_utf16_like_java() {
         // U+FF5E (BMP, above the surrogate range) sorts after U+1F600 in UTF-16 but before it in UTF-8.
         let jar = simple_zip(&[("\u{ff5e}", b"X"), ("\u{1f600}", b"Y")]);
-        assert_eq!(
-            jar_digest_bytes(&jar, &Limits::BUNDLE).unwrap(),
-            expected(&[b"Y", b"X"])
-        );
+        assert_eq!(jar_digest_bytes(&jar, &Limits::BUNDLE).unwrap(), expected(&[b"Y", b"X"]));
     }
 
     #[test]
     fn jar_digest_rejects_broken_and_oversized_jars() {
         assert!(jar_digest_bytes(b"not a zip", &Limits::BUNDLE).is_err());
         let jar = simple_zip(&[("a", &[0u8; 100])]);
-        let small = Limits {
-            max_entry_bytes: 10,
-            ..Limits::BUNDLE
-        };
-        assert!(matches!(
-            jar_digest_bytes(&jar, &small),
-            Err(JarError::EntryTooLarge { .. })
-        ));
+        let small = Limits { max_entry_bytes: 10, ..Limits::BUNDLE };
+        assert!(matches!(jar_digest_bytes(&jar, &small), Err(JarError::EntryTooLarge { .. })));
         assert!(jar_digest_bytes(&jar[..jar.len() / 2], &Limits::BUNDLE).is_err());
     }
 
@@ -292,11 +260,7 @@ mod tests {
         );
         let d = Digests::parse(&text);
         assert_eq!(d.get("getdown.txt"), Some(h.as_str()));
-        assert_eq!(
-            d.get("code/config.jar"),
-            Some("cd".repeat(32).as_str()),
-            "first line wins, hash lower-cased"
-        );
+        assert_eq!(d.get("code/config.jar"), Some("cd".repeat(32).as_str()), "first line wins, hash lower-cased");
         assert_eq!(d.len(), 2);
         assert!(d.get("../evil").is_none());
         assert!(Digests::parse("").is_empty());
@@ -332,15 +296,9 @@ mod tests {
         assert!(d.verify(dir.path(), "plain.txt").is_match());
         assert_eq!(d.verify(dir.path(), "code/gone.jar"), Verdict::Missing);
         assert_eq!(d.verify(dir.path(), "other"), Verdict::NoDigest);
-        assert!(matches!(
-            d.verify(dir.path(), "code/bad.jar"),
-            Verdict::Unreadable(_)
-        ));
+        assert!(matches!(d.verify(dir.path(), "code/bad.jar"), Verdict::Unreadable(_)));
         std::fs::write(dir.path().join("plain.txt"), b"hellO").unwrap();
-        assert!(matches!(
-            d.verify(dir.path(), "plain.txt"),
-            Verdict::Mismatch { .. }
-        ));
+        assert!(matches!(d.verify(dir.path(), "plain.txt"), Verdict::Mismatch { .. }));
     }
 
     #[cfg(unix)]
@@ -350,10 +308,7 @@ mod tests {
         std::fs::write(dir.path().join("real"), b"hello").unwrap();
         std::os::unix::fs::symlink(dir.path().join("real"), dir.path().join("link")).unwrap();
         let d = Digests::parse(&format!("link = {}\n", sha256_hex(b"hello")));
-        assert!(matches!(
-            d.verify(dir.path(), "link"),
-            Verdict::Unreadable(_)
-        ));
+        assert!(matches!(d.verify(dir.path(), "link"), Verdict::Unreadable(_)));
     }
 
     /// Reads a real install (read only): set SKRADLE_REAL_GAME to its folder. Every jar that still has its original

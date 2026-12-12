@@ -12,8 +12,8 @@ Rectangle {
     property string title                // optional bold first line
     property string actionText
     property bool dismissible: false
-    signal action()
-    signal dismissed()
+    signal action
+    signal dismissed
 
     Layout.fillWidth: true
     implicitHeight: row.implicitHeight + 2 * Theme.s3
@@ -31,7 +31,11 @@ Rectangle {
         anchors.margins: Theme.s3
         spacing: Theme.s3
         // One text line at the font's own height: the icon is centred on the first line whatever the font's metrics.
-        Txt { id: probe; text: "M"; visible: false }
+        Txt {
+            id: probe
+            text: "M"
+            visible: false
+        }
         Icon {
             Layout.alignment: Qt.AlignTop
             Layout.topMargin: Math.max(0, (probe.implicitHeight - 16) / 2)
@@ -44,8 +48,17 @@ Rectangle {
             Layout.preferredWidth: 0
             Layout.alignment: Qt.AlignVCenter
             spacing: Theme.s0
-            Txt { Layout.fillWidth: true; visible: root.title.length > 0; text: root.title; font.weight: Font.DemiBold }
-            Txt { Layout.fillWidth: true; text: root.text; paragraph: true }
+            Txt {
+                Layout.fillWidth: true
+                visible: root.title.length > 0
+                text: root.title
+                font.weight: Font.DemiBold
+            }
+            Txt {
+                Layout.fillWidth: true
+                text: root.text
+                paragraph: true
+            }
         }
         SButton {
             Layout.alignment: Qt.AlignVCenter
@@ -57,7 +70,9 @@ Rectangle {
         IconButton {
             Layout.alignment: Qt.AlignVCenter
             visible: root.dismissible
-            size: "sm"; glyph: "close"; tip: qsTr("Dismiss")
+            size: "sm"
+            glyph: "close"
+            tip: qsTr("Dismiss")
             onClicked: root.dismissed()
         }
     }

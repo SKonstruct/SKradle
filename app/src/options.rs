@@ -51,14 +51,8 @@ impl Options {
 
     /// Parses the arguments after the program name. Flags this program does not know (Qt's own, such as
     /// `-platform`) are ignored; a flag that needs a value but has none is an error.
-    pub fn parse<I: IntoIterator<Item = String>>(
-        args: I,
-        reduce_motion_env: bool,
-    ) -> Result<Self, String> {
-        let mut options = Options {
-            reduce_motion: reduce_motion_env,
-            ..Options::default()
-        };
+    pub fn parse<I: IntoIterator<Item = String>>(args: I, reduce_motion_env: bool) -> Result<Self, String> {
+        let mut options = Options { reduce_motion: reduce_motion_env, ..Options::default() };
         let mut args = args.into_iter();
         while let Some(arg) = args.next() {
             let mut value = |flag: &str| args.next().ok_or_else(|| format!("{flag} needs a value"));
@@ -157,10 +151,7 @@ mod tests {
         ])
         .unwrap();
         assert!(o.selftest && o.pseudo && o.collapsed);
-        assert_eq!(
-            (o.scheme.as_str(), o.page, o.width, o.height),
-            ("dark", 3, 900, 600)
-        );
+        assert_eq!((o.scheme.as_str(), o.page, o.width, o.height), ("dark", 3, 900, 600));
         assert_eq!(o.style.as_deref(), Some("Basic"));
         assert_eq!(o.shots, Some(PathBuf::from("out")));
         assert_eq!(o.prefix, "dark");
@@ -176,10 +167,7 @@ mod tests {
 
     #[test]
     fn ignores_flags_that_belong_to_qt() {
-        assert_eq!(
-            parse(&["-platform", "offscreen"]).unwrap(),
-            Options::default()
-        );
+        assert_eq!(parse(&["-platform", "offscreen"]).unwrap(), Options::default());
     }
 
     #[test]

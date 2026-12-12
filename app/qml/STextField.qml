@@ -32,16 +32,23 @@ T.TextField {
         color: Theme.field
         border.width: control.activeFocus || control.invalid ? 2 : 1
         border.color: control.invalid ? Theme.danger : control.activeFocus ? Theme.accentFg : (control.hovered ? Theme.textSecondary : Theme.fieldBorder)
-        Behavior on border.color { ColorAnimation { duration: Motion.fast } }
+        Behavior on border.color {
+            ColorAnimation {
+                duration: Motion.fast
+            }
+        }
         Icon {
             visible: control.glyph.length > 0
-            x: Theme.s3; anchors.verticalCenter: parent.verticalCenter
-            name: control.glyph; size: 16
+            x: Theme.s3
+            anchors.verticalCenter: parent.verticalCenter
+            name: control.glyph
+            size: 16
             color: control.activeFocus ? Theme.accentFg : Theme.textTertiary
         }
     }
     Text {
-        x: control.leftPadding; y: control.topPadding
+        x: control.leftPadding
+        y: control.topPadding
         width: control.width - control.leftPadding - control.rightPadding
         height: control.height - control.topPadding - control.bottomPadding
         text: control.placeholderText

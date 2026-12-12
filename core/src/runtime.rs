@@ -28,29 +28,19 @@ impl JavaVersion {
             let mut parts = middle.split('.');
             let major = parts.next()?.parse().ok()?;
             let minor = parts.next().unwrap_or("0").parse().ok()?;
-            return Some(Self {
-                major,
-                minor,
-                patch: update.parse().ok()?,
-            });
+            return Some(Self { major, minor, patch: update.parse().ok()? });
         }
         let mut parts = core.split('.');
         let major = parts.next()?.parse().ok()?;
         let minor = parts.next().unwrap_or("0").parse().ok()?;
         let patch = parts.next().unwrap_or("0").parse().ok()?;
-        Some(Self {
-            major,
-            minor,
-            patch,
-        })
+        Some(Self { major, minor, patch })
     }
 
     /// The updater's number for this version: `25.0.3` is `25000300`. Minor and patch have two digits each, so a
     /// larger one (Java 8's `1.8.0_452`) is capped at 99 rather than spilling into the digits before it.
     pub fn getdown_encoded(&self) -> u64 {
-        u64::from(self.major) * 1_000_000
-            + u64::from(self.minor.min(99)) * 10_000
-            + u64::from(self.patch.min(99)) * 100
+        u64::from(self.major) * 1_000_000 + u64::from(self.minor.min(99)) * 10_000 + u64::from(self.patch.min(99)) * 100
     }
 }
 
@@ -91,11 +81,7 @@ impl JavaRelease {
     /// The graphics agent needs Java 24 or newer (`java.lang.classfile`) and the `java.instrument` module, which the
     /// game's own trimmed runtime does not have. A release file without a module list is taken to be a full runtime.
     pub fn supports_graphics_agent(&self) -> bool {
-        self.version.major >= AGENT_MIN_MAJOR
-            && self
-                .modules
-                .as_ref()
-                .is_none_or(|m| m.contains(AGENT_MODULE))
+        self.version.major >= AGENT_MIN_MAJOR && self.modules.as_ref().is_none_or(|m| m.contains(AGENT_MODULE))
     }
 }
 
@@ -121,11 +107,7 @@ pub struct Runtime {
 impl Runtime {
     /// The executable that starts a game or the updater with this runtime.
     pub fn java_executable(&self, os: Os) -> PathBuf {
-        let name = if os == Os::Windows {
-            "java.exe"
-        } else {
-            "java"
-        };
+        let name = if os == Os::Windows { "java.exe" } else { "java" };
         self.home.join("bin").join(name)
     }
 }
@@ -142,9 +124,7 @@ impl RuntimeEnv {
     pub fn current() -> Self {
         Self {
             java_home: std::env::var_os("JAVA_HOME").map(PathBuf::from),
-            path: std::env::var_os("PATH")
-                .map(|p: OsString| std::env::split_paths(&p).collect())
-                .unwrap_or_default(),
+            path: std::env::var_os("PATH").map(|p: OsString| std::env::split_paths(&p).collect()).unwrap_or_default(),
         }
     }
 }
@@ -152,27 +132,16 @@ impl RuntimeEnv {
 /// Every runtime that can be found, best source first: the game's own, then SKradle's downloaded ones (one folder
 /// each under `managed_dir`, newest version first), `JAVA_HOME`, then `PATH`. A folder only counts if it has a
 /// readable `release` file, which also drops stubs such as macOS's `/usr/bin/java`.
-pub fn find_runtimes(
-    env: &RuntimeEnv,
-    game_root: Option<&Path>,
-    managed_dir: Option<&Path>,
-) -> Vec<Runtime> {
+pub fn find_runtimes(env: &RuntimeEnv, game_root: Option<&Path>, managed_dir: Option<&Path>) -> Vec<Runtime> {
     let mut found: Vec<Runtime> = Vec::new();
     let mut add = |home: PathBuf, source: Source| {
         // The same runtime reached through a link counts once.
         let key = std::fs::canonicalize(&home).unwrap_or_else(|_| home.clone());
-        if found
-            .iter()
-            .any(|r| r.home == home || std::fs::canonicalize(&r.home).is_ok_and(|c| c == key))
-        {
+        if found.iter().any(|r| r.home == home || std::fs::canonicalize(&r.home).is_ok_and(|c| c == key)) {
             return;
         }
         if let Some(release) = JavaRelease::read(&home) {
-            found.push(Runtime {
-                home,
-                release,
-                source,
-            });
+            found.push(Runtime { home, release, source });
         }
     };
     if let Some(root) = game_root {
@@ -197,20 +166,15 @@ pub fn find_runtimes(
         add(home.clone(), Source::JavaHome);
     }
     for dir in &env.path {
-        let Some(java) = ["java", "java.exe"]
-            .iter()
-            .map(|name| dir.join(name))
-            .find(|p| p.is_file())
-        else {
+        let Some(java) = ["java", "java.exe"].iter().map(|name| dir.join(name)).find(|p| p.is_file()) else {
             continue;
         };
         // `<home>/bin/java` as found on PATH, and where a link such as /usr/bin/java really leads.
         if let Some(home) = dir.parent() {
             add(home.to_path_buf(), Source::Path);
         }
-        if let Some(home) = std::fs::canonicalize(&java)
-            .ok()
-            .and_then(|real| real.parent()?.parent().map(Path::to_path_buf))
+        if let Some(home) =
+            std::fs::canonicalize(&java).ok().and_then(|real| real.parent()?.parent().map(Path::to_path_buf))
         {
             add(home, Source::Path);
         }
@@ -220,16 +184,12 @@ pub fn find_runtimes(
 
 /// The runtime to start the game with: the first that satisfies the game's minimum, in the order of `find_runtimes`.
 pub fn pick_for_game(runtimes: &[Runtime], game_minimum: u64) -> Option<&Runtime> {
-    runtimes
-        .iter()
-        .find(|r| r.release.meets_game_minimum(game_minimum))
+    runtimes.iter().find(|r| r.release.meets_game_minimum(game_minimum))
 }
 
 /// The runtime to load the graphics agent: the first that supports it and also satisfies the game's minimum.
 pub fn pick_for_graphics_agent(runtimes: &[Runtime], game_minimum: u64) -> Option<&Runtime> {
-    runtimes
-        .iter()
-        .find(|r| r.release.supports_graphics_agent() && r.release.meets_game_minimum(game_minimum))
+    runtimes.iter().find(|r| r.release.supports_graphics_agent() && r.release.meets_game_minimum(game_minimum))
 }
 
 #[cfg(test)]
@@ -248,52 +208,18 @@ mod tests {
 
     #[test]
     fn parses_versions_in_all_styles() {
-        assert_eq!(
-            JavaVersion::parse("25"),
-            Some(JavaVersion {
-                major: 25,
-                minor: 0,
-                patch: 0
-            })
-        );
-        assert_eq!(
-            JavaVersion::parse("25.0.3"),
-            Some(JavaVersion {
-                major: 25,
-                minor: 0,
-                patch: 3
-            })
-        );
-        assert_eq!(
-            JavaVersion::parse("21.0.5+11"),
-            Some(JavaVersion {
-                major: 21,
-                minor: 0,
-                patch: 5
-            })
-        );
-        assert_eq!(
-            JavaVersion::parse("1.8.0_452"),
-            Some(JavaVersion {
-                major: 8,
-                minor: 0,
-                patch: 452
-            })
-        );
+        assert_eq!(JavaVersion::parse("25"), Some(JavaVersion { major: 25, minor: 0, patch: 0 }));
+        assert_eq!(JavaVersion::parse("25.0.3"), Some(JavaVersion { major: 25, minor: 0, patch: 3 }));
+        assert_eq!(JavaVersion::parse("21.0.5+11"), Some(JavaVersion { major: 21, minor: 0, patch: 5 }));
+        assert_eq!(JavaVersion::parse("1.8.0_452"), Some(JavaVersion { major: 8, minor: 0, patch: 452 }));
         assert_eq!(JavaVersion::parse("abc"), None);
         assert_eq!(JavaVersion::parse(""), None);
     }
 
     #[test]
     fn encodes_versions_the_way_the_updater_does() {
-        assert_eq!(
-            JavaVersion::parse("25.0.3").unwrap().getdown_encoded(),
-            25_000_300
-        );
-        assert_eq!(
-            JavaVersion::parse("25").unwrap().getdown_encoded(),
-            25_000_000
-        );
+        assert_eq!(JavaVersion::parse("25.0.3").unwrap().getdown_encoded(), 25_000_300);
+        assert_eq!(JavaVersion::parse("25").unwrap().getdown_encoded(), 25_000_000);
         assert!(JavaVersion::parse("25.0.3").unwrap() > JavaVersion::parse("25.0.1").unwrap());
     }
 
@@ -312,30 +238,20 @@ mod tests {
         assert_eq!(release.version.major, 25);
         assert_eq!(release.os_arch.as_deref(), Some("aarch64"));
         assert!(release.modules.as_ref().unwrap().contains("java.desktop"));
-        assert!(
-            JavaRelease::parse("OS_ARCH=\"x86_64\"").is_none(),
-            "no version, no release"
-        );
+        assert!(JavaRelease::parse("OS_ARCH=\"x86_64\"").is_none(), "no version, no release");
     }
 
     #[test]
     fn the_games_trimmed_runtime_cannot_load_the_agent() {
         let trimmed = JavaRelease::parse(GAME_JRE).unwrap();
         assert!(trimmed.meets_game_minimum(25_000_000));
-        assert!(
-            !trimmed.supports_graphics_agent(),
-            "java.instrument is missing"
-        );
-        assert!(JavaRelease::parse(FULL_JRE)
-            .unwrap()
-            .supports_graphics_agent());
+        assert!(!trimmed.supports_graphics_agent(), "java.instrument is missing");
+        assert!(JavaRelease::parse(FULL_JRE).unwrap().supports_graphics_agent());
     }
 
     #[test]
     fn agent_needs_java_24_and_a_missing_module_list_means_full() {
-        let old =
-            JavaRelease::parse("JAVA_VERSION=\"21.0.5\"\nMODULES=\"java.base java.instrument\"\n")
-                .unwrap();
+        let old = JavaRelease::parse("JAVA_VERSION=\"21.0.5\"\nMODULES=\"java.base java.instrument\"\n").unwrap();
         assert!(!old.supports_graphics_agent());
         let no_modules = JavaRelease::parse("JAVA_VERSION=\"25.0.0\"\n").unwrap();
         assert!(no_modules.supports_graphics_agent());
@@ -355,29 +271,13 @@ mod tests {
         let game = root.path().join("game");
         let managed = root.path().join("managed");
         make_runtime(&game.join("java_vm"), GAME_JRE);
-        make_runtime(
-            &managed.join("temurin-24"),
-            "JAVA_VERSION=\"24.0.2\"\nMODULES=\"java.base java.instrument\"\n",
-        );
+        make_runtime(&managed.join("temurin-24"), "JAVA_VERSION=\"24.0.2\"\nMODULES=\"java.base java.instrument\"\n");
         make_runtime(&managed.join("temurin-25"), FULL_JRE);
         let env = RuntimeEnv::default();
         let found = find_runtimes(&env, Some(&game), Some(&managed));
-        let order: Vec<_> = found
-            .iter()
-            .map(|r| (r.source, r.release.version.patch))
-            .collect();
-        assert_eq!(
-            order,
-            [
-                (Source::GameBundled, 1),
-                (Source::Managed, 3),
-                (Source::Managed, 2)
-            ]
-        );
-        assert_eq!(
-            pick_for_game(&found, 25_000_000).unwrap().source,
-            Source::GameBundled
-        );
+        let order: Vec<_> = found.iter().map(|r| (r.source, r.release.version.patch)).collect();
+        assert_eq!(order, [(Source::GameBundled, 1), (Source::Managed, 3), (Source::Managed, 2)]);
+        assert_eq!(pick_for_game(&found, 25_000_000).unwrap().source, Source::GameBundled);
         let agent = pick_for_graphics_agent(&found, 25_000_000).unwrap();
         assert_eq!(
             agent.release.version.patch, 3,
@@ -390,10 +290,7 @@ mod tests {
         let root = tempfile::tempdir().unwrap();
         let home = root.path().join("jdk");
         make_runtime(&home, FULL_JRE);
-        let env = RuntimeEnv {
-            java_home: Some(home.clone()),
-            path: vec![home.join("bin")],
-        };
+        let env = RuntimeEnv { java_home: Some(home.clone()), path: vec![home.join("bin")] };
         let found = find_runtimes(&env, None, None);
         assert_eq!(found.len(), 1);
         assert_eq!(found[0].source, Source::JavaHome);
@@ -409,20 +306,14 @@ mod tests {
         let usr_bin = root.path().join("usr/bin");
         fs::create_dir_all(&usr_bin).unwrap();
         std::os::unix::fs::symlink(home.join("bin/java"), usr_bin.join("java")).unwrap();
-        let env = RuntimeEnv {
-            java_home: None,
-            path: vec![usr_bin],
-        };
+        let env = RuntimeEnv { java_home: None, path: vec![usr_bin] };
         let found = find_runtimes(&env, None, None);
         assert_eq!(found.len(), 1, "{found:?}");
         assert_eq!(found[0].home, fs::canonicalize(&home).unwrap());
         assert_eq!(found[0].source, Source::Path);
 
         // The same runtime also given as JAVA_HOME (by its unresolved name) is not listed twice.
-        let env = RuntimeEnv {
-            java_home: Some(home),
-            path: env.path,
-        };
+        let env = RuntimeEnv { java_home: Some(home), path: env.path };
         assert_eq!(find_runtimes(&env, None, None).len(), 1);
     }
 
@@ -432,36 +323,22 @@ mod tests {
         let stub = root.path().join("usr");
         fs::create_dir_all(stub.join("bin")).unwrap();
         fs::write(stub.join("bin/java"), b"").unwrap();
-        let env = RuntimeEnv {
-            java_home: None,
-            path: vec![stub.join("bin")],
-        };
+        let env = RuntimeEnv { java_home: None, path: vec![stub.join("bin")] };
         assert!(find_runtimes(&env, None, None).is_empty());
     }
 
     #[test]
     fn nothing_acceptable_gives_none() {
         let release = JavaRelease::parse("JAVA_VERSION=\"17.0.1\"\n").unwrap();
-        let runtime = Runtime {
-            home: PathBuf::from("/j"),
-            release,
-            source: Source::Path,
-        };
+        let runtime = Runtime { home: PathBuf::from("/j"), release, source: Source::Path };
         assert!(pick_for_game(&[runtime], 25_000_000).is_none());
     }
 
     #[test]
     fn executable_name_follows_the_os() {
         let release = JavaRelease::parse(FULL_JRE).unwrap();
-        let runtime = Runtime {
-            home: PathBuf::from("/j"),
-            release,
-            source: Source::Managed,
-        };
+        let runtime = Runtime { home: PathBuf::from("/j"), release, source: Source::Managed };
         assert_eq!(runtime.java_executable(Os::Linux), Path::new("/j/bin/java"));
-        assert_eq!(
-            runtime.java_executable(Os::Windows),
-            Path::new("/j/bin/java.exe")
-        );
+        assert_eq!(runtime.java_executable(Os::Windows), Path::new("/j/bin/java.exe"));
     }
 }

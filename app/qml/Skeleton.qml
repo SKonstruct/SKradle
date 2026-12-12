@@ -12,7 +12,15 @@ Rectangle {
     SequentialAnimation on opacity {
         running: !Motion.reduce && root.visible
         loops: Animation.Infinite
-        NumberAnimation { to: 1; duration: Motion.pulse / 2; easing.type: Easing.InOutSine }
-        NumberAnimation { to: 0.5; duration: Motion.pulse / 2; easing.type: Easing.InOutSine }
+        NumberAnimation {
+            to: 1
+            duration: Motion.pulse / 2
+            easing.type: Easing.InOutSine
+        }
+        NumberAnimation {
+            to: 0.5
+            duration: Motion.pulse / 2
+            easing.type: Easing.InOutSine
+        }
     }
 }

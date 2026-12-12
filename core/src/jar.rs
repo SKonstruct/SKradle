@@ -230,10 +230,9 @@ pub fn safe_entry_path(name: &str) -> Result<(String, bool), PathProblem> {
 pub(crate) fn is_windows_device(part: &str) -> bool {
     let stem = part.split('.').next().unwrap_or("").to_ascii_lowercase();
     matches!(stem.as_str(), "con" | "prn" | "aux" | "nul")
-        || ["com", "lpt"].iter().any(|p| {
-            stem.strip_prefix(p)
-                .is_some_and(|n| n.len() == 1 && n.as_bytes()[0].is_ascii_digit() && n != "0")
-        })
+        || ["com", "lpt"]
+            .iter()
+            .any(|p| stem.strip_prefix(p).is_some_and(|n| n.len() == 1 && n.as_bytes()[0].is_ascii_digit() && n != "0"))
 }
 
 /// One entry of an opened archive, after the safety checks.
@@ -260,15 +259,11 @@ impl<R: Read + Seek> Archive<R> {
     pub fn open(reader: R, limits: &Limits) -> Result<Self, JarError> {
         let mut zip = ZipArchive::new(reader)?;
         if zip.len() > limits.max_entries {
-            return Err(JarError::TooManyEntries {
-                limit: limits.max_entries,
-            });
+            return Err(JarError::TooManyEntries { limit: limits.max_entries });
         }
         // The crate refuses to read any entry of an archive whose central directory repeats a name, so say why.
         if zip.has_duplicate_names() {
-            return Err(JarError::Duplicate {
-                name: "(central directory)".to_owned(),
-            });
+            return Err(JarError::Duplicate { name: "(central directory)".to_owned() });
         }
         let mut entries = Vec::with_capacity(zip.len());
         let mut skipped = 0;
@@ -278,20 +273,11 @@ impl<R: Read + Seek> Archive<R> {
             let file = zip.by_index_raw(index)?;
             let raw_name = file.name().map(|n| n.into_owned()).unwrap_or_default();
             let size = file.size();
-            let is_link = file
-                .unix_mode()
-                .is_some_and(|mode| mode & 0o170000 == 0o120000);
+            let is_link = file.unix_mode().is_some_and(|mode| mode & 0o170000 == 0o120000);
             let unsafe_entry: Option<JarError> = if is_link {
-                Some(JarError::Symlink {
-                    name: raw_name.clone(),
-                })
+                Some(JarError::Symlink { name: raw_name.clone() })
             } else {
-                safe_entry_path(&raw_name)
-                    .err()
-                    .map(|problem| JarError::UnsafePath {
-                        name: raw_name.clone(),
-                        problem,
-                    })
+                safe_entry_path(&raw_name).err().map(|problem| JarError::UnsafePath { name: raw_name.clone(), problem })
             };
             if let Some(err) = unsafe_entry {
                 if limits.skip_unsafe {
@@ -309,32 +295,17 @@ impl<R: Read + Seek> Archive<R> {
             }
             total = total.saturating_add(size);
             if total > limits.max_total_bytes {
-                return Err(JarError::TotalTooLarge {
-                    limit: limits.max_total_bytes,
-                });
+                return Err(JarError::TotalTooLarge { limit: limits.max_total_bytes });
             }
-            let key = if limits.reject_case_collisions {
-                path.to_lowercase()
-            } else {
-                path.clone()
-            };
+            let key = if limits.reject_case_collisions { path.to_lowercase() } else { path.clone() };
             // A folder entry and a file entry of one name also collide.
             if !seen.insert(key) {
                 return Err(JarError::Duplicate { name: path });
             }
-            entries.push(EntryMeta {
-                index,
-                path,
-                is_dir,
-                size,
-            });
+            entries.push(EntryMeta { index, path, is_dir, size });
         }
         check_file_folder_conflicts(&entries, limits.reject_case_collisions)?;
-        Ok(Self {
-            zip,
-            entries,
-            skipped,
-        })
+        Ok(Self { zip, entries, skipped })
     }
 
     pub fn entries(&self) -> &[EntryMeta] {
@@ -411,11 +382,7 @@ fn check_file_folder_conflicts(entries: &[EntryMeta], fold_case: bool) -> Result
             p.to_owned()
         }
     };
-    let files: HashSet<String> = entries
-        .iter()
-        .filter(|e| !e.is_dir)
-        .map(|e| key(&e.path))
-        .collect();
+    let files: HashSet<String> = entries.iter().filter(|e| !e.is_dir).map(|e| key(&e.path)).collect();
     for entry in entries {
         let mut prefix = String::new();
         let parts: Vec<&str> = entry.path.split('/').collect();
@@ -454,16 +421,8 @@ impl Jar {
         let metas: Vec<EntryMeta> = archive.entries().to_vec();
         let mut entries = Vec::with_capacity(metas.len());
         for meta in metas {
-            let data = if meta.is_dir {
-                Vec::new()
-            } else {
-                archive.read(meta.index)?
-            };
-            entries.push(JarEntry {
-                path: meta.path,
-                is_dir: meta.is_dir,
-                data,
-            });
+            let data = if meta.is_dir { Vec::new() } else { archive.read(meta.index)? };
+            entries.push(JarEntry { path: meta.path, is_dir: meta.is_dir, data });
         }
         Ok(Self { entries })
     }
@@ -481,10 +440,7 @@ impl Jar {
     }
 
     pub fn get(&self, path: &str) -> Option<&[u8]> {
-        self.entries
-            .iter()
-            .find(|e| !e.is_dir && e.path == path)
-            .map(|e| e.data.as_slice())
+        self.entries.iter().find(|e| !e.is_dir && e.path == path).map(|e| e.data.as_slice())
     }
 
     pub fn contains(&self, path: &str) -> bool {
@@ -493,15 +449,10 @@ impl Jar {
 
     /// Replaces the file at `path` or adds it. The name is checked like an archive entry name.
     pub fn set(&mut self, path: &str, data: Vec<u8>) -> Result<(), JarError> {
-        let (path, is_dir) = safe_entry_path(path).map_err(|problem| JarError::UnsafePath {
-            name: path.to_owned(),
-            problem,
-        })?;
+        let (path, is_dir) =
+            safe_entry_path(path).map_err(|problem| JarError::UnsafePath { name: path.to_owned(), problem })?;
         if is_dir {
-            return Err(JarError::UnsafePath {
-                name: path,
-                problem: PathProblem::BadComponent,
-            });
+            return Err(JarError::UnsafePath { name: path, problem: PathProblem::BadComponent });
         }
         // A file may not share its name with a folder, sit inside a file, or hold other entries: the archive
         // would be rejected when read back.
@@ -513,21 +464,11 @@ impl Jar {
             }
         });
         if let Some(e) = conflict {
-            return Err(JarError::FileFolderConflict {
-                name: e.path.clone(),
-            });
+            return Err(JarError::FileFolderConflict { name: e.path.clone() });
         }
-        match self
-            .entries
-            .iter_mut()
-            .find(|e| !e.is_dir && e.path == path)
-        {
+        match self.entries.iter_mut().find(|e| !e.is_dir && e.path == path) {
             Some(entry) => entry.data = data,
-            None => self.entries.push(JarEntry {
-                path,
-                is_dir: false,
-                data,
-            }),
+            None => self.entries.push(JarEntry { path, is_dir: false, data }),
         }
         Ok(())
     }
@@ -544,14 +485,8 @@ impl Jar {
         let options = SimpleFileOptions::default()
             .compression_method(CompressionMethod::Deflated)
             .last_modified_time(DateTime::default());
-        let manifest = self
-            .entries
-            .iter()
-            .filter(|e| !e.is_dir && e.path == "META-INF/MANIFEST.MF");
-        let rest = self
-            .entries
-            .iter()
-            .filter(|e| e.is_dir || e.path != "META-INF/MANIFEST.MF");
+        let manifest = self.entries.iter().filter(|e| !e.is_dir && e.path == "META-INF/MANIFEST.MF");
+        let rest = self.entries.iter().filter(|e| e.is_dir || e.path != "META-INF/MANIFEST.MF");
         for entry in manifest.chain(rest) {
             if entry.is_dir {
                 zip.add_directory(format!("{}/", entry.path), options)?;
@@ -598,10 +533,7 @@ pub fn write_atomic(dest: &Path, bytes: &[u8]) -> io::Result<()> {
 
 /// `<dest>.skradle-tmp`, the temporary name used beside a file being replaced.
 pub fn temp_path(dest: &Path) -> PathBuf {
-    let mut name = dest
-        .file_name()
-        .map(|n| n.to_os_string())
-        .unwrap_or_default();
+    let mut name = dest.file_name().map(|n| n.to_os_string()).unwrap_or_default();
     name.push(".skradle-tmp");
     dest.with_file_name(name)
 }
@@ -614,8 +546,7 @@ pub(crate) mod testutil {
     pub fn zip_with(entries: &[(&str, &[u8], Option<u32>)]) -> Vec<u8> {
         let mut zip = ZipWriter::new(Cursor::new(Vec::new()));
         for (name, data, mode) in entries {
-            let mut options =
-                SimpleFileOptions::default().compression_method(CompressionMethod::Deflated);
+            let mut options = SimpleFileOptions::default().compression_method(CompressionMethod::Deflated);
             if *mode == Some(0o120777) {
                 let target = std::str::from_utf8(data).unwrap();
                 zip.add_symlink(*name, target, options).unwrap();
@@ -635,8 +566,7 @@ pub(crate) mod testutil {
     }
 
     pub fn simple_zip(entries: &[(&str, &[u8])]) -> Vec<u8> {
-        let entries: Vec<(&str, &[u8], Option<u32>)> =
-            entries.iter().map(|(n, d)| (*n, *d, None)).collect();
+        let entries: Vec<(&str, &[u8], Option<u32>)> = entries.iter().map(|(n, d)| (*n, *d, None)).collect();
         zip_with(&entries)
     }
 }
@@ -652,22 +582,13 @@ mod tests {
 
     #[test]
     fn accepts_ordinary_paths() {
-        assert_eq!(
-            safe_entry_path("a/b/c.png"),
-            Ok(("a/b/c.png".into(), false))
-        );
+        assert_eq!(safe_entry_path("a/b/c.png"), Ok(("a/b/c.png".into(), false)));
         assert_eq!(safe_entry_path("a/b/"), Ok(("a/b".into(), true)));
         assert_eq!(safe_entry_path("mod.json"), Ok(("mod.json".into(), false)));
-        assert_eq!(
-            safe_entry_path("RVH README.txt"),
-            Ok(("RVH README.txt".into(), false))
-        );
+        assert_eq!(safe_entry_path("RVH README.txt"), Ok(("RVH README.txt".into(), false)));
         assert!(safe_entry_path("a/.hidden").is_ok());
         assert!(safe_entry_path("config.dat/x").is_ok());
-        assert!(
-            safe_entry_path("console/x").is_ok(),
-            "only whole device names are refused"
-        );
+        assert!(safe_entry_path("console/x").is_ok(), "only whole device names are refused");
         assert!(safe_entry_path("com10.txt").is_ok());
     }
 
@@ -705,12 +626,7 @@ mod tests {
 
     #[test]
     fn opens_a_normal_archive_and_reads_entries() {
-        let mut a = open(simple_zip(&[
-            ("d/", b""),
-            ("d/a.txt", b"hello"),
-            ("b.txt", b""),
-        ]))
-        .unwrap();
+        let mut a = open(simple_zip(&[("d/", b""), ("d/a.txt", b"hello"), ("b.txt", b"")])).unwrap();
         assert_eq!(a.entries().len(), 3);
         let meta = a.find("d/a.txt").unwrap().clone();
         assert_eq!(meta.size, 5);
@@ -721,14 +637,7 @@ mod tests {
 
     #[test]
     fn rejects_names_windows_cannot_have_so_every_platform_refuses_them() {
-        for name in [
-            "a<b.txt",
-            "a>b.txt",
-            "a\"b.txt",
-            "a|b.txt",
-            "a?.txt",
-            "dir/a*.txt",
-        ] {
+        for name in ["a<b.txt", "a>b.txt", "a\"b.txt", "a|b.txt", "a?.txt", "dir/a*.txt"] {
             let err = open(simple_zip(&[(name, b"x")])).err().expect(name);
             assert!(matches!(err, JarError::UnsafePath { .. }), "{name}: {err}");
         }
@@ -736,13 +645,7 @@ mod tests {
 
     #[test]
     fn rejects_zip_slip_and_absolute_entries() {
-        for name in [
-            "../evil.txt",
-            "a/../../evil.txt",
-            "/abs.txt",
-            "C:/win.txt",
-            "a\\..\\b",
-        ] {
+        for name in ["../evil.txt", "a/../../evil.txt", "/abs.txt", "C:/win.txt", "a\\..\\b"] {
             let err = open(simple_zip(&[(name, b"x")])).err().expect(name);
             assert!(matches!(err, JarError::UnsafePath { .. }), "{name}: {err}");
         }
@@ -750,9 +653,7 @@ mod tests {
 
     #[test]
     fn rejects_symlink_entries() {
-        let err = open(zip_with(&[("link", b"/etc/passwd", Some(0o120777))]))
-            .err()
-            .unwrap();
+        let err = open(zip_with(&[("link", b"/etc/passwd", Some(0o120777))])).err().unwrap();
         assert!(matches!(err, JarError::Symlink { .. }), "{err}");
         // A regular file with ordinary permissions is fine.
         assert!(open(zip_with(&[("f", b"x", Some(0o100644))])).is_ok());
@@ -780,52 +681,32 @@ mod tests {
     #[test]
     fn case_collisions_follow_the_limit() {
         let bytes = simple_zip(&[("Item/A.png", b"1"), ("item/a.png", b"2")]);
-        let err = Archive::from_bytes(bytes.clone(), &Limits::MOD)
-            .err()
-            .unwrap();
+        let err = Archive::from_bytes(bytes.clone(), &Limits::MOD).err().unwrap();
         assert!(matches!(err, JarError::Duplicate { .. }), "{err}");
         assert!(Archive::from_bytes(bytes, &Limits::CODE_JAR).is_ok());
     }
 
     #[test]
     fn rejects_a_file_that_is_also_a_folder() {
-        let err = open(simple_zip(&[("a", b"file"), ("a/b.txt", b"x")]))
-            .err()
-            .unwrap();
+        let err = open(simple_zip(&[("a", b"file"), ("a/b.txt", b"x")])).err().unwrap();
         assert!(matches!(err, JarError::FileFolderConflict { .. }), "{err}");
     }
 
     #[test]
     fn enforces_the_size_and_count_caps() {
         let bytes = simple_zip(&[("a", &[0u8; 100]), ("b", &[0u8; 100])]);
-        let small_entry = Limits {
-            max_entry_bytes: 99,
-            ..Limits::MOD
-        };
+        let small_entry = Limits { max_entry_bytes: 99, ..Limits::MOD };
         assert!(matches!(
-            Archive::from_bytes(bytes.clone(), &small_entry)
-                .err()
-                .unwrap(),
+            Archive::from_bytes(bytes.clone(), &small_entry).err().unwrap(),
             JarError::EntryTooLarge { .. }
         ));
-        let small_total = Limits {
-            max_total_bytes: 150,
-            ..Limits::MOD
-        };
+        let small_total = Limits { max_total_bytes: 150, ..Limits::MOD };
         assert!(matches!(
-            Archive::from_bytes(bytes.clone(), &small_total)
-                .err()
-                .unwrap(),
+            Archive::from_bytes(bytes.clone(), &small_total).err().unwrap(),
             JarError::TotalTooLarge { .. }
         ));
-        let few = Limits {
-            max_entries: 1,
-            ..Limits::MOD
-        };
-        assert!(matches!(
-            Archive::from_bytes(bytes, &few).err().unwrap(),
-            JarError::TooManyEntries { .. }
-        ));
+        let few = Limits { max_entries: 1, ..Limits::MOD };
+        assert!(matches!(Archive::from_bytes(bytes, &few).err().unwrap(), JarError::TooManyEntries { .. }));
     }
 
     #[test]
@@ -842,10 +723,7 @@ mod tests {
         let mut a = open(bytes).unwrap();
         let idx = a.entries()[0].index;
         let err = a.read(idx).unwrap_err();
-        assert!(
-            matches!(err, JarError::SizeMismatch { .. } | JarError::Zip(_)),
-            "{err}"
-        );
+        assert!(matches!(err, JarError::SizeMismatch { .. } | JarError::Zip(_)), "{err}");
     }
 
     #[test]
@@ -861,10 +739,7 @@ mod tests {
     #[test]
     fn corrupted_data_fails_the_read() {
         let mut bytes = simple_zip(&[("a.txt", b"hello hello hello hello hello")]);
-        let local = bytes
-            .windows(4)
-            .position(|w| w == [0x50, 0x4b, 0x03, 0x04])
-            .unwrap();
+        let local = bytes.windows(4).position(|w| w == [0x50, 0x4b, 0x03, 0x04]).unwrap();
         let data_at = local + 30 + "a.txt".len();
         bytes[data_at + 2] ^= 0xff;
         if let Ok(mut a) = open(bytes) {
@@ -883,12 +758,7 @@ mod tests {
 
     #[test]
     fn jar_edits_and_round_trips() {
-        let source = simple_zip(&[
-            ("a.txt", b"A"),
-            ("META-INF/MANIFEST.MF", b"M"),
-            ("dir/", b""),
-            ("dir/b.txt", b"B"),
-        ]);
+        let source = simple_zip(&[("a.txt", b"A"), ("META-INF/MANIFEST.MF", b"M"), ("dir/", b""), ("dir/b.txt", b"B")]);
         let mut jar = Jar::from_bytes(&source, &Limits::CODE_JAR).unwrap();
         assert_eq!(jar.get("a.txt"), Some(&b"A"[..]));
         jar.set("a.txt", b"A2".to_vec()).unwrap();
@@ -903,11 +773,7 @@ mod tests {
             v
         };
         assert_eq!(sorted(&again), sorted(&jar));
-        assert_eq!(
-            again.entries()[0].path,
-            "META-INF/MANIFEST.MF",
-            "manifest first"
-        );
+        assert_eq!(again.entries()[0].path, "META-INF/MANIFEST.MF", "manifest first");
         assert_eq!(again.get("a.txt"), Some(&b"A2"[..]));
         assert_eq!(again.get("new/c.txt"), Some(&b"C"[..]));
         assert!(again.entries().iter().any(|e| e.is_dir && e.path == "dir"));
@@ -921,10 +787,7 @@ mod tests {
         let before = jar.clone();
         for name in ["dir", "deep", "deep/x", "f/inner", "deep/x/y.txt/z"] {
             let err = jar.set(name, vec![1]).unwrap_err();
-            assert!(
-                matches!(err, JarError::FileFolderConflict { .. }),
-                "{name}: {err}"
-            );
+            assert!(matches!(err, JarError::FileFolderConflict { .. }), "{name}: {err}");
         }
         assert_eq!(jar, before, "a refused set changes nothing");
         // Siblings and new folders are fine, and what is written can be read back.
@@ -951,9 +814,7 @@ mod tests {
         let mut jar = Jar::default();
         jar.set("a", b"1".to_vec()).unwrap();
         jar.write_atomic(&dest).unwrap();
-        assert!(Jar::read_path(&dest, &Limits::CODE_JAR)
-            .unwrap()
-            .contains("a"));
+        assert!(Jar::read_path(&dest, &Limits::CODE_JAR).unwrap().contains("a"));
         assert!(!temp_path(&dest).exists());
     }
 

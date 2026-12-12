@@ -70,7 +70,9 @@ pub enum LaunchKind {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Step {
     /// Remove the graphics module's lines from `extra.txt`, so a stale agent line cannot stop the game's own runtime.
-    CleanExtraTxt { game_root: PathBuf },
+    CleanExtraTxt {
+        game_root: PathBuf,
+    },
     ApplyMods {
         game_root: PathBuf,
         mods_dir: PathBuf,
@@ -101,10 +103,18 @@ pub enum Warning {
 impl std::fmt::Display for Warning {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Warning::ModsSkippedForUpdate => write!(f, "Mods are applied on the next launch, after the game has updated."),
-            Warning::AgentSkippedForUpdate => write!(f, "Graphics enhancements start on the next launch, after the game has updated."),
-            Warning::AgentRuntimeUnavailable => write!(f, "Graphics enhancements need Java 24 or newer, which was not found; starting without them."),
-            Warning::RepairingGameFiles(files) => write!(f, "Repairing the game first ({} files missing).", files.len()),
+            Warning::ModsSkippedForUpdate => {
+                write!(f, "Mods are applied on the next launch, after the game has updated.")
+            }
+            Warning::AgentSkippedForUpdate => {
+                write!(f, "Graphics enhancements start on the next launch, after the game has updated.")
+            }
+            Warning::AgentRuntimeUnavailable => {
+                write!(f, "Graphics enhancements need Java 24 or newer, which was not found; starting without them.")
+            }
+            Warning::RepairingGameFiles(files) => {
+                write!(f, "Repairing the game first ({} files missing).", files.len())
+            }
         }
     }
 }
@@ -163,9 +173,7 @@ pub fn plan(inputs: &PlanInputs<'_>) -> Result<Plan, Refusal> {
         return Err(Refusal::SteamNotRunning);
     }
     let steam_env = steam::launch_environment(inputs.install.kind, private);
-    let minimum = GetdownConfig::parse(&inputs.game_files.getdown_txt)
-        .java_version
-        .unwrap_or(0);
+    let minimum = GetdownConfig::parse(&inputs.game_files.getdown_txt).java_version.unwrap_or(0);
     let game_java = pick_for_game(inputs.runtimes, minimum).ok_or(Refusal::NoJava { minimum })?;
     let target = Target::for_os(inputs.os, inputs.arch);
     let launch = LaunchConfig::parse(&inputs.game_files.getdown_txt, &target)
@@ -192,27 +200,12 @@ pub fn plan(inputs: &PlanInputs<'_>) -> Result<Plan, Refusal> {
         if inputs.graphics_args.is_some() {
             warnings.push(Warning::AgentSkippedForUpdate);
         }
-        let jvm_args = inputs
-            .options
-            .jvm_args
-            .iter()
-            .map(std::ffi::OsString::from)
-            .collect::<Vec<_>>();
-        let mut command = update_and_launch(
-            inputs.install,
-            &game_java.java_executable(inputs.os),
-            &jvm_args,
-        );
+        let jvm_args = inputs.options.jvm_args.iter().map(std::ffi::OsString::from).collect::<Vec<_>>();
+        let mut command = update_and_launch(inputs.install, &game_java.java_executable(inputs.os), &jvm_args);
         // The updater's child inherits these, which is how the game gets them on this path.
         command.env = steam_env;
         return Ok(Plan {
-            steps: vec![
-                Step::CleanExtraTxt { game_root },
-                Step::Spawn {
-                    kind: LaunchKind::Updater,
-                    command,
-                },
-            ],
+            steps: vec![Step::CleanExtraTxt { game_root }, Step::Spawn { kind: LaunchKind::Updater, command }],
             warnings,
         });
     }
@@ -254,14 +247,8 @@ pub fn plan(inputs: &PlanInputs<'_>) -> Result<Plan, Refusal> {
         });
     }
     // After the mods: applying them rebuilds config.jar from the game's original.
-    steps.push(Step::ApplyConnection {
-        game_root,
-        server: inputs.server.cloned(),
-    });
-    steps.push(Step::Spawn {
-        kind: LaunchKind::Direct,
-        command,
-    });
+    steps.push(Step::ApplyConnection { game_root, server: inputs.server.cloned() });
+    steps.push(Step::Spawn { kind: LaunchKind::Direct, command });
     Ok(Plan { steps, warnings })
 }
 
@@ -272,14 +259,8 @@ pub trait Effects {
 
     fn clean_extra_txt(&mut self, game_root: &Path) -> Result<(), String>;
     /// Returns notes (skipped mods, warnings) for the player.
-    fn apply_mods(
-        &mut self,
-        game_root: &Path,
-        mods_dir: &Path,
-        options: ApplyOptions,
-    ) -> Result<Vec<String>, String>;
-    fn apply_connection(&mut self, game_root: &Path, server: Option<&Server>)
-        -> Result<(), String>;
+    fn apply_mods(&mut self, game_root: &Path, mods_dir: &Path, options: ApplyOptions) -> Result<Vec<String>, String>;
+    fn apply_connection(&mut self, game_root: &Path, server: Option<&Server>) -> Result<(), String>;
     fn spawn(&mut self, command: &CommandSpec) -> Result<Self::Handle, String>;
 }
 
@@ -311,40 +292,22 @@ impl std::error::Error for ExecError {}
 pub fn execute<E: Effects>(plan: &Plan, effects: &mut E) -> Result<Launched<E::Handle>, ExecError> {
     let mut notes = Vec::new();
     for (index, step) in plan.steps.iter().enumerate() {
-        let fail = |message: String| ExecError {
-            step: index,
-            message,
-        };
+        let fail = |message: String| ExecError { step: index, message };
         match step {
-            Step::CleanExtraTxt { game_root } => {
-                effects.clean_extra_txt(game_root).map_err(fail)?
+            Step::CleanExtraTxt { game_root } => effects.clean_extra_txt(game_root).map_err(fail)?,
+            Step::ApplyMods { game_root, mods_dir, options } => {
+                notes.extend(effects.apply_mods(game_root, mods_dir, *options).map_err(fail)?)
             }
-            Step::ApplyMods {
-                game_root,
-                mods_dir,
-                options,
-            } => notes.extend(
-                effects
-                    .apply_mods(game_root, mods_dir, *options)
-                    .map_err(fail)?,
-            ),
-            Step::ApplyConnection { game_root, server } => effects
-                .apply_connection(game_root, server.as_ref())
-                .map_err(fail)?,
+            Step::ApplyConnection { game_root, server } => {
+                effects.apply_connection(game_root, server.as_ref()).map_err(fail)?
+            }
             Step::Spawn { kind, command } => {
                 let handle = effects.spawn(command).map_err(fail)?;
-                return Ok(Launched {
-                    handle,
-                    kind: *kind,
-                    notes,
-                });
+                return Ok(Launched { handle, kind: *kind, notes });
             }
         }
     }
-    Err(ExecError {
-        step: plan.steps.len(),
-        message: "the plan has no step that starts the game".into(),
-    })
+    Err(ExecError { step: plan.steps.len(), message: "the plan has no step that starts the game".into() })
 }
 
 /// The real effects: the mods engine, the connection writer, `extra.txt` and a child process.
@@ -359,39 +322,19 @@ impl Effects for RealEffects {
             .map_err(|e| format!("could not clean extra.txt: {e}"))
     }
 
-    fn apply_mods(
-        &mut self,
-        game_root: &Path,
-        mods_dir: &Path,
-        options: ApplyOptions,
-    ) -> Result<Vec<String>, String> {
-        let report = crate::mods::apply_with_options(game_root, mods_dir, options)
-            .map_err(|e| e.to_string())?;
+    fn apply_mods(&mut self, game_root: &Path, mods_dir: &Path, options: ApplyOptions) -> Result<Vec<String>, String> {
+        let report = crate::mods::apply_with_options(game_root, mods_dir, options).map_err(|e| e.to_string())?;
         let mut notes = report.warnings;
-        notes.extend(
-            report
-                .skipped
-                .iter()
-                .map(|s| format!("{}: {}", s.file_name, s.reason)),
-        );
+        notes.extend(report.skipped.iter().map(|s| format!("{}: {}", s.file_name, s.reason)));
         Ok(notes)
     }
 
-    fn apply_connection(
-        &mut self,
-        game_root: &Path,
-        server: Option<&Server>,
-    ) -> Result<(), String> {
-        servers::apply_connection(game_root, server)
-            .map(|_| ())
-            .map_err(|e| e.to_string())
+    fn apply_connection(&mut self, game_root: &Path, server: Option<&Server>) -> Result<(), String> {
+        servers::apply_connection(game_root, server).map(|_| ()).map_err(|e| e.to_string())
     }
 
     fn spawn(&mut self, command: &CommandSpec) -> Result<Child, String> {
-        command
-            .to_command()
-            .spawn()
-            .map_err(|e| format!("could not start the game: {e}"))
+        command.to_command().spawn().map_err(|e| format!("could not start the game: {e}"))
     }
 }
 
@@ -413,16 +356,11 @@ mod tests {
     }
 
     fn runtime(home: &str, release: &str, source: Source) -> Runtime {
-        Runtime {
-            home: PathBuf::from(home),
-            release: JavaRelease::parse(release).unwrap(),
-            source,
-        }
+        Runtime { home: PathBuf::from(home), release: JavaRelease::parse(release).unwrap(), source }
     }
 
     const TRIMMED: &str = "JAVA_VERSION=\"25.0.1\"\nMODULES=\"java.base java.desktop\"\n";
-    const FULL: &str =
-        "JAVA_VERSION=\"25.0.3\"\nMODULES=\"java.base java.desktop java.instrument\"\n";
+    const FULL: &str = "JAVA_VERSION=\"25.0.3\"\nMODULES=\"java.base java.desktop java.instrument\"\n";
 
     /// A game folder with every classpath jar the fixture names (for all platforms).
     fn fixture() -> Fixture {
@@ -432,18 +370,13 @@ mod tests {
             let name = line.rsplit(' ').next().unwrap();
             fs::write(dir.path().join(name), b"jar").unwrap();
         }
-        let install = GameInstall {
-            root: dir.path().to_path_buf(),
-            kind: InstallKind::Steam,
-        };
+        let install = GameInstall { root: dir.path().to_path_buf(), kind: InstallKind::Steam };
         Fixture {
             dir,
             install,
             files: Inputs {
                 getdown_txt: GETDOWN.to_owned(),
-                extra_txt: Some(
-                    "-Xmx2g\n-Dskgfx.scale=2\n-javaagent:/old/skgfx-agent.jar\n".into(),
-                ),
+                extra_txt: Some("-Xmx2g\n-Dskgfx.scale=2\n-javaagent:/old/skgfx-agent.jar\n".into()),
             },
             runtimes: vec![
                 runtime("/game/java_vm", TRIMMED, Source::GameBundled),
@@ -495,37 +428,18 @@ mod tests {
                 Step::CleanExtraTxt { .. } => "clean",
                 Step::ApplyMods { .. } => "mods",
                 Step::ApplyConnection { .. } => "connection",
-                Step::Spawn {
-                    kind: LaunchKind::Updater,
-                    ..
-                } => "updater",
-                Step::Spawn {
-                    kind: LaunchKind::Direct,
-                    ..
-                } => "direct",
+                Step::Spawn { kind: LaunchKind::Updater, .. } => "updater",
+                Step::Spawn { kind: LaunchKind::Direct, .. } => "direct",
             })
             .collect()
     }
 
     fn spawn_of(plan: &Plan) -> &CommandSpec {
-        plan.steps
-            .iter()
-            .find_map(|s| {
-                if let Step::Spawn { command, .. } = s {
-                    Some(command)
-                } else {
-                    None
-                }
-            })
-            .unwrap()
+        plan.steps.iter().find_map(|s| if let Step::Spawn { command, .. } = s { Some(command) } else { None }).unwrap()
     }
 
     fn args(command: &CommandSpec) -> Vec<String> {
-        command
-            .args
-            .iter()
-            .map(|a| a.to_string_lossy().into_owned())
-            .collect()
+        command.args.iter().map(|a| a.to_string_lossy().into_owned()).collect()
     }
 
     #[test]
@@ -538,23 +452,14 @@ mod tests {
         let command = spawn_of(&p);
         assert_eq!(command.program, Path::new("/game/java_vm/bin/java"));
         assert!(args(command).contains(&"getdown-pro.jar".to_owned()));
-        assert_eq!(
-            p.warnings,
-            [
-                Warning::ModsSkippedForUpdate,
-                Warning::AgentSkippedForUpdate
-            ]
-        );
+        assert_eq!(p.warnings, [Warning::ModsSkippedForUpdate, Warning::AgentSkippedForUpdate]);
     }
 
     #[test]
     fn a_private_server_is_never_launched_while_an_update_is_pending() {
         let f = fixture();
         let s = server();
-        assert_eq!(
-            plan(&inputs(&f, Some(&s), None, None, true)).unwrap_err(),
-            Refusal::UpdateRequiredForPrivateServer
-        );
+        assert_eq!(plan(&inputs(&f, Some(&s), None, None, true)).unwrap_err(), Refusal::UpdateRequiredForPrivateServer);
     }
 
     #[test]
@@ -579,25 +484,12 @@ mod tests {
         let mods = f.dir.path().join("mods");
         let s = server();
         let p = plan(&inputs(&f, Some(&s), Some(&mods), None, false)).unwrap();
-        assert_eq!(
-            kinds(&p),
-            ["mods", "connection", "direct"],
-            "mods must come before the connection settings"
-        );
-        assert!(
-            matches!(&p.steps[1], Step::ApplyConnection { server: Some(srv), .. } if srv.id == "a")
-        );
+        assert_eq!(kinds(&p), ["mods", "connection", "direct"], "mods must come before the connection settings");
+        assert!(matches!(&p.steps[1], Step::ApplyConnection { server: Some(srv), .. } if srv.id == "a"));
         assert!(p.warnings.is_empty());
         let command = spawn_of(&p);
-        assert_eq!(
-            command.program,
-            Path::new("/game/java_vm/bin/java"),
-            "no graphics: the game's own runtime"
-        );
-        assert!(
-            args(command).contains(&"-classpath".to_owned()),
-            "a direct launch has a classpath and no updater jar"
-        );
+        assert_eq!(command.program, Path::new("/game/java_vm/bin/java"), "no graphics: the game's own runtime");
+        assert!(args(command).contains(&"-classpath".to_owned()), "a direct launch has a classpath and no updater jar");
         assert!(!args(command).contains(&"getdown-pro.jar".to_owned()));
     }
 
@@ -606,40 +498,23 @@ mod tests {
         let f = fixture();
         let p = plan(&inputs(&f, None, None, None, false)).unwrap();
         assert_eq!(kinds(&p), ["connection", "direct"]);
-        assert!(matches!(
-            &p.steps[0],
-            Step::ApplyConnection { server: None, .. }
-        ));
+        assert!(matches!(&p.steps[0], Step::ApplyConnection { server: None, .. }));
     }
 
     #[test]
     fn graphics_enhancements_use_a_runtime_that_can_load_the_agent_and_ignore_stale_extra_lines() {
         let f = fixture();
-        let agent = vec![
-            "-javaagent:/new/skgfx-agent.jar".to_owned(),
-            "-Dskgfx.scale=1.5".to_owned(),
-        ];
+        let agent = vec!["-javaagent:/new/skgfx-agent.jar".to_owned(), "-Dskgfx.scale=1.5".to_owned()];
         let p = plan(&inputs(&f, None, None, Some(&agent), false)).unwrap();
         let command = spawn_of(&p);
-        assert_eq!(
-            command.program,
-            Path::new("/managed/jdk25/bin/java"),
-            "the full runtime, not the trimmed one"
-        );
+        assert_eq!(command.program, Path::new("/managed/jdk25/bin/java"), "the full runtime, not the trimmed one");
         let a = args(command);
         assert!(
-            a.contains(&"-javaagent:/new/skgfx-agent.jar".to_owned())
-                && a.contains(&"-Dskgfx.scale=1.5".to_owned())
+            a.contains(&"-javaagent:/new/skgfx-agent.jar".to_owned()) && a.contains(&"-Dskgfx.scale=1.5".to_owned())
         );
-        assert!(
-            !a.contains(&"-javaagent:/old/skgfx-agent.jar".to_owned()),
-            "the stale line from extra.txt is dropped"
-        );
+        assert!(!a.contains(&"-javaagent:/old/skgfx-agent.jar".to_owned()), "the stale line from extra.txt is dropped");
         assert!(!a.contains(&"-Dskgfx.scale=2".to_owned()));
-        assert!(
-            a.contains(&"-Xmx2g".to_owned()),
-            "the player's own extra.txt lines stay"
-        );
+        assert!(a.contains(&"-Xmx2g".to_owned()), "the player's own extra.txt lines stay");
         assert!(p.warnings.is_empty());
     }
 
@@ -651,32 +526,21 @@ mod tests {
         let p = plan(&inputs(&f, None, None, Some(&agent), false)).unwrap();
         assert_eq!(p.warnings, [Warning::AgentRuntimeUnavailable]);
         let a = args(spawn_of(&p));
-        assert!(
-            !a.iter().any(|x| x.contains("skgfx")),
-            "no agent and no stale skgfx lines at all"
-        );
+        assert!(!a.iter().any(|x| x.contains("skgfx")), "no agent and no stale skgfx lines at all");
     }
 
     #[test]
     fn no_suitable_java_is_refused() {
         let mut f = fixture();
         f.runtimes = vec![runtime("/old", "JAVA_VERSION=\"17.0.1\"\n", Source::Path)];
-        assert_eq!(
-            plan(&inputs(&f, None, None, None, false)).unwrap_err(),
-            Refusal::NoJava {
-                minimum: 25_000_000
-            }
-        );
+        assert_eq!(plan(&inputs(&f, None, None, None, false)).unwrap_err(), Refusal::NoJava { minimum: 25_000_000 });
     }
 
     #[test]
     fn an_unreadable_config_is_refused() {
         let mut f = fixture();
         f.files.getdown_txt = "version = 1\njava_version = 25000000\n".into();
-        assert!(matches!(
-            plan(&inputs(&f, None, None, None, false)),
-            Err(Refusal::Config(_))
-        ));
+        assert!(matches!(plan(&inputs(&f, None, None, None, false)), Err(Refusal::Config(_))));
     }
 
     /// Records every effect in order; can fail at a chosen one.
@@ -702,12 +566,7 @@ mod tests {
         fn clean_extra_txt(&mut self, _: &Path) -> Result<(), String> {
             self.step("clean")
         }
-        fn apply_mods(
-            &mut self,
-            _: &Path,
-            _: &Path,
-            _: ApplyOptions,
-        ) -> Result<Vec<String>, String> {
+        fn apply_mods(&mut self, _: &Path, _: &Path, _: ApplyOptions) -> Result<Vec<String>, String> {
             self.step("mods").map(|()| vec!["a note".to_owned()])
         }
         fn apply_connection(&mut self, _: &Path, _: Option<&Server>) -> Result<(), String> {
@@ -737,21 +596,11 @@ mod tests {
     fn a_failing_step_stops_everything_after_it_and_the_game_never_starts() {
         let f = fixture();
         for failing in ["mods", "connection"] {
-            let mut fake = Fake {
-                fail_at: Some(failing),
-                ..Fake::default()
-            };
+            let mut fake = Fake { fail_at: Some(failing), ..Fake::default() };
             let err = execute(&full_plan(&f), &mut fake).unwrap_err();
             assert_eq!(err.message, format!("{failing} failed"));
-            assert!(
-                !fake.log.contains(&"spawn".to_owned()),
-                "nothing launches on a half-applied state ({failing})"
-            );
-            assert_eq!(
-                fake.log.last().map(String::as_str),
-                Some(failing),
-                "no step runs after the failure"
-            );
+            assert!(!fake.log.contains(&"spawn".to_owned()), "nothing launches on a half-applied state ({failing})");
+            assert_eq!(fake.log.last().map(String::as_str), Some(failing), "no step runs after the failure");
         }
     }
 
@@ -766,23 +615,11 @@ mod tests {
     }
 
     fn env_of(command: &CommandSpec) -> Vec<(String, String)> {
-        command
-            .env
-            .iter()
-            .map(|(k, v)| {
-                (
-                    k.to_string_lossy().into_owned(),
-                    v.to_string_lossy().into_owned(),
-                )
-            })
-            .collect()
+        command.env.iter().map(|(k, v)| (k.to_string_lossy().into_owned(), v.to_string_lossy().into_owned())).collect()
     }
 
     fn steam_ids() -> Vec<(String, String)> {
-        vec![
-            ("SteamAppId".into(), "99900".into()),
-            ("SteamGameId".into(), "99900".into()),
-        ]
+        vec![("SteamAppId".into(), "99900".into()), ("SteamGameId".into(), "99900".into())]
     }
 
     #[test]
@@ -838,14 +675,7 @@ mod tests {
     #[test]
     fn an_empty_plan_is_an_error_not_a_silent_success() {
         let mut fake = Fake::default();
-        let err = execute(
-            &Plan {
-                steps: vec![],
-                warnings: vec![],
-            },
-            &mut fake,
-        )
-        .unwrap_err();
+        let err = execute(&Plan { steps: vec![], warnings: vec![] }, &mut fake).unwrap_err();
         assert!(err.message.contains("no step"));
         assert!(fake.log.is_empty());
     }

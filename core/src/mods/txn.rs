@@ -42,8 +42,7 @@ fn txn_dir(root: &Path) -> PathBuf {
 /// Checks `rel`, makes sure no existing folder on its way is a link, and returns the full path plus the folders that
 /// do not exist yet (outermost first).
 fn resolve(root: &Path, rel: &str) -> io::Result<(PathBuf, Vec<PathBuf>)> {
-    let (clean, is_dir) =
-        safe_entry_path(rel).map_err(|p| other(format!("unsafe path {rel:?}: {p}")))?;
+    let (clean, is_dir) = safe_entry_path(rel).map_err(|p| other(format!("unsafe path {rel:?}: {p}")))?;
     if is_dir {
         return Err(other(format!("{rel:?} names a folder")));
     }
@@ -58,12 +57,7 @@ fn resolve(root: &Path, rel: &str) -> io::Result<(PathBuf, Vec<PathBuf>)> {
         }
         match fs::symlink_metadata(&current) {
             Ok(m) if m.is_dir() => {}
-            Ok(_) => {
-                return Err(other(format!(
-                    "{} is a link or a file where a folder is needed",
-                    current.display()
-                )))
-            }
+            Ok(_) => return Err(other(format!("{} is a link or a file where a folder is needed", current.display()))),
             Err(e) if e.kind() == io::ErrorKind::NotFound => missing.push(current.clone()),
             Err(e) => return Err(e),
         }
@@ -105,18 +99,8 @@ impl Txn {
         recover(root)?;
         let dir = txn_dir(root);
         fs::create_dir_all(dir.join(BACKUPS))?;
-        let journal = OpenOptions::new()
-            .create_new(true)
-            .append(true)
-            .open(dir.join(JOURNAL))?;
-        Ok(Txn {
-            root: root.to_path_buf(),
-            journal: Some(journal),
-            next_backup: 0,
-            finished: false,
-            fail_at,
-            steps: 0,
-        })
+        let journal = OpenOptions::new().create_new(true).append(true).open(dir.join(JOURNAL))?;
+        Ok(Txn { root: root.to_path_buf(), journal: Some(journal), next_backup: 0, finished: false, fail_at, steps: 0 })
     }
 
     /// How many fault points have been passed (for tests that fail each one in turn).
@@ -136,10 +120,7 @@ impl Txn {
 
     fn log(&mut self, line: &str) -> io::Result<()> {
         debug_assert!(!line.contains('\n'));
-        let journal = self
-            .journal
-            .as_mut()
-            .ok_or_else(|| other("the transaction is finished"))?;
+        let journal = self.journal.as_mut().ok_or_else(|| other("the transaction is finished"))?;
         journal.write_all(format!("{line}\n").as_bytes())
     }
 
@@ -192,13 +173,7 @@ impl Txn {
         Ok(true)
     }
 
-    fn replace_with(
-        &mut self,
-        rel: &str,
-        path: &Path,
-        had_original: bool,
-        bytes: Option<&[u8]>,
-    ) -> io::Result<()> {
+    fn replace_with(&mut self, rel: &str, path: &Path, had_original: bool, bytes: Option<&[u8]>) -> io::Result<()> {
         let id = self.next_backup;
         self.next_backup += 1;
         self.log(&format!("F\t{}\t{id}\t{rel}", u8::from(had_original)))?;
@@ -382,11 +357,7 @@ pub(crate) mod testutil {
             for entry in fs::read_dir(dir).unwrap() {
                 let entry = entry.unwrap();
                 let path = entry.path();
-                let rel = path
-                    .strip_prefix(root)
-                    .unwrap()
-                    .to_string_lossy()
-                    .replace('\\', "/");
+                let rel = path.strip_prefix(root).unwrap().to_string_lossy().replace('\\', "/");
                 let meta = fs::symlink_metadata(&path).unwrap();
                 if meta.file_type().is_symlink() {
                     let target = fs::read_link(&path).unwrap();
@@ -430,10 +401,7 @@ mod tests {
         txn.delete("rsrc/never-existed.txt").unwrap();
         txn.commit().unwrap();
         assert_eq!(fs::read(dir.path().join("rsrc/a/one.txt")).unwrap(), b"ONE");
-        assert_eq!(
-            fs::read(dir.path().join("rsrc/new/deep/file.txt")).unwrap(),
-            b"new"
-        );
+        assert_eq!(fs::read(dir.path().join("rsrc/new/deep/file.txt")).unwrap(), b"new");
         assert!(!dir.path().join("rsrc/two.txt").exists());
         assert!(!txn_dir(dir.path()).exists());
     }
@@ -495,10 +463,7 @@ mod tests {
         let mut txn = Txn::begin(dir.path()).unwrap();
         txn.put("rsrc/two.txt", b"changed").unwrap();
         std::mem::forget(txn);
-        let mut journal = fs::OpenOptions::new()
-            .append(true)
-            .open(txn_dir(dir.path()).join(JOURNAL))
-            .unwrap();
+        let mut journal = fs::OpenOptions::new().append(true).open(txn_dir(dir.path()).join(JOURNAL)).unwrap();
         journal.write_all(b"F\t1\t7\trsrc/a/one.t").unwrap();
         assert!(recover(dir.path()).unwrap());
         assert_eq!(snapshot(dir.path()), before);
@@ -562,31 +527,18 @@ mod tests {
         // A folder link in the way.
         std::os::unix::fs::symlink(outside.path(), dir.path().join("rsrc/linkdir")).unwrap();
         // A file link as the target.
-        std::os::unix::fs::symlink(
-            outside.path().join("victim.txt"),
-            dir.path().join("rsrc/link.txt"),
-        )
-        .unwrap();
+        std::os::unix::fs::symlink(outside.path().join("victim.txt"), dir.path().join("rsrc/link.txt")).unwrap();
         let before = snapshot(dir.path());
         let mut txn = Txn::begin(dir.path()).unwrap();
         assert!(txn.put("rsrc/linkdir/new.txt", b"evil").is_err());
         assert!(txn.put("rsrc/linkdir/victim.txt", b"evil").is_err());
         // Replacing the link itself is fine and leaves the link's target alone; rollback restores the link.
         txn.put("rsrc/link.txt", b"replaced").unwrap();
-        assert_eq!(
-            fs::read(outside.path().join("victim.txt")).unwrap(),
-            b"precious"
-        );
-        assert!(!fs::symlink_metadata(dir.path().join("rsrc/link.txt"))
-            .unwrap()
-            .file_type()
-            .is_symlink());
+        assert_eq!(fs::read(outside.path().join("victim.txt")).unwrap(), b"precious");
+        assert!(!fs::symlink_metadata(dir.path().join("rsrc/link.txt")).unwrap().file_type().is_symlink());
         txn.rollback().unwrap();
         assert_eq!(snapshot(dir.path()), before);
-        assert_eq!(
-            fs::read(outside.path().join("victim.txt")).unwrap(),
-            b"precious"
-        );
+        assert_eq!(fs::read(outside.path().join("victim.txt")).unwrap(), b"precious");
         assert!(!outside.path().join("new.txt").exists());
     }
 

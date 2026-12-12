@@ -20,11 +20,16 @@ T.Slider {
         height: implicitHeight
         // Rail: high enough contrast to stay visible on both surfaces.
         Rectangle {
-            x: 0; y: (parent.height - height) / 2
-            width: parent.width; height: 6; radius: Theme.rXs
+            x: 0
+            y: (parent.height - height) / 2
+            width: parent.width
+            height: 6
+            radius: Theme.rXs
             color: control.enabled ? Theme.sliderRail : Theme.track
             Rectangle {
-                width: control.visualPosition * parent.width; height: parent.height; radius: Theme.rXs
+                width: control.visualPosition * parent.width
+                height: parent.height
+                radius: Theme.rXs
                 color: control.enabled ? Theme.accent : Theme.textTertiary
             }
         }
@@ -36,12 +41,22 @@ T.Slider {
         implicitHeight: 22
         Rectangle {
             anchors.centerIn: parent
-            width: 40; height: 40; radius: Theme.rPill
+            width: 40
+            height: 40
+            radius: Theme.rPill
             color: Theme.accentTint
             opacity: control.pressed ? 1 : (control.hovered ? 0.55 : 0)
             scale: control.pressed ? 1 : 0.7
-            Behavior on opacity { NumberAnimation { duration: Motion.fast } }
-            Behavior on scale { NumberAnimation { duration: Motion.fast } }
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: Motion.fast
+                }
+            }
+            Behavior on scale {
+                NumberAnimation {
+                    duration: Motion.fast
+                }
+            }
         }
         Rectangle {
             anchors.fill: parent
@@ -50,6 +65,9 @@ T.Slider {
             border.width: 2
             border.color: control.enabled ? Theme.accent : Theme.textTertiary
         }
-        FocusRing { active: control.visualFocus; grow: 4 }
+        FocusRing {
+            active: control.visualFocus
+            grow: 4
+        }
     }
 }

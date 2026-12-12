@@ -114,15 +114,10 @@ impl qobject::LaunchModel {
     /// Copies the status into the properties.
     fn show(mut self: Pin<&mut Self>) {
         let status = self.status.clone();
-        crate::presence_driver::phase_changed(
-            status.phase,
-            settings::global().get().discord_presence,
-        );
-        self.as_mut()
-            .set_state(QString::from(status.phase.as_str()));
+        crate::presence_driver::phase_changed(status.phase, settings::global().get().discord_presence);
+        self.as_mut().set_state(QString::from(status.phase.as_str()));
         self.as_mut().set_step(QString::from(status.step.as_str()));
-        self.as_mut()
-            .set_message(QString::from(status.message.as_str()));
+        self.as_mut().set_message(QString::from(status.message.as_str()));
         self.as_mut().set_progress(status.progress.unwrap_or(0.0));
         self.as_mut().set_determinate(status.progress.is_some());
     }
@@ -153,46 +148,40 @@ impl qobject::LaunchModel {
         self.as_mut().show();
 
         let thread: CxxQtThread<qobject::LaunchModel> = self.qt_thread();
-        let spawned = std::thread::Builder::new()
-            .name("skradle-prepare".into())
-            .spawn({
-                let thread = thread.clone();
-                move || {
-                    if path.is_empty() {
-                        let _ = thread
-                            .queue(move |m| m.on_event(id, Event::Failed(LaunchError::NoGame)));
-                        return;
+        let spawned = std::thread::Builder::new().name("skradle-prepare".into()).spawn({
+            let thread = thread.clone();
+            move || {
+                if path.is_empty() {
+                    let _ = thread.queue(move |m| m.on_event(id, Event::Failed(LaunchError::NoGame)));
+                    return;
+                }
+                let request = Request {
+                    install: Install { path: path.into(), kind: Kind::Custom },
+                    settings: settings::global().get(),
+                };
+                let sink: Sink = {
+                    let thread = thread.clone();
+                    Arc::new(move |event| {
+                        let _ = thread.queue(move |m| m.on_event(id, event));
+                    })
+                };
+                match launcher().start(request, sink) {
+                    Ok(running) => {
+                        let _ = thread.queue(move |mut m| {
+                            if m.launch_id == id && m.status.can_stop() {
+                                m.as_mut().rust_mut().running = Some(running);
+                            } else {
+                                // Stopped while it was being prepared.
+                                running.stop();
+                            }
+                        });
                     }
-                    let request = Request {
-                        install: Install {
-                            path: path.into(),
-                            kind: Kind::Custom,
-                        },
-                        settings: settings::global().get(),
-                    };
-                    let sink: Sink = {
-                        let thread = thread.clone();
-                        Arc::new(move |event| {
-                            let _ = thread.queue(move |m| m.on_event(id, event));
-                        })
-                    };
-                    match launcher().start(request, sink) {
-                        Ok(running) => {
-                            let _ = thread.queue(move |mut m| {
-                                if m.launch_id == id && m.status.can_stop() {
-                                    m.as_mut().rust_mut().running = Some(running);
-                                } else {
-                                    // Stopped while it was being prepared.
-                                    running.stop();
-                                }
-                            });
-                        }
-                        Err(error) => {
-                            let _ = thread.queue(move |m| m.on_event(id, Event::Failed(error)));
-                        }
+                    Err(error) => {
+                        let _ = thread.queue(move |m| m.on_event(id, Event::Failed(error)));
                     }
                 }
-            });
+            }
+        });
         if let Err(e) = spawned {
             self.on_event(id, Event::Failed(LaunchError::Spawn(e.to_string())));
         }
@@ -219,27 +208,22 @@ impl qobject::LaunchModel {
         }
         let path = path.to_string();
         let thread: CxxQtThread<qobject::LaunchModel> = self.qt_thread();
-        let _ = std::thread::Builder::new()
-            .name("skradle-alt".into())
-            .spawn(move || {
-                let result = if path.is_empty() {
-                    Err(LaunchError::NoGame)
-                } else {
-                    crate::launch::planned::start_alt(Request {
-                        install: Install {
-                            path: path.into(),
-                            kind: Kind::Custom,
-                        },
-                        settings: settings::global().get(),
-                    })
-                };
-                let notice = result.err().map(|e| e.message()).unwrap_or_default();
-                let _ = thread.queue(move |mut m| {
-                    m.as_mut().set_alt_notice(QString::from(notice.as_str()));
-                    let serial = m.alt_serial().wrapping_add(1);
-                    m.set_alt_serial(serial);
-                });
+        let _ = std::thread::Builder::new().name("skradle-alt".into()).spawn(move || {
+            let result = if path.is_empty() {
+                Err(LaunchError::NoGame)
+            } else {
+                crate::launch::planned::start_alt(Request {
+                    install: Install { path: path.into(), kind: Kind::Custom },
+                    settings: settings::global().get(),
+                })
+            };
+            let notice = result.err().map(|e| e.message()).unwrap_or_default();
+            let _ = thread.queue(move |mut m| {
+                m.as_mut().set_alt_notice(QString::from(notice.as_str()));
+                let serial = m.alt_serial().wrapping_add(1);
+                m.set_alt_serial(serial);
             });
+        });
     }
 
     pub fn cancel(self: Pin<&mut Self>) {
@@ -264,21 +248,14 @@ impl qobject::LaunchModel {
         self.as_mut().rust_mut().launch_id += 1;
         self.as_mut().rust_mut().running = None;
         let message = if phase == Phase::Error {
-            LaunchError::NoJava {
-                needed: Some(25_000_000),
-            }
-            .message()
+            LaunchError::NoJava { needed: Some(25_000_000) }.message()
         } else {
             String::new()
         };
         let known = (phase == Phase::Updating && progress > 0.0).then_some(progress.min(1.0));
         self.as_mut().rust_mut().status = Status {
             phase,
-            step: if known.is_some() {
-                Step::Downloading
-            } else {
-                Step::Preparing
-            },
+            step: if known.is_some() { Step::Downloading } else { Step::Preparing },
             progress: known,
             message,
         };

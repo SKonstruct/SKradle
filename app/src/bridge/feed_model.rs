@@ -30,14 +30,7 @@ pub mod qobject {
         #[qproperty(QString, players_json, cxx_name = "playersJson", READ, WRITE, NOTIFY)]
         /// The players-online history the Knight Launcher service answered, as JSON (see
         /// `skradle_core::player_history::Snapshot`); "" until it answered (or when it cannot be reached).
-        #[qproperty(
-            QString,
-            remote_history,
-            cxx_name = "remoteHistory",
-            READ,
-            WRITE,
-            NOTIFY
-        )]
+        #[qproperty(QString, remote_history, cxx_name = "remoteHistory", READ, WRITE, NOTIFY)]
         /// The live events as a JSON array of `{title, description, image, link, startsAt, endsAt}` (Unix seconds, 0
         /// when none; `image` a file URL of the cached banner and `link` an https address, "" when none); "[]" when
         /// there are none.
@@ -49,14 +42,7 @@ pub mod qobject {
         /// (no events: the card is hidden).
         #[qproperty(QString, events_state, cxx_name = "eventsState", READ, WRITE, NOTIFY)]
         /// When the shown events were fetched, Unix seconds; 0 when unknown.
-        #[qproperty(
-            f64,
-            events_fetched_at,
-            cxx_name = "eventsFetchedAt",
-            READ,
-            WRITE,
-            NOTIFY
-        )]
+        #[qproperty(f64, events_fetched_at, cxx_name = "eventsFetchedAt", READ, WRITE, NOTIFY)]
         type HomeFeed = super::HomeFeedRust;
 
         /// Fetches the news (not more often than every two minutes).
@@ -122,16 +108,12 @@ use cxx_qt::{CxxQtThread, CxxQtType, Threading};
 use cxx_qt_lib::QString;
 use skradle_core::live_events::{self, Event, EventsApi, EventsError, EventsFeed, HttpEvents};
 use skradle_core::player_history;
-use skradle_core::steam_api::{
-    self, HttpSteam, MinInterval, NewsFeed, NewsItem, PlayerEstimate, SteamApi, SteamError,
-};
+use skradle_core::steam_api::{self, HttpSteam, MinInterval, NewsFeed, NewsItem, PlayerEstimate, SteamApi, SteamError};
 
 use crate::settings;
 
 fn now_secs() -> i64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(0))
+    SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(0))
 }
 
 fn history_path() -> std::path::PathBuf {
@@ -148,11 +130,7 @@ impl SteamApi for FixtureSteam {
         steam_api::parse_news(NEWS_FIXTURE)
     }
     fn players(&self, app_id: u32) -> Result<u64, SteamError> {
-        Ok(if app_id == steam_api::APP_ID_PREVIEW {
-            12
-        } else {
-            229
-        })
+        Ok(if app_id == steam_api::APP_ID_PREVIEW { 12 } else { 229 })
     }
 }
 
@@ -174,10 +152,9 @@ fn fixture_events(now: i64) -> Vec<Event> {
         },
         Event {
             title: "Winter Wonderland".into(),
-            description:
-                "Snow falls in the Clockworks.\nCollect snowflakes, trade them for festive gear and \
+            description: "Snow falls in the Clockworks.\nCollect snowflakes, trade them for festive gear and \
                           meet the other knights at the Haven tree."
-                    .into(),
+                .into(),
             image_url: Some(FIXTURE_BANNER_URL.into()),
             link: Some("https://example.org/events/winter".into()),
             starts_at: None,
@@ -215,10 +192,7 @@ impl EventsApi for FixtureEvents {
                 )
             })
             .collect();
-        Ok(format!(
-            r#"{{"serverlist":[{{"name":"Official","events":[{}]}}]}}"#,
-            events.join(",")
-        ))
+        Ok(format!(r#"{{"serverlist":[{{"name":"Official","events":[{}]}}]}}"#, events.join(",")))
     }
 }
 
@@ -268,14 +242,7 @@ fn banner_urls(feed: &EventsFeed, dir: &std::path::Path, download: bool) -> Vec<
         let keep: Vec<_> = paths.iter().flatten().cloned().collect();
         live_events::prune_images(dir, &keep);
     }
-    paths
-        .iter()
-        .map(|p| {
-            p.as_deref()
-                .map(crate::mods_host::file_url)
-                .unwrap_or_default()
-        })
-        .collect()
+    paths.iter().map(|p| p.as_deref().map(crate::mods_host::file_url).unwrap_or_default()).collect()
 }
 
 /// The state name for an events feed.
@@ -345,9 +312,7 @@ fn cache_path() -> std::path::PathBuf {
 }
 
 fn unix_now() -> i64 {
-    SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(0))
+    SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| i64::try_from(d.as_secs()).unwrap_or(0))
 }
 
 /// The state name for a feed.
@@ -417,8 +382,7 @@ impl qobject::HomeFeed {
 
     fn show_players(mut self: Pin<&mut Self>, estimate: &PlayerEstimate) {
         let json = players_to_json(estimate);
-        self.as_mut()
-            .set_players(i32::try_from(estimate.total).unwrap_or(i32::MAX));
+        self.as_mut().set_players(i32::try_from(estimate.total).unwrap_or(i32::MAX));
         self.as_mut().set_players_json(QString::from(json.as_str()));
         self.set_players_state(QString::from("ok"));
     }
@@ -431,8 +395,7 @@ impl qobject::HomeFeed {
         }
         let notice = notice_to_json(feed.notice.as_ref());
         if self.notice_json().to_string() != notice {
-            self.as_mut()
-                .set_notice_json(QString::from(notice.as_str()));
+            self.as_mut().set_notice_json(QString::from(notice.as_str()));
         }
         self.as_mut().set_events_fetched_at(feed.fetched_at as f64);
         self.set_events_state(QString::from(events_state(feed)));
@@ -444,35 +407,25 @@ impl qobject::HomeFeed {
         }
         self.as_mut().rust_mut().events_busy = true;
         let thread: CxxQtThread<qobject::HomeFeed> = self.qt_thread();
-        let spawned = std::thread::Builder::new()
-            .name("skradle-events".into())
-            .spawn(move || {
-                let dir = events_image_dir();
-                if let Some(saved) = live_events::cached_feed(&events_cache_path(), unix_now()) {
-                    let images = banner_urls(&saved, &dir, false);
-                    let _ = thread.queue(move |model| model.show_events(&saved, &images));
-                }
-                let feed = live_events::load_events(
-                    events_api().as_ref(),
-                    &events_cache_path(),
-                    unix_now(),
-                );
-                let quick = banner_urls(&feed, &dir, false);
-                let complete = feed
-                    .events
-                    .iter()
-                    .zip(&quick)
-                    .all(|(e, image)| e.image_url.is_none() || !image.is_empty());
-                if !complete {
-                    let (shown, images) = (feed.clone(), quick);
-                    let _ = thread.queue(move |model| model.show_events(&shown, &images));
-                }
-                let images = banner_urls(&feed, &dir, true);
-                let _ = thread.queue(move |mut model| {
-                    model.as_mut().rust_mut().events_busy = false;
-                    model.show_events(&feed, &images);
-                });
+        let spawned = std::thread::Builder::new().name("skradle-events".into()).spawn(move || {
+            let dir = events_image_dir();
+            if let Some(saved) = live_events::cached_feed(&events_cache_path(), unix_now()) {
+                let images = banner_urls(&saved, &dir, false);
+                let _ = thread.queue(move |model| model.show_events(&saved, &images));
+            }
+            let feed = live_events::load_events(events_api().as_ref(), &events_cache_path(), unix_now());
+            let quick = banner_urls(&feed, &dir, false);
+            let complete = feed.events.iter().zip(&quick).all(|(e, image)| e.image_url.is_none() || !image.is_empty());
+            if !complete {
+                let (shown, images) = (feed.clone(), quick);
+                let _ = thread.queue(move |model| model.show_events(&shown, &images));
+            }
+            let images = banner_urls(&feed, &dir, true);
+            let _ = thread.queue(move |mut model| {
+                model.as_mut().rust_mut().events_busy = false;
+                model.show_events(&feed, &images);
             });
+        });
         if spawned.is_err() {
             self.as_mut().rust_mut().events_busy = false;
             self.set_events_state(QString::from("none"));
@@ -489,12 +442,7 @@ impl qobject::HomeFeed {
     pub fn force_events(mut self: Pin<&mut Self>, state: &QString) {
         let now = unix_now();
         let feed = match state.to_string().as_str() {
-            "none" => EventsFeed {
-                events: vec![],
-                offline: false,
-                fetched_at: now,
-                notice: None,
-            },
+            "none" => EventsFeed { events: vec![], offline: false, fetched_at: now, notice: None },
             "notice" => EventsFeed {
                 events: fixture_events(now),
                 offline: false,
@@ -506,18 +454,10 @@ impl qobject::HomeFeed {
                     maintenance_ends_at: Some(now + 6 * 3600),
                 }),
             },
-            "offline" => EventsFeed {
-                events: fixture_events(now),
-                offline: true,
-                fetched_at: now - 5 * 3600,
-                notice: None,
-            },
-            _ => EventsFeed {
-                events: fixture_events(now),
-                offline: false,
-                fetched_at: now,
-                notice: None,
-            },
+            "offline" => {
+                EventsFeed { events: fixture_events(now), offline: true, fetched_at: now - 5 * 3600, notice: None }
+            }
+            _ => EventsFeed { events: fixture_events(now), offline: false, fetched_at: now, notice: None },
         };
         let images = banner_urls(&feed, &events_image_dir(), true);
         self.as_mut().show_events(&feed, &images);
@@ -532,24 +472,20 @@ impl qobject::HomeFeed {
     }
 
     pub fn refresh_news(mut self: Pin<&mut Self>) {
-        let recent = self
-            .news_last
-            .is_some_and(|t| t.elapsed() < Duration::from_secs(120));
+        let recent = self.news_last.is_some_and(|t| t.elapsed() < Duration::from_secs(120));
         if self.news_busy || recent {
             return;
         }
         self.as_mut().rust_mut().news_busy = true;
         self.as_mut().rust_mut().news_last = Some(Instant::now());
         let thread: CxxQtThread<qobject::HomeFeed> = self.qt_thread();
-        let spawned = std::thread::Builder::new()
-            .name("skradle-news".into())
-            .spawn(move || {
-                let feed = steam_api::load_news(api().as_ref(), &cache_path(), unix_now());
-                let _ = thread.queue(move |mut model| {
-                    model.as_mut().rust_mut().news_busy = false;
-                    model.show_news(&feed);
-                });
+        let spawned = std::thread::Builder::new().name("skradle-news".into()).spawn(move || {
+            let feed = steam_api::load_news(api().as_ref(), &cache_path(), unix_now());
+            let _ = thread.queue(move |mut model| {
+                model.as_mut().rust_mut().news_busy = false;
+                model.show_news(&feed);
             });
+        });
         if spawned.is_err() {
             self.as_mut().rust_mut().news_busy = false;
             self.set_news_state(QString::from("unavailable"));
@@ -562,29 +498,27 @@ impl qobject::HomeFeed {
         }
         self.as_mut().rust_mut().players_busy = true;
         let thread: CxxQtThread<qobject::HomeFeed> = self.qt_thread();
-        let spawned = std::thread::Builder::new()
-            .name("skradle-players".into())
-            .spawn(move || {
-                let answer = steam_api::players_estimate(api().as_ref());
-                // Every fresh estimate is one point of the history (test runs never touch the player's file).
-                if let Ok(estimate) = &answer {
-                    if !crate::options::get().is_test_run() {
-                        player_history::record_sample(
-                            &history_path(),
-                            now_secs(),
-                            u32::try_from(estimate.total).unwrap_or(u32::MAX),
-                        );
-                    }
+        let spawned = std::thread::Builder::new().name("skradle-players".into()).spawn(move || {
+            let answer = steam_api::players_estimate(api().as_ref());
+            // Every fresh estimate is one point of the history (test runs never touch the player's file).
+            if let Ok(estimate) = &answer {
+                if !crate::options::get().is_test_run() {
+                    player_history::record_sample(
+                        &history_path(),
+                        now_secs(),
+                        u32::try_from(estimate.total).unwrap_or(u32::MAX),
+                    );
                 }
-                let _ = thread.queue(move |mut model| {
-                    model.as_mut().rust_mut().players_busy = false;
-                    match answer {
-                        Ok(estimate) => model.show_players(&estimate),
-                        // Keep the last good number visible but say it is not current.
-                        Err(_) => model.set_players_state(QString::from("unavailable")),
-                    }
-                });
+            }
+            let _ = thread.queue(move |mut model| {
+                model.as_mut().rust_mut().players_busy = false;
+                match answer {
+                    Ok(estimate) => model.show_players(&estimate),
+                    // Keep the last good number visible but say it is not current.
+                    Err(_) => model.set_players_state(QString::from("unavailable")),
+                }
             });
+        });
         if spawned.is_err() {
             self.as_mut().rust_mut().players_busy = false;
             self.set_players_state(QString::from("unavailable"));
@@ -601,22 +535,20 @@ impl qobject::HomeFeed {
         }
         self.as_mut().rust_mut().history_busy = true;
         let thread: CxxQtThread<qobject::HomeFeed> = self.qt_thread();
-        let spawned = std::thread::Builder::new()
-            .name("skradle-history".into())
-            .spawn(move || {
-                let json = skradle_core::net::Client::get_text_insecure_for_history(512 * 1024)
-                    .ok()
-                    .and_then(|text| player_history::parse_remote(&text, tz_offset_min))
-                    .and_then(|snapshot| serde_json::to_string(&snapshot).ok())
-                    .unwrap_or_default();
-                let _ = thread.queue(move |mut model| {
-                    model.as_mut().rust_mut().history_busy = false;
-                    // A failed ask keeps what the last good answer put there.
-                    if !json.is_empty() {
-                        model.set_remote_history(QString::from(json.as_str()));
-                    }
-                });
+        let spawned = std::thread::Builder::new().name("skradle-history".into()).spawn(move || {
+            let json = skradle_core::net::Client::get_text_insecure_for_history(512 * 1024)
+                .ok()
+                .and_then(|text| player_history::parse_remote(&text, tz_offset_min))
+                .and_then(|snapshot| serde_json::to_string(&snapshot).ok())
+                .unwrap_or_default();
+            let _ = thread.queue(move |mut model| {
+                model.as_mut().rust_mut().history_busy = false;
+                // A failed ask keeps what the last good answer put there.
+                if !json.is_empty() {
+                    model.set_remote_history(QString::from(json.as_str()));
+                }
             });
+        });
         if spawned.is_err() {
             self.as_mut().rust_mut().history_busy = false;
         }
@@ -630,43 +562,26 @@ impl qobject::HomeFeed {
             player_history::History::load(&history_path())
         };
         let snapshot = player_history::snapshot(&history, now, tz_offset_min);
-        QString::from(
-            serde_json::to_string(&snapshot)
-                .unwrap_or_else(|_| "{}".into())
-                .as_str(),
-        )
+        QString::from(serde_json::to_string(&snapshot).unwrap_or_else(|_| "{}".into()).as_str())
     }
 
     pub fn force_history(mut self: Pin<&mut Self>, state: &QString) {
         let json = if state.to_string() == "service" {
-            let snapshot = player_history::snapshot(
-                &player_history::History::fixture(now_secs()),
-                now_secs(),
-                0,
-            );
+            let snapshot = player_history::snapshot(&player_history::History::fixture(now_secs()), now_secs(), 0);
             serde_json::to_string(&snapshot).unwrap_or_default()
         } else {
             String::new()
         };
-        self.as_mut()
-            .set_remote_history(QString::from(json.as_str()));
+        self.as_mut().set_remote_history(QString::from(json.as_str()));
     }
 
     pub fn force(mut self: Pin<&mut Self>, state: &QString) {
         let feed = match state.to_string().as_str() {
             "offline" => {
                 let items = steam_api::parse_news(NEWS_FIXTURE).unwrap_or_default();
-                NewsFeed {
-                    items,
-                    offline: true,
-                    fetched_at: unix_now() - 3 * 3600,
-                }
+                NewsFeed { items, offline: true, fetched_at: unix_now() - 3 * 3600 }
             }
-            "empty" => NewsFeed {
-                items: vec![],
-                offline: true,
-                fetched_at: 0,
-            },
+            "empty" => NewsFeed { items: vec![], offline: true, fetched_at: 0 },
             _ => NewsFeed {
                 items: steam_api::parse_news(NEWS_FIXTURE).unwrap_or_default(),
                 offline: false,
@@ -684,11 +599,7 @@ mod tests {
     #[test]
     fn the_news_state_says_where_the_items_came_from() {
         let item = steam_api::parse_news(NEWS_FIXTURE).unwrap();
-        let feed = |offline, items: Vec<NewsItem>| NewsFeed {
-            items,
-            offline,
-            fetched_at: 0,
-        };
+        let feed = |offline, items: Vec<NewsItem>| NewsFeed { items, offline, fetched_at: 0 };
         assert_eq!(news_state(&feed(false, item.clone())), "ok");
         assert_eq!(news_state(&feed(true, item)), "offline");
         assert_eq!(news_state(&feed(true, vec![])), "unavailable");
@@ -729,31 +640,18 @@ mod tests {
         let events = fixture_events(now);
         assert_eq!(
             countdown(events[1].starts_at, events[1].ends_at, now),
-            Countdown::Ends {
-                days: 2,
-                hours: 5,
-                minutes: 0
-            }
+            Countdown::Ends { days: 2, hours: 5, minutes: 0 }
         );
         assert!(matches!(
             countdown(events[2].starts_at, events[2].ends_at, now),
-            Countdown::Starts {
-                days: 3,
-                hours: 2,
-                ..
-            }
+            Countdown::Starts { days: 3, hours: 2, .. }
         ));
         assert!(matches!(
             countdown(events[0].starts_at, events[0].ends_at, now),
-            Countdown::EndsToday {
-                hours: 5,
-                minutes: 12,
-                ..
-            }
+            Countdown::EndsToday { hours: 5, minutes: 12, .. }
         ));
         let images = vec![String::new(), "file:///x.img".to_owned(), String::new()];
-        let json: serde_json::Value =
-            serde_json::from_str(&events_to_json(&events, &images)).unwrap();
+        let json: serde_json::Value = serde_json::from_str(&events_to_json(&events, &images)).unwrap();
         assert_eq!(json[0]["link"], "");
         assert_eq!(json[0]["startsAt"], 0);
         assert_eq!(json[1]["image"], "file:///x.img");
@@ -767,12 +665,7 @@ mod tests {
 
     #[test]
     fn the_events_state_hides_an_empty_card_and_marks_cached_ones() {
-        let feed = |events, offline| EventsFeed {
-            events,
-            offline,
-            fetched_at: 0,
-            notice: None,
-        };
+        let feed = |events, offline| EventsFeed { events, offline, fetched_at: 0, notice: None };
         let some = fixture_events(0);
         assert_eq!(events_state(&feed(some.clone(), false)), "ok");
         assert_eq!(events_state(&feed(some, true)), "offline");

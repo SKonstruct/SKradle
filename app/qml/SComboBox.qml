@@ -23,18 +23,29 @@ T.ComboBox {
         highlighted: control.highlightedIndex === index
         font.weight: control.currentIndex === index ? Font.Medium : Font.Normal
         Icon {
-            anchors.right: parent.right; anchors.rightMargin: Theme.s3; anchors.verticalCenter: parent.verticalCenter
-            name: "check"; size: 16; color: Theme.accentFg
+            anchors.right: parent.right
+            anchors.rightMargin: Theme.s3
+            anchors.verticalCenter: parent.verticalCenter
+            name: "check"
+            size: 16
+            color: Theme.accentFg
             visible: control.currentIndex === index
         }
     }
     indicator: Icon {
         x: control.width - width - Theme.s3
         y: (control.height - height) / 2
-        name: "chevron-down"; size: 16
+        name: "chevron-down"
+        size: 16
         color: control.enabled ? Theme.textSecondary : Theme.textTertiary
         rotation: control.popup.visible ? 180 : 0
-        Behavior on rotation { NumberAnimation { duration: Motion.base; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.standard } }
+        Behavior on rotation {
+            NumberAnimation {
+                duration: Motion.base
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Motion.standard
+            }
+        }
     }
     contentItem: Text {
         text: control.displayText
@@ -50,7 +61,11 @@ T.ComboBox {
         color: control.down ? Theme.pressTint : Theme.field
         border.width: control.visualFocus || control.popup.visible ? 2 : 1
         border.color: control.visualFocus || control.popup.visible ? Theme.accentFg : (control.hovered ? Theme.textSecondary : Theme.fieldBorder)
-        Behavior on border.color { ColorAnimation { duration: Motion.fast } }
+        Behavior on border.color {
+            ColorAnimation {
+                duration: Motion.fast
+            }
+        }
     }
     popup: T.Popup {
         id: dropdown
@@ -63,13 +78,35 @@ T.ComboBox {
         closePolicy: T.Popup.CloseOnEscape | T.Popup.CloseOnPressOutsideParent
         enter: Transition {
             ParallelAnimation {
-                NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Motion.fast; easing.type: Easing.OutCubic }
-                NumberAnimation { target: dropdown; property: "slide"; from: -6; to: 0; duration: Motion.base; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.decel }
+                NumberAnimation {
+                    property: "opacity"
+                    from: 0
+                    to: 1
+                    duration: Motion.fast
+                    easing.type: Easing.OutCubic
+                }
+                NumberAnimation {
+                    target: dropdown
+                    property: "slide"
+                    from: -6
+                    to: 0
+                    duration: Motion.base
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: Motion.decel
+                }
             }
         }
-        exit: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Motion.instant } }
+        exit: Transition {
+            NumberAnimation {
+                property: "opacity"
+                to: 0
+                duration: Motion.instant
+            }
+        }
         contentItem: ListView {
-            transform: Translate { y: dropdown.slide }
+            transform: Translate {
+                y: dropdown.slide
+            }
             clip: true
             implicitHeight: contentHeight
             model: control.delegateModel
@@ -77,8 +114,12 @@ T.ComboBox {
             boundsBehavior: Flickable.StopAtBounds
         }
         background: Card {
-            radius: Theme.rMd; fill: Theme.overlay; elevation: 2
-            transform: Translate { y: dropdown.slide }
+            radius: Theme.rMd
+            fill: Theme.overlay
+            elevation: 2
+            transform: Translate {
+                y: dropdown.slide
+            }
         }
     }
 }

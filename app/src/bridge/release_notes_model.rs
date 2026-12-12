@@ -26,8 +26,7 @@ const CHANGELOG: &str = include_str!("../../../CHANGELOG.md");
 
 /// The viewer's data.
 pub fn notes_json() -> String {
-    serde_json::to_string(&skradle_core::changelog::parse(CHANGELOG))
-        .unwrap_or_else(|_| "[]".into())
+    serde_json::to_string(&skradle_core::changelog::parse(CHANGELOG)).unwrap_or_else(|_| "[]".into())
 }
 
 pub struct ReleaseNotesRust {
@@ -36,9 +35,7 @@ pub struct ReleaseNotesRust {
 
 impl Default for ReleaseNotesRust {
     fn default() -> Self {
-        Self {
-            json: QString::from(notes_json().as_str()),
-        }
+        Self { json: QString::from(notes_json().as_str()) }
     }
 }
 

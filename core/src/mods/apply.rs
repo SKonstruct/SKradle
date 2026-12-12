@@ -177,10 +177,9 @@ impl fmt::Display for ApplyError {
             ApplyError::BadMod { file_name, error } => write!(f, "{file_name}: {error}"),
             ApplyError::Jar(e) => write!(f, "{e}"),
             ApplyError::Io(e) => write!(f, "{e}"),
-            ApplyError::RollbackFailed { cause, rollback } => write!(
-                f,
-                "{cause}; and undoing the changes failed too ({rollback}); the next apply will try again"
-            ),
+            ApplyError::RollbackFailed { cause, rollback } => {
+                write!(f, "{cause}; and undoing the changes failed too ({rollback}); the next apply will try again")
+            }
         }
     }
 }
@@ -241,28 +240,14 @@ struct Manifest {
 /// Applies the enabled mods of `mods_dir` to the game in `game_root`, using the game's servers if an original code
 /// jar has to be fetched. See the module docs for the pipeline.
 pub fn apply(game_root: &Path, mods_dir: &Path) -> Result<ApplyReport, ApplyError> {
-    apply_with(
-        game_root,
-        Some(mods_dir),
-        ApplyOptions::default(),
-        default_source(game_root).as_ref(),
-    )
+    apply_with(game_root, Some(mods_dir), ApplyOptions::default(), default_source(game_root).as_ref())
 }
 
 /// [`apply`] with the file cleaning and purging choices. It does nothing when the previous apply is still in force: no
 /// mod was added, removed, edited, enabled or disabled, no switch changed, the game was not updated and both code
 /// jars are as that apply left them (see [`super::stamp`]).
-pub fn apply_with_options(
-    game_root: &Path,
-    mods_dir: &Path,
-    options: ApplyOptions,
-) -> Result<ApplyReport, ApplyError> {
-    apply_if_changed(
-        game_root,
-        mods_dir,
-        options,
-        default_source(game_root).as_ref(),
-    )
+pub fn apply_with_options(game_root: &Path, mods_dir: &Path, options: ApplyOptions) -> Result<ApplyReport, ApplyError> {
+    apply_if_changed(game_root, mods_dir, options, default_source(game_root).as_ref())
 }
 
 /// [`apply_with_options`] with the source of original jars supplied.
@@ -277,10 +262,8 @@ pub(crate) fn apply_if_changed(
     }
     // A bundle the game folder got without being unpacked (Steam updates files itself) leaves stale loose files that
     // crash the game at start; rebuilding from the bundles puts them right. The stamp keeps the caller's options.
-    let run_options = ApplyOptions {
-        rebuild_resources: options.rebuild_resources || stamp::bundles_changed(game_root),
-        ..options
-    };
+    let run_options =
+        ApplyOptions { rebuild_resources: options.rebuild_resources || stamp::bundles_changed(game_root), ..options };
     match apply_with(game_root, Some(mods_dir), run_options, source) {
         Ok(report) => {
             stamp::record(game_root, mods_dir, options, &report);
@@ -296,12 +279,7 @@ pub(crate) fn apply_if_changed(
 /// Removes every mod: both code jars go back to the game's original and every loose file a previous apply wrote is
 /// restored or removed. Mods stay in their folder.
 pub fn restore_pristine(game_root: &Path) -> Result<ApplyReport, ApplyError> {
-    apply_with(
-        game_root,
-        None,
-        ApplyOptions::default(),
-        default_source(game_root).as_ref(),
-    )
+    apply_with(game_root, None, ApplyOptions::default(), default_source(game_root).as_ref())
 }
 
 /// Where an original code jar comes from when none is on disk: the game's own servers, named by its `getdown.txt`.
@@ -309,9 +287,7 @@ pub(crate) fn default_source(game_root: &Path) -> Box<dyn PristineSource> {
     let text = read_small(&game_root.join("getdown.txt")).unwrap_or_default();
     match HttpSource::from_getdown(&GetdownConfig::parse(&String::from_utf8_lossy(&text))) {
         Some(source) => Box::new(source),
-        None => Box::new(NoSource(
-            "getdown.txt does not name a trusted game server".to_owned(),
-        )),
+        None => Box::new(NoSource("getdown.txt does not name a trusted game server".to_owned())),
     }
 }
 
@@ -343,10 +319,7 @@ pub fn apply_with(
 fn read_small(path: &Path) -> io::Result<Vec<u8>> {
     let meta = fs::symlink_metadata(path)?;
     if !meta.is_file() || meta.len() > MAX_SMALL_FILE {
-        return Err(io::Error::new(
-            io::ErrorKind::InvalidData,
-            "not a regular file of plausible size",
-        ));
+        return Err(io::Error::new(io::ErrorKind::InvalidData, "not a regular file of plausible size"));
     }
     fs::read(path)
 }
@@ -368,23 +341,17 @@ fn is_real_dir(path: &Path) -> bool {
 fn check_game(root: &Path) -> Result<(), ApplyError> {
     for dir in ["rsrc", "code"] {
         if !is_real_dir(&root.join(dir)) {
-            return Err(ApplyError::GameNotInstalled(format!(
-                "{dir}/ is missing; start the game once to install it"
-            )));
+            return Err(ApplyError::GameNotInstalled(format!("{dir}/ is missing; start the game once to install it")));
         }
     }
     for file in ["getdown.txt", "digest2.txt"] {
         if read_small(&root.join(file)).is_err() {
-            return Err(ApplyError::GameNotInstalled(format!(
-                "{file} is missing or unreadable"
-            )));
+            return Err(ApplyError::GameNotInstalled(format!("{file} is missing or unreadable")));
         }
     }
     let state = root.join(STATE_DIR);
     if fs::symlink_metadata(&state).is_ok_and(|m| !m.is_dir()) {
-        return Err(ApplyError::GameNotInstalled(format!(
-            "{STATE_DIR} is not a folder"
-        )));
+        return Err(ApplyError::GameNotInstalled(format!("{STATE_DIR} is not a folder")));
     }
     Ok(())
 }
@@ -401,12 +368,8 @@ fn load_pristine(
     source: &dyn PristineSource,
 ) -> Result<Vec<u8>, ApplyError> {
     let rel = format!("code/{name}");
-    let expected = digests
-        .get(&rel)
-        .ok_or_else(|| ApplyError::NoDigest(rel.clone()))?;
-    let matches = |bytes: &[u8]| {
-        jar_digest_bytes(bytes, &Limits::CODE_JAR).is_ok_and(|digest| digest == expected)
-    };
+    let expected = digests.get(&rel).ok_or_else(|| ApplyError::NoDigest(rel.clone()))?;
+    let matches = |bytes: &[u8]| jar_digest_bytes(bytes, &Limits::CODE_JAR).is_ok_and(|digest| digest == expected);
     let backup = root.join(STATE_DIR).join("pristine").join(&rel);
     let keep = |bytes: &[u8]| -> io::Result<()> {
         if let Some(parent) = backup.parent() {
@@ -428,12 +391,7 @@ fn load_pristine(
         }
     }
     let bytes =
-        source
-            .fetch(&rel, MAX_CODE_JAR_BYTES)
-            .map_err(|reason| ApplyError::NoPristine {
-                jar: rel.clone(),
-                reason,
-            })?;
+        source.fetch(&rel, MAX_CODE_JAR_BYTES).map_err(|reason| ApplyError::NoPristine { jar: rel.clone(), reason })?;
     if !matches(&bytes) {
         return Err(ApplyError::NoPristine {
             jar: rel,
@@ -462,19 +420,12 @@ impl Bundles {
         let mut folded = HashMap::new();
         let mut dirs = HashSet::new();
         for rel in digests.paths() {
-            let is_bundle = rel
-                .strip_prefix("rsrc/")
-                .is_some_and(|rest| rest.ends_with(".jar") && !rest.contains('/'));
+            let is_bundle = rel.strip_prefix("rsrc/").is_some_and(|rest| rest.ends_with(".jar") && !rest.contains('/'));
             if !is_bundle || !fs::symlink_metadata(root.join(rel)).is_ok_and(|m| m.is_file()) {
                 continue;
             }
-            let archive =
-                Archive::open_path(&root.join(rel), &Limits::BUNDLE).map_err(|error| {
-                    ApplyError::Bundle {
-                        bundle: rel.to_owned(),
-                        error,
-                    }
-                })?;
+            let archive = Archive::open_path(&root.join(rel), &Limits::BUNDLE)
+                .map_err(|error| ApplyError::Bundle { bundle: rel.to_owned(), error })?;
             for e in archive.entries() {
                 let lowered = lower(&e.path);
                 let mut parts: Vec<&str> = lowered.split('/').collect();
@@ -492,12 +443,7 @@ impl Bundles {
             }
             archives.push(archive);
         }
-        Ok(Bundles {
-            archives,
-            index,
-            folded,
-            dirs,
-        })
+        Ok(Bundles { archives, index, folded, dirs })
     }
 
     fn read(&mut self, path: &str) -> Result<Option<Vec<u8>>, ApplyError> {
@@ -509,10 +455,7 @@ impl Bundles {
 
     /// The bundle's spelling of `path` when it differs from `path` only in case.
     fn case_variant(&self, path: &str) -> Option<String> {
-        self.folded
-            .get(&lower(path))
-            .filter(|spelled| spelled.as_str() != path)
-            .cloned()
+        self.folded.get(&lower(path)).filter(|spelled| spelled.as_str() != path).cloned()
     }
 
     fn has_dir(&self, path: &str) -> bool {
@@ -543,9 +486,7 @@ impl LazyBundles<'_> {
 
 fn file_equals(path: &Path, bytes: &[u8]) -> bool {
     match fs::symlink_metadata(path) {
-        Ok(m) if m.is_file() && m.len() == bytes.len() as u64 => {
-            fs::read(path).is_ok_and(|current| current == bytes)
-        }
+        Ok(m) if m.is_file() && m.len() == bytes.len() as u64 => fs::read(path).is_ok_and(|current| current == bytes),
         _ => false,
     }
 }
@@ -560,13 +501,10 @@ fn merge_locale(
 ) {
     for (bundle, changes) in &info.locale {
         match locale_jar_path(bundle) {
-            Some(jar_path) => locale
-                .entry(jar_path)
-                .or_default()
-                .extend(changes.iter().map(|(k, v)| (k.clone(), v.clone()))),
-            None => warnings.push(format!(
-                "{file_name}: locale bundle {bundle:?} is not a plain path, ignored"
-            )),
+            Some(jar_path) => {
+                locale.entry(jar_path).or_default().extend(changes.iter().map(|(k, v)| (k.clone(), v.clone())))
+            }
+            None => warnings.push(format!("{file_name}: locale bundle {bundle:?} is not a plain path, ignored")),
         }
     }
 }
@@ -576,18 +514,18 @@ fn read_manifest(root: &Path, warnings: &mut Vec<String>) -> BTreeSet<String> {
         Ok(b) => b,
         Err(e) if e.kind() == io::ErrorKind::NotFound => return BTreeSet::new(),
         Err(e) => {
-            warnings.push(format!("the record of earlier changes is unreadable ({e}); use a full rebuild to be sure rsrc/ is clean"));
+            warnings.push(format!(
+                "the record of earlier changes is unreadable ({e}); use a full rebuild to be sure rsrc/ is clean"
+            ));
             return BTreeSet::new();
         }
     };
     match serde_json::from_slice::<Manifest>(&bytes) {
-        Ok(m) => m
-            .rsrc_files
-            .into_iter()
-            .filter(|p| matches!(safe_entry_path(p), Ok((_, false))))
-            .collect(),
+        Ok(m) => m.rsrc_files.into_iter().filter(|p| matches!(safe_entry_path(p), Ok((_, false)))).collect(),
         Err(e) => {
-            warnings.push(format!("the record of earlier changes is damaged ({e}); use a full rebuild to be sure rsrc/ is clean"));
+            warnings.push(format!(
+                "the record of earlier changes is damaged ({e}); use a full rebuild to be sure rsrc/ is clean"
+            ));
             BTreeSet::new()
         }
     }
@@ -595,26 +533,14 @@ fn read_manifest(root: &Path, warnings: &mut Vec<String>) -> BTreeSet<String> {
 
 /// Every file (and link) under `rsrc/`, as paths relative to `rsrc/`, except the bundles and markers at its top.
 fn walk_rsrc(root: &Path, warnings: &mut Vec<String>) -> io::Result<Vec<String>> {
-    fn walk(
-        dir: &Path,
-        rel: &str,
-        out: &mut Vec<String>,
-        warnings: &mut Vec<String>,
-    ) -> io::Result<()> {
+    fn walk(dir: &Path, rel: &str, out: &mut Vec<String>, warnings: &mut Vec<String>) -> io::Result<()> {
         for entry in fs::read_dir(dir)? {
             let entry = entry?;
             let Some(name) = entry.file_name().to_str().map(str::to_owned) else {
-                warnings.push(format!(
-                    "{}: name is not text, left alone",
-                    entry.path().display()
-                ));
+                warnings.push(format!("{}: name is not text, left alone", entry.path().display()));
                 continue;
             };
-            let path = if rel.is_empty() {
-                name.clone()
-            } else {
-                format!("{rel}/{name}")
-            };
+            let path = if rel.is_empty() { name.clone() } else { format!("{rel}/{name}") };
             let meta = fs::symlink_metadata(entry.path())?;
             if meta.is_dir() {
                 walk(&entry.path(), &path, out, warnings)?;
@@ -622,15 +548,11 @@ fn walk_rsrc(root: &Path, warnings: &mut Vec<String>) -> io::Result<Vec<String>>
             }
             let top = rel.is_empty();
             let lname = name.to_lowercase();
-            if top
-                && (lname.ends_with(".jar") || lname.ends_with(".zip") || lname.ends_with(".jarv"))
-            {
+            if top && (lname.ends_with(".jar") || lname.ends_with(".zip") || lname.ends_with(".jarv")) {
                 continue;
             }
             if safe_entry_path(&path).is_err() {
-                warnings.push(format!(
-                    "rsrc/{path}: name cannot be handled safely, left alone"
-                ));
+                warnings.push(format!("rsrc/{path}: name cannot be handled safely, left alone"));
                 continue;
             }
             out.push(path);
@@ -681,19 +603,13 @@ pub(crate) fn run(
                 continue;
             }
             if !installed.enabled {
-                report.skipped.push(SkippedMod {
-                    file_name,
-                    reason: "disabled".to_owned(),
-                });
+                report.skipped.push(SkippedMod { file_name, reason: "disabled".to_owned() });
                 continue;
             }
             let m = match installed.parsed {
                 Ok(m) => m,
                 Err(e) => {
-                    report.skipped.push(SkippedMod {
-                        file_name,
-                        reason: e.to_string(),
-                    });
+                    report.skipped.push(SkippedMod { file_name, reason: e.to_string() });
                     continue;
                 }
             };
@@ -703,9 +619,7 @@ pub(crate) fn run(
             let mut parts = Vec::new();
             for (i, part) in m.parts.iter().enumerate() {
                 for w in &part.warnings {
-                    report
-                        .warnings
-                        .push(format!("{file_name}: {}: {w}", part.name));
+                    report.warnings.push(format!("{file_name}: {}: {w}", part.name));
                 }
                 if part.compatible_with(version.as_deref()) {
                     parts.push(i);
@@ -731,11 +645,7 @@ pub(crate) fn run(
                     parts: parts.len(),
                 });
             }
-            chosen.push(Chosen {
-                path: dir.join(&file_name),
-                m,
-                parts,
-            });
+            chosen.push(Chosen { path: dir.join(&file_name), m, parts });
         }
     }
 
@@ -746,9 +656,7 @@ pub(crate) fn run(
         for &pi in &c.parts {
             let part = &c.m.parts[pi];
             for f in part.files.iter().filter(|f| f.protected) {
-                report
-                    .protected_left_out
-                    .push(format!("{}: {}", c.m.file_name, f.path));
+                report.protected_left_out.push(format!("{}: {}", c.m.file_name, f.path));
             }
             if part.kind == Kind::Resource {
                 for f in part.applicable_files() {
@@ -763,12 +671,7 @@ pub(crate) fn run(
                 .map_err(|e| bad_mod(&c.m.file_name, e))?;
                 class_files.extend(local);
             }
-            merge_locale(
-                &part.info,
-                &c.m.file_name,
-                &mut locale,
-                &mut report.warnings,
-            );
+            merge_locale(&part.info, &c.m.file_name, &mut locale, &mut report.warnings);
         }
         // A pack's own locale changes come after its mods', once.
         if let Some(info) = c.m.pack_info().filter(|_| !c.parts.is_empty()) {
@@ -801,9 +704,9 @@ pub(crate) fn run(
                     Ok(()) => report.class_files_merged += 1,
                     // A class file that would make a folder of a file (or the reverse) would leave a jar the game
                     // cannot open: leave that one out.
-                    Err(JarError::FileFolderConflict { name }) => report.warnings.push(format!(
-                        "{path}: conflicts with {name} in config.jar, ignored"
-                    )),
+                    Err(JarError::FileFolderConflict { name }) => {
+                        report.warnings.push(format!("{path}: conflicts with {name} in config.jar, ignored"))
+                    }
                     Err(e) => return Err(e.into()),
                 }
             }
@@ -816,9 +719,9 @@ pub(crate) fn run(
                         jar.set(jar_path, updated)?;
                         report.locale_changes_applied += changes.len();
                     }
-                    None => report.warnings.push(format!(
-                        "locale bundle {jar_path} does not exist in the game, ignored"
-                    )),
+                    None => {
+                        report.warnings.push(format!("locale bundle {jar_path} does not exist in the game, ignored"))
+                    }
                 }
             }
         }
@@ -835,10 +738,7 @@ pub(crate) fn run(
         root,
         &mut txn,
         &digests,
-        &chosen
-            .iter()
-            .map(|c| (c.path.as_path(), &c.m))
-            .collect::<Vec<_>>(),
+        &chosen.iter().map(|c| (c.path.as_path(), &c.m)).collect::<Vec<_>>(),
         &winners,
         &desired_jars,
         &previous,
@@ -856,10 +756,7 @@ pub(crate) fn run(
         }
         Err(error) => {
             if let Err(rollback) = txn.rollback() {
-                return Err(ApplyError::RollbackFailed {
-                    cause: error.to_string(),
-                    rollback,
-                });
+                return Err(ApplyError::RollbackFailed { cause: error.to_string(), rollback });
             }
             Err(error)
         }
@@ -868,10 +765,7 @@ pub(crate) fn run(
 
 fn bad_mod(file_name: &str, inner: Inner) -> ApplyError {
     match inner {
-        Inner::Mod(error) => ApplyError::BadMod {
-            file_name: file_name.to_owned(),
-            error,
-        },
+        Inner::Mod(error) => ApplyError::BadMod { file_name: file_name.to_owned(), error },
         Inner::Fail(e) => e,
     }
 }
@@ -909,30 +803,11 @@ fn write_phase(
 
     let winner_paths: BTreeSet<&str> = winners.values().map(|(_, _, p)| p.as_str()).collect();
     let winner_lower: BTreeSet<&str> = winners.keys().map(String::as_str).collect();
-    let mut bundles = LazyBundles {
-        root,
-        digests,
-        opened: None,
-    };
-    let mut stale: BTreeSet<String> = previous
-        .iter()
-        .filter(|p| !winner_paths.contains(p.as_str()))
-        .cloned()
-        .collect();
+    let mut bundles = LazyBundles { root, digests, opened: None };
+    let mut stale: BTreeSet<String> = previous.iter().filter(|p| !winner_paths.contains(p.as_str())).cloned().collect();
     if options.rebuild_resources {
-        stale.extend(
-            existing_files
-                .iter()
-                .filter(|p| !winner_lower.contains(lower(p).as_str()))
-                .cloned(),
-        );
-        stale.extend(
-            bundles
-                .get()?
-                .paths()
-                .into_iter()
-                .filter(|p| !winner_lower.contains(lower(p).as_str())),
-        );
+        stale.extend(existing_files.iter().filter(|p| !winner_lower.contains(lower(p).as_str())).cloned());
+        stale.extend(bundles.get()?.paths().into_iter().filter(|p| !winner_lower.contains(lower(p).as_str())));
     }
     // Paths left alone on purpose stay in the record.
     let mut retained: BTreeSet<String> = BTreeSet::new();
@@ -961,9 +836,7 @@ fn write_phase(
                     parts.pop();
                     while !parts.is_empty() {
                         let dir = parts.join("/");
-                        if bundles.get()?.has_dir(&dir)
-                            || !txn.remove_dir_if_empty(&format!("rsrc/{dir}"))?
-                        {
+                        if bundles.get()?.has_dir(&dir) || !txn.remove_dir_if_empty(&format!("rsrc/{dir}"))? {
                             break;
                         }
                         parts.pop();
@@ -985,9 +858,7 @@ fn write_phase(
     for (ci, (mod_path, m)) in chosen.iter().enumerate() {
         for (pi, part) in m.parts.iter().enumerate() {
             let wanted = |f: &super::model::PartFile| {
-                winners
-                    .get(&lower(&f.path))
-                    .is_some_and(|(c, p, path)| *c == ci && *p == pi && *path == f.path)
+                winners.get(&lower(&f.path)).is_some_and(|(c, p, path)| *c == ci && *p == pi && *path == f.path)
             };
             if !part.applicable_files().any(wanted) {
                 continue;
@@ -1015,11 +886,8 @@ fn write_phase(
         txn.delete(MANIFEST)?;
         return Ok(counters);
     }
-    let mut json = serde_json::to_vec_pretty(&Manifest {
-        version: 1,
-        rsrc_files,
-    })
-    .map_err(|e| io::Error::other(e.to_string()))?;
+    let mut json =
+        serde_json::to_vec_pretty(&Manifest { version: 1, rsrc_files }).map_err(|e| io::Error::other(e.to_string()))?;
     json.push(b'\n');
     if !file_equals(&root.join(MANIFEST), &json) {
         txn.put(MANIFEST, &json)?;
@@ -1045,10 +913,7 @@ mod tests {
     impl PristineSource for FakeSource {
         fn fetch(&self, rel: &str, _max: u64) -> Result<Vec<u8>, String> {
             self.calls.set(self.calls.get() + 1);
-            self.files
-                .get(rel)
-                .cloned()
-                .ok_or_else(|| "offline".to_owned())
+            self.files.get(rel).cloned().ok_or_else(|| "offline".to_owned())
         }
     }
 
@@ -1065,10 +930,7 @@ mod tests {
             let mut files = HashMap::new();
             files.insert("code/config.jar".to_owned(), self.config_jar.clone());
             files.insert("code/projectx-config.jar".to_owned(), self.px_jar.clone());
-            FakeSource {
-                files,
-                calls: Cell::new(0),
-            }
+            FakeSource { files, calls: Cell::new(0) }
         }
 
         fn add_mod(&self, name: &str, bytes: &[u8]) {
@@ -1077,12 +939,7 @@ mod tests {
 
         fn apply(&self) -> Result<ApplyReport, ApplyError> {
             let source = FakeSource::default();
-            apply_with(
-                &self.root,
-                Some(&self.mods),
-                ApplyOptions::default(),
-                &source,
-            )
+            apply_with(&self.root, Some(&self.mods), ApplyOptions::default(), &source)
         }
 
         /// The game folder without the launcher's own pristine copies.
@@ -1115,10 +972,7 @@ mod tests {
         ]);
         let px_jar = simple_zip(&[
             ("META-INF/MANIFEST.MF", b"Manifest-Version: 1.0\n"),
-            (
-                "rsrc/i18n/messages.properties",
-                b"# messages\nhello=Hello\nbye=Bye\n",
-            ),
+            ("rsrc/i18n/messages.properties", b"# messages\nhello=Hello\nbye=Bye\n"),
             ("rsrc/i18n/other.properties", b"x=1\n"),
         ]);
         let intro = simple_zip(&[
@@ -1155,13 +1009,7 @@ mod tests {
             jar_digest(&rest),
         );
         put(&root, "digest2.txt", digests.as_bytes());
-        Fixture {
-            _tmp: tmp,
-            root,
-            mods,
-            config_jar,
-            px_jar,
-        }
+        Fixture { _tmp: tmp, root, mods, config_jar, px_jar }
     }
 
     fn resource_mod(files: &[(&str, &[u8])]) -> Vec<u8> {
@@ -1193,13 +1041,7 @@ mod tests {
         );
         let report = fx.apply().unwrap();
         assert_eq!(report.class_files_merged, 1, "{report:#?}");
-        assert!(
-            report
-                .warnings
-                .iter()
-                .any(|w| w.contains("deployment.properties")),
-            "{report:#?}"
-        );
+        assert!(report.warnings.iter().any(|w| w.contains("deployment.properties")), "{report:#?}");
         let cfg = Jar::from_bytes(&fx.read("code/config.jar"), &Limits::CODE_JAR).unwrap();
         assert_eq!(cfg.get("com/x/Ok.class"), Some(&b"ok"[..]));
         assert!(cfg.get("deployment.properties").is_some());
@@ -1209,14 +1051,8 @@ mod tests {
     /// is removed (restore) with the given options. Returns the fixture.
     fn mod_applied_then_removed(options: ApplyOptions) -> Fixture {
         let fx = fixture();
-        fx.add_mod(
-            "1_res.zip",
-            &resource_mod(&[("texture/a.png", b"MOD-A"), ("new/n.png", b"new")]),
-        );
-        fx.add_mod(
-            "2_class.zip",
-            &class_mod("20261110044614", &[("com/x/Y.class", b"class!")]),
-        );
+        fx.add_mod("1_res.zip", &resource_mod(&[("texture/a.png", b"MOD-A"), ("new/n.png", b"new")]));
+        fx.add_mod("2_class.zip", &class_mod("20261110044614", &[("com/x/Y.class", b"class!")]));
         fx.apply().unwrap();
         fs::remove_file(fx.mods.join("1_res.zip")).unwrap();
         fs::remove_file(fx.mods.join("2_class.zip")).unwrap();
@@ -1243,36 +1079,20 @@ mod tests {
         assert_eq!(fx.read("rsrc/texture/a.png"), b"TAMPERED");
 
         // A mod edited (a different size) applies again and puts the file right.
-        fx.add_mod(
-            "1_res.zip",
-            &resource_mod(&[("texture/a.png", b"MOD-A"), ("texture/c.png", b"c")]),
-        );
+        fx.add_mod("1_res.zip", &resource_mod(&[("texture/a.png", b"MOD-A"), ("texture/c.png", b"c")]));
         let third = apply_if_changed(&fx.root, &fx.mods, options, &source).unwrap();
         assert!(!third.unchanged);
         assert_eq!(fx.read("rsrc/texture/a.png"), b"MOD-A");
 
         // A switch changed, a mod disabled and a replaced jar each apply again.
-        let cleaning_off = ApplyOptions {
-            keep_modified_originals: true,
-            ..options
-        };
-        assert!(
-            !apply_if_changed(&fx.root, &fx.mods, cleaning_off, &source)
-                .unwrap()
-                .unchanged
-        );
-        assert!(
-            apply_if_changed(&fx.root, &fx.mods, cleaning_off, &source)
-                .unwrap()
-                .unchanged
-        );
+        let cleaning_off = ApplyOptions { keep_modified_originals: true, ..options };
+        assert!(!apply_if_changed(&fx.root, &fx.mods, cleaning_off, &source).unwrap().unchanged);
+        assert!(apply_if_changed(&fx.root, &fx.mods, cleaning_off, &source).unwrap().unchanged);
         let jar = fx.root.join("code/config.jar");
         let bytes = fs::read(&jar).unwrap();
         fs::write(&jar, [bytes.as_slice(), b" "].concat()).unwrap();
         assert!(
-            !apply_if_changed(&fx.root, &fx.mods, cleaning_off, &source)
-                .unwrap()
-                .unchanged,
+            !apply_if_changed(&fx.root, &fx.mods, cleaning_off, &source).unwrap().unchanged,
             "the updater replaced a jar"
         );
     }
@@ -1297,11 +1117,7 @@ mod tests {
         assert_eq!(fx.read("rsrc/config/item.dat"), b"item-NEW-FORMAT");
 
         // Nothing changed since: skipped, not rebuilt again.
-        assert!(
-            apply_if_changed(&fx.root, &fx.mods, options, &source)
-                .unwrap()
-                .unchanged
-        );
+        assert!(apply_if_changed(&fx.root, &fx.mods, options, &source).unwrap().unchanged);
     }
 
     #[test]
@@ -1314,10 +1130,7 @@ mod tests {
 
     #[test]
     fn with_cleaning_off_a_removed_mod_keeps_its_overwrites() {
-        let fx = mod_applied_then_removed(ApplyOptions {
-            keep_modified_originals: true,
-            ..ApplyOptions::default()
-        });
+        let fx = mod_applied_then_removed(ApplyOptions { keep_modified_originals: true, ..ApplyOptions::default() });
         assert_eq!(fx.read("rsrc/texture/a.png"), b"MOD-A", "not restored");
         assert!(
             !fx.root.join("rsrc/new/n.png").exists(),
@@ -1327,15 +1140,8 @@ mod tests {
 
     #[test]
     fn with_purging_off_added_files_stay_recorded_and_a_later_purge_removes_only_those() {
-        let fx = mod_applied_then_removed(ApplyOptions {
-            keep_added_files: true,
-            ..ApplyOptions::default()
-        });
-        assert_eq!(
-            fx.read("rsrc/texture/a.png"),
-            b"png-a",
-            "cleaning restored it"
-        );
+        let fx = mod_applied_then_removed(ApplyOptions { keep_added_files: true, ..ApplyOptions::default() });
+        assert_eq!(fx.read("rsrc/texture/a.png"), b"png-a", "cleaning restored it");
         assert_eq!(fx.read("rsrc/new/n.png"), b"new", "kept");
         assert!(fx.root.join(".skradle/applied.json").exists());
         // A file the launcher never recorded is never touched, purge or not.
@@ -1350,23 +1156,14 @@ mod tests {
     #[test]
     fn with_cleaning_off_class_mods_build_on_the_current_jar_and_need_no_original() {
         let fx = fixture();
-        fx.add_mod(
-            "1_class.zip",
-            &class_mod("20261110044614", &[("com/x/Y.class", b"class!")]),
-        );
+        fx.add_mod("1_class.zip", &class_mod("20261110044614", &[("com/x/Y.class", b"class!")]));
         fx.apply().unwrap();
         // The jar in code/ is now modified; with no source an ordinary apply of another mod still works only
         // because the kept pristine copy exists. Remove it: cleaning off must still succeed.
         fs::remove_dir_all(fx.root.join(".skradle/pristine")).unwrap();
-        fx.add_mod(
-            "2_class.zip",
-            &class_mod("20261110044614", &[("com/x/Z.class", b"z")]),
-        );
+        fx.add_mod("2_class.zip", &class_mod("20261110044614", &[("com/x/Z.class", b"z")]));
         let source = FakeSource::default();
-        let options = ApplyOptions {
-            keep_modified_originals: true,
-            ..ApplyOptions::default()
-        };
+        let options = ApplyOptions { keep_modified_originals: true, ..ApplyOptions::default() };
         apply_with(&fx.root, Some(&fx.mods), options, &source).unwrap();
         let cfg = Jar::from_bytes(&fx.read("code/config.jar"), &Limits::CODE_JAR).unwrap();
         assert_eq!(cfg.get("com/x/Y.class"), Some(&b"class!"[..]));
@@ -1378,19 +1175,10 @@ mod tests {
     fn apply_then_restore_round_trips_byte_for_byte() {
         let fx = fixture();
         let before = fx.snap();
-        fx.add_mod(
-            "1_res.zip",
-            &resource_mod(&[("texture/a.png", b"MOD-A"), ("new/n.png", b"new")]),
-        );
+        fx.add_mod("1_res.zip", &resource_mod(&[("texture/a.png", b"MOD-A"), ("new/n.png", b"new")]));
         fx.add_mod(
             "2_class.zip",
-            &class_mod(
-                "20261110044614",
-                &[
-                    ("com/x/Y.class", b"class!"),
-                    ("build.properties", b"version=mod\n"),
-                ],
-            ),
+            &class_mod("20261110044614", &[("com/x/Y.class", b"class!"), ("build.properties", b"version=mod\n")]),
         );
         let locale = simple_zip(&[(
             "mod.json",
@@ -1402,19 +1190,12 @@ mod tests {
         assert_eq!(report.applied.len(), 3, "{report:#?}");
         assert_eq!(fx.read("rsrc/texture/a.png"), b"MOD-A");
         assert_eq!(fx.read("rsrc/new/n.png"), b"new");
-        assert_eq!(
-            fx.read("rsrc/texture/b.png"),
-            b"png-b",
-            "untouched files stay"
-        );
+        assert_eq!(fx.read("rsrc/texture/b.png"), b"png-b", "untouched files stay");
         assert!(!fx.root.join("rsrc/mod.json").exists());
         let cfg = Jar::from_bytes(&fx.read("code/config.jar"), &Limits::CODE_JAR).unwrap();
         assert_eq!(cfg.get("com/x/Y.class"), Some(&b"class!"[..]));
         assert_eq!(cfg.get("build.properties"), Some(&b"version=mod\n"[..]));
-        assert_eq!(
-            cfg.get("deployment.properties"),
-            Some(&b"server=official\n"[..])
-        );
+        assert_eq!(cfg.get("deployment.properties"), Some(&b"server=official\n"[..]));
         let px = Jar::from_bytes(&fx.read("code/projectx-config.jar"), &Limits::CODE_JAR).unwrap();
         assert_eq!(
             px.get("rsrc/i18n/messages.properties"),
@@ -1429,20 +1210,13 @@ mod tests {
         // Undo everything: the game folder is byte for byte what it was.
         let restore_source = FakeSource::default();
         let r = apply_with(&fx.root, None, ApplyOptions::default(), &restore_source).unwrap();
-        assert_eq!(
-            r.resource_files_restored, 1,
-            "a.png comes back from its bundle"
-        );
+        assert_eq!(r.resource_files_restored, 1, "a.png comes back from its bundle");
         assert_eq!(r.resource_files_removed, 1, "n.png is not in any bundle");
         let after = fx.snap();
         for key in before.keys().chain(after.keys()) {
             assert_eq!(before.get(key), after.get(key), "{key} differs");
         }
-        assert_eq!(
-            restore_source.calls.get(),
-            0,
-            "no network: the verified copy is on disk"
-        );
+        assert_eq!(restore_source.calls.get(), 0, "no network: the verified copy is on disk");
     }
 
     fn txn_leftovers(root: &Path) -> bool {
@@ -1453,32 +1227,19 @@ mod tests {
     fn applying_twice_changes_nothing_the_second_time() {
         let fx = fixture();
         fx.add_mod("a.zip", &resource_mod(&[("texture/a.png", b"MOD")]));
-        fx.add_mod(
-            "b.zip",
-            &class_mod("20261110044614", &[("c/D.class", b"1")]),
-        );
+        fx.add_mod("b.zip", &class_mod("20261110044614", &[("c/D.class", b"1")]));
         fx.apply().unwrap();
         let once = fx.snap();
         let report = fx.apply().unwrap();
         assert_eq!(fx.snap(), once);
         assert_eq!(report.resource_files_written, 0);
-        assert!(
-            report
-                .code_jars
-                .iter()
-                .all(|(_, o)| *o == JarOutcome::Unchanged),
-            "{:?}",
-            report.code_jars
-        );
+        assert!(report.code_jars.iter().all(|(_, o)| *o == JarOutcome::Unchanged), "{:?}", report.code_jars);
     }
 
     #[test]
     fn a_later_mod_wins_and_a_removed_mod_leaves_nothing_behind() {
         let fx = fixture();
-        fx.add_mod(
-            "a.zip",
-            &resource_mod(&[("texture/a.png", b"FROM-A"), ("only/a.png", b"a")]),
-        );
+        fx.add_mod("a.zip", &resource_mod(&[("texture/a.png", b"FROM-A"), ("only/a.png", b"a")]));
         fx.add_mod("b.zip", &resource_mod(&[("TEXTURE/A.PNG", b"FROM-B")]));
         fx.apply().unwrap();
         // Compare through the case-insensitive spelling the later mod used when the file system folds case.
@@ -1501,10 +1262,7 @@ mod tests {
     #[test]
     fn protected_files_are_left_out_but_the_rest_of_the_mod_applies() {
         let fx = fixture();
-        fx.add_mod(
-            "k.zip",
-            &resource_mod(&[("config/Item.dat", b"EVIL"), ("texture/a.png", b"ok")]),
-        );
+        fx.add_mod("k.zip", &resource_mod(&[("config/Item.dat", b"EVIL"), ("texture/a.png", b"ok")]));
         let report = fx.apply().unwrap();
         assert_eq!(fx.read("rsrc/config/item.dat"), b"item-original");
         assert_eq!(fx.read("rsrc/texture/a.png"), b"ok");
@@ -1517,34 +1275,20 @@ mod tests {
         fx.add_mod("1_off.zip", &resource_mod(&[("texture/a.png", b"OFF")]));
         list::set_enabled(&fx.mods, "1_off.zip", false).unwrap();
         fx.add_mod("2_broken.zip", b"not a zip");
-        fx.add_mod(
-            "3_old.zip",
-            &class_mod("19990101000000", &[("c/Old.class", b"1")]),
-        );
+        fx.add_mod("3_old.zip", &class_mod("19990101000000", &[("c/Old.class", b"1")]));
         fx.add_mod("4_slip.zip", &simple_zip(&[("../../evil.txt", b"x")]));
         fx.add_mod("5_ok.zip", &resource_mod(&[("texture/b.png", b"ok")]));
         let report = fx.apply().unwrap();
-        let reasons: BTreeMap<_, _> = report
-            .skipped
-            .iter()
-            .map(|s| (s.file_name.as_str(), s.reason.as_str()))
-            .collect();
+        let reasons: BTreeMap<_, _> =
+            report.skipped.iter().map(|s| (s.file_name.as_str(), s.reason.as_str())).collect();
         assert_eq!(reasons.len(), 4, "{reasons:?}");
         assert_eq!(reasons["1_off.zip"], "disabled");
         assert!(reasons["3_old.zip"].contains("19990101000000"));
-        assert!(
-            reasons["4_slip.zip"].contains("unsafe"),
-            "{}",
-            reasons["4_slip.zip"]
-        );
+        assert!(reasons["4_slip.zip"].contains("unsafe"), "{}", reasons["4_slip.zip"]);
         assert_eq!(fx.read("rsrc/texture/a.png"), b"png-a");
         assert_eq!(fx.read("rsrc/texture/b.png"), b"ok");
         assert!(!fx.root.join("evil.txt").exists());
-        assert_eq!(
-            fx.read("code/config.jar"),
-            fx.config_jar,
-            "no class mod, so the original jar"
-        );
+        assert_eq!(fx.read("code/config.jar"), fx.config_jar, "no class mod, so the original jar");
     }
 
     #[test]
@@ -1553,10 +1297,7 @@ mod tests {
         let inner_res = resource_mod(&[("texture/a.png", b"PACK")]);
         let inner_cls = class_mod("20261110044614", &[("p/Q.class", b"q")]);
         let pack = simple_zip(&[
-            (
-                "mod.json",
-                br#"{"mod": {"name": "pack", "locale": {"other.properties": {"x": "2"}}}}"#,
-            ),
+            ("mod.json", br#"{"mod": {"name": "pack", "locale": {"other.properties": {"x": "2"}}}}"#),
             ("r.zip", &inner_res),
             ("c.zip", &inner_cls),
         ]);
@@ -1586,11 +1327,7 @@ mod tests {
         fx.add_mod("pack.modpack", &pack);
         let report = fx.apply().unwrap();
         assert_eq!(report.applied[0].parts, 2);
-        let plain = report
-            .warnings
-            .iter()
-            .filter(|w| w.contains("not a plain path"))
-            .count();
+        let plain = report.warnings.iter().filter(|w| w.contains("not a plain path")).count();
         assert_eq!(plain, 1, "{:?}", report.warnings);
         let px = Jar::from_bytes(&fx.read("code/projectx-config.jar"), &Limits::CODE_JAR).unwrap();
         assert_eq!(px.get("rsrc/i18n/other.properties"), Some(&b"x=2\n"[..]));
@@ -1605,19 +1342,8 @@ mod tests {
         )]);
         fx.add_mod("l.zip", &m);
         let report = fx.apply().unwrap();
-        assert!(
-            report
-                .warnings
-                .iter()
-                .any(|w| w.contains("not a plain path")),
-            "{:?}",
-            report.warnings
-        );
-        assert!(
-            report.warnings.iter().any(|w| w.contains("does not exist")),
-            "{:?}",
-            report.warnings
-        );
+        assert!(report.warnings.iter().any(|w| w.contains("not a plain path")), "{:?}", report.warnings);
+        assert!(report.warnings.iter().any(|w| w.contains("does not exist")), "{:?}", report.warnings);
         assert_eq!(fx.read("code/projectx-config.jar"), fx.px_jar);
     }
 
@@ -1636,15 +1362,9 @@ mod tests {
                 .collect()
         };
         let mut bad = resource_mod(&[("texture/a.png", &payload)]);
-        let data_at = bad
-            .windows(4)
-            .position(|w| w == [0x50, 0x4b, 0x03, 0x04])
-            .unwrap();
+        let data_at = bad.windows(4).position(|w| w == [0x50, 0x4b, 0x03, 0x04]).unwrap();
         // Damage the compressed data of the last entry (the payload) in the middle.
-        let last = bad
-            .windows(4)
-            .rposition(|w| w == [0x50, 0x4b, 0x03, 0x04])
-            .unwrap();
+        let last = bad.windows(4).rposition(|w| w == [0x50, 0x4b, 0x03, 0x04]).unwrap();
         let _ = data_at;
         let mid = last + 30 + "texture/a.png".len() + 1500;
         for b in &mut bad[mid..mid + 40] {
@@ -1655,15 +1375,8 @@ mod tests {
         let before = fx.snap();
         let report = fx.apply().unwrap();
         assert_eq!(fx.read("rsrc/texture/b.png"), b"good");
-        assert_eq!(
-            fx.read("rsrc/texture/a.png"),
-            b"png-a",
-            "nothing of the bad mod was written"
-        );
-        assert!(
-            report.skipped.iter().any(|s| s.file_name == "1_bad.zip"),
-            "{report:#?}"
-        );
+        assert_eq!(fx.read("rsrc/texture/a.png"), b"png-a", "nothing of the bad mod was written");
+        assert!(report.skipped.iter().any(|s| s.file_name == "1_bad.zip"), "{report:#?}");
         assert!(report.applied.iter().all(|a| a.file_name != "1_bad.zip"));
         assert_ne!(before, fx.snap());
     }
@@ -1691,40 +1404,21 @@ mod tests {
     #[test]
     fn every_failure_point_leaves_the_game_exactly_as_it_was() {
         let fx = fixture();
-        fx.add_mod(
-            "1_res.zip",
-            &resource_mod(&[("texture/a.png", b"MOD"), ("deep/new/n.png", b"n")]),
-        );
-        fx.add_mod(
-            "2_class.zip",
-            &class_mod("20261110044614", &[("c/D.class", b"1")]),
-        );
+        fx.add_mod("1_res.zip", &resource_mod(&[("texture/a.png", b"MOD"), ("deep/new/n.png", b"n")]));
+        fx.add_mod("2_class.zip", &class_mod("20261110044614", &[("c/D.class", b"1")]));
         fx.add_mod(
             "3_loc.zip",
-            &simple_zip(&[(
-                "mod.json",
-                br#"{"locale": {"messages.properties": {"hello": "Hi"}}}"#,
-            )]),
+            &simple_zip(&[("mod.json", br#"{"locale": {"messages.properties": {"hello": "Hi"}}}"#)]),
         );
         // A previous apply, so the stale-file path is exercised too.
         fx.apply().unwrap();
         fs::remove_file(fx.mods.join("1_res.zip")).unwrap();
-        fx.add_mod(
-            "4_res.zip",
-            &resource_mod(&[("texture/b.png", b"B2"), ("item/x/model.dat", b"M2")]),
-        );
+        fx.add_mod("4_res.zip", &resource_mod(&[("texture/b.png", b"B2"), ("item/x/model.dat", b"M2")]));
         let before = fx.snap();
         let source = FakeSource::default();
         let mut k = 0;
         loop {
-            match run(
-                &fx.root,
-                Some(&fx.mods),
-                ApplyOptions::default(),
-                &source,
-                &BTreeMap::new(),
-                Some(k),
-            ) {
+            match run(&fx.root, Some(&fx.mods), ApplyOptions::default(), &source, &BTreeMap::new(), Some(k)) {
                 Ok(_) => break,
                 Err(e) => {
                     assert!(e.to_string().contains("injected"), "step {k}: {e}");
@@ -1735,11 +1429,7 @@ mod tests {
             k += 1;
         }
         assert!(k >= 8, "only {k} failure points were exercised");
-        assert_ne!(
-            fx.snap(),
-            before,
-            "the run past the last fault point applied"
-        );
+        assert_ne!(fx.snap(), before, "the run past the last fault point applied");
         assert_eq!(fx.read("rsrc/texture/b.png"), b"B2");
         assert_eq!(fx.read("rsrc/texture/a.png"), b"png-a");
     }
@@ -1767,52 +1457,37 @@ mod tests {
         fx.apply().unwrap();
         // Something else edits config.jar (a per-server setting, say).
         let mut jar = Jar::from_bytes(&fx.read("code/config.jar"), &Limits::CODE_JAR).unwrap();
-        jar.set("deployment.properties", b"server=private\n".to_vec())
-            .unwrap();
+        jar.set("deployment.properties", b"server=private\n".to_vec()).unwrap();
         jar.write_atomic(&fx.root.join("code/config.jar")).unwrap();
         assert_ne!(fx.read("code/config.jar"), fx.config_jar);
         let source = FakeSource::default();
         let r = apply_with(&fx.root, Some(&fx.mods), ApplyOptions::default(), &source).unwrap();
         assert_eq!(fx.read("code/config.jar"), fx.config_jar);
         assert_eq!(source.calls.get(), 0);
-        assert_eq!(
-            r.code_jars[0],
-            ("config.jar".to_owned(), JarOutcome::Restored)
-        );
+        assert_eq!(r.code_jars[0], ("config.jar".to_owned(), JarOutcome::Restored));
     }
 
     #[test]
     fn with_no_kept_copy_the_original_is_fetched_and_verified() {
         let fx = fixture();
         let mut jar = Jar::from_bytes(&fx.config_jar, &Limits::CODE_JAR).unwrap();
-        jar.set("deployment.properties", b"server=private\n".to_vec())
-            .unwrap();
+        jar.set("deployment.properties", b"server=private\n".to_vec()).unwrap();
         jar.write_atomic(&fx.root.join("code/config.jar")).unwrap();
         let modified = fx.read("code/config.jar");
 
         // Offline: nothing changes.
         let before = fx.snap();
-        let err = apply_with(
-            &fx.root,
-            Some(&fx.mods),
-            ApplyOptions::default(),
-            &FakeSource::default(),
-        )
-        .unwrap_err();
+        let err = apply_with(&fx.root, Some(&fx.mods), ApplyOptions::default(), &FakeSource::default()).unwrap_err();
         assert!(matches!(err, ApplyError::NoPristine { .. }), "{err}");
         assert_eq!(fx.snap(), before);
 
         // A server that sends something else: refused, nothing changes.
         let mut liar = fx.source();
-        liar.files
-            .insert("code/config.jar".into(), modified.clone());
+        liar.files.insert("code/config.jar".into(), modified.clone());
         let err = apply_with(&fx.root, Some(&fx.mods), ApplyOptions::default(), &liar).unwrap_err();
         assert!(err.to_string().contains("does not match"), "{err}");
         assert_eq!(fx.snap(), before);
-        assert!(
-            !fx.root.join(".skradle/pristine/code/config.jar").exists(),
-            "a bad copy is never kept"
-        );
+        assert!(!fx.root.join(".skradle/pristine/code/config.jar").exists(), "a bad copy is never kept");
 
         // The right bytes: used, and kept for next time.
         let honest = fx.source();
@@ -1826,46 +1501,31 @@ mod tests {
     fn a_game_folder_that_is_not_installed_is_refused() {
         let tmp = tempfile::tempdir().unwrap();
         let source = FakeSource::default();
-        let go =
-            |root: &Path| apply_with(root, None, ApplyOptions::default(), &source).unwrap_err();
+        let go = |root: &Path| apply_with(root, None, ApplyOptions::default(), &source).unwrap_err();
         assert!(matches!(go(tmp.path()), ApplyError::GameNotInstalled(_)));
         let fx = fixture();
         fs::remove_file(fx.root.join("digest2.txt")).unwrap();
         assert!(matches!(go(&fx.root), ApplyError::GameNotInstalled(_)));
         let fx = fixture();
-        put(
-            &fx.root,
-            "digest2.txt",
-            format!("getdown.txt = {}\n", "00".repeat(32)).as_bytes(),
-        );
+        put(&fx.root, "digest2.txt", format!("getdown.txt = {}\n", "00".repeat(32)).as_bytes());
         assert!(matches!(go(&fx.root), ApplyError::NoDigest(_)));
     }
 
     #[test]
     fn rebuild_resources_clears_what_other_tools_left_behind() {
         let fx = fixture();
-        put(
-            &fx.root,
-            "rsrc/junk/leftover.png",
-            b"left by something else",
-        );
+        put(&fx.root, "rsrc/junk/leftover.png", b"left by something else");
         put(&fx.root, "rsrc/texture/a.png", b"hand edited");
         fs::remove_file(fx.root.join("rsrc/sound/s.ogg")).unwrap();
         fx.add_mod("m.zip", &resource_mod(&[("texture/b.png", b"MOD")]));
         let source = FakeSource::default();
-        let options = ApplyOptions {
-            rebuild_resources: true,
-            ..ApplyOptions::default()
-        };
+        let options = ApplyOptions { rebuild_resources: true, ..ApplyOptions::default() };
         let report = apply_with(&fx.root, Some(&fx.mods), options, &source).unwrap();
         assert!(!fx.root.join("rsrc/junk/leftover.png").exists());
         assert_eq!(fx.read("rsrc/texture/a.png"), b"png-a");
         assert_eq!(fx.read("rsrc/sound/s.ogg"), b"ogg");
         assert_eq!(fx.read("rsrc/texture/b.png"), b"MOD");
-        assert!(
-            fx.root.join("rsrc/intro-bundle.jar").exists(),
-            "bundles are never touched"
-        );
+        assert!(fx.root.join("rsrc/intro-bundle.jar").exists(), "bundles are never touched");
         assert!(fx.root.join("rsrc/intro-bundle.jarv").exists());
         assert_eq!(report.resource_files_removed, 1);
         assert_eq!(report.resource_files_restored, 2);
@@ -1878,35 +1538,22 @@ mod tests {
         let outside = tempfile::tempdir().unwrap();
         fs::write(outside.path().join("victim.png"), b"precious").unwrap();
         fs::remove_file(fx.root.join("rsrc/texture/a.png")).unwrap();
-        std::os::unix::fs::symlink(
-            outside.path().join("victim.png"),
-            fx.root.join("rsrc/texture/a.png"),
-        )
-        .unwrap();
+        std::os::unix::fs::symlink(outside.path().join("victim.png"), fx.root.join("rsrc/texture/a.png")).unwrap();
         fs::remove_dir_all(fx.root.join("rsrc/item")).unwrap();
         std::os::unix::fs::symlink(outside.path(), fx.root.join("rsrc/item")).unwrap();
-        fx.add_mod(
-            "m.zip",
-            &resource_mod(&[("texture/a.png", b"MOD"), ("item/x/model.dat", b"MOD2")]),
-        );
+        fx.add_mod("m.zip", &resource_mod(&[("texture/a.png", b"MOD"), ("item/x/model.dat", b"MOD2")]));
         let before = fx.snap();
         let err = fx.apply().unwrap_err();
         assert!(err.to_string().contains("link"), "{err}");
         assert_eq!(fx.snap(), before);
-        assert_eq!(
-            fs::read(outside.path().join("victim.png")).unwrap(),
-            b"precious"
-        );
+        assert_eq!(fs::read(outside.path().join("victim.png")).unwrap(), b"precious");
         assert!(!outside.path().join("x").exists());
         // Without the folder link the file link alone is replaced, never followed.
         fs::remove_file(fx.root.join("rsrc/item")).unwrap();
         fx.add_mod("m.zip", &resource_mod(&[("texture/a.png", b"MOD")]));
         fx.apply().unwrap();
         assert_eq!(fx.read("rsrc/texture/a.png"), b"MOD");
-        assert_eq!(
-            fs::read(outside.path().join("victim.png")).unwrap(),
-            b"precious"
-        );
+        assert_eq!(fs::read(outside.path().join("victim.png")).unwrap(), b"precious");
     }
 
     #[test]
@@ -1924,22 +1571,13 @@ mod tests {
     }
 
     fn restore_with_fake(fx: &Fixture) {
-        apply_with(
-            &fx.root,
-            None,
-            ApplyOptions::default(),
-            &FakeSource::default(),
-        )
-        .unwrap();
+        apply_with(&fx.root, None, ApplyOptions::default(), &FakeSource::default()).unwrap();
     }
 
     #[test]
     fn symlink_entries_inside_a_mod_reject_the_mod() {
         let fx = fixture();
-        fx.add_mod(
-            "link.zip",
-            &zip_with(&[("texture/a.png", b"/etc/passwd", Some(0o120777))]),
-        );
+        fx.add_mod("link.zip", &zip_with(&[("texture/a.png", b"/etc/passwd", Some(0o120777))]));
         let before = fx.snap();
         let report = fx.apply().unwrap();
         assert_eq!(report.skipped.len(), 1);
@@ -1952,16 +1590,9 @@ mod tests {
         let fx = fixture();
         put(&fx.root, ".skradle/applied.json", b"{ broken");
         let report = fx.apply().unwrap();
-        assert!(
-            report.warnings.iter().any(|w| w.contains("damaged")),
-            "{:?}",
-            report.warnings
-        );
+        assert!(report.warnings.iter().any(|w| w.contains("damaged")), "{:?}", report.warnings);
         let record = fs::read_to_string(fx.root.join(".skradle/applied.json")).unwrap_or_default();
-        assert!(
-            record.is_empty(),
-            "the damaged record is replaced: {record}"
-        );
+        assert!(record.is_empty(), "the damaged record is replaced: {record}");
     }
 
     /// Runs against a real install, read only: copies nothing and writes nothing to it. It checks that the whole

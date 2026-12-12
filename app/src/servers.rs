@@ -57,9 +57,7 @@ impl Book {
 /// The server a launch connects to: the selected one in `config_dir`'s list, `None` (Official) when nothing valid
 /// is selected.
 pub fn selected_server_from(config_dir: &Path) -> Option<Server> {
-    ServerList::load(&config_dir.join(FILE))
-        .selected_server()
-        .cloned()
+    ServerList::load(&config_dir.join(FILE)).selected_server().cloned()
 }
 
 /// `host:port`, with an IPv6 host in brackets.
@@ -118,18 +116,8 @@ pub fn entries(list: &ServerList) -> Vec<Entry> {
         getdown_url: official::CLIENT_URL.to_owned(),
         content_url: official::CONTENT_URL.to_owned(),
     }];
-    rows.extend(
-        list.servers
-            .iter()
-            .filter(|s| s.id != LOCAL_ID)
-            .map(|s| from(s, "saved")),
-    );
-    rows.extend(
-        list.servers
-            .iter()
-            .filter(|s| s.id == LOCAL_ID)
-            .map(|s| from(s, "local")),
-    );
+    rows.extend(list.servers.iter().filter(|s| s.id != LOCAL_ID).map(|s| from(s, "saved")));
+    rows.extend(list.servers.iter().filter(|s| s.id == LOCAL_ID).map(|s| from(s, "local")));
     rows
 }
 
@@ -161,10 +149,7 @@ pub struct FieldError {
 }
 
 fn err(code: &'static str) -> FieldError {
-    FieldError {
-        code,
-        detail: String::new(),
-    }
+    FieldError { code, detail: String::new() }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -227,13 +212,7 @@ pub fn check(draft: &Draft, list: &ServerList) -> (Report, Option<Server>) {
     } else {
         match servers::split_address(&draft.address) {
             Err(port) => {
-                errors.insert(
-                    "address",
-                    FieldError {
-                        code: "address_port",
-                        detail: port,
-                    },
-                );
+                errors.insert("address", FieldError { code: "address_port", detail: port });
             }
             Ok((h, p)) => {
                 host = h.trim_matches(['[', ']']).to_owned();
@@ -258,13 +237,7 @@ pub fn check(draft: &Draft, list: &ServerList) -> (Report, Option<Server>) {
         match typed.parse::<u16>() {
             Ok(p) if p > 0 => match address_port {
                 Some(a) if a != p => {
-                    errors.insert(
-                        "port",
-                        FieldError {
-                            code: "port_mismatch",
-                            detail: a.to_string(),
-                        },
-                    );
+                    errors.insert("port", FieldError { code: "port_mismatch", detail: a.to_string() });
                 }
                 _ => port = Some(p),
             },
@@ -292,18 +265,8 @@ pub fn check(draft: &Draft, list: &ServerList) -> (Report, Option<Server>) {
         let same = |h: &str, p: u16| h.eq_ignore_ascii_case(&host) && p == port;
         if same(official::HOST, official::PORT) {
             errors.insert("address", err("address_official"));
-        } else if let Some(other) = list
-            .servers
-            .iter()
-            .find(|s| s.id != probe_id && same(&s.host, s.port))
-        {
-            errors.insert(
-                "address",
-                FieldError {
-                    code: "address_duplicate",
-                    detail: other.name.clone(),
-                },
-            );
+        } else if let Some(other) = list.servers.iter().find(|s| s.id != probe_id && same(&s.host, s.port)) {
+            errors.insert("address", FieldError { code: "address_duplicate", detail: other.name.clone() });
         }
     }
 
@@ -318,31 +281,18 @@ pub fn check(draft: &Draft, list: &ServerList) -> (Report, Option<Server>) {
     };
     // Whatever the per-field checks missed still may not reach the stored list.
     if errors.is_empty() {
-        let probe = Server {
-            id: probe_id.to_owned(),
-            ..server.clone()
-        };
+        let probe = Server { id: probe_id.to_owned(), ..server.clone() };
         if servers::validate(&probe, &list.servers).is_some() {
             errors.insert("form", err("invalid"));
         }
     }
     let ok = errors.is_empty();
     let changes = if ok {
-        servers::connection_summary(Some(&server))
-            .into_iter()
-            .map(|(key, value)| Change { key, value })
-            .collect()
+        servers::connection_summary(Some(&server)).into_iter().map(|(key, value)| Change { key, value }).collect()
     } else {
         Vec::new()
     };
-    (
-        Report {
-            ok,
-            errors,
-            changes,
-        },
-        ok.then_some(server),
-    )
+    (Report { ok, errors, changes }, ok.then_some(server))
 }
 
 /// Validates and stores the form as a new server (empty id) or as a change to an existing one. Returns the id.
@@ -355,11 +305,7 @@ pub fn save(book: &Book, draft: &Draft) -> Result<String, Report> {
         if server.id.is_empty() {
             server.id = servers::new_id();
         } else if !list.servers.iter().any(|s| s.id == server.id) {
-            return Err(Report {
-                ok: false,
-                errors: BTreeMap::from([("form", err("missing"))]),
-                changes: Vec::new(),
-            });
+            return Err(Report { ok: false, errors: BTreeMap::from([("form", err("missing"))]), changes: Vec::new() });
         }
         let id = server.id.clone();
         list.save(server).map(|()| id).map_err(|_| Report {
@@ -370,11 +316,7 @@ pub fn save(book: &Book, draft: &Draft) -> Result<String, Report> {
     });
     match outcome {
         Ok(result) => result,
-        Err(_) => Err(Report {
-            ok: false,
-            errors: BTreeMap::from([("form", err("write"))]),
-            changes: Vec::new(),
-        }),
+        Err(_) => Err(Report { ok: false, errors: BTreeMap::from([("form", err("write"))]), changes: Vec::new() }),
     }
 }
 
@@ -409,12 +351,7 @@ mod tests {
     use super::*;
 
     fn draft(name: &str, address: &str, port: &str) -> Draft {
-        Draft {
-            name: name.into(),
-            address: address.into(),
-            port: port.into(),
-            ..Draft::default()
-        }
+        Draft { name: name.into(), address: address.into(), port: port.into(), ..Draft::default() }
     }
 
     fn code(report: &Report, field: &str) -> Option<&'static str> {
@@ -467,16 +404,10 @@ mod tests {
         let (r, s) = check(&draft("A", "play.example:9000", ""), &ServerList::default());
         assert!(r.ok, "{r:?}");
         assert_eq!(s.unwrap().port, 9000);
-        let (r, _) = check(
-            &draft("A", "play.example:9000", "9001"),
-            &ServerList::default(),
-        );
+        let (r, _) = check(&draft("A", "play.example:9000", "9001"), &ServerList::default());
         let e = &r.errors["port"];
         assert_eq!((e.code, e.detail.as_str()), ("port_mismatch", "9000"));
-        let (r, _) = check(
-            &draft("A", "play.example:99999", "9000"),
-            &ServerList::default(),
-        );
+        let (r, _) = check(&draft("A", "play.example:99999", "9000"), &ServerList::default());
         assert_eq!(code(&r, "address"), Some("address_port"));
     }
 
@@ -486,10 +417,7 @@ mod tests {
         let s = s.unwrap();
         assert_eq!((s.host.as_str(), s.port), ("::1", 5000));
         assert_eq!(address_text(&s.host, s.port), "[::1]:5000");
-        let (_r, s) = check(
-            &draft("A", "Play.Example:47624", "47624"),
-            &ServerList::default(),
-        );
+        let (_r, s) = check(&draft("A", "Play.Example:47624", "47624"), &ServerList::default());
         assert_eq!(s.unwrap().host, "Play.Example");
     }
 
@@ -510,14 +438,7 @@ mod tests {
         assert!(check(&edit, &list).0.ok);
         let (r, _) = check(&draft("Official", "x.example", "1"), &list);
         assert_eq!(code(&r, "name"), Some("name_duplicate"));
-        let (r, _) = check(
-            &draft(
-                "Mine",
-                "Game.SpiralKnights.com",
-                &official::PORT.to_string(),
-            ),
-            &list,
-        );
+        let (r, _) = check(&draft("Mine", "Game.SpiralKnights.com", &official::PORT.to_string()), &list);
         assert_eq!(code(&r, "address"), Some("address_official"));
     }
 
@@ -525,10 +446,7 @@ mod tests {
     fn the_hosted_server_cannot_be_edited_here() {
         let mut d = draft("Local Server", "127.0.0.1", "47624");
         d.id = LOCAL_ID.into();
-        assert_eq!(
-            code(&check(&d, &ServerList::default()).0, "form"),
-            Some("managed")
-        );
+        assert_eq!(code(&check(&d, &ServerList::default()).0, "form"), Some("managed"));
     }
 
     #[test]
@@ -583,14 +501,7 @@ mod tests {
         .unwrap();
         let rows = entries(&book.load());
         let kinds: Vec<_> = rows.iter().map(|e| (e.id.as_str(), e.kind)).collect();
-        assert_eq!(
-            kinds,
-            [
-                (OFFICIAL_ID, "official"),
-                (a.as_str(), "saved"),
-                (LOCAL_ID, "local")
-            ]
-        );
+        assert_eq!(kinds, [(OFFICIAL_ID, "official"), (a.as_str(), "saved"), (LOCAL_ID, "local")]);
         assert_eq!(rows.iter().filter(|e| e.selected).count(), 1);
         assert!(rows[0].selected, "nothing stored means Official");
         select(&book, &a).unwrap();

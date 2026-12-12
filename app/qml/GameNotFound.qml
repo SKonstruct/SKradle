@@ -10,8 +10,8 @@ Card {
     id: root
     radius: Theme.rLg
     implicitHeight: col.implicitHeight + 2 * Theme.s10
-    signal steam()
-    signal downloadPage()
+    signal steam
+    signal downloadPage
 
     ColumnLayout {
         id: col
@@ -22,7 +22,8 @@ Card {
 
         Item {
             Layout.alignment: Qt.AlignHCenter
-            Layout.preferredWidth: 112; Layout.preferredHeight: 112
+            Layout.preferredWidth: 112
+            Layout.preferredHeight: 112
             // Dashed ring + folder glyph: "an empty slot".
             Shape {
                 anchors.fill: parent
@@ -33,14 +34,34 @@ Card {
                     fillColor: Theme.accentTint
                     strokeStyle: ShapePath.DashLine
                     dashPattern: [3, 3.4]
-                    PathAngleArc { centerX: 56; centerY: 56; radiusX: 52; radiusY: 52; startAngle: 0; sweepAngle: 360 }
+                    PathAngleArc {
+                        centerX: 56
+                        centerY: 56
+                        radiusX: 52
+                        radiusY: 52
+                        startAngle: 0
+                        sweepAngle: 360
+                    }
                 }
             }
-            Logo { anchors.centerIn: parent; size: 64 }
+            Logo {
+                anchors.centerIn: parent
+                size: 64
+            }
             Rectangle {
-                x: 70; y: 70; width: 30; height: 30; radius: Theme.rPill
+                x: 70
+                y: 70
+                width: 30
+                height: 30
+                radius: Theme.rPill
                 color: Theme.amber
-                Icon { anchors.centerIn: parent; name: "question"; size: 20; stroke: 2.2; color: Theme.ink }
+                Icon {
+                    anchors.centerIn: parent
+                    name: "question"
+                    size: 20
+                    stroke: 2.2
+                    color: Theme.ink
+                }
             }
         }
         Txt {
@@ -96,7 +117,9 @@ Card {
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
             }
-            FocusRing { grow: 2 }
+            FocusRing {
+                grow: 2
+            }
         }
         Txt {
             Layout.fillWidth: true

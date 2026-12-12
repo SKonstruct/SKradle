@@ -43,14 +43,8 @@ fn fraction(percent: u32) -> String {
 /// settings file cannot make the agent refuse to start.
 pub fn agent_args(agent_jar: &Path, settings: &GraphicsSettings) -> Vec<String> {
     let mut args = vec![format!("-javaagent:{}", agent_jar.display())];
-    args.push(format!(
-        "-Dskgfx.scale={}",
-        fraction(settings.render_scale_percent.clamp(25, 400))
-    ));
-    args.push(format!(
-        "-Dskgfx.sharpen={}",
-        fraction(settings.sharpening_percent.min(100))
-    ));
+    args.push(format!("-Dskgfx.scale={}", fraction(settings.render_scale_percent.clamp(25, 400))));
+    args.push(format!("-Dskgfx.sharpen={}", fraction(settings.sharpening_percent.min(100))));
     if settings.sharp_hud {
         args.push("-Dskgfx.hudsplit=true".to_owned());
     }
@@ -62,10 +56,7 @@ pub fn agent_args(agent_jar: &Path, settings: &GraphicsSettings) -> Vec<String> 
     }
     if settings.frame_generation {
         args.push("-Dskgfx.fg=true".to_owned());
-        args.push(format!(
-            "-Dskgfx.fg.target={}",
-            settings.target_fps.min(1000)
-        ));
+        args.push(format!("-Dskgfx.fg.target={}", settings.target_fps.min(1000)));
     }
     args
 }
@@ -89,15 +80,8 @@ mod tests {
 
     #[test]
     fn percentages_become_the_agents_decimals() {
-        for (percent, text) in [
-            (0, "0"),
-            (5, "0.05"),
-            (40, "0.4"),
-            (100, "1"),
-            (125, "1.25"),
-            (150, "1.5"),
-            (200, "2"),
-        ] {
+        for (percent, text) in [(0, "0"), (5, "0.05"), (40, "0.4"), (100, "1"), (125, "1.25"), (150, "1.5"), (200, "2")]
+        {
             assert_eq!(fraction(percent), text, "{percent}");
         }
     }
@@ -105,14 +89,7 @@ mod tests {
     #[test]
     fn the_basic_arguments() {
         let args = agent_args(&PathBuf::from("/opt/skgfx/skgfx-agent.jar"), &plain());
-        assert_eq!(
-            args,
-            [
-                "-javaagent:/opt/skgfx/skgfx-agent.jar",
-                "-Dskgfx.scale=1",
-                "-Dskgfx.sharpen=0"
-            ]
-        );
+        assert_eq!(args, ["-javaagent:/opt/skgfx/skgfx-agent.jar", "-Dskgfx.scale=1", "-Dskgfx.sharpen=0"]);
     }
 
     #[test]
@@ -156,10 +133,7 @@ mod tests {
         assert!(args.contains(&"-Dskgfx.scale=4".to_owned()));
         assert!(args.contains(&"-Dskgfx.sharpen=1".to_owned()));
         assert!(args.contains(&"-Dskgfx.fg.target=1000".to_owned()));
-        let tiny = GraphicsSettings {
-            render_scale_percent: 1,
-            ..plain()
-        };
+        let tiny = GraphicsSettings { render_scale_percent: 1, ..plain() };
         assert!(agent_args(Path::new("a.jar"), &tiny).contains(&"-Dskgfx.scale=0.25".to_owned()));
     }
 }

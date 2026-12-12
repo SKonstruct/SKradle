@@ -67,10 +67,7 @@ pub fn safe_relative(name: &str) -> Result<PathBuf, PathError> {
     if name.len() > MAX_PATH_BYTES {
         return Err(PathError::TooLong);
     }
-    if name
-        .chars()
-        .any(|c| c.is_control() || c == '\\' || c == ':')
-    {
+    if name.chars().any(|c| c.is_control() || c == '\\' || c == ':') {
         return Err(PathError::BadCharacter);
     }
     if name.starts_with('/') {
@@ -105,9 +102,7 @@ pub fn is_valid_backup_name(name: &str) -> bool {
     !name.is_empty()
         && name.len() <= 100
         && !name.starts_with('.')
-        && name
-            .bytes()
-            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-'))
+        && name.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-'))
 }
 
 /// The paths of one server folder. Only computes paths; nothing is created except by [`ServerLayout::ensure`].
@@ -232,12 +227,7 @@ impl ServerLayout {
     /// Creates the root and the folders the launcher owns (`config/`, `plugins/`, `backups/`). `data/` is the
     /// engine's and is left for it to create.
     pub fn ensure(&self) -> std::io::Result<()> {
-        for dir in [
-            self.root.clone(),
-            self.config_dir(),
-            self.plugins_dir(),
-            self.backups_dir(),
-        ] {
+        for dir in [self.root.clone(), self.config_dir(), self.plugins_dir(), self.backups_dir()] {
             std::fs::create_dir_all(dir)?;
         }
         Ok(())
@@ -250,10 +240,7 @@ mod tests {
 
     #[test]
     fn accepts_ordinary_relative_names() {
-        assert_eq!(
-            safe_relative("content/maps/haven/map.yml").unwrap(),
-            Path::new("content/maps/haven/map.yml")
-        );
+        assert_eq!(safe_relative("content/maps/haven/map.yml").unwrap(), Path::new("content/maps/haven/map.yml"));
         assert_eq!(safe_relative("content/").unwrap(), Path::new("content"));
         assert_eq!(safe_relative("a b/c.txt").unwrap(), Path::new("a b/c.txt"));
     }
@@ -282,14 +269,8 @@ mod tests {
         ] {
             assert_eq!(safe_relative(name).unwrap_err(), why, "{name:?}");
         }
-        assert_eq!(
-            safe_relative(&"a/".repeat(300)).unwrap_err(),
-            PathError::TooLong
-        );
-        assert_eq!(
-            safe_relative(&"x".repeat(300)).unwrap_err(),
-            PathError::TooLong
-        );
+        assert_eq!(safe_relative(&"a/".repeat(300)).unwrap_err(), PathError::TooLong);
+        assert_eq!(safe_relative(&"x".repeat(300)).unwrap_err(), PathError::TooLong);
     }
 
     #[test]
@@ -298,14 +279,8 @@ mod tests {
         assert_eq!(layout.jar(), Path::new("/srv/sk/tortodrone.jar"));
         assert_eq!(layout.server_yml(), Path::new("/srv/sk/config/server.yml"));
         assert_eq!(layout.database(), Path::new("/srv/sk/data/tortodrone.db"));
-        assert_eq!(
-            layout.public_key(),
-            Path::new("/srv/sk/data/keys/public.txt")
-        );
-        assert_eq!(
-            layout.engine_log(),
-            Path::new("/srv/sk/data/logs/latest.log")
-        );
+        assert_eq!(layout.public_key(), Path::new("/srv/sk/data/keys/public.txt"));
+        assert_eq!(layout.engine_log(), Path::new("/srv/sk/data/logs/latest.log"));
     }
 
     #[test]
@@ -316,10 +291,7 @@ mod tests {
             assert!(!is_valid_backup_name(bad), "{bad:?}");
         }
         let layout = ServerLayout::new("/srv/sk");
-        assert_eq!(
-            layout.backup_dir("b1"),
-            Some(PathBuf::from("/srv/sk/backups/b1"))
-        );
+        assert_eq!(layout.backup_dir("b1"), Some(PathBuf::from("/srv/sk/backups/b1")));
         assert_eq!(layout.backup_dir("../x"), None);
     }
 
@@ -341,14 +313,8 @@ mod tests {
         let outside = tempfile::tempdir().unwrap();
         let layout = ServerLayout::new(dir.path());
         std::os::unix::fs::symlink(outside.path(), dir.path().join("content")).unwrap();
-        assert!(matches!(
-            layout.resolve("content/x.yml"),
-            Err(PathError::Symlink(_))
-        ));
-        assert_eq!(
-            layout.resolve("config/server.yml").unwrap(),
-            dir.path().join("config/server.yml")
-        );
+        assert!(matches!(layout.resolve("content/x.yml"), Err(PathError::Symlink(_))));
+        assert_eq!(layout.resolve("config/server.yml").unwrap(), dir.path().join("config/server.yml"));
         assert_eq!(layout.resolve("../x").unwrap_err(), PathError::Traversal);
     }
 }

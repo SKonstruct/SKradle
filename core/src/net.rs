@@ -73,10 +73,7 @@ pub struct DownloadOptions {
 
 impl DownloadOptions {
     pub fn new(max_bytes: u64) -> Self {
-        Self {
-            sha256: None,
-            max_bytes,
-        }
+        Self { sha256: None, max_bytes }
     }
 
     pub fn with_sha256(mut self, hex: impl Into<String>) -> Self {
@@ -139,11 +136,7 @@ impl Client {
     }
 
     fn build(https_only: bool) -> Self {
-        Self::build_with(
-            https_only,
-            Duration::from_secs(15),
-            Duration::from_secs(30 * 60),
-        )
+        Self::build_with(https_only, Duration::from_secs(15), Duration::from_secs(30 * 60))
     }
 
     fn build_with(https_only: bool, connect: Duration, total: Duration) -> Self {
@@ -156,11 +149,7 @@ impl Client {
             .user_agent(USER_AGENT)
             .build()
             .into();
-        Self {
-            agent,
-            https_only,
-            document_timeout: total.min(Duration::from_secs(120)),
-        }
+        Self { agent, https_only, document_timeout: total.min(Duration::from_secs(120)) }
     }
 
     fn check_url(&self, url: &str) -> Result<(), NetError> {
@@ -191,11 +180,7 @@ impl Client {
     pub fn get_bytes(&self, url: &str, max_bytes: u64) -> Result<Vec<u8>, NetError> {
         let mut response = self.open_document(url)?;
         let mut out = Vec::new();
-        response
-            .body_mut()
-            .as_reader()
-            .take(max_bytes.saturating_add(1))
-            .read_to_end(&mut out)?;
+        response.body_mut().as_reader().take(max_bytes.saturating_add(1)).read_to_end(&mut out)?;
         if out.len() as u64 > max_bytes {
             return Err(NetError::TooLarge { limit: max_bytes });
         }
@@ -204,8 +189,7 @@ impl Client {
 
     pub fn get_text(&self, url: &str, max_bytes: u64) -> Result<String, NetError> {
         let bytes = self.get_bytes(url, max_bytes)?;
-        String::from_utf8(bytes)
-            .map_err(|e| NetError::Io(io::Error::new(io::ErrorKind::InvalidData, e)))
+        String::from_utf8(bytes).map_err(|e| NetError::Io(io::Error::new(io::ErrorKind::InvalidData, e)))
     }
 
     /// Sends `body` with a POST and returns the (size-capped) response body. HTTPS only like everything else.
@@ -233,15 +217,9 @@ impl Client {
             other => NetError::Request(other.to_string()),
         })?;
         let mut out = Vec::new();
-        response
-            .body_mut()
-            .as_reader()
-            .take(max_response.saturating_add(1))
-            .read_to_end(&mut out)?;
+        response.body_mut().as_reader().take(max_response.saturating_add(1)).read_to_end(&mut out)?;
         if out.len() as u64 > max_response {
-            return Err(NetError::TooLarge {
-                limit: max_response,
-            });
+            return Err(NetError::TooLarge { limit: max_response });
         }
         Ok(out)
     }
@@ -258,9 +236,7 @@ impl Client {
         let mut response = self.open(url)?;
         let total = response.body().content_length();
         if total.is_some_and(|t| t > options.max_bytes) {
-            return Err(NetError::TooLarge {
-                limit: options.max_bytes,
-            });
+            return Err(NetError::TooLarge { limit: options.max_bytes });
         }
         let part = part_path(dest);
         let result = (|| {
@@ -274,10 +250,7 @@ impl Client {
                 Err(e) if e.kind() == io::ErrorKind::NotFound => {}
                 Err(e) => return Err(e.into()),
             }
-            let mut file = std::fs::OpenOptions::new()
-                .write(true)
-                .create_new(true)
-                .open(&part)?;
+            let mut file = std::fs::OpenOptions::new().write(true).create_new(true).open(&part)?;
             let mut hasher = Sha256::new();
             let mut reader = response.body_mut().as_reader();
             let mut buf = vec![0u8; CHUNK];
@@ -289,9 +262,7 @@ impl Client {
                 }
                 done += n as u64;
                 if done > options.max_bytes {
-                    return Err(NetError::TooLarge {
-                        limit: options.max_bytes,
-                    });
+                    return Err(NetError::TooLarge { limit: options.max_bytes });
                 }
                 hasher.update(&buf[..n]);
                 file.write_all(&buf[..n])?;
@@ -302,10 +273,7 @@ impl Client {
             if let Some(expected) = &options.sha256 {
                 let actual = hex(hasher.finalize().as_slice());
                 if !actual.eq_ignore_ascii_case(expected.trim()) {
-                    return Err(NetError::Checksum {
-                        expected: expected.trim().to_ascii_lowercase(),
-                        actual,
-                    });
+                    return Err(NetError::Checksum { expected: expected.trim().to_ascii_lowercase(), actual });
                 }
             }
             std::fs::rename(&part, dest)?;
@@ -329,8 +297,7 @@ pub const EVENTS_FEED_PORT: u16 = 6060;
 /// Path prefix of the live-events feed.
 pub const EVENTS_FEED_PATH: &str = "/server-list/";
 /// The same service's players-online history, the only other address that may be read over plain HTTP.
-pub const PLAYER_HISTORY_URL: &str =
-    "http://flamingo.knightlauncher.com:6060/player-count/history/?tz=UTC";
+pub const PLAYER_HISTORY_URL: &str = "http://flamingo.knightlauncher.com:6060/player-count/history/?tz=UTC";
 
 /// Whether `url` is exactly [`PLAYER_HISTORY_URL`].
 pub fn is_player_history_url(url: &str) -> bool {
@@ -346,9 +313,9 @@ pub fn is_events_feed_url(url: &str) -> bool {
     };
     match rest.strip_prefix('?') {
         None => rest.is_empty(),
-        Some(query) => query
-            .bytes()
-            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'=' | b'&' | b'-' | b'_' | b'.')),
+        Some(query) => {
+            query.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'=' | b'&' | b'-' | b'_' | b'.'))
+        }
     }
 }
 
@@ -384,24 +351,16 @@ impl Client {
             other => NetError::Request(other.to_string()),
         })?;
         let mut out = Vec::new();
-        response
-            .body_mut()
-            .as_reader()
-            .take(max_bytes.saturating_add(1))
-            .read_to_end(&mut out)?;
+        response.body_mut().as_reader().take(max_bytes.saturating_add(1)).read_to_end(&mut out)?;
         if out.len() as u64 > max_bytes {
             return Err(NetError::TooLarge { limit: max_bytes });
         }
-        String::from_utf8(out)
-            .map_err(|e| NetError::Io(io::Error::new(io::ErrorKind::InvalidData, e)))
+        String::from_utf8(out).map_err(|e| NetError::Io(io::Error::new(io::ErrorKind::InvalidData, e)))
     }
 }
 
 fn part_path(dest: &Path) -> PathBuf {
-    let mut name = dest
-        .file_name()
-        .map(|n| n.to_os_string())
-        .unwrap_or_default();
+    let mut name = dest.file_name().map(|n| n.to_os_string()).unwrap_or_default();
     name.push(".part");
     dest.with_file_name(name)
 }
@@ -409,31 +368,22 @@ fn part_path(dest: &Path) -> PathBuf {
 /// Whether `url` is a plain `https://` address that is safe to open in the system browser: a real host (letters,
 /// digits, dots, hyphens, an optional port; no user info), no whitespace, control characters or quotes anywhere.
 pub fn is_plain_https_url(url: &str) -> bool {
-    let host_ok = url
-        .strip_prefix("https://")
-        .and_then(|rest| rest.split(['/', '?', '#']).next())
-        .is_some_and(|host| {
+    let host_ok =
+        url.strip_prefix("https://").and_then(|rest| rest.split(['/', '?', '#']).next()).is_some_and(|host| {
             !host.is_empty()
                 && !host.contains('@')
-                && host
-                    .bytes()
-                    .all(|b| b.is_ascii_alphanumeric() || b == b'.' || b == b'-' || b == b':')
+                && host.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'.' || b == b'-' || b == b':')
         });
-    host_ok
-        && !url.chars().any(|c| {
-            c.is_whitespace() || c.is_control() || matches!(c, '"' | '\'' | '<' | '>' | '\\')
-        })
+    host_ok && !url.chars().any(|c| c.is_whitespace() || c.is_control() || matches!(c, '"' | '\'' | '<' | '>' | '\\'))
 }
 
 /// Lower-case hex of `bytes`.
 pub fn hex(bytes: &[u8]) -> String {
     use std::fmt::Write as _;
-    bytes
-        .iter()
-        .fold(String::with_capacity(bytes.len() * 2), |mut s, b| {
-            let _ = write!(s, "{b:02x}");
-            s
-        })
+    bytes.iter().fold(String::with_capacity(bytes.len() * 2), |mut s, b| {
+        let _ = write!(s, "{b:02x}");
+        s
+    })
 }
 
 pub fn sha256_hex(bytes: &[u8]) -> String {
@@ -501,21 +451,15 @@ mod tests {
                         break;
                     }
                 }
-                let path = request_line
-                    .split_whitespace()
-                    .nth(1)
-                    .unwrap_or("/")
-                    .to_owned();
+                let path = request_line.split_whitespace().nth(1).unwrap_or("/").to_owned();
                 let (status, body) = routes
                     .iter()
                     .find(|(p, _, _)| *p == path)
                     .map(|(_, s, b)| (*s, b.clone()))
                     .unwrap_or((404, Vec::new()));
                 let mut stream = stream;
-                let head = format!(
-                    "HTTP/1.1 {status} X\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
-                    body.len()
-                );
+                let head =
+                    format!("HTTP/1.1 {status} X\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", body.len());
                 let _ = stream.write_all(head.as_bytes());
                 let _ = stream.write_all(&body);
             }
@@ -529,23 +473,15 @@ mod tests {
 
     #[test]
     fn hashes_match_known_values() {
-        assert_eq!(
-            sha256_hex(b"abc"),
-            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
-        );
-        assert_eq!(
-            sha256_hex(b""),
-            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-        );
+        assert_eq!(sha256_hex(b"abc"), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+        assert_eq!(sha256_hex(b""), "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855");
     }
 
     #[test]
     fn plain_http_is_allowed_for_the_events_feed_alone() {
         let feed = "http://flamingo.knightlauncher.com:6060/server-list/?machineId=skradle";
         assert!(is_events_feed_url(feed));
-        assert!(is_events_feed_url(
-            "http://flamingo.knightlauncher.com:6060/server-list/"
-        ));
+        assert!(is_events_feed_url("http://flamingo.knightlauncher.com:6060/server-list/"));
         for bad in [
             "https://flamingo.knightlauncher.com:6060/server-list/",
             "http://flamingo.knightlauncher.com/server-list/",
@@ -562,16 +498,10 @@ mod tests {
             "http://127.0.0.1:6060/server-list/",
         ] {
             assert!(!is_events_feed_url(bad), "{bad}");
-            assert!(matches!(
-                Client::get_text_insecure_for_events(bad, 10),
-                Err(NetError::InsecureUrl(_))
-            ));
+            assert!(matches!(Client::get_text_insecure_for_events(bad, 10), Err(NetError::InsecureUrl(_))));
         }
         // The general client still refuses the feed's own address.
-        assert!(matches!(
-            Client::new().get_text(feed, 10),
-            Err(NetError::InsecureUrl(_))
-        ));
+        assert!(matches!(Client::new().get_text(feed, 10), Err(NetError::InsecureUrl(_))));
     }
 
     #[test]
@@ -587,26 +517,16 @@ mod tests {
             assert!(!is_player_history_url(bad), "{bad}");
         }
         // The general client refuses it like every other cleartext address.
-        assert!(matches!(
-            Client::new().get_text(PLAYER_HISTORY_URL, 10),
-            Err(NetError::InsecureUrl(_))
-        ));
+        assert!(matches!(Client::new().get_text(PLAYER_HISTORY_URL, 10), Err(NetError::InsecureUrl(_))));
     }
 
     #[test]
     fn plain_http_is_refused_by_default() {
-        let err = Client::new()
-            .get_bytes("http://example.invalid/x", 10)
-            .unwrap_err();
+        let err = Client::new().get_bytes("http://example.invalid/x", 10).unwrap_err();
         assert!(matches!(err, NetError::InsecureUrl(_)), "{err}");
         let dir = tempfile::tempdir().unwrap();
         let err = Client::new()
-            .download(
-                "http://example.invalid/x",
-                &dir.path().join("f"),
-                &DownloadOptions::new(10),
-                &mut |_| {},
-            )
+            .download("http://example.invalid/x", &dir.path().join("f"), &DownloadOptions::new(10), &mut |_| {})
             .unwrap_err();
         assert!(matches!(err, NetError::InsecureUrl(_)));
         assert!(std::fs::read_dir(dir.path()).unwrap().next().is_none());
@@ -616,10 +536,7 @@ mod tests {
     fn fetches_small_documents_and_enforces_the_cap() {
         let base = serve(vec![("/doc", 200, b"hello".to_vec())]);
         let client = test_client();
-        assert_eq!(
-            client.get_text(&format!("{base}/doc"), 100).unwrap(),
-            "hello"
-        );
+        assert_eq!(client.get_text(&format!("{base}/doc"), 100).unwrap(), "hello");
         let err = client.get_bytes(&format!("{base}/doc"), 3).unwrap_err();
         assert!(matches!(err, NetError::TooLarge { limit: 3 }), "{err}");
     }
@@ -627,9 +544,7 @@ mod tests {
     #[test]
     fn reports_error_statuses() {
         let base = serve(vec![]);
-        let err = test_client()
-            .get_bytes(&format!("{base}/nope"), 10)
-            .unwrap_err();
+        let err = test_client().get_bytes(&format!("{base}/nope"), 10).unwrap_err();
         assert!(matches!(err, NetError::Status(404)), "{err}");
     }
 
@@ -641,20 +556,10 @@ mod tests {
         let dest = dir.path().join("file.bin");
         let options = DownloadOptions::new(1_000_000).with_sha256(sha256_hex(&body).to_uppercase());
         let mut last = None;
-        let n = test_client()
-            .download(&format!("{base}/file"), &dest, &options, &mut |p| {
-                last = Some(p)
-            })
-            .unwrap();
+        let n = test_client().download(&format!("{base}/file"), &dest, &options, &mut |p| last = Some(p)).unwrap();
         assert_eq!(n, 200_000);
         assert_eq!(std::fs::read(&dest).unwrap(), body);
-        assert_eq!(
-            last,
-            Some(Progress {
-                done: 200_000,
-                total: Some(200_000)
-            })
-        );
+        assert_eq!(last, Some(Progress { done: 200_000, total: Some(200_000) }));
         assert_eq!(sha256_file(&dest).unwrap(), sha256_hex(&body));
         assert!(!dir.path().join("file.bin.part").exists());
     }
@@ -665,14 +570,9 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let dest = dir.path().join("file.bin");
         let options = DownloadOptions::new(100).with_sha256("00".repeat(32));
-        let err = test_client()
-            .download(&format!("{base}/file"), &dest, &options, &mut |_| {})
-            .unwrap_err();
+        let err = test_client().download(&format!("{base}/file"), &dest, &options, &mut |_| {}).unwrap_err();
         assert!(matches!(err, NetError::Checksum { .. }), "{err}");
-        assert!(
-            std::fs::read_dir(dir.path()).unwrap().next().is_none(),
-            "no file and no .part"
-        );
+        assert!(std::fs::read_dir(dir.path()).unwrap().next().is_none(), "no file and no .part");
     }
 
     #[test]
@@ -680,12 +580,7 @@ mod tests {
         let base = serve(vec![("/big", 200, vec![0u8; 5000])]);
         let dir = tempfile::tempdir().unwrap();
         let err = test_client()
-            .download(
-                &format!("{base}/big"),
-                &dir.path().join("big"),
-                &DownloadOptions::new(1000),
-                &mut |_| {},
-            )
+            .download(&format!("{base}/big"), &dir.path().join("big"), &DownloadOptions::new(1000), &mut |_| {})
             .unwrap_err();
         assert!(matches!(err, NetError::TooLarge { limit: 1000 }), "{err}");
         assert!(std::fs::read_dir(dir.path()).unwrap().next().is_none());
@@ -715,37 +610,21 @@ mod tests {
             let mut body = vec![0u8; length];
             reader.read_exact(&mut body).unwrap();
             let mut stream = stream;
-            stream
-                .write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok")
-                .unwrap();
+            stream.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok").unwrap();
             tx.send((head, body)).unwrap();
         });
-        let reply = test_client()
-            .post(
-                &url,
-                &[("X-Test", "yes")],
-                "application/x-test",
-                b"payload",
-                100,
-            )
-            .unwrap();
+        let reply = test_client().post(&url, &[("X-Test", "yes")], "application/x-test", b"payload", 100).unwrap();
         assert_eq!(reply, b"ok");
         let (head, body) = rx.recv().unwrap();
         assert!(head.starts_with("POST /envelope"), "{head}");
         assert!(head.to_ascii_lowercase().contains("x-test: yes"), "{head}");
-        assert!(
-            head.to_ascii_lowercase()
-                .contains("content-type: application/x-test"),
-            "{head}"
-        );
+        assert!(head.to_ascii_lowercase().contains("content-type: application/x-test"), "{head}");
         assert_eq!(body, b"payload");
     }
 
     #[test]
     fn post_refuses_plain_http_by_default() {
-        let err = Client::new()
-            .post("http://example.invalid/x", &[], "text/plain", b"x", 10)
-            .unwrap_err();
+        let err = Client::new().post("http://example.invalid/x", &[], "text/plain", b"x", 10).unwrap_err();
         assert!(matches!(err, NetError::InsecureUrl(_)));
     }
 
@@ -754,14 +633,7 @@ mod tests {
         let base = serve(vec![("/file", 200, b"payload".to_vec())]);
         let dir = tempfile::tempdir().unwrap();
         let dest = dir.path().join("a/b/file.bin");
-        test_client()
-            .download(
-                &format!("{base}/file"),
-                &dest,
-                &DownloadOptions::new(100),
-                &mut |_| {},
-            )
-            .unwrap();
+        test_client().download(&format!("{base}/file"), &dest, &DownloadOptions::new(100), &mut |_| {}).unwrap();
         assert_eq!(std::fs::read(&dest).unwrap(), b"payload");
     }
 
@@ -774,14 +646,7 @@ mod tests {
         std::fs::write(&victim, b"precious").unwrap();
         let dest = dir.path().join("file.bin");
         std::os::unix::fs::symlink(&victim, dir.path().join("file.bin.part")).unwrap();
-        test_client()
-            .download(
-                &format!("{base}/file"),
-                &dest,
-                &DownloadOptions::new(100),
-                &mut |_| {},
-            )
-            .unwrap();
+        test_client().download(&format!("{base}/file"), &dest, &DownloadOptions::new(100), &mut |_| {}).unwrap();
         assert_eq!(std::fs::read(&dest).unwrap(), b"payload");
         assert_eq!(std::fs::read(&victim).unwrap(), b"precious");
     }
@@ -789,9 +654,7 @@ mod tests {
     #[test]
     fn a_limit_of_u64_max_does_not_overflow() {
         let base = serve(vec![("/doc", 200, b"hello".to_vec())]);
-        let bytes = test_client()
-            .get_bytes(&format!("{base}/doc"), u64::MAX)
-            .unwrap();
+        let bytes = test_client().get_bytes(&format!("{base}/doc"), u64::MAX).unwrap();
         assert_eq!(bytes, b"hello");
     }
 
@@ -802,9 +665,7 @@ mod tests {
         let dest = dir.path().join("keep.bin");
         std::fs::write(&dest, b"old").unwrap();
         let options = DownloadOptions::new(100).with_sha256("11".repeat(32));
-        assert!(test_client()
-            .download(&format!("{base}/file"), &dest, &options, &mut |_| {})
-            .is_err());
+        assert!(test_client().download(&format!("{base}/file"), &dest, &options, &mut |_| {}).is_err());
         assert_eq!(std::fs::read(&dest).unwrap(), b"old");
     }
 
@@ -818,19 +679,11 @@ mod tests {
             thread::sleep(std::time::Duration::from_secs(10));
             drop(held);
         });
-        let client = Client::build_with(
-            false,
-            std::time::Duration::from_secs(1),
-            std::time::Duration::from_secs(1),
-        );
+        let client = Client::build_with(false, std::time::Duration::from_secs(1), std::time::Duration::from_secs(1));
         let started = std::time::Instant::now();
         let err = client.post(&url, &[], "text/plain", b"x", 10).unwrap_err();
         assert!(matches!(err, NetError::Request(_)), "{err}");
-        assert!(
-            started.elapsed() < std::time::Duration::from_secs(4),
-            "gave up after {:?}",
-            started.elapsed()
-        );
+        assert!(started.elapsed() < std::time::Duration::from_secs(4), "gave up after {:?}", started.elapsed());
     }
 
     #[test]
@@ -843,10 +696,7 @@ mod tests {
         // Windows may still accept on a port that was just released (the backlog or a reused port), so the closed
         // port is only checked where the OS refuses it at once.
         #[cfg(not(windows))]
-        assert_eq!(
-            probe_tcp("127.0.0.1", port, Duration::from_millis(500)),
-            None
-        );
+        assert_eq!(probe_tcp("127.0.0.1", port, Duration::from_millis(500)), None);
         assert_eq!(probe_tcp("", 80, Duration::from_millis(100)), None);
     }
 }

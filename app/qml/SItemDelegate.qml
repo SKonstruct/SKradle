@@ -11,7 +11,9 @@ T.ItemDelegate {
     rightPadding: Theme.s3
     hoverEnabled: true
     background: Rectangle {
-        x: Theme.s1; width: parent.width - 2 * Theme.s1; height: parent.height
+        x: Theme.s1
+        width: parent.width - 2 * Theme.s1
+        height: parent.height
         radius: Theme.rXs
         color: control.down ? Theme.pressTint : control.highlighted ? Theme.accentTint : control.hovered ? Theme.hoverTint : "transparent"
     }

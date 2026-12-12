@@ -13,5 +13,9 @@ Rectangle {
     border.color: Theme.accentFocus
     opacity: active ? 1 : 0
     visible: opacity > 0.01
-    Behavior on opacity { NumberAnimation { duration: Motion.fast } }
+    Behavior on opacity {
+        NumberAnimation {
+            duration: Motion.fast
+        }
+    }
 }

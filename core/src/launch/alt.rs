@@ -32,10 +32,7 @@ pub struct AltSettings {
 
 impl Default for AltSettings {
     fn default() -> Self {
-        Self {
-            initial_mb: 256,
-            max_mb: 1024,
-        }
+        Self { initial_mb: 256, max_mb: 1024 }
     }
 }
 
@@ -56,13 +53,7 @@ mod tests {
     #[test]
     fn caps_memory_and_drops_the_graphics_agent() {
         let options = alt_options(DirectOptions::default(), AltSettings::default());
-        assert_eq!(
-            options.memory,
-            Some(Memory {
-                initial_mb: Some(256),
-                max_mb: Some(1024)
-            })
-        );
+        assert_eq!(options.memory, Some(Memory { initial_mb: Some(256), max_mb: Some(1024) }));
         let skip = options.skip_extra_line.unwrap();
         assert!(skip("-javaagent:/m/skgfx-agent.jar"));
         assert!(skip("-Dskgfx.scale=2"));
@@ -71,25 +62,11 @@ mod tests {
 
     #[test]
     fn initial_never_exceeds_max_and_explicit_memory_wins() {
-        let settings = AltSettings {
-            initial_mb: 2048,
-            max_mb: 512,
-        };
+        let settings = AltSettings { initial_mb: 2048, max_mb: 512 };
         let options = alt_options(DirectOptions::default(), settings);
         assert_eq!(options.memory.unwrap().initial_mb, Some(512));
-        let explicit = DirectOptions {
-            memory: Some(Memory {
-                initial_mb: None,
-                max_mb: Some(3000),
-            }),
-            ..DirectOptions::default()
-        };
-        assert_eq!(
-            alt_options(explicit, AltSettings::default())
-                .memory
-                .unwrap()
-                .max_mb,
-            Some(3000)
-        );
+        let explicit =
+            DirectOptions { memory: Some(Memory { initial_mb: None, max_mb: Some(3000) }), ..DirectOptions::default() };
+        assert_eq!(alt_options(explicit, AltSettings::default()).memory.unwrap().max_mb, Some(3000));
     }
 }

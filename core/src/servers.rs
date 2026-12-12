@@ -28,14 +28,8 @@ pub mod official {
 }
 
 /// The key under which the connection settings live in the game's properties file.
-const KEYS: [&str; 6] = [
-    "server_host",
-    "server_ports",
-    "datagram_ports",
-    "key.public",
-    "client_root_url",
-    "content_url",
-];
+const KEYS: [&str; 6] =
+    ["server_host", "server_ports", "datagram_ports", "key.public", "client_root_url", "content_url"];
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Server {
@@ -73,18 +67,17 @@ pub fn validate(server: &Server, others: &[Server]) -> Option<Problem> {
         return Some(Problem::Name);
     }
     if server.name.eq_ignore_ascii_case("official")
-        || others
-            .iter()
-            .any(|o| o.id != server.id && o.name.to_lowercase() == server.name.to_lowercase())
+        || others.iter().any(|o| o.id != server.id && o.name.to_lowercase() == server.name.to_lowercase())
     {
         return Some(Problem::Duplicate);
     }
     // The host ends up in a Java properties file and a socket address: no whitespace, no '/'.
     if server.host.is_empty()
         || server.host.len() > 253
-        || !server.host.bytes().all(|b| {
-            b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b':' | b'[' | b']' | b'-')
-        })
+        || !server
+            .host
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b':' | b'[' | b']' | b'-'))
     {
         return Some(Problem::Host);
     }
@@ -111,10 +104,7 @@ fn is_http_url_or_blank(url: &str) -> bool {
     if url.is_empty() {
         return true;
     }
-    let Some(rest) = url
-        .strip_prefix("https://")
-        .or_else(|| url.strip_prefix("http://"))
-    else {
+    let Some(rest) = url.strip_prefix("https://").or_else(|| url.strip_prefix("http://")) else {
         return false;
     };
     let authority = rest.split(['/', '?', '#']).next().unwrap_or("");
@@ -136,10 +126,7 @@ pub fn to_client_root(url: &str) -> String {
     };
     let scheme = if scheme == "https" { "https" } else { "http" };
     // Up to the first `/`, `?` or `#`: a pasted `host?x=1` is still just the host.
-    format!(
-        "{scheme}://{}",
-        rest.split(['/', '?', '#']).next().unwrap_or("")
-    )
+    format!("{scheme}://{}", rest.split(['/', '?', '#']).next().unwrap_or(""))
 }
 
 /// Splits what a player typed as the server address into the host and an optional port: `host`, `host:47624`,
@@ -170,10 +157,7 @@ pub fn split_address(text: &str) -> Result<(String, Option<u16>), String> {
 /// (Official when `None`), in the order shown to the player: what launching with this server changes.
 pub fn connection_summary(server: Option<&Server>) -> Vec<(&'static str, String)> {
     let wanted = desired_properties(server);
-    KEYS.iter()
-        .filter(|k| **k != "datagram_ports")
-        .map(|k| (*k, wanted[k].clone()))
-        .collect()
+    KEYS.iter().filter(|k| **k != "datagram_ports").map(|k| (*k, wanted[k].clone())).collect()
 }
 
 /// The connection settings to write for `server`, or for Official when `None`. Blank fields fall back to Official's.
@@ -181,17 +165,12 @@ pub fn desired_properties(server: Option<&Server>) -> BTreeMap<&'static str, Str
     let port = server.map_or(official::PORT, |s| s.port).to_string();
     let non_blank = |s: &str| (!s.is_empty()).then(|| s.to_owned());
     BTreeMap::from([
-        (
-            "server_host",
-            server.map_or_else(|| official::HOST.to_owned(), |s| s.host.clone()),
-        ),
+        ("server_host", server.map_or_else(|| official::HOST.to_owned(), |s| s.host.clone())),
         ("server_ports", port.clone()),
         ("datagram_ports", port),
         (
             "key.public",
-            server
-                .and_then(|s| non_blank(&s.public_key))
-                .unwrap_or_else(|| official::PUBLIC_KEY.to_owned()),
+            server.and_then(|s| non_blank(&s.public_key)).unwrap_or_else(|| official::PUBLIC_KEY.to_owned()),
         ),
         (
             "client_root_url",
@@ -201,9 +180,7 @@ pub fn desired_properties(server: Option<&Server>) -> BTreeMap<&'static str, Str
         ),
         (
             "content_url",
-            server
-                .and_then(|s| non_blank(&s.content_url))
-                .unwrap_or_else(|| official::CONTENT_URL.to_owned()),
+            server.and_then(|s| non_blank(&s.content_url)).unwrap_or_else(|| official::CONTENT_URL.to_owned()),
         ),
     ])
 }
@@ -222,10 +199,7 @@ pub fn apply_properties(text: &str, wanted: &BTreeMap<&'static str, String>) -> 
         // A key the caller gave no value for is not managed: its lines stay as they are.
         match property_key(line).filter(|k| KEYS.contains(k) && wanted.contains_key(k)) {
             Some(key) => {
-                let key = *KEYS
-                    .iter()
-                    .find(|k| **k == key)
-                    .expect("filtered to known keys");
+                let key = *KEYS.iter().find(|k| **k == key).expect("filtered to known keys");
                 if seen.contains(&key) {
                     // a duplicate definition of a key we manage is dropped
                     changed = true;
@@ -352,18 +326,14 @@ impl ServerList {
                 servers.push(server);
             }
         }
-        Self {
-            servers,
-            selected: stored.selected,
-        }
+        Self { servers, selected: stored.selected }
     }
 
     pub fn to_json(&self) -> String {
         // Indented, one entry per line: players edit this file by hand.
-        let mut text = serde_json::to_string_pretty(
-            &serde_json::json!({ "servers": self.servers, "selected": self.selected }),
-        )
-        .unwrap_or_default();
+        let mut text =
+            serde_json::to_string_pretty(&serde_json::json!({ "servers": self.servers, "selected": self.selected }))
+                .unwrap_or_default();
         text.push('\n');
         text
     }
@@ -394,15 +364,11 @@ impl ServerList {
     }
 
     pub fn select(&mut self, id: Option<&str>) {
-        self.selected = id
-            .filter(|id| self.servers.iter().any(|s| s.id == *id))
-            .map(str::to_owned);
+        self.selected = id.filter(|id| self.servers.iter().any(|s| s.id == *id)).map(str::to_owned);
     }
 
     pub fn load(path: &Path) -> Self {
-        std::fs::read_to_string(path)
-            .map(|text| Self::parse(&text))
-            .unwrap_or_default()
+        std::fs::read_to_string(path).map(|text| Self::parse(&text)).unwrap_or_default()
     }
 
     /// Writes through a temporary file (synced, then renamed) so a crash never leaves a half-written list.
@@ -417,10 +383,7 @@ impl ServerList {
 /// A fresh server id: 32 hex characters, unique within and across runs.
 pub fn new_id() -> String {
     static COUNTER: AtomicU64 = AtomicU64::new(0);
-    let nanos = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_nanos())
-        .unwrap_or(0);
+    let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
     let n = COUNTER.fetch_add(1, Ordering::Relaxed);
     sha256_hex(format!("{nanos}-{}-{n}", std::process::id()).as_bytes())[..32].to_owned()
 }
@@ -476,10 +439,7 @@ impl std::fmt::Display for ConnectionError {
         match self {
             ConnectionError::Jar(e) => write!(f, "{e}"),
             ConnectionError::MissingProperties => write!(f, "config.jar has no {PROPERTIES_ENTRY}"),
-            ConnectionError::NotLatin1 => write!(
-                f,
-                "a server setting contains characters the game cannot read"
-            ),
+            ConnectionError::NotLatin1 => write!(f, "a server setting contains characters the game cannot read"),
         }
     }
 }
@@ -505,26 +465,18 @@ pub fn config_jar_path(game_root: &Path) -> PathBuf {
 /// Order matters: applying mods rebuilds `config.jar` from the game's original, which discards these settings, so
 /// call this AFTER `mods::apply`. Before launching a private server also check [`update_pending`]: the game's
 /// updater would replace `config.jar` again after this edit and the game would connect to Official.
-pub fn apply_connection(
-    game_root: &Path,
-    server: Option<&Server>,
-) -> Result<ConnectionOutcome, ConnectionError> {
+pub fn apply_connection(game_root: &Path, server: Option<&Server>) -> Result<ConnectionOutcome, ConnectionError> {
     let jar_path = config_jar_path(game_root);
     if !jar_path.is_file() {
         return Ok(ConnectionOutcome::NotInstalled);
     }
     let mut jar = Jar::read_path(&jar_path, &Limits::CODE_JAR)?;
-    let current = jar
-        .get(PROPERTIES_ENTRY)
-        .ok_or(ConnectionError::MissingProperties)?;
+    let current = jar.get(PROPERTIES_ENTRY).ok_or(ConnectionError::MissingProperties)?;
     let text = latin1_decode(current);
     let Some(updated) = apply_properties(&text, &desired_properties(server)) else {
         return Ok(ConnectionOutcome::Unchanged);
     };
-    jar.set(
-        PROPERTIES_ENTRY,
-        latin1_encode(&updated).ok_or(ConnectionError::NotLatin1)?,
-    )?;
+    jar.set(PROPERTIES_ENTRY, latin1_encode(&updated).ok_or(ConnectionError::NotLatin1)?)?;
     jar.write_atomic(&jar_path)?;
     Ok(ConnectionOutcome::Updated)
 }
@@ -535,9 +487,7 @@ fn latin1_decode(bytes: &[u8]) -> String {
 }
 
 fn latin1_encode(text: &str) -> Option<Vec<u8>> {
-    text.chars()
-        .map(|c| u8::try_from(u32::from(c)).ok())
-        .collect()
+    text.chars().map(|c| u8::try_from(u32::from(c)).ok()).collect()
 }
 
 #[cfg(test)]
@@ -546,15 +496,9 @@ mod tests {
 
     #[test]
     fn a_client_root_drops_a_query_or_fragment_that_follows_the_host() {
-        assert_eq!(
-            to_client_root("https://play.example:7777?x=1"),
-            "https://play.example:7777"
-        );
+        assert_eq!(to_client_root("https://play.example:7777?x=1"), "https://play.example:7777");
         assert_eq!(to_client_root("play.example#top"), "http://play.example");
-        assert_eq!(
-            to_client_root("http://a.example/client/x?y"),
-            "http://a.example"
-        );
+        assert_eq!(to_client_root("http://a.example/client/x?y"), "http://a.example");
     }
 
     fn server(id: &str, name: &str) -> Server {
@@ -581,122 +525,25 @@ mod tests {
         s.name = "OFFICIAL".into();
         assert_eq!(validate(&s, &[]), Some(Problem::Duplicate));
         let other = server("b", "my SERVER");
-        assert_eq!(
-            validate(&ok, std::slice::from_ref(&other)),
-            Some(Problem::Duplicate)
-        );
-        assert_eq!(
-            validate(
-                &Server {
-                    id: "b".into(),
-                    ..ok.clone()
-                },
-                &[other]
-            ),
-            None,
-            "same id is the same server"
-        );
+        assert_eq!(validate(&ok, std::slice::from_ref(&other)), Some(Problem::Duplicate));
+        assert_eq!(validate(&Server { id: "b".into(), ..ok.clone() }, &[other]), None, "same id is the same server");
         for host in ["", "bad host", "a/b", "evil.example/x", "h\nost", "a;b"] {
-            assert_eq!(
-                validate(
-                    &Server {
-                        host: host.into(),
-                        ..ok.clone()
-                    },
-                    &[]
-                ),
-                Some(Problem::Host),
-                "{host:?}"
-            );
+            assert_eq!(validate(&Server { host: host.into(), ..ok.clone() }, &[]), Some(Problem::Host), "{host:?}");
         }
-        assert_eq!(
-            validate(
-                &Server {
-                    host: "[::1]".into(),
-                    ..ok.clone()
-                },
-                &[]
-            ),
-            None
-        );
-        assert_eq!(
-            validate(
-                &Server {
-                    port: 0,
-                    ..ok.clone()
-                },
-                &[]
-            ),
-            Some(Problem::Port)
-        );
-        assert_eq!(
-            validate(
-                &Server {
-                    public_key: "abc".into(),
-                    ..ok.clone()
-                },
-                &[]
-            ),
-            Some(Problem::Key)
-        );
-        assert_eq!(
-            validate(
-                &Server {
-                    public_key: "zz#10001".into(),
-                    ..ok.clone()
-                },
-                &[]
-            ),
-            Some(Problem::Key)
-        );
-        assert_eq!(
-            validate(
-                &Server {
-                    public_key: "abc123#10001".into(),
-                    ..ok.clone()
-                },
-                &[]
-            ),
-            None
-        );
-        for url in [
-            "ftp://x.org",
-            "x.org",
-            "http://",
-            "http://u@evil/x",
-            "https://a b.org",
-            "http://x.org/\n",
-        ] {
-            assert_eq!(
-                validate(
-                    &Server {
-                        client_url: url.into(),
-                        ..ok.clone()
-                    },
-                    &[]
-                ),
-                Some(Problem::Url),
-                "{url:?}"
-            );
+        assert_eq!(validate(&Server { host: "[::1]".into(), ..ok.clone() }, &[]), None);
+        assert_eq!(validate(&Server { port: 0, ..ok.clone() }, &[]), Some(Problem::Port));
+        assert_eq!(validate(&Server { public_key: "abc".into(), ..ok.clone() }, &[]), Some(Problem::Key));
+        assert_eq!(validate(&Server { public_key: "zz#10001".into(), ..ok.clone() }, &[]), Some(Problem::Key));
+        assert_eq!(validate(&Server { public_key: "abc123#10001".into(), ..ok.clone() }, &[]), None);
+        for url in ["ftp://x.org", "x.org", "http://", "http://u@evil/x", "https://a b.org", "http://x.org/\n"] {
+            assert_eq!(validate(&Server { client_url: url.into(), ..ok.clone() }, &[]), Some(Problem::Url), "{url:?}");
         }
-        assert_eq!(
-            validate(
-                &Server {
-                    content_url: "https://c.example.org/x".into(),
-                    ..ok
-                },
-                &[]
-            ),
-            None
-        );
+        assert_eq!(validate(&Server { content_url: "https://c.example.org/x".into(), ..ok }, &[]), None);
     }
 
     #[test]
     fn client_roots_keep_only_scheme_and_authority() {
-        assert_eq!(
-            to_client_root("  https://Files.Example.org:8080/client/v2  "),
-            "https://Files.Example.org:8080"
-        );
+        assert_eq!(to_client_root("  https://Files.Example.org:8080/client/v2  "), "https://Files.Example.org:8080");
         assert_eq!(to_client_root("HTTP://x.org/a"), "http://x.org");
         assert_eq!(to_client_root("x.org/a/b"), "http://x.org");
         assert_eq!(to_client_root("ftp://x.org/a"), "http://x.org");
@@ -735,20 +582,10 @@ mod tests {
         let out = apply_properties(text, &wanted).unwrap();
         assert!(out.starts_with("# game config\nserver_host=game.spiralknights.com\n"));
         assert!(out.contains("\nsome.other=value with spaces\n\n"));
-        assert!(
-            out.contains("server_ports=47624\r\n"),
-            "the line's own ending is kept"
-        );
-        assert!(
-            out.contains("datagram_ports=47624"),
-            "missing keys are appended"
-        );
+        assert!(out.contains("server_ports=47624\r\n"), "the line's own ending is kept");
+        assert!(out.contains("datagram_ports=47624"), "missing keys are appended");
         assert!(out.contains("client_root_url=http://gamemedia2.spiralknights.com"));
-        assert_eq!(
-            apply_properties(&out, &wanted),
-            None,
-            "applying again changes nothing"
-        );
+        assert_eq!(apply_properties(&out, &wanted), None, "applying again changes nothing");
     }
 
     #[test]
@@ -757,11 +594,7 @@ mod tests {
         let out = apply_properties("", &wanted).unwrap();
         assert_eq!(out.lines().count(), 6);
         let dup = apply_properties("server_host=a\nserver_host=b\n", &wanted).unwrap();
-        assert_eq!(
-            dup.matches("server_host=").count(),
-            1,
-            "duplicate definitions collapse to one"
-        );
+        assert_eq!(dup.matches("server_host=").count(), 1, "duplicate definitions collapse to one");
         let no_final_newline = apply_properties("a=b", &wanted).unwrap();
         assert!(no_final_newline.starts_with("a=b\n"));
         let escaped = BTreeMap::from([("server_host", "a\\b c".to_owned())]);
@@ -773,14 +606,8 @@ mod tests {
     fn a_pending_update_needs_both_versions_and_a_difference() {
         assert!(update_pending("version = 1\n", "version = 2\n"));
         assert!(!update_pending("version = 2\n", "version = 2\n"));
-        assert!(
-            !update_pending("version = 2\n", "nothing"),
-            "unreadable remote: no update"
-        );
-        assert!(
-            !update_pending("nothing", "version = 2\n"),
-            "unreadable local: no update"
-        );
+        assert!(!update_pending("version = 2\n", "nothing"), "unreadable remote: no update");
+        assert!(!update_pending("nothing", "version = 2\n"), "unreadable local: no update");
     }
 
     #[test]
@@ -809,11 +636,7 @@ mod tests {
         let out = apply_properties("server_host=old\nport=1\nkey.public=abc\n", &wanted).unwrap();
         assert_eq!(out, "server_host=h.example\nport=1\nkey.public=abc\n");
         assert_eq!(apply_properties("server_host=h.example\n", &wanted), None);
-        assert_eq!(
-            apply_properties("", &BTreeMap::new()),
-            None,
-            "nothing wanted, nothing to change"
-        );
+        assert_eq!(apply_properties("", &BTreeMap::new()), None, "nothing wanted, nothing to change");
     }
 
     #[test]
@@ -838,23 +661,13 @@ mod tests {
         let mut list = ServerList::default();
         assert!(list.save(server("a", "A")).is_ok());
         assert_eq!(list.save(server("b", "a")), Err(Problem::Duplicate));
-        assert!(
-            list.save(Server {
-                port: 99,
-                ..server("a", "A")
-            })
-            .is_ok(),
-            "same id replaces"
-        );
+        assert!(list.save(Server { port: 99, ..server("a", "A") }).is_ok(), "same id replaces");
         assert_eq!(list.servers.len(), 1);
         assert_eq!(list.servers[0].port, 99);
         list.select(Some("a"));
         assert!(list.selected_server().is_some());
         list.select(Some("missing"));
-        assert!(
-            list.selected_server().is_none(),
-            "selecting an unknown id means Official"
-        );
+        assert!(list.selected_server().is_none(), "selecting an unknown id means Official");
         list.select(Some("a"));
         list.delete("a");
         assert!(list.servers.is_empty() && list.selected.is_none());
@@ -869,18 +682,14 @@ mod tests {
         list.store(&path).unwrap();
         assert_eq!(ServerList::load(&path), list);
         assert!(!crate::jar::temp_path(&path).exists());
-        assert_eq!(
-            ServerList::load(&dir.path().join("missing.json")),
-            ServerList::default()
-        );
+        assert_eq!(ServerList::load(&dir.path().join("missing.json")), ServerList::default());
     }
 
     fn game_with_config_jar(properties: &[u8]) -> tempfile::TempDir {
         let dir = tempfile::tempdir().unwrap();
         let mut jar = Jar::default();
         jar.set(PROPERTIES_ENTRY, properties.to_vec()).unwrap();
-        jar.set("com/example/Mod.class", vec![0xCA, 0xFE, 0xBA, 0xBE])
-            .unwrap();
+        jar.set("com/example/Mod.class", vec![0xCA, 0xFE, 0xBA, 0xBE]).unwrap();
         jar.set("config/items.dat", vec![1, 2, 3]).unwrap();
         std::fs::create_dir_all(dir.path().join("code")).unwrap();
         jar.write_atomic(&config_jar_path(dir.path())).unwrap();
@@ -888,11 +697,7 @@ mod tests {
     }
 
     fn read_entry(game: &Path, name: &str) -> Vec<u8> {
-        Jar::read_path(&config_jar_path(game), &Limits::CODE_JAR)
-            .unwrap()
-            .get(name)
-            .unwrap()
-            .to_vec()
+        Jar::read_path(&config_jar_path(game), &Limits::CODE_JAR).unwrap().get(name).unwrap().to_vec()
     }
 
     #[test]
@@ -905,10 +710,7 @@ other=keep me
         );
         let mut s = server("a", "A");
         s.port = 5000;
-        assert_eq!(
-            apply_connection(game.path(), Some(&s)).unwrap(),
-            ConnectionOutcome::Updated
-        );
+        assert_eq!(apply_connection(game.path(), Some(&s)).unwrap(), ConnectionOutcome::Updated);
         let props = String::from_utf8(read_entry(game.path(), PROPERTIES_ENTRY)).unwrap();
         assert!(props.contains("server_host=play.example.org\n"));
         assert!(props.contains("server_ports=5000"));
@@ -919,11 +721,7 @@ other=keep me
             "other entries are untouched"
         );
         assert_eq!(read_entry(game.path(), "config/items.dat"), [1, 2, 3]);
-        assert_eq!(
-            apply_connection(game.path(), Some(&s)).unwrap(),
-            ConnectionOutcome::Unchanged,
-            "idempotent"
-        );
+        assert_eq!(apply_connection(game.path(), Some(&s)).unwrap(), ConnectionOutcome::Unchanged, "idempotent");
     }
 
     #[test]
@@ -933,10 +731,7 @@ other=keep me
 ",
         );
         apply_connection(game.path(), Some(&server("a", "A"))).unwrap();
-        assert_eq!(
-            apply_connection(game.path(), None).unwrap(),
-            ConnectionOutcome::Updated
-        );
+        assert_eq!(apply_connection(game.path(), None).unwrap(), ConnectionOutcome::Updated);
         let props = String::from_utf8(read_entry(game.path(), PROPERTIES_ENTRY)).unwrap();
         assert!(props.contains(&format!("server_host={}", official::HOST)));
         assert!(!props.contains("play.example.org"));
@@ -947,28 +742,19 @@ other=keep me
         let game = game_with_config_jar(b"title=caf\xe9\nserver_host=old\n");
         apply_connection(game.path(), None).unwrap();
         let props = read_entry(game.path(), PROPERTIES_ENTRY);
-        assert!(
-            props.windows(5).any(|w| w == b"caf\xe9\n"),
-            "the Latin-1 byte is kept as one byte"
-        );
+        assert!(props.windows(5).any(|w| w == b"caf\xe9\n"), "the Latin-1 byte is kept as one byte");
     }
 
     #[test]
     fn a_missing_game_or_properties_entry_is_reported() {
         let empty = tempfile::tempdir().unwrap();
-        assert_eq!(
-            apply_connection(empty.path(), None).unwrap(),
-            ConnectionOutcome::NotInstalled
-        );
+        assert_eq!(apply_connection(empty.path(), None).unwrap(), ConnectionOutcome::NotInstalled);
         let dir = tempfile::tempdir().unwrap();
         let mut jar = Jar::default();
         jar.set("x.txt", vec![1]).unwrap();
         std::fs::create_dir_all(dir.path().join("code")).unwrap();
         jar.write_atomic(&config_jar_path(dir.path())).unwrap();
-        assert!(matches!(
-            apply_connection(dir.path(), None),
-            Err(ConnectionError::MissingProperties)
-        ));
+        assert!(matches!(apply_connection(dir.path(), None), Err(ConnectionError::MissingProperties)));
     }
 
     #[test]
@@ -976,14 +762,8 @@ other=keep me
         let dir = tempfile::tempdir().unwrap();
         std::fs::create_dir_all(dir.path().join("code")).unwrap();
         std::fs::write(config_jar_path(dir.path()), b"not a zip").unwrap();
-        assert!(matches!(
-            apply_connection(dir.path(), None),
-            Err(ConnectionError::Jar(_))
-        ));
-        assert_eq!(
-            std::fs::read(config_jar_path(dir.path())).unwrap(),
-            b"not a zip"
-        );
+        assert!(matches!(apply_connection(dir.path(), None), Err(ConnectionError::Jar(_))));
+        assert_eq!(std::fs::read(config_jar_path(dir.path())).unwrap(), b"not a zip");
     }
 
     #[test]
@@ -1010,14 +790,7 @@ other=keep me
         ] {
             assert!(is_local_network_host(yes), "{yes}");
         }
-        for no in [
-            "8.8.8.8",
-            "172.32.0.1",
-            "play.example.org",
-            "localhost",
-            "",
-            "2001:db8::1",
-        ] {
+        for no in ["8.8.8.8", "172.32.0.1", "play.example.org", "localhost", "", "2001:db8::1"] {
             assert!(!is_local_network_host(no), "{no}");
         }
     }
@@ -1047,10 +820,7 @@ mod logical_line_tests {
 
     #[test]
     fn logical_lines_keep_their_line_endings_and_a_dangling_continuation() {
-        assert_eq!(
-            logical_lines("a=1\r\nb=2\\\r\n3\r\n"),
-            ["a=1\r\n", "b=2\\\r\n3\r\n"]
-        );
+        assert_eq!(logical_lines("a=1\r\nb=2\\\r\n3\r\n"), ["a=1\r\n", "b=2\\\r\n3\r\n"]);
         assert_eq!(logical_lines("a=1\\\n"), ["a=1\\\n"]);
         assert_eq!(logical_lines("a=1\\\\\nb=2"), ["a=1\\\\\n", "b=2"]);
     }
@@ -1091,10 +861,7 @@ mod logical_line_tests {
     fn addresses_split_into_host_and_port() {
         let ok = |t: &str| split_address(t).unwrap();
         assert_eq!(ok("play.example.com"), ("play.example.com".into(), None));
-        assert_eq!(
-            ok(" play.example.com:1234 "),
-            ("play.example.com".into(), Some(1234))
-        );
+        assert_eq!(ok(" play.example.com:1234 "), ("play.example.com".into(), Some(1234)));
         assert_eq!(ok("10.0.0.2:47624"), ("10.0.0.2".into(), Some(47624)));
         assert_eq!(ok("[::1]"), ("[::1]".into(), None));
         assert_eq!(ok("[fe80::1]:99"), ("[fe80::1]".into(), Some(99)));

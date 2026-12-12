@@ -106,13 +106,8 @@ fn reason_code(error: &AgentError) -> &'static str {
 
 impl qobject::GraphicsAgent {
     fn show(mut self: Pin<&mut Self>, installed: &Installed) {
-        self.as_mut()
-            .set_version(QString::from(installed.version().unwrap_or("")));
-        let state = if installed.jar().is_some() {
-            "ready"
-        } else {
-            "none"
-        };
+        self.as_mut().set_version(QString::from(installed.version().unwrap_or("")));
+        let state = if installed.jar().is_some() { "ready" } else { "none" };
         self.set_state(QString::from(state));
     }
 
@@ -161,15 +156,12 @@ impl qobject::GraphicsAgent {
         }
         let quiet = on_disk.jar().is_some();
         self.as_mut().set_reason(QString::default());
-        self.as_mut()
-            .set_state(QString::from(if quiet { "ready" } else { "checking" }));
+        self.as_mut().set_state(QString::from(if quiet { "ready" } else { "checking" }));
         let worker: Thread = self.qt_thread();
-        let spawned = std::thread::Builder::new()
-            .name("skradle-agent".into())
-            .spawn(move || {
-                let result = sync(&worker);
-                let _ = worker.queue(move |m| m.arrived(result, quiet));
-            });
+        let spawned = std::thread::Builder::new().name("skradle-agent".into()).spawn(move || {
+            let result = sync(&worker);
+            let _ = worker.queue(move |m| m.arrived(result, quiet));
+        });
         if spawned.is_err() {
             self.show(&on_disk);
         }
@@ -195,56 +187,47 @@ impl qobject::GraphicsAgent {
         if crate::options::get().is_test_run() {
             return;
         }
-        if matches!(
-            self.java_state().to_string().as_str(),
-            "downloading" | "installing"
-        ) {
+        if matches!(self.java_state().to_string().as_str(), "downloading" | "installing") {
             return;
         }
         self.as_mut().set_java_progress(0.0);
         self.as_mut().set_java_reason(QString::default());
         self.as_mut().set_java_state(QString::from("downloading"));
         let worker: Thread = self.qt_thread();
-        let spawned = std::thread::Builder::new()
-            .name("skradle-java".into())
-            .spawn(move || {
-                let client = Client::new();
-                let dir = Machine::current()
-                    .managed_dir
-                    .unwrap_or_else(|| std::path::PathBuf::from("runtimes"));
-                let result = (|| {
-                    let package = javadl::fetch_package(&client, Os::current(), Arch::current())?;
-                    let progress_thread = worker.clone();
-                    let mut last = 0.0;
-                    let size = package.size.max(1);
-                    javadl::install(&client, &package, &dir, &mut |p| {
-                        let fraction =
-                            (p.done as f64 / p.total.unwrap_or(size).max(1) as f64).clamp(0.0, 1.0);
-                        // Not more than a hundred updates to the UI thread.
-                        if fraction - last >= 0.01 {
-                            last = fraction;
-                            let _ = progress_thread.queue(move |mut m| {
-                                m.as_mut().set_java_progress(fraction);
-                                if fraction >= 1.0 {
-                                    m.set_java_state(QString::from("installing"));
-                                }
-                            });
-                        }
-                    })
-                })();
-                let _ = worker.queue(move |mut m| match result {
-                    Ok(_) => {
-                        m.as_mut().set_java_progress(1.0);
-                        m.set_java_state(QString::from("ready"));
+        let spawned = std::thread::Builder::new().name("skradle-java".into()).spawn(move || {
+            let client = Client::new();
+            let dir = Machine::current().managed_dir.unwrap_or_else(|| std::path::PathBuf::from("runtimes"));
+            let result = (|| {
+                let package = javadl::fetch_package(&client, Os::current(), Arch::current())?;
+                let progress_thread = worker.clone();
+                let mut last = 0.0;
+                let size = package.size.max(1);
+                javadl::install(&client, &package, &dir, &mut |p| {
+                    let fraction = (p.done as f64 / p.total.unwrap_or(size).max(1) as f64).clamp(0.0, 1.0);
+                    // Not more than a hundred updates to the UI thread.
+                    if fraction - last >= 0.01 {
+                        last = fraction;
+                        let _ = progress_thread.queue(move |mut m| {
+                            m.as_mut().set_java_progress(fraction);
+                            if fraction >= 1.0 {
+                                m.set_java_state(QString::from("installing"));
+                            }
+                        });
                     }
-                    Err(e) => {
-                        eprintln!("skradle: java download: {e}");
-                        m.as_mut()
-                            .set_java_reason(QString::from(java_reason_code(&e)));
-                        m.set_java_state(QString::from("error"));
-                    }
-                });
+                })
+            })();
+            let _ = worker.queue(move |mut m| match result {
+                Ok(_) => {
+                    m.as_mut().set_java_progress(1.0);
+                    m.set_java_state(QString::from("ready"));
+                }
+                Err(e) => {
+                    eprintln!("skradle: java download: {e}");
+                    m.as_mut().set_java_reason(QString::from(java_reason_code(&e)));
+                    m.set_java_state(QString::from("error"));
+                }
             });
+        });
         if spawned.is_err() {
             self.as_mut().set_java_reason(QString::from("other"));
             self.set_java_state(QString::from("error"));
@@ -273,18 +256,9 @@ mod tests {
 
     #[test]
     fn failures_get_codes_the_page_can_word() {
-        assert_eq!(
-            reason_code(&AgentError::Net(NetError::Status(404))),
-            "unpublished"
-        );
-        assert_eq!(
-            reason_code(&AgentError::Net(NetError::Status(403))),
-            "ratelimit"
-        );
-        assert_eq!(
-            reason_code(&AgentError::Net(NetError::Status(503))),
-            "server"
-        );
+        assert_eq!(reason_code(&AgentError::Net(NetError::Status(404))), "unpublished");
+        assert_eq!(reason_code(&AgentError::Net(NetError::Status(403))), "ratelimit");
+        assert_eq!(reason_code(&AgentError::Net(NetError::Status(503))), "server");
         assert_eq!(reason_code(&AgentError::BadListing("x".into())), "other");
     }
 }

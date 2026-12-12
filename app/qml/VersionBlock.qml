@@ -11,7 +11,7 @@ Item {
     property var version: ({})
     property bool expanded: false
     property bool first: false
-    signal toggled()
+    signal toggled
 
     Layout.fillWidth: true
     implicitHeight: col.implicitHeight
@@ -21,27 +21,36 @@ Item {
     // The changelog's section names, in the words a player expects.
     function sectionLabel(name) {
         switch (name) {
-        case "Added": return qsTr("New")
-        case "Changed": return qsTr("Changed")
-        case "Fixed": return qsTr("Fixed")
-        case "Removed": return qsTr("Removed")
-        case "Security": return qsTr("Security")
+        case "Added":
+            return qsTr("New");
+        case "Changed":
+            return qsTr("Changed");
+        case "Fixed":
+            return qsTr("Fixed");
+        case "Removed":
+            return qsTr("Removed");
+        case "Security":
+            return qsTr("Security");
         }
-        return name
+        return name;
     }
 
     // Rich text to what a screen reader should say.
     function plain(html) {
-        return html.replace(/<[^>]*>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"").replace(/&amp;/g, "&")
+        return html.replace(/<[^>]*>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"").replace(/&amp;/g, "&");
     }
     function linksOf(html) {
-        const out = []
-        const re = /href="([^"]+)"/g
-        let m
-        while ((m = re.exec(html)) !== null) out.push(m[1].replace(/&amp;/g, "&"))
-        return out
+        const out = [];
+        const re = /href="([^"]+)"/g;
+        let m;
+        while ((m = re.exec(html)) !== null)
+            out.push(m[1].replace(/&amp;/g, "&"));
+        return out;
     }
-    function openLink(url) { if (url.indexOf("https://") === 0) Qt.openUrlExternally(url) }
+    function openLink(url) {
+        if (url.indexOf("https://") === 0)
+            Qt.openUrlExternally(url);
+    }
 
     // One paragraph or bullet. A text with links is a tab stop: Enter opens the first link, Left and Right pick another.
     component Line: FocusScope {
@@ -58,16 +67,26 @@ Item {
         Accessible.role: links.length > 0 ? Accessible.Link : Accessible.StaticText
         Accessible.name: root.plain(html)
         Accessible.description: links.length > 0 ? qsTr("Press Enter to open %1").arg(links[Math.min(pick, links.length - 1)]) : ""
-        Keys.onPressed: (event) => {
-            if (links.length === 0) return
+        Keys.onPressed: event => {
+            if (links.length === 0)
+                return;
             if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) {
-                root.openLink(links[Math.min(pick, links.length - 1)]); event.accepted = true
-            } else if (event.key === Qt.Key_Right) { pick = (pick + 1) % links.length; event.accepted = true }
-            else if (event.key === Qt.Key_Left) { pick = (pick + links.length - 1) % links.length; event.accepted = true }
+                root.openLink(links[Math.min(pick, links.length - 1)]);
+                event.accepted = true;
+            } else if (event.key === Qt.Key_Right) {
+                pick = (pick + 1) % links.length;
+                event.accepted = true;
+            } else if (event.key === Qt.Key_Left) {
+                pick = (pick + links.length - 1) % links.length;
+                event.accepted = true;
+            }
         }
         RowLayout {
             id: lineRow
-            anchors { left: parent.left; right: parent.right }
+            anchors {
+                left: parent.left
+                right: parent.right
+            }
             spacing: Theme.s2
             // A drawn bullet (a filled circle on the first line's centre), so no font has to have one.
             Item {
@@ -76,17 +95,30 @@ Item {
                 implicitWidth: line.level > 0 ? Theme.s2 : 6
                 implicitHeight: loose.implicitHeight
                 Accessible.ignored: true
-                Txt { id: loose; visible: false; text: "M"; paragraph: true; lineHeight: 1.5 }
-                Txt { id: natural; visible: false; text: "M" }
+                Txt {
+                    id: loose
+                    visible: false
+                    text: "M"
+                    paragraph: true
+                    lineHeight: 1.5
+                }
+                Txt {
+                    id: natural
+                    visible: false
+                    text: "M"
+                }
                 Rectangle {
                     visible: line.level === 0
-                    width: 6; height: 6; radius: 3
+                    width: 6
+                    height: 6
+                    radius: 3
                     color: Theme.textSecondary
                     y: (natural.implicitHeight - height) / 2
                 }
                 Rectangle {
                     visible: line.level > 0
-                    width: Theme.s2; height: 2
+                    width: Theme.s2
+                    height: 2
                     color: Theme.textSecondary
                     y: (natural.implicitHeight - height) / 2
                 }
@@ -98,20 +130,28 @@ Item {
                 textFormat: Text.RichText
                 lineHeight: 1.5
                 linkColor: Theme.accentFg
-                onLinkActivated: (url) => root.openLink(url)
+                onLinkActivated: url => root.openLink(url)
                 Accessible.ignored: true
-                HoverHandler { cursorShape: itemText.hoveredLink !== "" ? Qt.PointingHandCursor : Qt.ArrowCursor }
+                HoverHandler {
+                    cursorShape: itemText.hoveredLink !== "" ? Qt.PointingHandCursor : Qt.ArrowCursor
+                }
             }
         }
-        FocusRing { active: line.activeFocus && line.links.length > 0 }
+        FocusRing {
+            active: line.activeFocus && line.links.length > 0
+        }
     }
 
     ColumnLayout {
         id: col
-        anchors.left: parent.left; anchors.right: parent.right; anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
         spacing: 0
 
-        Divider { visible: !root.first }
+        Divider {
+            visible: !root.first
+        }
 
         AbstractButton {
             id: head
@@ -126,24 +166,45 @@ Item {
             background: Rectangle {
                 radius: Theme.rSm
                 color: head.down ? Theme.statePress : head.hovered ? Theme.stateHover : "transparent"
-                Behavior on color { ColorAnimation { duration: Motion.fast } }
+                Behavior on color {
+                    ColorAnimation {
+                        duration: Motion.fast
+                    }
+                }
             }
             contentItem: RowLayout {
                 spacing: Theme.s2
                 Icon {
                     Layout.leftMargin: Theme.s1
-                    name: "chevron-down"; size: 18; color: Theme.textSecondary
+                    name: "chevron-down"
+                    size: 18
+                    color: Theme.textSecondary
                     rotation: root.expanded ? 0 : -90
-                    Behavior on rotation { NumberAnimation { duration: Motion.fast } }
+                    Behavior on rotation {
+                        NumberAnimation {
+                            duration: Motion.fast
+                        }
+                    }
                 }
-                Txt { text: root.heading; kind: "heading"; wrapMode: Text.NoWrap }
-                Tag { visible: root.unreleased; text: qsTr("Not released yet") }
-                Item { Layout.fillWidth: true }
+                Txt {
+                    text: root.heading
+                    kind: "heading"
+                    wrapMode: Text.NoWrap
+                }
+                Tag {
+                    visible: root.unreleased
+                    text: qsTr("Not released yet")
+                }
+                Item {
+                    Layout.fillWidth: true
+                }
                 Txt {
                     Layout.rightMargin: Theme.s2
                     visible: !!root.version.date
                     text: root.version.date || ""
-                    kind: "caption"; numeric: true; wrapMode: Text.NoWrap
+                    kind: "caption"
+                    numeric: true
+                    wrapMode: Text.NoWrap
                 }
             }
             FocusRing {}

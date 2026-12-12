@@ -155,17 +155,9 @@ impl Default for ModsModelRust {
             items: QString::from("[]"),
             tags: QString::from("[]"),
             folder: QString::from(
-                dir.as_deref()
-                    .map(|d| d.to_string_lossy().into_owned())
-                    .unwrap_or_default()
-                    .as_str(),
+                dir.as_deref().map(|d| d.to_string_lossy().into_owned()).unwrap_or_default().as_str(),
             ),
-            folder_url: QString::from(
-                dir.as_deref()
-                    .map(mods_host::file_url)
-                    .unwrap_or_default()
-                    .as_str(),
-            ),
+            folder_url: QString::from(dir.as_deref().map(mods_host::file_url).unwrap_or_default().as_str()),
             error: QString::default(),
             busy: false,
             loaded: false,
@@ -216,8 +208,7 @@ impl qobject::ModsModel {
         self.as_mut().set_auto_sort(listing.auto_sort);
         self.as_mut().set_items(QString::from(items.as_str()));
         self.as_mut().set_tags(QString::from(tags.as_str()));
-        self.as_mut()
-            .set_error(QString::from(listing.error.as_deref().unwrap_or("")));
+        self.as_mut().set_error(QString::from(listing.error.as_deref().unwrap_or("")));
         self.as_mut().set_loaded(true);
     }
 
@@ -227,9 +218,8 @@ impl qobject::ModsModel {
         F: FnOnce(&std::path::Path) -> Option<Outcome> + Send + 'static,
     {
         let Some(dir) = self.dir.clone() else {
-            self.as_mut().set_error(QString::from(
-                tr("There is no data folder on this computer to keep mods in.").as_str(),
-            ));
+            self.as_mut()
+                .set_error(QString::from(tr("There is no data folder on this computer to keep mods in.").as_str()));
             self.as_mut().set_loaded(true);
             return;
         };
@@ -238,27 +228,22 @@ impl qobject::ModsModel {
         let version = self.game_version.clone();
         self.as_mut().set_busy(true);
         let thread: Thread = self.qt_thread();
-        let spawned = std::thread::Builder::new()
-            .name("skradle-mods".into())
-            .spawn({
-                let thread = thread.clone();
-                move || {
-                    let outcome = work(&dir);
-                    let listing = mods_host::build_listing(
-                        &dir,
-                        Some(version.as_str()).filter(|v| !v.is_empty()),
-                    );
-                    let _ = thread.queue(move |mut m| {
-                        if m.scan == id {
-                            m.as_mut().show_listing(&listing);
-                            m.as_mut().set_busy(false);
-                        }
-                        if let Some(outcome) = outcome {
-                            m.publish(&outcome);
-                        }
-                    });
-                }
-            });
+        let spawned = std::thread::Builder::new().name("skradle-mods".into()).spawn({
+            let thread = thread.clone();
+            move || {
+                let outcome = work(&dir);
+                let listing = mods_host::build_listing(&dir, Some(version.as_str()).filter(|v| !v.is_empty()));
+                let _ = thread.queue(move |mut m| {
+                    if m.scan == id {
+                        m.as_mut().show_listing(&listing);
+                        m.as_mut().set_busy(false);
+                    }
+                    if let Some(outcome) = outcome {
+                        m.publish(&outcome);
+                    }
+                });
+            }
+        });
         if spawned.is_err() {
             self.as_mut().set_busy(false);
         }
@@ -269,8 +254,7 @@ impl qobject::ModsModel {
         let seq = self.seq;
         let mut value = serde_json::to_value(outcome).unwrap_or_default();
         value["seq"] = json!(seq);
-        self.as_mut()
-            .set_result(QString::from(value.to_string().as_str()));
+        self.as_mut().set_result(QString::from(value.to_string().as_str()));
     }
 
     pub fn refresh(mut self: Pin<&mut Self>, game_version: &QString) {
@@ -283,8 +267,7 @@ impl qobject::ModsModel {
             return;
         }
         let files = files_from_json(files);
-        self.as_mut()
-            .scan_then(move |dir| Some(mods_host::set_enabled_all(dir, &files, on)));
+        self.as_mut().scan_then(move |dir| Some(mods_host::set_enabled_all(dir, &files, on)));
     }
 
     pub fn use_auto_sort(mut self: Pin<&mut Self>, on: bool) {
@@ -303,8 +286,7 @@ impl qobject::ModsModel {
         }
         let file = file.to_string();
         let to = usize::try_from(to).unwrap_or(0);
-        self.as_mut()
-            .scan_then(move |dir| Some(mods_host::move_one(dir, &file, to)));
+        self.as_mut().scan_then(move |dir| Some(mods_host::move_one(dir, &file, to)));
     }
 
     pub fn remove(mut self: Pin<&mut Self>, files: &QString) {
@@ -312,8 +294,7 @@ impl qobject::ModsModel {
             return;
         }
         let files = files_from_json(files);
-        self.as_mut()
-            .scan_then(move |dir| Some(mods_host::remove_all(dir, &files)));
+        self.as_mut().scan_then(move |dir| Some(mods_host::remove_all(dir, &files)));
     }
 
     pub fn add(mut self: Pin<&mut Self>, sources: &QString) {
@@ -321,23 +302,19 @@ impl qobject::ModsModel {
             return;
         }
         let sources = files_from_json(sources);
-        self.as_mut()
-            .scan_then(move |dir| Some(mods_host::add_all(dir, &sources)));
+        self.as_mut().scan_then(move |dir| Some(mods_host::add_all(dir, &sources)));
     }
 
     pub fn ensure_folder(self: Pin<&mut Self>) -> QString {
         match &self.dir {
-            Some(dir) if std::fs::create_dir_all(dir).is_ok() => {
-                QString::from(mods_host::file_url(dir).as_str())
-            }
+            Some(dir) if std::fs::create_dir_all(dir).is_ok() => QString::from(mods_host::file_url(dir).as_str()),
             _ => QString::default(),
         }
     }
 
     fn fail_pack(mut self: Pin<&mut Self>, why: &str) {
         eprintln!("skradle: modpack: {why}");
-        self.as_mut()
-            .set_pack_message(QString::from(mods_host::plain_pack_error(why).as_str()));
+        self.as_mut().set_pack_message(QString::from(mods_host::plain_pack_error(why).as_str()));
         self.as_mut().set_pack_state(QString::from("error"));
     }
 
@@ -367,23 +344,21 @@ impl qobject::ModsModel {
         self.as_mut().set_pack_message(QString::default());
         self.as_mut().set_pack_state(QString::from("checking"));
         let thread: Thread = self.qt_thread();
-        let spawned = std::thread::Builder::new()
-            .name("skradle-pack-check".into())
-            .spawn({
-                let thread = thread.clone();
-                move || {
-                    let result = sync::status(&dir, &GithubHttp::new());
-                    let _ = thread.queue(move |mut m| {
-                        if m.pack_request != id {
-                            return;
-                        }
-                        match result {
-                            Ok(status) => m.as_mut().show_status(&status),
-                            Err(e) => m.as_mut().fail_pack(&e.to_string()),
-                        }
-                    });
-                }
-            });
+        let spawned = std::thread::Builder::new().name("skradle-pack-check".into()).spawn({
+            let thread = thread.clone();
+            move || {
+                let result = sync::status(&dir, &GithubHttp::new());
+                let _ = thread.queue(move |mut m| {
+                    if m.pack_request != id {
+                        return;
+                    }
+                    match result {
+                        Ok(status) => m.as_mut().show_status(&status),
+                        Err(e) => m.as_mut().fail_pack(&e.to_string()),
+                    }
+                });
+            }
+        });
         if let Err(e) = spawned {
             self.fail_pack(&e.to_string());
         }
@@ -407,56 +382,49 @@ impl qobject::ModsModel {
         self.as_mut().set_pack_state(QString::from("syncing"));
         let thread: Thread = self.qt_thread();
         let version = self.game_version.clone();
-        let spawned = std::thread::Builder::new()
-            .name("skradle-pack-sync".into())
-            .spawn({
-                let thread = thread.clone();
-                move || {
-                    let progress_thread = thread.clone();
-                    let flag = cancel.clone();
-                    let result = sync::sync_cancellable(
-                        &dir,
-                        &GithubHttp::new(),
-                        &mut |p| {
-                            let (current, total, name) =
-                                (p.current as i32, p.total as i32, p.name.clone());
-                            let _ = progress_thread.queue(move |mut m| {
-                                if m.pack_request == id {
-                                    m.as_mut().set_pack_current(current);
-                                    m.as_mut().set_pack_total(total);
-                                    m.as_mut().set_pack_name(QString::from(name.as_str()));
-                                }
-                            });
-                        },
-                        &|| flag.load(Ordering::Relaxed),
-                    );
-                    let listing = mods_host::build_listing(
-                        &dir,
-                        Some(version.as_str()).filter(|v| !v.is_empty()),
-                    );
-                    let _ = thread.queue(move |mut m| {
-                        if m.pack_request != id {
-                            return;
-                        }
-                        m.as_mut().show_listing(&listing);
-                        match result {
-                            Ok(report) => {
-                                m.as_mut()
-                                    .set_pack_report(QString::from(report_json(&report).as_str()));
-                                if report.cancelled || !report.is_complete() {
-                                    let left = report.failed.len().max(1);
-                                    m.as_mut().set_pack_changes(left as i32);
-                                    m.as_mut().set_pack_state(QString::from("update"));
-                                } else {
-                                    m.as_mut().set_pack_changes(0);
-                                    m.as_mut().set_pack_state(QString::from("current"));
-                                }
+        let spawned = std::thread::Builder::new().name("skradle-pack-sync".into()).spawn({
+            let thread = thread.clone();
+            move || {
+                let progress_thread = thread.clone();
+                let flag = cancel.clone();
+                let result = sync::sync_cancellable(
+                    &dir,
+                    &GithubHttp::new(),
+                    &mut |p| {
+                        let (current, total, name) = (p.current as i32, p.total as i32, p.name.clone());
+                        let _ = progress_thread.queue(move |mut m| {
+                            if m.pack_request == id {
+                                m.as_mut().set_pack_current(current);
+                                m.as_mut().set_pack_total(total);
+                                m.as_mut().set_pack_name(QString::from(name.as_str()));
                             }
-                            Err(e) => m.as_mut().fail_pack(&e.to_string()),
+                        });
+                    },
+                    &|| flag.load(Ordering::Relaxed),
+                );
+                let listing = mods_host::build_listing(&dir, Some(version.as_str()).filter(|v| !v.is_empty()));
+                let _ = thread.queue(move |mut m| {
+                    if m.pack_request != id {
+                        return;
+                    }
+                    m.as_mut().show_listing(&listing);
+                    match result {
+                        Ok(report) => {
+                            m.as_mut().set_pack_report(QString::from(report_json(&report).as_str()));
+                            if report.cancelled || !report.is_complete() {
+                                let left = report.failed.len().max(1);
+                                m.as_mut().set_pack_changes(left as i32);
+                                m.as_mut().set_pack_state(QString::from("update"));
+                            } else {
+                                m.as_mut().set_pack_changes(0);
+                                m.as_mut().set_pack_state(QString::from("current"));
+                            }
                         }
-                    });
-                }
-            });
+                        Err(e) => m.as_mut().fail_pack(&e.to_string()),
+                    }
+                });
+            }
+        });
         if let Err(e) = spawned {
             self.fail_pack(&e.to_string());
         }
@@ -482,8 +450,7 @@ impl qobject::ModsModel {
             "syncing" => {
                 self.as_mut().set_pack_current(4);
                 self.as_mut().set_pack_total(12);
-                self.as_mut()
-                    .set_pack_name(QString::from("Example Texture Pack.zip"));
+                self.as_mut().set_pack_name(QString::from("Example Texture Pack.zip"));
                 self.as_mut().set_pack_state(QString::from("syncing"));
             }
             "report" => {
@@ -491,21 +458,15 @@ impl qobject::ModsModel {
                     downloaded: vec!["Example A.zip".into(), "Example B.zip".into()],
                     skipped: vec!["Example C.zip".into()],
                     deleted: vec!["Old Example.zip".into()],
-                    failed: vec![(
-                        "Example D.zip".into(),
-                        "the download did not match its published hash".into(),
-                    )],
+                    failed: vec![("Example D.zip".into(), "the download did not match its published hash".into())],
                     ..SyncReport::default()
                 };
-                self.as_mut()
-                    .set_pack_report(QString::from(report_json(&report).as_str()));
+                self.as_mut().set_pack_report(QString::from(report_json(&report).as_str()));
                 self.as_mut().set_pack_changes(1);
                 self.as_mut().set_pack_state(QString::from("update"));
             }
             "error" => {
-                self.as_mut().set_pack_message(QString::from(
-                    "cannot read the modpack listing: connection failed",
-                ));
+                self.as_mut().set_pack_message(QString::from("cannot read the modpack listing: connection failed"));
                 self.as_mut().set_pack_state(QString::from("error"));
             }
             "notinstalled" | "current" => {

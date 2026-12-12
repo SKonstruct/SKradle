@@ -27,8 +27,7 @@ pub fn read(dir: &Path) -> Option<String> {
 
 /// True when the recorded version differs from the installed one (`local_getdown_txt`).
 pub fn is_pending(local_getdown_txt: &str, recorded: Option<&str>) -> bool {
-    recorded
-        .is_some_and(|v| servers::update_pending(local_getdown_txt, &format!("version = {v}\n")))
+    recorded.is_some_and(|v| servers::update_pending(local_getdown_txt, &format!("version = {v}\n")))
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -58,22 +57,20 @@ pub fn record(dir: &Path, local_getdown_txt: &str, remote_getdown_txt: &str) -> 
 
 /// Checks the server on a background thread; the launch never waits for it. The result is only logged and recorded.
 pub fn check_in_background(dir: PathBuf, local_getdown_txt: String) {
-    let _ = std::thread::Builder::new()
-        .name("skradle-update-check".into())
-        .spawn(move || {
-            let client = net::Client::with_timeouts(Duration::from_secs(4), Duration::from_secs(8));
-            match client.get_text(LATEST_GETDOWN_TXT_URL, 256 * 1024) {
-                Ok(remote) => match record(&dir, &local_getdown_txt, &remote) {
-                    Recorded::Pending(v) => log::info(
-                        "update",
-                        format!("background check: game version {v} is available; the next launch updates the game"),
-                    ),
-                    Recorded::Current => log::info("update", "background check: the game is up to date"),
-                    Recorded::Unknown => log::warn("update", "background check: the answer named no version"),
-                },
-                Err(e) => log::info("update", format!("background check failed: {e}")),
-            }
-        });
+    let _ = std::thread::Builder::new().name("skradle-update-check".into()).spawn(move || {
+        let client = net::Client::with_timeouts(Duration::from_secs(4), Duration::from_secs(8));
+        match client.get_text(LATEST_GETDOWN_TXT_URL, 256 * 1024) {
+            Ok(remote) => match record(&dir, &local_getdown_txt, &remote) {
+                Recorded::Pending(v) => log::info(
+                    "update",
+                    format!("background check: game version {v} is available; the next launch updates the game"),
+                ),
+                Recorded::Current => log::info("update", "background check: the game is up to date"),
+                Recorded::Unknown => log::warn("update", "background check: the answer named no version"),
+            },
+            Err(e) => log::info("update", format!("background check failed: {e}")),
+        }
+    });
 }
 
 #[cfg(test)]
@@ -84,18 +81,12 @@ mod tests {
     fn a_newer_remote_is_recorded_and_read_back_then_cleared_when_current() {
         let dir = tempfile::tempdir().unwrap();
         assert_eq!(read(dir.path()), None);
-        assert_eq!(
-            record(dir.path(), "version = 1\n", "version = 2\n"),
-            Recorded::Pending("2".into())
-        );
+        assert_eq!(record(dir.path(), "version = 1\n", "version = 2\n"), Recorded::Pending("2".into()));
         assert_eq!(read(dir.path()).as_deref(), Some("2"));
         assert!(is_pending("version = 1\n", read(dir.path()).as_deref()));
         // After the game updated, the marker no longer counts.
         assert!(!is_pending("version = 2\n", read(dir.path()).as_deref()));
-        assert_eq!(
-            record(dir.path(), "version = 2\n", "version = 2\n"),
-            Recorded::Current
-        );
+        assert_eq!(record(dir.path(), "version = 2\n", "version = 2\n"), Recorded::Current);
         assert_eq!(read(dir.path()), None);
     }
 
@@ -103,10 +94,7 @@ mod tests {
     fn an_answer_without_a_version_changes_nothing() {
         let dir = tempfile::tempdir().unwrap();
         record(dir.path(), "version = 1\n", "version = 2\n");
-        assert_eq!(
-            record(dir.path(), "version = 1\n", "garbage"),
-            Recorded::Unknown
-        );
+        assert_eq!(record(dir.path(), "version = 1\n", "garbage"), Recorded::Unknown);
         assert_eq!(read(dir.path()).as_deref(), Some("2"));
     }
 

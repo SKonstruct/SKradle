@@ -26,6 +26,8 @@ Card {
             Layout.fillWidth: true
             spacing: 0
         }
-        Item { Layout.preferredHeight: Theme.s2 }
+        Item {
+            Layout.preferredHeight: Theme.s2
+        }
     }
 }

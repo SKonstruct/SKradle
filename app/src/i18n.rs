@@ -22,11 +22,7 @@ fn fill(template: &str, args: &[&str]) -> String {
     let mut chars = template.chars().peekable();
     while let Some(c) = chars.next() {
         if c == '%' {
-            if let Some(n) = chars
-                .peek()
-                .and_then(|d| d.to_digit(10))
-                .filter(|n| *n >= 1)
-            {
+            if let Some(n) = chars.peek().and_then(|d| d.to_digit(10)).filter(|n| *n >= 1) {
                 if let Some(arg) = args.get(n as usize - 1) {
                     out.push_str(arg);
                     chars.next();

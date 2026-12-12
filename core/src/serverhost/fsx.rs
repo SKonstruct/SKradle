@@ -6,10 +6,7 @@ use std::path::{Path, PathBuf};
 
 /// The sibling path `<name>.<suffix>`, for temporary and retired files.
 pub(crate) fn sibling(path: &Path, suffix: &str) -> PathBuf {
-    let mut name = path
-        .file_name()
-        .map(|n| n.to_os_string())
-        .unwrap_or_default();
+    let mut name = path.file_name().map(|n| n.to_os_string()).unwrap_or_default();
     name.push(".");
     name.push(suffix);
     path.with_file_name(name)
@@ -51,12 +48,7 @@ pub(crate) fn remove_all(path: &Path) -> io::Result<()> {
 pub(crate) fn copy_tree(from: &Path, to: &Path, skip: &dyn Fn(&str) -> bool) -> io::Result<u64> {
     match fs::symlink_metadata(from) {
         Ok(meta) if meta.is_dir() => {}
-        Ok(_) => {
-            return Err(io::Error::other(format!(
-                "{} is not a folder",
-                from.display()
-            )))
-        }
+        Ok(_) => return Err(io::Error::other(format!("{} is not a folder", from.display()))),
         Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(0),
         Err(e) => return Err(e),
     }
@@ -96,9 +88,7 @@ pub(crate) fn tree_size(path: &Path) -> u64 {
     if !meta.is_dir() {
         return 0;
     }
-    fs::read_dir(path)
-        .map(|entries| entries.flatten().map(|e| tree_size(&e.path())).sum::<u64>())
-        .unwrap_or(0)
+    fs::read_dir(path).map(|entries| entries.flatten().map(|e| tree_size(&e.path())).sum::<u64>()).unwrap_or(0)
 }
 
 #[cfg(test)]
@@ -128,10 +118,7 @@ mod tests {
         assert_eq!(n, 8);
         assert!(to.join("sub/b").is_file());
         assert!(!to.join("server.lock").exists());
-        assert_eq!(
-            copy_tree(&dir.path().join("none"), &to, &|_| false).unwrap(),
-            0
-        );
+        assert_eq!(copy_tree(&dir.path().join("none"), &to, &|_| false).unwrap(), 0);
     }
 
     #[cfg(unix)]

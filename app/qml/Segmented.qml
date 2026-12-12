@@ -21,23 +21,36 @@ FocusScope {
     Accessible.name: label
 
     readonly property int currentIndex: {
-        for (let i = 0; i < model.length; i++) if (model[i].id === currentId) return i
-        return -1
+        for (let i = 0; i < model.length; i++)
+            if (model[i].id === currentId)
+                return i;
+        return -1;
     }
     function step(d) {
-        if (model.length === 0) return
-        const i = Math.max(0, Math.min(model.length - 1, Math.max(0, currentIndex) + d))
-        if (i !== currentIndex) picked(model[i].id)
+        if (model.length === 0)
+            return;
+        const i = Math.max(0, Math.min(model.length - 1, Math.max(0, currentIndex) + d));
+        if (i !== currentIndex)
+            picked(model[i].id);
     }
     Keys.onLeftPressed: step(-1)
     Keys.onRightPressed: step(1)
-    Keys.onPressed: (event) => {
-        if (event.key === Qt.Key_Home) { step(-model.length); event.accepted = true }
-        else if (event.key === Qt.Key_End) { step(model.length); event.accepted = true }
+    Keys.onPressed: event => {
+        if (event.key === Qt.Key_Home) {
+            step(-model.length);
+            event.accepted = true;
+        } else if (event.key === Qt.Key_End) {
+            step(model.length);
+            event.accepted = true;
+        }
     }
 
     // The pill's two edges, followed separately so the leading one can move first.
-    readonly property var seg: { row.implicitWidth; rep.count; return rep.itemAt(currentIndex) }
+    readonly property var seg: {
+        row.implicitWidth;
+        rep.count;
+        return rep.itemAt(currentIndex);
+    }
     readonly property real targetL: seg ? row.x + seg.x : 0
     readonly property real targetR: seg ? row.x + seg.x + seg.width : 0
     property real pillL: 0
@@ -46,11 +59,33 @@ FocusScope {
     // The edge that moves in the direction of travel leads, the other one trails.
     property int leftDur: Motion.base
     property int rightDur: Motion.base
-    onTargetLChanged: { leftDur = targetL < pillL ? Motion.pillLead : Motion.pillTrail; pillL = targetL }
-    onTargetRChanged: { rightDur = targetR > pillR ? Motion.pillLead : Motion.pillTrail; pillR = targetR }
-    Component.onCompleted: { pillL = targetL; pillR = targetR; settled = true }
-    Behavior on pillL { enabled: root.settled; NumberAnimation { duration: root.leftDur; easing.type: Easing.OutCubic } }
-    Behavior on pillR { enabled: root.settled; NumberAnimation { duration: root.rightDur; easing.type: Easing.OutCubic } }
+    onTargetLChanged: {
+        leftDur = targetL < pillL ? Motion.pillLead : Motion.pillTrail;
+        pillL = targetL;
+    }
+    onTargetRChanged: {
+        rightDur = targetR > pillR ? Motion.pillLead : Motion.pillTrail;
+        pillR = targetR;
+    }
+    Component.onCompleted: {
+        pillL = targetL;
+        pillR = targetR;
+        settled = true;
+    }
+    Behavior on pillL {
+        enabled: root.settled
+        NumberAnimation {
+            duration: root.leftDur
+            easing.type: Easing.OutCubic
+        }
+    }
+    Behavior on pillR {
+        enabled: root.settled
+        NumberAnimation {
+            duration: root.rightDur
+            easing.type: Easing.OutCubic
+        }
+    }
 
     Rectangle {
         anchors.fill: parent
@@ -73,7 +108,8 @@ FocusScope {
     }
     Row {
         id: row
-        x: 1; y: 1
+        x: 1
+        y: 1
         height: parent.height - 2
         Repeater {
             id: rep
@@ -95,7 +131,11 @@ FocusScope {
                 background: Rectangle {
                     radius: Theme.rSm - 1
                     color: !segBtn.on && segBtn.hovered ? Theme.stateHover : "transparent"
-                    Behavior on color { ColorAnimation { duration: Motion.fast } }
+                    Behavior on color {
+                        ColorAnimation {
+                            duration: Motion.fast
+                        }
+                    }
                 }
                 contentItem: Item {
                     Row {
@@ -111,7 +151,11 @@ FocusScope {
                             wrapMode: Text.NoWrap
                             font.weight: Font.Medium
                             color: segBtn.on ? Theme.text : Theme.textSecondary
-                            Behavior on color { ColorAnimation { duration: Motion.fast } }
+                            Behavior on color {
+                                ColorAnimation {
+                                    duration: Motion.fast
+                                }
+                            }
                         }
                         Txt {
                             height: parent.height
@@ -128,5 +172,9 @@ FocusScope {
             }
         }
     }
-    FocusRing { active: root.activeFocus; grow: 3; radius: Theme.rSm + 3 }
+    FocusRing {
+        active: root.activeFocus
+        grow: 3
+        radius: Theme.rSm + 3
+    }
 }

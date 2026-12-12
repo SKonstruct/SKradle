@@ -144,19 +144,13 @@ impl qobject::Settings {
         self.as_mut().rust_mut().pulling = true;
         self.as_mut().set_theme(QString::from(s.theme.as_str()));
         self.as_mut().set_reduce_motion(s.reduce_motion);
-        self.as_mut()
-            .set_language(QString::from(s.language.as_str()));
-        self.as_mut()
-            .set_memory_mb(s.memory_mb.map_or(0, |m| m as i32));
-        self.as_mut()
-            .set_java_path(QString::from(s.java_path.as_str()));
-        self.as_mut()
-            .set_extra_jvm_args(QString::from(s.extra_jvm_args.as_str()));
-        self.as_mut()
-            .set_minimize_while_playing(s.minimize_while_playing);
+        self.as_mut().set_language(QString::from(s.language.as_str()));
+        self.as_mut().set_memory_mb(s.memory_mb.map_or(0, |m| m as i32));
+        self.as_mut().set_java_path(QString::from(s.java_path.as_str()));
+        self.as_mut().set_extra_jvm_args(QString::from(s.extra_jvm_args.as_str()));
+        self.as_mut().set_minimize_while_playing(s.minimize_while_playing);
         self.as_mut().set_tray_icon(s.tray_icon);
-        self.as_mut()
-            .set_collector(QString::from(s.collector.as_str()));
+        self.as_mut().set_collector(QString::from(s.collector.as_str()));
         self.as_mut().set_disable_explicit_gc(s.disable_explicit_gc);
         self.as_mut().set_file_cleaning(s.file_cleaning);
         self.as_mut().set_file_purging(s.file_purging);
@@ -264,54 +258,28 @@ impl Initialize for qobject::Settings {
             _ => {}
         }
         self.as_mut().on_theme_changed(|q| q.push()).release();
-        self.as_mut()
-            .on_reduce_motion_changed(|q| q.push())
-            .release();
+        self.as_mut().on_reduce_motion_changed(|q| q.push()).release();
         self.as_mut().on_language_changed(|q| q.push()).release();
         self.as_mut().on_memory_mb_changed(|q| q.push()).release();
         self.as_mut().on_java_path_changed(|q| q.push()).release();
-        self.as_mut()
-            .on_extra_jvm_args_changed(|q| q.push())
-            .release();
-        self.as_mut()
-            .on_minimize_while_playing_changed(|q| q.push())
-            .release();
+        self.as_mut().on_extra_jvm_args_changed(|q| q.push()).release();
+        self.as_mut().on_minimize_while_playing_changed(|q| q.push()).release();
         self.as_mut().on_tray_icon_changed(|q| q.push()).release();
         self.as_mut().on_collector_changed(|q| q.push()).release();
-        self.as_mut()
-            .on_disable_explicit_gc_changed(|q| q.push())
-            .release();
-        self.as_mut()
-            .on_file_cleaning_changed(|q| q.push())
-            .release();
-        self.as_mut()
-            .on_file_purging_changed(|q| q.push())
-            .release();
-        self.as_mut()
-            .on_discord_presence_changed(|q| q.push())
-            .release();
-        self.as_mut()
-            .on_crash_reports_changed(|q| q.push())
-            .release();
+        self.as_mut().on_disable_explicit_gc_changed(|q| q.push()).release();
+        self.as_mut().on_file_cleaning_changed(|q| q.push()).release();
+        self.as_mut().on_file_purging_changed(|q| q.push()).release();
+        self.as_mut().on_discord_presence_changed(|q| q.push()).release();
+        self.as_mut().on_crash_reports_changed(|q| q.push()).release();
         self.as_mut().on_auto_update_changed(|q| q.push()).release();
-        self.as_mut()
-            .on_graphics_enabled_changed(|q| q.push())
-            .release();
-        self.as_mut()
-            .on_render_scale_changed(|q| q.push())
-            .release();
+        self.as_mut().on_graphics_enabled_changed(|q| q.push()).release();
+        self.as_mut().on_render_scale_changed(|q| q.push()).release();
         self.as_mut().on_sharpening_changed(|q| q.push()).release();
-        self.as_mut()
-            .on_anti_aliasing_changed(|q| q.push())
-            .release();
+        self.as_mut().on_anti_aliasing_changed(|q| q.push()).release();
         self.as_mut().on_sharp_hud_changed(|q| q.push()).release();
-        self.as_mut()
-            .on_shader_effects_changed(|q| q.push())
-            .release();
+        self.as_mut().on_shader_effects_changed(|q| q.push()).release();
         self.as_mut().on_show_fps_changed(|q| q.push()).release();
-        self.as_mut()
-            .on_frame_gen_mode_changed(|q| q.push())
-            .release();
+        self.as_mut().on_frame_gen_mode_changed(|q| q.push()).release();
         self.as_mut().on_target_fps_changed(|q| q.push()).release();
     }
 }

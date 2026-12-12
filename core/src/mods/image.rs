@@ -130,12 +130,7 @@ pub fn check(bytes: Vec<u8>) -> Result<ModImage, ImageProblem> {
     if width == 0 || height == 0 || width > MAX_IMAGE_SIDE || height > MAX_IMAGE_SIDE {
         return Err(ImageProblem::BadSize);
     }
-    Ok(ModImage {
-        kind,
-        width,
-        height,
-        bytes,
-    })
+    Ok(ModImage { kind, width, height, bytes })
 }
 
 /// The picture of the mod in `archive`, whose `mod.json` said `info`.
@@ -174,9 +169,7 @@ pub fn read_image_from<R: io::Read + io::Seek>(
         if entry.size > MAX_IMAGE_BYTES {
             return Err(ImageProblem::TooLarge);
         }
-        let bytes = archive
-            .read(entry.index)
-            .map_err(|_| ImageProblem::Unreadable)?;
+        let bytes = archive.read(entry.index).map_err(|_| ImageProblem::Unreadable)?;
         return check(bytes).map(Some);
     }
     Ok(None)
@@ -206,15 +199,9 @@ pub(crate) mod tests {
         v
     }
 
-    fn read(
-        entries: &[(&str, &[u8])],
-        icon: Option<&str>,
-    ) -> Result<Option<ModImage>, ImageProblem> {
+    fn read(entries: &[(&str, &[u8])], icon: Option<&str>) -> Result<Option<ModImage>, ImageProblem> {
         let mut archive = Archive::from_bytes(simple_zip(entries), &Limits::MOD).unwrap();
-        let info = ModInfo {
-            icon: icon.map(str::to_owned),
-            ..ModInfo::default()
-        };
+        let info = ModInfo { icon: icon.map(str::to_owned), ..ModInfo::default() };
         read_image_from(&mut archive, &info)
     }
 
@@ -231,9 +218,7 @@ pub(crate) mod tests {
     #[test]
     fn mod_png_at_the_root_is_the_default() {
         let img = png(64, 64);
-        let got = read(&[("mod.png", &img), ("a/b.dat", b"1")], None)
-            .unwrap()
-            .unwrap();
+        let got = read(&[("mod.png", &img), ("a/b.dat", b"1")], None).unwrap().unwrap();
         assert_eq!((got.kind, got.width, got.height), (ImageType::Png, 64, 64));
         assert_eq!(got.bytes, img);
         assert_eq!(read(&[("a/b.dat", b"1")], None), Ok(None));
@@ -242,12 +227,7 @@ pub(crate) mod tests {
     #[test]
     fn mod_json_icon_wins_and_may_be_a_jpeg() {
         let jpg = jpeg(32, 32);
-        let got = read(
-            &[("art/logo.jpg", &jpg), ("mod.png", &png(8, 8))],
-            Some("art/logo.jpg"),
-        )
-        .unwrap()
-        .unwrap();
+        let got = read(&[("art/logo.jpg", &jpg), ("mod.png", &png(8, 8))], Some("art/logo.jpg")).unwrap().unwrap();
         assert_eq!(got.kind, ImageType::Jpeg);
     }
 
@@ -282,54 +262,23 @@ pub(crate) mod tests {
     #[test]
     fn paths_outside_the_archive_are_refused() {
         let img = png(8, 8);
-        for bad in [
-            "../x.png",
-            "/etc/passwd",
-            "a\\b.png",
-            "C:/x.png",
-            "a/../../b.png",
-        ] {
-            assert_eq!(
-                read(&[("mod.png", &img)], Some(bad)),
-                Err(ImageProblem::BadPath),
-                "{bad}"
-            );
+        for bad in ["../x.png", "/etc/passwd", "a\\b.png", "C:/x.png", "a/../../b.png"] {
+            assert_eq!(read(&[("mod.png", &img)], Some(bad)), Err(ImageProblem::BadPath), "{bad}");
         }
         // A named picture that is not in the archive is not replaced by mod.png.
-        assert_eq!(
-            read(&[("mod.png", &img)], Some("missing.png")),
-            Err(ImageProblem::BadPath)
-        );
+        assert_eq!(read(&[("mod.png", &img)], Some("missing.png")), Err(ImageProblem::BadPath));
         // A folder is not a picture.
-        assert_eq!(
-            read(&[("art/x.png", &img)], Some("art")),
-            Err(ImageProblem::BadPath)
-        );
+        assert_eq!(read(&[("art/x.png", &img)], Some("art")), Err(ImageProblem::BadPath));
     }
 
     #[test]
     fn oversized_or_fake_pictures_are_refused() {
         let mut big = png(8, 8);
         big.resize(MAX_IMAGE_BYTES as usize + 1, 0);
-        assert_eq!(
-            read(&[("mod.png", &big)], None),
-            Err(ImageProblem::TooLarge)
-        );
-        assert_eq!(
-            read(&[("mod.png", b"not a picture")], None),
-            Err(ImageProblem::NotAnImage)
-        );
-        assert_eq!(
-            read(&[("mod.png", &png(4000, 10))], None),
-            Err(ImageProblem::BadSize)
-        );
-        assert_eq!(
-            read(&[("mod.png", &png(0, 10))], None),
-            Err(ImageProblem::BadSize)
-        );
-        assert_eq!(
-            read(&[("mod.png", &jpeg(5000, 5000))], None),
-            Err(ImageProblem::BadSize)
-        );
+        assert_eq!(read(&[("mod.png", &big)], None), Err(ImageProblem::TooLarge));
+        assert_eq!(read(&[("mod.png", b"not a picture")], None), Err(ImageProblem::NotAnImage));
+        assert_eq!(read(&[("mod.png", &png(4000, 10))], None), Err(ImageProblem::BadSize));
+        assert_eq!(read(&[("mod.png", &png(0, 10))], None), Err(ImageProblem::BadSize));
+        assert_eq!(read(&[("mod.png", &jpeg(5000, 5000))], None), Err(ImageProblem::BadSize));
     }
 }

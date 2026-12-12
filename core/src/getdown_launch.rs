@@ -43,10 +43,7 @@ pub struct Target {
 impl Target {
     /// From the values Java reports (`Mac OS X`, `aarch64`); they are lowercased.
     pub fn new(os_name: &str, os_arch: &str) -> Self {
-        Self {
-            os_name: os_name.to_lowercase(),
-            os_arch: os_arch.to_lowercase(),
-        }
+        Self { os_name: os_name.to_lowercase(), os_arch: os_arch.to_lowercase() }
     }
 
     /// The usual Java names for an OS and a CPU architecture as `std::env::consts::ARCH` spells it. Java reports
@@ -75,9 +72,7 @@ impl Target {
         if let Some(negated) = qualifiers.strip_prefix('!') {
             return !qualifiers.contains(',') && !self.matches_one(negated);
         }
-        java_split(qualifiers, ',')
-            .iter()
-            .any(|entry| self.matches_one(entry))
+        java_split(qualifiers, ',').iter().any(|entry| self.matches_one(entry))
     }
 
     fn matches_one(&self, entry: &str) -> bool {
@@ -133,26 +128,13 @@ pub fn parse_pairs(text: &str, strict_comments: bool, target: &Target) -> Vec<(S
 pub fn extra_jvm_args(text: &str, strict_comments: bool, target: &Target) -> Vec<String> {
     parse_pairs(text, strict_comments, target)
         .into_iter()
-        .map(|(key, value)| {
-            if value.is_empty() {
-                key
-            } else {
-                format!("{key}={value}")
-            }
-        })
+        .map(|(key, value)| if value.is_empty() { key } else { format!("{key}={value}") })
         .collect()
 }
 
 /// Replaces `%APPDIR%`, `%VERSION%` and `%ENV.NAME%` like the updater. `env` looks up an environment variable.
-pub fn process_arg(
-    arg: &str,
-    app_dir: &Path,
-    version: &str,
-    env: &dyn Fn(&str) -> Option<String>,
-) -> String {
-    let arg = arg
-        .replace("%APPDIR%", &app_dir.to_string_lossy())
-        .replace("%VERSION%", version);
+pub fn process_arg(arg: &str, app_dir: &Path, version: &str, env: &dyn Fn(&str) -> Option<String>) -> String {
+    let arg = arg.replace("%APPDIR%", &app_dir.to_string_lossy()).replace("%VERSION%", version);
     let mut out = String::with_capacity(arg.len());
     let mut rest = arg.as_str();
     while let Some(start) = rest.find("%ENV.") {
@@ -213,12 +195,7 @@ impl AppLaunch {
     /// The `-classpath` value: jars then extra directories, joined with the platform's separator.
     pub fn classpath(&self, os: Os) -> String {
         let separator = if os == Os::Windows { ";" } else { ":" };
-        self.code
-            .iter()
-            .chain(&self.classpath_dirs)
-            .map(String::as_str)
-            .collect::<Vec<_>>()
-            .join(separator)
+        self.code.iter().chain(&self.classpath_dirs).map(String::as_str).collect::<Vec<_>>().join(separator)
     }
 }
 
@@ -231,13 +208,9 @@ pub struct LaunchConfig {
 
 impl LaunchConfig {
     pub fn parse(text: &str, target: &Target) -> Self {
-        let strict_comments = parse_pairs(text, false, target)
-            .iter()
-            .any(|(k, v)| k == "strict_comments" && v == "true");
-        Self {
-            pairs: parse_pairs(text, strict_comments, target),
-            strict_comments,
-        }
+        let strict_comments =
+            parse_pairs(text, false, target).iter().any(|(k, v)| k == "strict_comments" && v == "true");
+        Self { pairs: parse_pairs(text, strict_comments, target), strict_comments }
     }
 
     /// Whether the file asked for column-0-only comments; `extra.txt` is read the same way.
@@ -247,11 +220,7 @@ impl LaunchConfig {
 
     /// All values of a key, in file order.
     pub fn values(&self, key: &str) -> Vec<&str> {
-        self.pairs
-            .iter()
-            .filter(|(k, _)| k == key)
-            .map(|(_, v)| v.as_str())
-            .collect()
+        self.pairs.iter().filter(|(k, _)| k == key).map(|(_, v)| v.as_str()).collect()
     }
 
     pub fn first(&self, key: &str) -> Option<&str> {
@@ -265,8 +234,7 @@ impl LaunchConfig {
             .iter()
             .filter_map(|(k, _)| {
                 let (id, suffix) = k.rsplit_once('.')?;
-                (!id.is_empty() && matches!(suffix, "class" | "jvmarg" | "apparg" | "classpath"))
-                    .then_some(id)
+                (!id.is_empty() && matches!(suffix, "class" | "jvmarg" | "apparg" | "classpath")).then_some(id)
             })
             .collect();
         ids.into_iter().map(str::to_owned).collect()
@@ -274,29 +242,16 @@ impl LaunchConfig {
 
     /// The launch settings for an app id (`client`, `crucible-editor`). An empty id means the file's defaults.
     pub fn app(&self, app_id: &str) -> Result<AppLaunch, ConfigError> {
-        let prefix = if app_id.is_empty() {
-            String::new()
-        } else {
-            format!("{app_id}.")
-        };
+        let prefix = if app_id.is_empty() { String::new() } else { format!("{app_id}.") };
         let own = |suffix: &str| -> Vec<String> {
-            self.values(&format!("{prefix}{suffix}"))
-                .into_iter()
-                .map(str::to_owned)
-                .collect()
+            self.values(&format!("{prefix}{suffix}")).into_iter().map(str::to_owned).collect()
         };
         let main_class = self
             .first(&format!("{prefix}class"))
             .or_else(|| self.first("class"))
-            .ok_or_else(|| ConfigError::MissingClass {
-                app_id: app_id.to_owned(),
-            })?
+            .ok_or_else(|| ConfigError::MissingClass { app_id: app_id.to_owned() })?
             .to_owned();
-        let mut jvm_args: Vec<String> = self
-            .values("jvmarg")
-            .into_iter()
-            .map(str::to_owned)
-            .collect();
+        let mut jvm_args: Vec<String> = self.values("jvmarg").into_iter().map(str::to_owned).collect();
         if !prefix.is_empty() {
             jvm_args.extend(own("jvmarg"));
         }
@@ -351,24 +306,14 @@ mod tests {
 
     #[test]
     fn target_names_follow_java() {
-        assert_eq!(
-            Target::for_os(Os::Linux, "x86_64"),
-            Target::new("linux", "amd64")
-        );
-        assert_eq!(
-            Target::for_os(Os::MacOs, "x86_64"),
-            Target::new("Mac OS X", "x86_64")
-        );
-        assert_eq!(
-            Target::for_os(Os::MacOs, "aarch64"),
-            Target::new("mac os x", "aarch64")
-        );
+        assert_eq!(Target::for_os(Os::Linux, "x86_64"), Target::new("linux", "amd64"));
+        assert_eq!(Target::for_os(Os::MacOs, "x86_64"), Target::new("Mac OS X", "x86_64"));
+        assert_eq!(Target::for_os(Os::MacOs, "aarch64"), Target::new("mac os x", "aarch64"));
     }
 
     #[test]
     fn pairs_split_at_the_first_equals_and_apply_qualifiers() {
-        let text =
-            "a = 1\nurl = http://h/x?y=z\ncode = [linux] l.jar\ncode = [mac os x] m.jar\nbare\n";
+        let text = "a = 1\nurl = http://h/x?y=z\ncode = [linux] l.jar\ncode = [mac os x] m.jar\nbare\n";
         let pairs = parse_pairs(text, false, &mac());
         assert_eq!(
             pairs,
@@ -399,11 +344,7 @@ mod tests {
 
     #[test]
     fn extra_txt_lines_are_rejoined() {
-        let args = extra_jvm_args(
-            "-Xmx2g\n-Dx = 1\n-XX:+UseG1GC # fast\n-Dw = [windows] 1\n",
-            false,
-            &mac(),
-        );
+        let args = extra_jvm_args("-Xmx2g\n-Dx = 1\n-XX:+UseG1GC # fast\n-Dw = [windows] 1\n", false, &mac());
         assert_eq!(args, ["-Xmx2g", "-Dx=1", "-XX:+UseG1GC"]);
     }
 
@@ -417,11 +358,7 @@ mod tests {
             &env,
         );
         assert_eq!(out, "-Da=/games/sk/n -Dv=42 -Dh=/home/k/x -Dm=MISSING-NOPE");
-        assert_eq!(
-            process_arg("100%", Path::new("/g"), "1", &env),
-            "100%",
-            "a lone percent sign stays"
-        );
+        assert_eq!(process_arg("100%", Path::new("/g"), "1", &env), "100%", "a lone percent sign stays");
     }
 
     #[test]
@@ -429,71 +366,34 @@ mod tests {
         let config = LaunchConfig::parse(FIXTURE, &mac());
         assert_eq!(config.app_ids(), ["client", "crucible-editor"]);
         let client = config.app("client").unwrap();
-        assert_eq!(
-            client.main_class,
-            "com.threerings.projectx.client.ProjectXApp"
-        );
-        assert!(client
-            .code
-            .contains(&"code/lwjgl-natives-macos-arm64.jar".to_owned()));
-        assert!(!client
-            .code
-            .iter()
-            .any(|c| c.contains("linux") || c.contains("windows")));
-        assert!(client
-            .jvm_args
-            .contains(&"-Djava.library.path=%APPDIR%/native".to_owned()));
-        assert!(client
-            .jvm_args
-            .contains(&"-Djdk.lang.Process.launchMechanism=FORK".to_owned()));
+        assert_eq!(client.main_class, "com.threerings.projectx.client.ProjectXApp");
+        assert!(client.code.contains(&"code/lwjgl-natives-macos-arm64.jar".to_owned()));
+        assert!(!client.code.iter().any(|c| c.contains("linux") || c.contains("windows")));
+        assert!(client.jvm_args.contains(&"-Djava.library.path=%APPDIR%/native".to_owned()));
+        assert!(client.jvm_args.contains(&"-Djdk.lang.Process.launchMechanism=FORK".to_owned()));
 
-        let linux_client = LaunchConfig::parse(FIXTURE, &linux())
-            .app("client")
-            .unwrap();
-        assert!(!linux_client
-            .jvm_args
-            .iter()
-            .any(|a| a.contains("launchMechanism")));
-        assert!(linux_client
-            .code
-            .contains(&"code/lwjgl-natives-linux.jar".to_owned()));
+        let linux_client = LaunchConfig::parse(FIXTURE, &linux()).app("client").unwrap();
+        assert!(!linux_client.jvm_args.iter().any(|a| a.contains("launchMechanism")));
+        assert!(linux_client.code.contains(&"code/lwjgl-natives-linux.jar".to_owned()));
     }
 
     #[test]
     fn app_ids_override_the_class_and_share_the_code() {
         let config = LaunchConfig::parse(FIXTURE, &win());
         let editor = config.app("crucible-editor").unwrap();
-        assert_eq!(
-            editor.main_class,
-            "com.threerings.projectx.tools.CrucibleSceneEditor"
-        );
+        assert_eq!(editor.main_class, "com.threerings.projectx.tools.CrucibleSceneEditor");
         assert_eq!(editor.code, config.app("client").unwrap().code);
         // Without an id the default class applies.
-        assert_eq!(
-            config.app("").unwrap().main_class,
-            "com.threerings.projectx.client.ProjectXApp"
-        );
+        assert_eq!(config.app("").unwrap().main_class, "com.threerings.projectx.client.ProjectXApp");
         // An unknown id falls back to the default class.
-        assert_eq!(
-            config.app("nope").unwrap().main_class,
-            "com.threerings.projectx.client.ProjectXApp"
-        );
+        assert_eq!(config.app("nope").unwrap().main_class, "com.threerings.projectx.client.ProjectXApp");
     }
 
     #[test]
     fn missing_class_is_an_error() {
         let config = LaunchConfig::parse("code = a.jar\n", &mac());
-        assert_eq!(
-            config.app("client"),
-            Err(ConfigError::MissingClass {
-                app_id: "client".into()
-            })
-        );
-        assert!(config
-            .app("client")
-            .unwrap_err()
-            .to_string()
-            .contains("client"));
+        assert_eq!(config.app("client"), Err(ConfigError::MissingClass { app_id: "client".into() }));
+        assert!(config.app("client").unwrap_err().to_string().contains("client"));
     }
 
     #[test]

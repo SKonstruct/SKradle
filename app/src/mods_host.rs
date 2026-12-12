@@ -67,11 +67,7 @@ pub fn icon_url(dir: &Path, scanned: &Mod, cache: Option<&Path>) -> String {
         meta.as_ref().map_or(0, |m| m.len()),
         meta.and_then(|m| m.modified().ok()),
     );
-    if let Some(hit) = ICONS
-        .lock()
-        .ok()
-        .and_then(|g| g.as_ref().and_then(|m| m.get(&key).cloned()))
-    {
+    if let Some(hit) = ICONS.lock().ok().and_then(|g| g.as_ref().and_then(|m| m.get(&key).cloned())) {
         // A hit is only good while its cached file is still there.
         if hit.is_empty() || local_path_from_url_text(&hit).is_file() {
             return hit;
@@ -80,11 +76,7 @@ pub fn icon_url(dir: &Path, scanned: &Mod, cache: Option<&Path>) -> String {
     let url = (|| {
         let cache = cache?;
         let image = scanned.read_image(&path).ok()??;
-        let name = format!(
-            "{}.{}",
-            &skradle_core::net::sha256_hex(&image.bytes)[..32],
-            image.kind.extension()
-        );
+        let name = format!("{}.{}", &skradle_core::net::sha256_hex(&image.bytes)[..32], image.kind.extension());
         let target = cache.join(&name);
         if !target.is_file() {
             std::fs::create_dir_all(cache).ok()?;
@@ -104,16 +96,11 @@ fn prune_icon_cache(cache: &Path, used: &HashSet<String>) {
     let Ok(entries) = std::fs::read_dir(cache) else {
         return;
     };
-    let old = SystemTime::now()
-        .checked_sub(Duration::from_secs(30 * 24 * 3600))
-        .unwrap_or(SystemTime::UNIX_EPOCH);
+    let old = SystemTime::now().checked_sub(Duration::from_secs(30 * 24 * 3600)).unwrap_or(SystemTime::UNIX_EPOCH);
     for e in entries.flatten() {
         let name = e.file_name().to_string_lossy().into_owned();
         let ours = name.ends_with(".png") || name.ends_with(".jpg");
-        let stale = e
-            .metadata()
-            .and_then(|m| m.modified())
-            .is_ok_and(|t| t < old);
+        let stale = e.metadata().and_then(|m| m.modified()).is_ok_and(|t| t < old);
         if ours && stale && !used.contains(&name) {
             let _ = std::fs::remove_file(e.path());
         }
@@ -124,8 +111,7 @@ fn prune_icon_cache(cache: &Path, used: &HashSet<String>) {
 fn file_stem(file: &str) -> &str {
     match file.rsplit_once('.') {
         Some((stem, ext))
-            if !stem.is_empty()
-                && matches!(ext.to_ascii_lowercase().as_str(), "zip" | "jar" | "modpack") =>
+            if !stem.is_empty() && matches!(ext.to_ascii_lowercase().as_str(), "zip" | "jar" | "modpack") =>
         {
             stem
         }
@@ -195,10 +181,7 @@ fn capitalised(text: &str) -> String {
         return text.to_owned();
     }
     let mut chars = text.chars();
-    chars
-        .next()
-        .map(|c| c.to_uppercase().chain(chars).collect())
-        .unwrap_or_default()
+    chars.next().map(|c| c.to_uppercase().chain(chars).collect()).unwrap_or_default()
 }
 
 /// The reason for a failure on an archive, a file or the disk, short and without a final period. `None` when the text
@@ -206,43 +189,33 @@ fn capitalised(text: &str) -> String {
 fn archive_reason(raw: &str) -> Option<String> {
     let t = raw.to_lowercase();
     let has = |needles: &[&str]| needles.iter().any(|n| t.contains(n));
-    Some(
-        if has(&["eocd", "not a readable zip", "invalid zip", "zip archive"]) {
-            tr("The file is not a valid zip")
-        } else if has(&["is encrypted"]) {
-            tr("The archive is password protected")
-        } else if has(&["unsafe entry name"]) {
-            tr("It has a file with an unsafe path")
-        } else if has(&["symbolic link"]) {
-            tr("It contains a link, which is not allowed")
-        } else if has(&[
-            "appears more than once",
-            "both a file and a folder",
-            "not the size its header",
-        ]) {
-            tr("The archive is damaged")
-        } else if has(&["more than", "too large"]) && !t.contains("mod.json") {
-            tr("The file is too large")
-        } else if has(&[
-            "permission denied",
-            "access is denied",
-            "operation not permitted",
-        ]) {
-            tr("SKradle is not allowed to open it")
-        } else if has(&["no such file", "not found", "cannot find", "os error 2"]) {
-            tr("The file is missing")
-        } else if has(&["mod.json is not valid", "mod.json is not a json"]) {
-            tr("Its mod.json is not valid")
-        } else if has(&["not a regular file"]) {
-            tr("It is not a regular file")
-        } else if has(&["not a .zip, .jar or .modpack"]) {
-            tr("It is not a .zip, .jar or .modpack file")
-        } else if has(&["changed while"]) {
-            tr("The file changed while it was being read")
-        } else {
-            return None;
-        },
-    )
+    Some(if has(&["eocd", "not a readable zip", "invalid zip", "zip archive"]) {
+        tr("The file is not a valid zip")
+    } else if has(&["is encrypted"]) {
+        tr("The archive is password protected")
+    } else if has(&["unsafe entry name"]) {
+        tr("It has a file with an unsafe path")
+    } else if has(&["symbolic link"]) {
+        tr("It contains a link, which is not allowed")
+    } else if has(&["appears more than once", "both a file and a folder", "not the size its header"]) {
+        tr("The archive is damaged")
+    } else if has(&["more than", "too large"]) && !t.contains("mod.json") {
+        tr("The file is too large")
+    } else if has(&["permission denied", "access is denied", "operation not permitted"]) {
+        tr("SKradle is not allowed to open it")
+    } else if has(&["no such file", "not found", "cannot find", "os error 2"]) {
+        tr("The file is missing")
+    } else if has(&["mod.json is not valid", "mod.json is not a json"]) {
+        tr("Its mod.json is not valid")
+    } else if has(&["not a regular file"]) {
+        tr("It is not a regular file")
+    } else if has(&["not a .zip, .jar or .modpack"]) {
+        tr("It is not a .zip, .jar or .modpack file")
+    } else if has(&["changed while"]) {
+        tr("The file changed while it was being read")
+    } else {
+        return None;
+    })
 }
 
 /// Why a file could not be used, for any engine text: the known reason, else a generic one.
@@ -259,11 +232,7 @@ pub fn unusable(raw: &str) -> String {
 pub fn plain_note(raw: &str) -> String {
     match raw.split_once(": ") {
         Some((head, rest)) if archive_reason(rest).is_some() => {
-            format!(
-                "{}: {}",
-                capitalised(head),
-                archive_reason(rest).unwrap_or_default()
-            )
+            format!("{}: {}", capitalised(head), archive_reason(rest).unwrap_or_default())
         }
         _ => match archive_reason(raw) {
             Some(why) if raw.to_lowercase().contains("zip") => why,
@@ -293,9 +262,7 @@ pub fn plain_pack_error(raw: &str) -> String {
         // GitHub's limit for requests without an account (60 an hour per address); the listing is read through its API
         tr("GitHub is limiting requests from this connection, so SirDank's Modpack cannot be checked right now. Try again in about an hour.")
     } else if t.contains("cannot read the modpack listing")
-        || ["connect", "network", "timed out", "dns", "https", "status"]
-            .iter()
-            .any(|n| t.contains(n))
+        || ["connect", "network", "timed out", "dns", "https", "status"].iter().any(|n| t.contains(n))
     {
         tr("Could not reach SirDank's Modpack. Check your internet connection and try again.")
     } else if t.contains("permission denied") || t.contains("access is denied") {
@@ -312,10 +279,7 @@ pub fn plain_pack_file(raw: &str) -> String {
         tr("The download was damaged, so it was discarded")
     } else if let Some(why) = archive_reason(raw) {
         why
-    } else if ["connect", "network", "timed out", "dns", "https", "status"]
-        .iter()
-        .any(|n| t.contains(n))
-    {
+    } else if ["connect", "network", "timed out", "dns", "https", "status"].iter().any(|n| t.contains(n)) {
         tr("The download did not finish")
     } else {
         tr("The file could not be downloaded")
@@ -349,12 +313,7 @@ fn container_id(c: Container) -> &'static str {
 
 /// The view of one scanned entry. `game_version` is the install's version, when known; `cache` is where its picture
 /// is kept (none: no pictures).
-pub fn item_view(
-    dir: &Path,
-    m: &InstalledMod,
-    game_version: Option<&str>,
-    cache: Option<&Path>,
-) -> ItemView {
+pub fn item_view(dir: &Path, m: &InstalledMod, game_version: Option<&str>, cache: Option<&Path>) -> ItemView {
     let size = std::fs::symlink_metadata(dir.join(&m.file_name)).map_or(0, |md| md.len());
     let container = Container::from_file_name(&m.file_name).map_or("zip", container_id);
     let mut v = ItemView {
@@ -397,42 +356,23 @@ pub fn item_view(
             v.version = info.version.clone().unwrap_or_default();
             v.author = info.author.clone().unwrap_or_default();
             v.description = info.description.clone().unwrap_or_default();
-            v.tags = tags_of(scanned)
-                .into_iter()
-                .filter(|t| *t != Tag::Broken)
-                .map(Tag::id)
-                .collect();
+            v.tags = tags_of(scanned).into_iter().filter(|t| *t != Tag::Broken).map(Tag::id).collect();
             v.parts = scanned.parts.len();
-            v.files = scanned
-                .parts
-                .iter()
-                .map(|p| p.applicable_files().count())
-                .sum();
+            v.files = scanned.parts.iter().map(|p| p.applicable_files().count()).sum();
             v.warnings = scanned
                 .warnings
                 .iter()
                 .chain(scanned.parts.iter().flat_map(|p| p.warnings.iter()))
                 .map(|w| plain_note(w))
                 .collect();
-            v.incompatible = scanned
-                .parts
-                .iter()
-                .any(|p| !p.compatible_with(game_version));
+            v.incompatible = scanned.parts.iter().any(|p| !p.compatible_with(game_version));
         }
     }
     if !v.name.eq_ignore_ascii_case(file_stem(&m.file_name)) {
         v.file_note = m.file_name.clone();
     }
     v.warning = v.error.is_some() || v.incompatible || !v.warnings.is_empty();
-    v.search = format!(
-        "{} {} {} {} {}",
-        v.name,
-        v.file,
-        v.author,
-        v.description,
-        v.tags.join(" ")
-    )
-    .to_lowercase();
+    v.search = format!("{} {} {} {} {}", v.name, v.file, v.author, v.description, v.tags.join(" ")).to_lowercase();
     v
 }
 
@@ -446,14 +386,7 @@ pub struct TagCount {
 /// Only tags that exist among the mods.
 pub fn tag_counts(items: &[ItemView]) -> Vec<TagCount> {
     let mut counts: BTreeMap<usize, (&'static str, usize)> = BTreeMap::new();
-    let order = [
-        Tag::Modpack,
-        Tag::Code,
-        Tag::Textures,
-        Tag::Audio,
-        Tag::Text,
-        Tag::Resources,
-    ];
+    let order = [Tag::Modpack, Tag::Code, Tag::Textures, Tag::Audio, Tag::Text, Tag::Resources];
     for item in items {
         for t in &item.tags {
             if let Some(i) = order.iter().position(|o| o.id() == *t) {
@@ -461,10 +394,7 @@ pub fn tag_counts(items: &[ItemView]) -> Vec<TagCount> {
             }
         }
     }
-    counts
-        .into_values()
-        .map(|(id, count)| TagCount { id, count })
-        .collect()
+    counts.into_values().map(|(id, count)| TagCount { id, count }).collect()
 }
 
 /// The folder as the page shows it.
@@ -480,12 +410,7 @@ pub struct Listing {
 
 /// Puts each conflict on both mods it concerns, with the other one's title.
 fn attach_conflicts(items: &mut [ItemView], conflicts: &[mods::Conflict]) {
-    let title = |file: &str| {
-        items
-            .iter()
-            .find(|i| i.file == file)
-            .map_or_else(|| file.to_owned(), |i| i.name.clone())
-    };
+    let title = |file: &str| items.iter().find(|i| i.file == file).map_or_else(|| file.to_owned(), |i| i.name.clone());
     let views: Vec<(String, String, ConflictView, ConflictView)> = conflicts
         .iter()
         .map(|c| {
@@ -520,10 +445,7 @@ fn attach_conflicts(items: &mut [ItemView], conflicts: &[mods::Conflict]) {
 /// Moves a mod in the apply order (0 is applied first; a later mod wins).
 pub fn move_one(dir: &Path, file: &str, to: usize) -> Outcome {
     skradle_core::log::info("mods", format!("moving {file} to position {to}"));
-    let mut out = Outcome {
-        kind: "move",
-        ..Outcome::default()
-    };
+    let mut out = Outcome { kind: "move", ..Outcome::default() };
     // The page does not offer it while the order is automatic; a stray call must not quietly end that.
     if mods::auto_sort(dir).unwrap_or(true) {
         out.failed.push((
@@ -536,8 +458,7 @@ pub fn move_one(dir: &Path, file: &str, to: usize) -> Outcome {
         Ok(()) => out.ok = 1,
         Err(e) => {
             log_raw(file, &e.to_string());
-            out.failed
-                .push((file.to_owned(), plain_reason(&e.to_string())));
+            out.failed.push((file.to_owned(), plain_reason(&e.to_string())));
         }
     }
     out
@@ -556,24 +477,14 @@ pub fn build_listing(dir: &Path, game_version: Option<&str>) -> Listing {
     match mods::list_mods(dir) {
         Ok(found) => {
             let cache = icon_cache_dir();
-            let mut items: Vec<ItemView> = found
-                .iter()
-                .map(|m| item_view(dir, m, game_version, cache.as_deref()))
-                .collect();
+            let mut items: Vec<ItemView> =
+                found.iter().map(|m| item_view(dir, m, game_version, cache.as_deref())).collect();
             attach_conflicts(&mut items, &mods::conflicts(&found));
             if let Some(cache) = &cache {
-                let used = items
-                    .iter()
-                    .filter_map(|i| i.image.rsplit('/').next().map(str::to_owned))
-                    .collect();
+                let used = items.iter().filter_map(|i| i.image.rsplit('/').next().map(str::to_owned)).collect();
                 prune_icon_cache(cache, &used);
             }
-            Listing {
-                tags: tag_counts(&items),
-                items,
-                error: None,
-                auto_sort: mods::auto_sort(dir).unwrap_or(true),
-            }
+            Listing { tags: tag_counts(&items), items, error: None, auto_sort: mods::auto_sort(dir).unwrap_or(true) }
         }
         Err(e) => Listing {
             error: Some({
@@ -601,16 +512,9 @@ pub struct Outcome {
 pub fn set_enabled_all(dir: &Path, files: &[String], enabled: bool) -> Outcome {
     skradle_core::log::info(
         "mods",
-        format!(
-            "{} {} mod(s)",
-            if enabled { "enabling" } else { "disabling" },
-            files.len()
-        ),
+        format!("{} {} mod(s)", if enabled { "enabling" } else { "disabling" }, files.len()),
     );
-    let mut out = Outcome {
-        kind: if enabled { "enable" } else { "disable" },
-        ..Outcome::default()
-    };
+    let mut out = Outcome { kind: if enabled { "enable" } else { "disable" }, ..Outcome::default() };
     for f in files {
         match mods::set_enabled(dir, f, enabled) {
             Ok(()) => out.ok += 1,
@@ -625,10 +529,7 @@ pub fn set_enabled_all(dir: &Path, files: &[String], enabled: bool) -> Outcome {
 
 pub fn remove_all(dir: &Path, files: &[String]) -> Outcome {
     skradle_core::log::info("mods", format!("removing {} mod(s)", files.len()));
-    let mut out = Outcome {
-        kind: "remove",
-        ..Outcome::default()
-    };
+    let mut out = Outcome { kind: "remove", ..Outcome::default() };
     for f in files {
         match mods::remove(dir, f) {
             Ok(()) => out.ok += 1,
@@ -644,18 +545,12 @@ pub fn remove_all(dir: &Path, files: &[String]) -> Outcome {
 /// Adds every path (a `file://` URL or a plain path, as a drop or a dialog gives it) after validating it.
 pub fn add_all(dir: &Path, sources: &[String]) -> Outcome {
     skradle_core::log::info("mods", format!("adding {} file(s)", sources.len()));
-    let mut out = Outcome {
-        kind: "add",
-        ..Outcome::default()
-    };
+    let mut out = Outcome { kind: "add", ..Outcome::default() };
     for s in sources {
         let path = local_path_from_url_text(s);
-        let shown = path
-            .file_name()
-            .map_or_else(|| s.clone(), |n| n.to_string_lossy().into_owned());
+        let shown = path.file_name().map_or_else(|| s.clone(), |n| n.to_string_lossy().into_owned());
         if path.as_os_str().is_empty() {
-            out.failed
-                .push((shown, "This is not a file on this computer".to_owned()));
+            out.failed.push((shown, "This is not a file on this computer".to_owned()));
             continue;
         }
         match import_file(&path, dir) {
@@ -679,11 +574,7 @@ fn fixture_png(size: u32, back: [u8; 3], front: [u8; 3]) -> Vec<u8> {
         for &b in data {
             crc ^= u32::from(b);
             for _ in 0..8 {
-                crc = if crc & 1 == 1 {
-                    (crc >> 1) ^ 0xEDB8_8320
-                } else {
-                    crc >> 1
-                };
+                crc = if crc & 1 == 1 { (crc >> 1) ^ 0xEDB8_8320 } else { crc >> 1 };
             }
         }
         !crc
@@ -780,7 +671,10 @@ pub fn write_fixtures(dir: &Path) -> std::io::Result<()> {
     write(
         "Starter Pack.modpack",
         zip(&[
-            ("mod.json", br#"{"mod":{"name":"Starter Pack","author":"Fixture Author","description":"A small collection."}}"#),
+            (
+                "mod.json",
+                br#"{"mod":{"name":"Starter Pack","author":"Fixture Author","description":"A small collection."}}"#,
+            ),
             ("mod.png", &green),
             ("one.zip", &inner_a),
             ("two.zip", &inner_b),
@@ -817,10 +711,7 @@ pub fn write_fixtures(dir: &Path) -> std::io::Result<()> {
     write(
         "Extended Tooltips With Item Statistics.zip",
         zip(&[
-            (
-                "mod.json",
-                br#"{"mod":{"name":"Extended Tooltips With Item Statistics","version":"1.0"}}"#,
-            ),
+            ("mod.json", br#"{"mod":{"name":"Extended Tooltips With Item Statistics","version":"1.0"}}"#),
             ("config/other.xml", b"x"),
         ]),
     )?;
@@ -828,10 +719,7 @@ pub fn write_fixtures(dir: &Path) -> std::io::Result<()> {
     write(
         "Rsrc Prefixed.zip",
         zip(&[
-            (
-                "mod.json",
-                br#"{"mod":{"name":"Prefixed Paths","description":"Its files sit under rsrc/ already."}}"#,
-            ),
+            ("mod.json", br#"{"mod":{"name":"Prefixed Paths","description":"Its files sit under rsrc/ already."}}"#),
             ("rsrc/ui/x.png", b"png"),
         ]),
     )?;
@@ -849,20 +737,13 @@ pub fn write_fixtures(dir: &Path) -> std::io::Result<()> {
     // A modpack with a part that cannot be read: warned, the rest still counts.
     write(
         "Half Pack.modpack",
-        zip(&[
-            ("mod.json", br#"{"mod":{"name":"Half Pack"}}"#),
-            ("good.zip", &inner_a),
-            ("bad.zip", b"not a zip"),
-        ]),
+        zip(&[("mod.json", br#"{"mod":{"name":"Half Pack"}}"#), ("good.zip", &inner_a), ("bad.zip", b"not a zip")]),
     )?;
     // Pictures that cannot be used: the page falls back to the placeholder.
     write(
         "Bad Picture.zip",
         zip(&[
-            (
-                "mod.json",
-                br#"{"mod":{"name":"Bad Picture","version":"1.0"}}"#,
-            ),
+            ("mod.json", br#"{"mod":{"name":"Bad Picture","version":"1.0"}}"#),
             ("mod.png", b"this is not an image"),
             ("ui/b.png", b"png"),
         ]),
@@ -879,26 +760,13 @@ mod tests {
 
     #[test]
     fn file_urls_are_encoded() {
-        assert_eq!(
-            file_url(Path::new("/home/me/My Mods")),
-            "file:///home/me/My%20Mods"
-        );
-        assert_eq!(
-            file_url(Path::new("C:\\Users\\me\\mods")),
-            "file:///C:/Users/me/mods"
-        );
-        assert_eq!(
-            local_path_from_url_text(&file_url(Path::new("/a b/ü"))),
-            PathBuf::from("/a b/ü")
-        );
+        assert_eq!(file_url(Path::new("/home/me/My Mods")), "file:///home/me/My%20Mods");
+        assert_eq!(file_url(Path::new("C:\\Users\\me\\mods")), "file:///C:/Users/me/mods");
+        assert_eq!(local_path_from_url_text(&file_url(Path::new("/a b/ü"))), PathBuf::from("/a b/ü"));
     }
 
     fn listing_with_cache(dir: &Path, cache: &Path, version: Option<&str>) -> Vec<ItemView> {
-        mods::list_mods(dir)
-            .unwrap()
-            .iter()
-            .map(|m| item_view(dir, m, version, Some(cache)))
-            .collect()
+        mods::list_mods(dir).unwrap().iter().map(|m| item_view(dir, m, version, Some(cache))).collect()
     }
 
     #[test]
@@ -914,10 +782,7 @@ mod tests {
         assert_eq!(by("Plain Speech.zip").tags, ["text"]);
         assert!(!by("Plain Speech.zip").enabled);
         assert_eq!(by("Starter Pack.modpack").parts, 2);
-        assert_eq!(
-            by("Starter Pack.modpack").tags,
-            ["modpack", "textures", "audio"]
-        );
+        assert_eq!(by("Starter Pack.modpack").tags, ["modpack", "textures", "audio"]);
         let broken = by("Broken Mod.zip");
         assert!(broken.tags.is_empty(), "a broken mod has no type");
         assert!(broken.error.is_some() && broken.warning);
@@ -951,20 +816,10 @@ mod tests {
         write_fixtures(dir.path()).unwrap();
         let l = build_listing(dir.path(), None);
         let by = |f: &str| l.items.iter().find(|i| i.file == f).unwrap();
-        for f in [
-            "Rsrc Prefixed.zip",
-            "Protected Items.zip",
-            "Half Pack.modpack",
-            "Broken Mod.zip",
-        ] {
+        for f in ["Rsrc Prefixed.zip", "Protected Items.zip", "Half Pack.modpack", "Broken Mod.zip"] {
             assert!(by(f).warning, "{f}");
         }
-        for f in [
-            "Sharp HUD.zip",
-            "Damage Numbers.jar",
-            "Fanfare.zip",
-            "Starter Pack.modpack",
-        ] {
+        for f in ["Sharp HUD.zip", "Damage Numbers.jar", "Fanfare.zip", "Starter Pack.modpack"] {
             assert!(!by(f).warning, "{f}");
         }
         assert!(by("Half Pack.modpack").warnings[0].contains("bad.zip"));
@@ -977,33 +832,18 @@ mod tests {
         write_fixtures(dir.path()).unwrap();
         let items = listing_with_cache(dir.path(), cache.path(), None);
         let by = |f: &str| items.iter().find(|i| i.file == f).unwrap();
-        for f in [
-            "Sharp HUD.zip",
-            "Starter Pack.modpack",
-            "hd-ui-v2-final.zip",
-        ] {
+        for f in ["Sharp HUD.zip", "Starter Pack.modpack", "hd-ui-v2-final.zip"] {
             let url = &by(f).image;
             let path = local_path_from_url_text(url);
-            assert!(
-                path.starts_with(cache.path()) && path.is_file(),
-                "{f}: {url}"
-            );
+            assert!(path.starts_with(cache.path()) && path.is_file(), "{f}: {url}");
             assert!(std::fs::read(&path).unwrap().starts_with(b"\x89PNG"));
         }
-        for f in [
-            "Bad Picture.zip",
-            "Fanfare.zip",
-            "Broken Mod.zip",
-            "Damage Numbers.jar",
-        ] {
+        for f in ["Bad Picture.zip", "Fanfare.zip", "Broken Mod.zip", "Damage Numbers.jar"] {
             assert_eq!(by(f).image, "", "{f}");
         }
         // The cache is not made when there is nowhere to put it.
-        let none: Vec<_> = mods::list_mods(dir.path())
-            .unwrap()
-            .iter()
-            .map(|m| item_view(dir.path(), m, None, None))
-            .collect();
+        let none: Vec<_> =
+            mods::list_mods(dir.path()).unwrap().iter().map(|m| item_view(dir.path(), m, None, None)).collect();
         assert!(none.iter().all(|i| i.image.is_empty()));
     }
 
@@ -1018,9 +858,7 @@ mod tests {
     fn tags_exist_only_for_what_is_installed() {
         let dir = tempfile::tempdir().unwrap();
         assert!(build_listing(dir.path(), None).tags.is_empty());
-        assert!(build_listing(&dir.path().join("missing"), None)
-            .items
-            .is_empty());
+        assert!(build_listing(&dir.path().join("missing"), None).items.is_empty());
     }
 
     #[test]
@@ -1028,33 +866,13 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         write_fixtures(dir.path()).unwrap();
         let mut jar = skradle_core::jar::Jar::default();
-        jar.set(
-            "mod.json",
-            br#"{"type":"class","pxVersion":"111"}"#.to_vec(),
-        )
-        .unwrap();
+        jar.set("mod.json", br#"{"type":"class","pxVersion":"111"}"#.to_vec()).unwrap();
         jar.set("A.class", b"x".to_vec()).unwrap();
-        std::fs::write(
-            dir.path().join("Damage Numbers.jar"),
-            jar.to_bytes().unwrap(),
-        )
-        .unwrap();
+        std::fs::write(dir.path().join("Damage Numbers.jar"), jar.to_bytes().unwrap()).unwrap();
         let l = build_listing(dir.path(), Some("222"));
-        assert!(
-            l.items
-                .iter()
-                .find(|i| i.file == "Damage Numbers.jar")
-                .unwrap()
-                .incompatible
-        );
+        assert!(l.items.iter().find(|i| i.file == "Damage Numbers.jar").unwrap().incompatible);
         let l = build_listing(dir.path(), None);
-        assert!(
-            !l.items
-                .iter()
-                .find(|i| i.file == "Damage Numbers.jar")
-                .unwrap()
-                .incompatible
-        );
+        assert!(!l.items.iter().find(|i| i.file == "Damage Numbers.jar").unwrap().incompatible);
     }
 
     #[test]
@@ -1063,21 +881,13 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         write_fixtures(src.path()).unwrap();
         std::fs::write(src.path().join("notes.txt"), b"x").unwrap();
-        let sources: Vec<String> = [
-            "Sharp HUD.zip",
-            "Broken Mod.zip",
-            "notes.txt",
-            "Sharp HUD.zip",
-        ]
-        .iter()
-        .map(|n| file_url(&src.path().join(n)))
-        .collect();
+        let sources: Vec<String> = ["Sharp HUD.zip", "Broken Mod.zip", "notes.txt", "Sharp HUD.zip"]
+            .iter()
+            .map(|n| file_url(&src.path().join(n)))
+            .collect();
         let out = add_all(dir.path(), &sources);
         assert_eq!(out.ok, 2);
-        assert_eq!(
-            out.renamed,
-            [("Sharp HUD.zip".into(), "Sharp HUD (2).zip".into())]
-        );
+        assert_eq!(out.renamed, [("Sharp HUD.zip".into(), "Sharp HUD (2).zip".into())]);
         let failed: Vec<_> = out.failed.iter().map(|f| f.0.as_str()).collect();
         assert_eq!(failed, ["Broken Mod.zip", "notes.txt"]);
 
@@ -1085,14 +895,7 @@ mod tests {
         let off = set_enabled_all(dir.path(), &files, false);
         assert_eq!(off.ok, 2, "a disabled entry for a missing mod is harmless");
         let listing = build_listing(dir.path(), None);
-        assert!(
-            !listing
-                .items
-                .iter()
-                .find(|i| i.file == "Sharp HUD.zip")
-                .unwrap()
-                .enabled
-        );
+        assert!(!listing.items.iter().find(|i| i.file == "Sharp HUD.zip").unwrap().enabled);
         let gone = remove_all(dir.path(), &files);
         assert_eq!(gone.ok, 1);
         assert_eq!(gone.failed.len(), 1);
@@ -1112,18 +915,9 @@ mod tests {
     fn engine_errors_become_plain_sentences() {
         let raw = "not a readable zip archive: invalid Zip archive: Could not find EOCD";
         assert_eq!(unusable(raw), "Can't be used. The file is not a valid zip.");
-        assert_eq!(
-            unusable("entry \"a.png\" is encrypted"),
-            "Can't be used. The archive is password protected."
-        );
-        assert_eq!(
-            unusable("No such file or directory (os error 2)"),
-            "Can't be used. The file is missing."
-        );
-        assert_eq!(
-            unusable("something odd"),
-            "Can't be used. The file could not be read."
-        );
+        assert_eq!(unusable("entry \"a.png\" is encrypted"), "Can't be used. The archive is password protected.");
+        assert_eq!(unusable("No such file or directory (os error 2)"), "Can't be used. The file is missing.");
+        assert_eq!(unusable("something odd"), "Can't be used. The file could not be read.");
         assert_eq!(
             plain_refusal("not a usable mod: not a readable zip archive: Could not find EOCD"),
             "The file is not a valid zip"
@@ -1136,18 +930,10 @@ mod tests {
             plain_note("bad.zip was skipped: not a readable zip archive: x"),
             "bad.zip was skipped: The file is not a valid zip"
         );
-        assert_eq!(
-            plain_note("mod.json is too large and was ignored"),
-            "mod.json is too large and was ignored"
-        );
-        assert!(
-            plain_pack_error("cannot read the modpack listing: tls handshake")
-                .starts_with("Could not reach")
-        );
+        assert_eq!(plain_note("mod.json is too large and was ignored"), "mod.json is too large and was ignored");
+        assert!(plain_pack_error("cannot read the modpack listing: tls handshake").starts_with("Could not reach"));
         for code in ["403", "429"] {
-            let text = plain_pack_error(&format!(
-                "cannot read the modpack listing: the server answered {code}"
-            ));
+            let text = plain_pack_error(&format!("cannot read the modpack listing: the server answered {code}"));
             assert!(text.starts_with("GitHub is limiting") && !text.contains("internet"));
         }
         assert!(plain_pack_file("sha256 mismatch").contains("damaged"));

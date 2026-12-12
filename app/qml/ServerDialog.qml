@@ -23,7 +23,7 @@ Popup {
     default property alias body: bodyCol.data
     property alias buttons: buttonRow.data
     // Called when the dialog opens: put the focus on the first field or the safest button.
-    signal focusFirst()
+    signal focusFirst
 
     parent: Overlay.overlay
     anchors.centerIn: parent
@@ -35,21 +35,24 @@ Popup {
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
 
     function openFrom(item) {
-        opener = item || (parent && parent.Window.window ? parent.Window.activeFocusItem : null)
-        open()
+        opener = item || (parent && parent.Window.window ? parent.Window.activeFocusItem : null);
+        open();
     }
     // Scrolls a focused field into view.
     function reveal(item) {
-        const top = item.mapToItem(bodyCol, 0, 0).y
-        const bottom = top + item.height + Theme.s2
-        if (top < flick.contentY) flick.contentY = Math.max(0, top - Theme.s2)
-        else if (bottom > flick.contentY + flick.height) flick.contentY = bottom - flick.height
+        const top = item.mapToItem(bodyCol, 0, 0).y;
+        const bottom = top + item.height + Theme.s2;
+        if (top < flick.contentY)
+            flick.contentY = Math.max(0, top - Theme.s2);
+        else if (bottom > flick.contentY + flick.height)
+            flick.contentY = bottom - flick.height;
     }
 
     onOpened: dlg.focusFirst()
     onClosed: {
-        const target = opener ? opener : fallback
-        if (target) target.forceActiveFocus()
+        const target = opener ? opener : fallback;
+        if (target)
+            target.forceActiveFocus();
     }
 
     // The window as it was when the dialog opened, blurred under the scrim. A native web view is not part of it.
@@ -70,24 +73,56 @@ Popup {
             blur: 0.7
             blurMax: 32
         }
-        Rectangle { anchors.fill: parent; color: Theme.scrim }
+        Rectangle {
+            anchors.fill: parent
+            color: Theme.scrim
+        }
     }
     // Fade plus an 8 px rise (a transform, so the centring anchor keeps its binding).
     property real rise: 0
     enter: Transition {
         ParallelAnimation {
-            NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Motion.base; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.decel }
-            NumberAnimation { property: "rise"; from: Theme.s2; to: 0; duration: Motion.base; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.decel }
+            NumberAnimation {
+                property: "opacity"
+                from: 0
+                to: 1
+                duration: Motion.base
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Motion.decel
+            }
+            NumberAnimation {
+                property: "rise"
+                from: Theme.s2
+                to: 0
+                duration: Motion.base
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: Motion.decel
+            }
         }
     }
     exit: Transition {
-        NumberAnimation { property: "opacity"; to: 0; duration: Motion.pageOut; easing.type: Easing.BezierSpline; easing.bezierCurve: Motion.accel }
+        NumberAnimation {
+            property: "opacity"
+            to: 0
+            duration: Motion.pageOut
+            easing.type: Easing.BezierSpline
+            easing.bezierCurve: Motion.accel
+        }
     }
-    background: Card { radius: Theme.rLg; fill: Theme.overlay; elevation: 3; transform: Translate { y: dlg.rise } }
+    background: Card {
+        radius: Theme.rLg
+        fill: Theme.overlay
+        elevation: 3
+        transform: Translate {
+            y: dlg.rise
+        }
+    }
 
     contentItem: ColumnLayout {
         spacing: 0
-        transform: Translate { y: dlg.rise }
+        transform: Translate {
+            y: dlg.rise
+        }
         Accessible.role: Accessible.Dialog
         Accessible.name: dlg.title
         RowLayout {
@@ -99,8 +134,19 @@ Popup {
                 Layout.fillWidth: true
                 Layout.alignment: Qt.AlignTop
                 spacing: Theme.s1
-                Txt { Layout.fillWidth: true; text: dlg.title; kind: "title"; Accessible.role: Accessible.Heading }
-                Txt { Layout.fillWidth: true; visible: dlg.subtitle.length > 0; text: dlg.subtitle; paragraph: true; color: Theme.textSecondary }
+                Txt {
+                    Layout.fillWidth: true
+                    text: dlg.title
+                    kind: "title"
+                    Accessible.role: Accessible.Heading
+                }
+                Txt {
+                    Layout.fillWidth: true
+                    visible: dlg.subtitle.length > 0
+                    text: dlg.subtitle
+                    paragraph: true
+                    color: Theme.textSecondary
+                }
             }
             IconButton {
                 id: closeBtn
@@ -108,7 +154,8 @@ Popup {
                 Layout.alignment: Qt.AlignTop
                 Layout.rightMargin: -Theme.s2
                 Layout.topMargin: -Theme.s2
-                glyph: "close"; tip: qsTr("Close")
+                glyph: "close"
+                tip: qsTr("Close")
                 onClicked: dlg.close()
             }
         }
@@ -130,13 +177,17 @@ Popup {
                 spacing: Theme.s2
             }
         }
-        Divider { Layout.topMargin: Theme.s2; visible: buttonRow.children.length > 0 }
+        Divider {
+            Layout.topMargin: Theme.s2
+            visible: buttonRow.children.length > 0
+        }
         RowLayout {
             id: buttonRow
             visible: children.length > 0
             Layout.fillWidth: true
             Layout.margins: Theme.s4
-            Layout.leftMargin: Theme.padDialog; Layout.rightMargin: Theme.padDialog
+            Layout.leftMargin: Theme.padDialog
+            Layout.rightMargin: Theme.padDialog
             spacing: Theme.s2
         }
     }

@@ -111,8 +111,7 @@ fn java_min_of(manifest: &Manifest) -> i32 {
 
 impl qobject::EditorPack {
     fn show_installed(mut self: Pin<&mut Self>, installed: &Installed) {
-        self.as_mut()
-            .set_build(QString::from(installed.manifest.build.as_str()));
+        self.as_mut().set_build(QString::from(installed.manifest.build.as_str()));
         self.as_mut().set_java_min(java_min_of(&installed.manifest));
         self.set_state(QString::from("ready"));
     }
@@ -140,35 +139,33 @@ impl qobject::EditorPack {
         self.as_mut().set_reason(QString::default());
         self.as_mut().set_state(QString::from("downloading"));
         let worker: Thread = self.qt_thread();
-        let spawned = std::thread::Builder::new()
-            .name("skradle-editors-download".into())
-            .spawn(move || {
-                let client = Client::new();
-                let result = (|| {
-                    let manifest = match manifest {
-                        Some(m) => m,
-                        None => editor_pack::fetch_manifest(&client)?,
-                    };
-                    let progress_thread = worker.clone();
-                    let mut last = 0.0;
-                    editor_pack::download(&client, &manifest, &tools::pack_dir(), &mut |p| {
-                        let fraction = fraction(p.done, p.total.unwrap_or(manifest.jar.size));
-                        // Not more than a hundred updates to the UI thread.
-                        if fraction - last >= 0.01 {
-                            last = fraction;
-                            let _ = progress_thread.queue(move |m| m.set_progress(fraction));
-                        }
-                    })
-                })();
-                let _ = worker.queue(move |mut m| match result {
-                    Ok(installed) => {
-                        m.as_mut().set_automatic(false);
-                        m.as_mut().set_progress(1.0);
-                        m.show_installed(&installed);
+        let spawned = std::thread::Builder::new().name("skradle-editors-download".into()).spawn(move || {
+            let client = Client::new();
+            let result = (|| {
+                let manifest = match manifest {
+                    Some(m) => m,
+                    None => editor_pack::fetch_manifest(&client)?,
+                };
+                let progress_thread = worker.clone();
+                let mut last = 0.0;
+                editor_pack::download(&client, &manifest, &tools::pack_dir(), &mut |p| {
+                    let fraction = fraction(p.done, p.total.unwrap_or(manifest.jar.size));
+                    // Not more than a hundred updates to the UI thread.
+                    if fraction - last >= 0.01 {
+                        last = fraction;
+                        let _ = progress_thread.queue(move |m| m.set_progress(fraction));
                     }
-                    Err(e) => m.fail(&e),
-                });
+                })
+            })();
+            let _ = worker.queue(move |mut m| match result {
+                Ok(installed) => {
+                    m.as_mut().set_automatic(false);
+                    m.as_mut().set_progress(1.0);
+                    m.show_installed(&installed);
+                }
+                Err(e) => m.fail(&e),
             });
+        });
         if let Err(e) = spawned {
             self.fail(&PackError::Io(e));
         }
@@ -177,8 +174,7 @@ impl qobject::EditorPack {
     pub fn check(mut self: Pin<&mut Self>) {
         if crate::options::get().is_test_run() {
             // The same answer on every machine for screenshots and the self-test.
-            self.as_mut()
-                .set_build(QString::from("c488ba2-1.2.1-9bd80dc"));
+            self.as_mut().set_build(QString::from("c488ba2-1.2.1-9bd80dc"));
             self.set_state(QString::from("ready"));
             return;
         }
@@ -198,33 +194,28 @@ impl qobject::EditorPack {
         }
         self.as_mut().set_state(QString::from("updating"));
         let worker: Thread = self.qt_thread();
-        let spawned = std::thread::Builder::new()
-            .name("skradle-editors-check".into())
-            .spawn(move || {
-                let result = editor_pack::fetch_manifest(&Client::new());
-                let _ = worker.queue(move |mut m| {
-                    let disk = editor_pack::installed(&tools::pack_dir());
-                    match result {
-                        Ok(manifest)
-                            if editor_pack::status(disk.as_ref(), &manifest)
-                                == Status::UpdateAvailable =>
-                        {
-                            m.as_mut().set_automatic(true);
-                            m.start_download(Some(manifest));
+        let spawned = std::thread::Builder::new().name("skradle-editors-check".into()).spawn(move || {
+            let result = editor_pack::fetch_manifest(&Client::new());
+            let _ = worker.queue(move |mut m| {
+                let disk = editor_pack::installed(&tools::pack_dir());
+                match result {
+                    Ok(manifest) if editor_pack::status(disk.as_ref(), &manifest) == Status::UpdateAvailable => {
+                        m.as_mut().set_automatic(true);
+                        m.start_download(Some(manifest));
+                    }
+                    other => {
+                        // Up to date, offline or not published: what is on disk keeps working, silently.
+                        if let Err(e) = other {
+                            eprintln!("skradle: editors: {e}");
                         }
-                        other => {
-                            // Up to date, offline or not published: what is on disk keeps working, silently.
-                            if let Err(e) = other {
-                                eprintln!("skradle: editors: {e}");
-                            }
-                            match disk {
-                                Some(installed) => m.show_installed(&installed),
-                                None => m.set_state(QString::from("none")),
-                            }
+                        match disk {
+                            Some(installed) => m.show_installed(&installed),
+                            None => m.set_state(QString::from("none")),
                         }
                     }
-                });
+                }
             });
+        });
         if spawned.is_err() {
             self.set_state(QString::from("ready"));
         }
@@ -244,23 +235,11 @@ mod tests {
 
     #[test]
     fn failures_get_codes_the_page_can_word() {
+        assert_eq!(reason_code(&PackError::Net(NetError::Status(404))), "unpublished");
+        assert_eq!(reason_code(&PackError::Net(NetError::Status(403))), "ratelimit");
+        assert_eq!(reason_code(&PackError::Net(NetError::Status(503))), "server");
         assert_eq!(
-            reason_code(&PackError::Net(NetError::Status(404))),
-            "unpublished"
-        );
-        assert_eq!(
-            reason_code(&PackError::Net(NetError::Status(403))),
-            "ratelimit"
-        );
-        assert_eq!(
-            reason_code(&PackError::Net(NetError::Status(503))),
-            "server"
-        );
-        assert_eq!(
-            reason_code(&PackError::Net(NetError::Checksum {
-                expected: "a".into(),
-                actual: "b".into()
-            })),
+            reason_code(&PackError::Net(NetError::Checksum { expected: "a".into(), actual: "b".into() })),
             "checksum"
         );
         assert_eq!(reason_code(&PackError::Manifest("x".into())), "other");

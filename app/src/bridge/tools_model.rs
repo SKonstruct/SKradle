@@ -27,28 +27,14 @@ pub mod qobject {
         /// True when a Java that can load the graphics agent exists.
         #[qproperty(bool, agent_java_ok, cxx_name = "agentJavaOk", READ, WRITE, NOTIFY)]
         /// True when the graphics agent file is installed.
-        #[qproperty(
-            bool,
-            agent_installed,
-            cxx_name = "agentInstalled",
-            READ,
-            WRITE,
-            NOTIFY
-        )]
+        #[qproperty(bool, agent_installed, cxx_name = "agentInstalled", READ, WRITE, NOTIFY)]
         /// The machine's memory in MB (0 when unknown) and the slider's range.
         #[qproperty(i32, total_memory_mb, cxx_name = "totalMemoryMb", READ, WRITE, NOTIFY)]
         #[qproperty(i32, memory_min_mb, cxx_name = "memoryMinMb", READ, WRITE, NOTIFY)]
         #[qproperty(i32, memory_max_mb, cxx_name = "memoryMaxMb", READ, WRITE, NOTIFY)]
         /// One entry per editor: "" when it can start, else "game", "java", "pack" (the editors are not downloaded),
         /// "javapack" (no Java new enough for them) or "files".
-        #[qproperty(
-            QStringList,
-            editor_blockers,
-            cxx_name = "editorBlockers",
-            READ,
-            WRITE,
-            NOTIFY
-        )]
+        #[qproperty(QStringList, editor_blockers, cxx_name = "editorBlockers", READ, WRITE, NOTIFY)]
         /// A reset is running.
         #[qproperty(bool, busy, READ, WRITE, NOTIFY)]
         /// The last answer to the player, as a code plus detail: "reset-done", "reset-error", "editor-error",
@@ -159,10 +145,7 @@ fn fixture_snapshot(has_game: bool) -> Snapshot {
     Snapshot {
         agent_installed: false,
         total_mb: Some(16384),
-        blockers: Editor::ALL
-            .iter()
-            .map(|_| if has_game { "" } else { "game" })
-            .collect(),
+        blockers: Editor::ALL.iter().map(|_| if has_game { "" } else { "game" }).collect(),
         java,
     }
 }
@@ -177,25 +160,20 @@ fn snapshot(path: &str, java_override: &str) -> Snapshot {
     }
     let machine = Machine::current();
     let root = (!path.is_empty()).then(|| PathBuf::from(path));
-    let java = root
-        .as_deref()
-        .map(|r| tools::java_info(&machine, r, java_override))
-        .unwrap_or(JavaInfo {
-            version: String::new(),
-            source: "",
-            problem: JavaProblem::NotFound,
-            needed_major: 0,
-            agent: AgentJava::Missing,
-        });
+    let java = root.as_deref().map(|r| tools::java_info(&machine, r, java_override)).unwrap_or(JavaInfo {
+        version: String::new(),
+        source: "",
+        problem: JavaProblem::NotFound,
+        needed_major: 0,
+        agent: AgentJava::Missing,
+    });
     let pack = skradle_core::editor_pack::installed(&tools::pack_dir());
     let access = match root.as_deref() {
         Some(r) => tools::pack_access(&machine, r, java_override, pack.as_ref()),
         None => tools::PackAccess::Missing,
     };
-    let blockers = Editor::ALL
-        .iter()
-        .map(|e| tools::editor_blocker(root.as_deref(), &java, *e, &access).unwrap_or(""))
-        .collect();
+    let blockers =
+        Editor::ALL.iter().map(|e| tools::editor_blocker(root.as_deref(), &java, *e, &access).unwrap_or("")).collect();
     Snapshot {
         agent_installed: agent_jar().is_some_and(|p| p.is_file()),
         total_mb: memory::total_ram_mb(),
@@ -223,22 +201,15 @@ impl qobject::GameTools {
             JavaProblem::CustomTooOld { found } => found.as_str(),
             _ => "",
         };
-        self.as_mut()
-            .set_java_version(QString::from(snap.java.version.as_str()));
-        self.as_mut()
-            .set_java_source(QString::from(snap.java.source));
+        self.as_mut().set_java_version(QString::from(snap.java.version.as_str()));
+        self.as_mut().set_java_source(QString::from(snap.java.source));
         self.as_mut().set_java_problem(QString::from(problem));
         self.as_mut().set_java_found(QString::from(found));
-        self.as_mut()
-            .set_java_needed(i32::try_from(snap.java.needed_major).unwrap_or(0));
-        self.as_mut()
-            .set_agent_java_ok(snap.java.agent == AgentJava::Ok);
+        self.as_mut().set_java_needed(i32::try_from(snap.java.needed_major).unwrap_or(0));
+        self.as_mut().set_agent_java_ok(snap.java.agent == AgentJava::Ok);
         self.as_mut().set_agent_installed(snap.agent_installed);
         let (min, max) = memory::slider_range(snap.total_mb, 0);
-        self.as_mut().set_total_memory_mb(
-            snap.total_mb
-                .map_or(0, |m| i32::try_from(m).unwrap_or(i32::MAX)),
-        );
+        self.as_mut().set_total_memory_mb(snap.total_mb.map_or(0, |m| i32::try_from(m).unwrap_or(i32::MAX)));
         self.as_mut().set_memory_min_mb(min as i32);
         self.as_mut().set_memory_max_mb(max as i32);
         let mut blockers = QStringList::default();
@@ -252,12 +223,10 @@ impl qobject::GameTools {
         let path = path.to_string();
         let java_override = settings::global().get().java_path;
         let thread: CxxQtThread<qobject::GameTools> = self.qt_thread();
-        let _ = std::thread::Builder::new()
-            .name("skradle-tools".into())
-            .spawn(move || {
-                let snap = snapshot(&path, &java_override);
-                let _ = thread.queue(move |model| model.apply(snap));
-            });
+        let _ = std::thread::Builder::new().name("skradle-tools".into()).spawn(move || {
+            let snap = snapshot(&path, &java_override);
+            let _ = thread.queue(move |model| model.apply(snap));
+        });
     }
 
     pub fn open_folder(self: Pin<&mut Self>, path: &QString) {
@@ -273,28 +242,19 @@ impl qobject::GameTools {
         if crate::options::get().is_test_run() {
             return;
         }
-        let Some(editor) = usize::try_from(index)
-            .ok()
-            .and_then(|i| Editor::ALL.get(i))
-            .copied()
-        else {
+        let Some(editor) = usize::try_from(index).ok().and_then(|i| Editor::ALL.get(i)).copied() else {
             return;
         };
         let path = path.to_string();
         let java_override = settings::global().get().java_path;
         let thread = self.qt_thread();
-        let _ = std::thread::Builder::new()
-            .name("skradle-editor".into())
-            .spawn(move || {
-                if let Err(e) = tools::launch_editor(
-                    &Machine::current(),
-                    std::path::Path::new(&path),
-                    &java_override,
-                    editor,
-                ) {
-                    let _ = thread.queue(move |model| model.say("editor-error", &e));
-                }
-            });
+        let _ = std::thread::Builder::new().name("skradle-editor".into()).spawn(move || {
+            if let Err(e) =
+                tools::launch_editor(&Machine::current(), std::path::Path::new(&path), &java_override, editor)
+            {
+                let _ = thread.queue(move |model| model.say("editor-error", &e));
+            }
+        });
     }
 
     pub fn reset_game_files(mut self: Pin<&mut Self>, path: &QString) {
@@ -307,21 +267,19 @@ impl qobject::GameTools {
         }
         self.as_mut().set_busy(true);
         let thread = self.qt_thread();
-        let spawned = std::thread::Builder::new()
-            .name("skradle-reset".into())
-            .spawn({
-                let thread = thread.clone();
-                move || {
-                    let result = skradle_core::reset::reset(std::path::Path::new(&path));
-                    let _ = thread.queue(move |mut model| {
-                        model.as_mut().set_busy(false);
-                        match result {
-                            Ok(report) => model.say("reset-done", &report.changed.to_string()),
-                            Err(e) => model.say("reset-error", &e.to_string()),
-                        }
-                    });
-                }
-            });
+        let spawned = std::thread::Builder::new().name("skradle-reset".into()).spawn({
+            let thread = thread.clone();
+            move || {
+                let result = skradle_core::reset::reset(std::path::Path::new(&path));
+                let _ = thread.queue(move |mut model| {
+                    model.as_mut().set_busy(false);
+                    match result {
+                        Ok(report) => model.say("reset-done", &report.changed.to_string()),
+                        Err(e) => model.say("reset-error", &e.to_string()),
+                    }
+                });
+            }
+        });
         if spawned.is_err() {
             self.as_mut().set_busy(false);
             self.say("reset-error", "no thread");
@@ -338,10 +296,7 @@ mod tests {
         let with = fixture_snapshot(true);
         assert_eq!(with.blockers.len(), Editor::ALL.len());
         assert!(with.blockers.iter().all(|b| b.is_empty()));
-        assert!(fixture_snapshot(false)
-            .blockers
-            .iter()
-            .all(|b| *b == "game"));
+        assert!(fixture_snapshot(false).blockers.iter().all(|b| *b == "game"));
         assert_eq!(with.java.version, "25.0.3");
     }
 }

@@ -133,8 +133,7 @@ impl qobject::UpdateModel {
         }
         self.as_mut().set_message(QString::from(why.as_str()));
         self.as_mut().set_failed_during(QString::from(during));
-        self.as_mut()
-            .set_reason(QString::from(reason_code(failure)));
+        self.as_mut().set_reason(QString::from(reason_code(failure)));
         self.set_state(QString::from("error"));
     }
 
@@ -154,10 +153,7 @@ impl qobject::UpdateModel {
     }
 
     fn run_check(mut self: Pin<&mut Self>, automatic: bool) {
-        if matches!(
-            self.state().to_string().as_str(),
-            "checking" | "downloading" | "installing"
-        ) {
+        if matches!(self.state().to_string().as_str(), "checking" | "downloading" | "installing") {
             return;
         }
         let id = self.as_mut().next_request();
@@ -171,58 +167,38 @@ impl qobject::UpdateModel {
         self.as_mut().set_version(QString::default());
         self.as_mut().set_state(QString::from("checking"));
         let thread: Thread = self.qt_thread();
-        let skipped = settings::global()
-            .get()
-            .skipped_update
-            .as_deref()
-            .and_then(Version::parse);
+        let skipped = settings::global().get().skipped_update.as_deref().and_then(Version::parse);
         let worker = thread.clone();
-        let spawned = std::thread::Builder::new()
-            .name("skradle-update-check".into())
-            .spawn(move || {
-                let result = update::check(
-                    &Client::new(),
-                    Version::current(),
-                    Os::current(),
-                    Arch::current(),
-                    skipped,
-                );
-                let _ = worker.queue(move |mut m| {
-                    if m.request != id {
-                        return;
-                    }
-                    match result {
-                        Ok(Outcome::Available(update)) => {
-                            m.as_mut()
-                                .set_version(QString::from(update.version.to_string().as_str()));
-                            m.as_mut().rust_mut().offered = Some(update);
-                            m.as_mut().set_state(QString::from("available"));
-                            if m.automatic {
-                                m.download();
-                            }
-                        }
-                        Ok(Outcome::UpToDate { .. }) => {
-                            m.set_state(QString::from(if automatic { "idle" } else { "uptodate" }))
-                        }
-                        Ok(Outcome::NoReleases) => {
-                            m.set_state(QString::from(if automatic { "idle" } else { "none" }))
-                        }
-                        Ok(Outcome::NoInstaller { version }) => {
-                            m.as_mut()
-                                .set_version(QString::from(version.to_string().as_str()));
-                            m.set_state(QString::from(if automatic {
-                                "idle"
-                            } else {
-                                "noinstaller"
-                            }))
-                        }
-                        Err(e) => {
-                            let failure = e.failure();
-                            m.fail("check", e.to_string(), failure)
+        let spawned = std::thread::Builder::new().name("skradle-update-check".into()).spawn(move || {
+            let result = update::check(&Client::new(), Version::current(), Os::current(), Arch::current(), skipped);
+            let _ = worker.queue(move |mut m| {
+                if m.request != id {
+                    return;
+                }
+                match result {
+                    Ok(Outcome::Available(update)) => {
+                        m.as_mut().set_version(QString::from(update.version.to_string().as_str()));
+                        m.as_mut().rust_mut().offered = Some(update);
+                        m.as_mut().set_state(QString::from("available"));
+                        if m.automatic {
+                            m.download();
                         }
                     }
-                });
+                    Ok(Outcome::UpToDate { .. }) => {
+                        m.set_state(QString::from(if automatic { "idle" } else { "uptodate" }))
+                    }
+                    Ok(Outcome::NoReleases) => m.set_state(QString::from(if automatic { "idle" } else { "none" })),
+                    Ok(Outcome::NoInstaller { version }) => {
+                        m.as_mut().set_version(QString::from(version.to_string().as_str()));
+                        m.set_state(QString::from(if automatic { "idle" } else { "noinstaller" }))
+                    }
+                    Err(e) => {
+                        let failure = e.failure();
+                        m.fail("check", e.to_string(), failure)
+                    }
+                }
             });
+        });
         if let Err(e) = spawned {
             self.fail("check", e.to_string(), Failure::Other);
         }
@@ -240,47 +216,40 @@ impl qobject::UpdateModel {
         self.as_mut().set_state(QString::from("downloading"));
         let thread: Thread = self.qt_thread();
         let worker = thread.clone();
-        let spawned = std::thread::Builder::new()
-            .name("skradle-update-download".into())
-            .spawn(move || {
-                let progress_thread = worker.clone();
-                let mut last = 0.0;
-                let result = update::download(
-                    &Client::new(),
-                    &offered,
-                    &crate::selfupdate::download_dir(),
-                    &mut |p| {
-                        if let Some(total) = p.total.filter(|t| *t > 0) {
-                            let fraction = fraction(p.done, total);
-                            // Not more than a hundred updates to the UI thread.
-                            if fraction - last >= 0.01 {
-                                last = fraction;
-                                let _ = progress_thread.queue(move |m| {
-                                    if m.request == id {
-                                        m.set_progress(fraction);
-                                    }
-                                });
+        let spawned = std::thread::Builder::new().name("skradle-update-download".into()).spawn(move || {
+            let progress_thread = worker.clone();
+            let mut last = 0.0;
+            let result = update::download(&Client::new(), &offered, &crate::selfupdate::download_dir(), &mut |p| {
+                if let Some(total) = p.total.filter(|t| *t > 0) {
+                    let fraction = fraction(p.done, total);
+                    // Not more than a hundred updates to the UI thread.
+                    if fraction - last >= 0.01 {
+                        last = fraction;
+                        let _ = progress_thread.queue(move |m| {
+                            if m.request == id {
+                                m.set_progress(fraction);
                             }
-                        }
-                    },
-                );
-                let _ = worker.queue(move |mut m| {
-                    if m.request != id {
-                        return;
+                        });
                     }
-                    match result {
-                        Ok(path) => {
-                            m.as_mut().rust_mut().installer = Some(path);
-                            m.as_mut().set_progress(1.0);
-                            m.set_state(QString::from("ready"));
-                        }
-                        Err(e) => {
-                            let failure = update::failure_of(&e);
-                            m.fail("download", e.to_string(), failure)
-                        }
-                    }
-                });
+                }
             });
+            let _ = worker.queue(move |mut m| {
+                if m.request != id {
+                    return;
+                }
+                match result {
+                    Ok(path) => {
+                        m.as_mut().rust_mut().installer = Some(path);
+                        m.as_mut().set_progress(1.0);
+                        m.set_state(QString::from("ready"));
+                    }
+                    Err(e) => {
+                        let failure = update::failure_of(&e);
+                        m.fail("download", e.to_string(), failure)
+                    }
+                }
+            });
+        });
         if let Err(e) = spawned {
             self.fail("download", e.to_string(), Failure::Other);
         }
@@ -302,20 +271,18 @@ impl qobject::UpdateModel {
         self.as_mut().set_state(QString::from("installing"));
         let thread: Thread = self.qt_thread();
         let worker = thread.clone();
-        let spawned = std::thread::Builder::new()
-            .name("skradle-update-install".into())
-            .spawn(move || {
-                let result = crate::selfupdate::start_installer(&path);
-                let _ = worker.queue(move |m| {
-                    if m.request != id {
-                        return;
-                    }
-                    match result {
-                        Ok(()) => super::glue::quit_app(0),
-                        Err(e) => m.fail("install", e.to_string(), Failure::Other),
-                    }
-                });
+        let spawned = std::thread::Builder::new().name("skradle-update-install".into()).spawn(move || {
+            let result = crate::selfupdate::start_installer(&path);
+            let _ = worker.queue(move |m| {
+                if m.request != id {
+                    return;
+                }
+                match result {
+                    Ok(()) => super::glue::quit_app(0),
+                    Err(e) => m.fail("install", e.to_string(), Failure::Other),
+                }
             });
+        });
         if let Err(e) = spawned {
             self.fail("install", e.to_string(), Failure::Other);
         }

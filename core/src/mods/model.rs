@@ -109,9 +109,7 @@ impl Part {
             return true;
         }
         match (self.info.px_version.as_deref(), game_version) {
-            (Some(want), Some(have)) if !want.is_empty() && !have.is_empty() => {
-                want.eq_ignore_ascii_case(have)
-            }
+            (Some(want), Some(have)) if !want.is_empty() && !have.is_empty() => want.eq_ignore_ascii_case(have),
             _ => true,
         }
     }
@@ -181,12 +179,7 @@ pub(super) fn find_mod_json<R: io::Read + io::Seek>(archive: &Archive<R>) -> Opt
     archive
         .find("mod.json")
         .filter(|e| !e.is_dir)
-        .or_else(|| {
-            archive
-                .entries()
-                .iter()
-                .find(|e| !e.is_dir && e.path.ends_with("/mod.json"))
-        })
+        .or_else(|| archive.entries().iter().find(|e| !e.is_dir && e.path.ends_with("/mod.json")))
         .map(|e| e.index)
 }
 
@@ -196,11 +189,7 @@ fn read_info<R: io::Read + io::Seek>(archive: &mut Archive<R>, notes: &mut Vec<S
     let Some(index) = find_mod_json(archive) else {
         return ModInfo::default();
     };
-    let size = archive
-        .entries()
-        .iter()
-        .find(|e| e.index == index)
-        .map_or(0, |e| e.size);
+    let size = archive.entries().iter().find(|e| e.index == index).map_or(0, |e| e.size);
     if size > MAX_MOD_JSON_BYTES {
         notes.push("mod.json is too large and was ignored".to_owned());
         return ModInfo::default();
@@ -218,43 +207,23 @@ fn read_info<R: io::Read + io::Seek>(archive: &mut Archive<R>, notes: &mut Vec<S
             info
         }
         Err(e) => {
-            notes.push(format!(
-                "{e}; the mod is treated as a resource mod without metadata"
-            ));
+            notes.push(format!("{e}; the mod is treated as a resource mod without metadata"));
             ModInfo::default()
         }
     }
 }
 
-fn scan_part<R: io::Read + io::Seek>(
-    archive: &mut Archive<R>,
-    fallback_name: &str,
-    source: PartSource,
-) -> Part {
+fn scan_part<R: io::Read + io::Seek>(archive: &mut Archive<R>, fallback_name: &str, source: PartSource) -> Part {
     let mut warnings = Vec::new();
     let info = read_info(archive, &mut warnings);
-    let kind = if info.is_class() {
-        Kind::Class
-    } else {
-        Kind::Resource
-    };
+    let kind = if info.is_class() { Kind::Class } else { Kind::Resource };
     let files: Vec<PartFile> = archive
         .entries()
         .iter()
-        .filter(|e| {
-            !e.is_dir && !is_metadata_file(&e.path) && info.icon.as_deref() != Some(&e.path)
-        })
-        .map(|e| PartFile {
-            path: e.path.clone(),
-            index: e.index,
-            size: e.size,
-            protected: is_protected(&e.path),
-        })
+        .filter(|e| !e.is_dir && !is_metadata_file(&e.path) && info.icon.as_deref() != Some(&e.path))
+        .map(|e| PartFile { path: e.path.clone(), index: e.index, size: e.size, protected: is_protected(&e.path) })
         .collect();
-    if kind == Kind::Resource
-        && !files.is_empty()
-        && files.iter().all(|f| f.path.starts_with("rsrc/"))
-    {
+    if kind == Kind::Resource && !files.is_empty() && files.iter().all(|f| f.path.starts_with("rsrc/")) {
         warnings.push(
             "every file is under rsrc/, so it will be written to rsrc/rsrc/, which the game is not known to read"
                 .to_owned(),
@@ -262,44 +231,22 @@ fn scan_part<R: io::Read + io::Seek>(
     }
     let protected = files.iter().filter(|f| f.protected).count();
     if protected > 0 {
-        warnings.push(format!(
-            "{protected} protected game file(s) will be left out"
-        ));
+        warnings.push(format!("{protected} protected game file(s) will be left out"));
     }
-    Part {
-        name: info
-            .name
-            .clone()
-            .unwrap_or_else(|| fallback_name.to_owned()),
-        source,
-        info,
-        kind,
-        files,
-        warnings,
-    }
+    Part { name: info.name.clone().unwrap_or_else(|| fallback_name.to_owned()), source, info, kind, files, warnings }
 }
 
 impl Mod {
     /// Scans the mod file at `path`. The file name decides the container.
     pub fn open(path: &Path) -> Result<Mod, ModError> {
-        let file_name = path
-            .file_name()
-            .and_then(|n| n.to_str())
-            .ok_or(ModError::UnsupportedName)?
-            .to_owned();
+        let file_name = path.file_name().and_then(|n| n.to_str()).ok_or(ModError::UnsupportedName)?.to_owned();
         let container = Container::from_file_name(&file_name).ok_or(ModError::UnsupportedName)?;
         let mut archive = Archive::open(open_regular(path)?, &Limits::MOD)?;
         let mut warnings = Vec::new();
         match container {
             Container::Zip | Container::Jar => {
                 let part = scan_part(&mut archive, &file_name, PartSource::Archive);
-                Ok(Mod {
-                    file_name,
-                    container,
-                    info: part.info.clone(),
-                    parts: vec![part],
-                    warnings,
-                })
+                Ok(Mod { file_name, container, info: part.info.clone(), parts: vec![part], warnings })
             }
             Container::Modpack => {
                 let info = read_info(&mut archive, &mut warnings);
@@ -309,10 +256,7 @@ impl Mod {
                     .filter(|e| {
                         !e.is_dir
                             && !e.path.contains('/')
-                            && matches!(
-                                Container::from_file_name(&e.path),
-                                Some(Container::Zip | Container::Jar)
-                            )
+                            && matches!(Container::from_file_name(&e.path), Some(Container::Zip | Container::Jar))
                     })
                     .map(|e| (e.index, e.path.clone()))
                     .collect();
@@ -321,17 +265,12 @@ impl Mod {
                     let scanned = archive
                         .read(index)
                         .map_err(ModError::from)
-                        .and_then(|bytes| {
-                            Archive::from_bytes(bytes, &Limits::MOD).map_err(ModError::from)
-                        });
+                        .and_then(|bytes| Archive::from_bytes(bytes, &Limits::MOD).map_err(ModError::from));
                     match scanned {
                         Ok(mut inner_archive) => parts.push(scan_part(
                             &mut inner_archive,
                             &name,
-                            PartSource::Inner {
-                                index,
-                                path: name.clone(),
-                            },
+                            PartSource::Inner { index, path: name.clone() },
                         )),
                         Err(e) => warnings.push(format!("{name} was skipped: {e}")),
                     }
@@ -339,13 +278,7 @@ impl Mod {
                 if parts.is_empty() {
                     warnings.push("the modpack contains no readable mods".to_owned());
                 }
-                Ok(Mod {
-                    file_name,
-                    container,
-                    info,
-                    parts,
-                    warnings,
-                })
+                Ok(Mod { file_name, container, info, parts, warnings })
             }
         }
     }
@@ -354,11 +287,8 @@ impl Mod {
     /// `mod.json`. `path` is the mod file this was scanned from. `Ok(None)` when the mod has none; an `Err` says why
     /// a picture it has cannot be used (too large, not a PNG or JPEG, ...), and callers show no picture then.
     pub fn read_image(&self, path: &Path) -> Result<Option<ModImage>, ImageProblem> {
-        let mut archive = Archive::open(
-            open_regular(path).map_err(|_| ImageProblem::Unreadable)?,
-            &Limits::MOD,
-        )
-        .map_err(|_| ImageProblem::Unreadable)?;
+        let mut archive = Archive::open(open_regular(path).map_err(|_| ImageProblem::Unreadable)?, &Limits::MOD)
+            .map_err(|_| ImageProblem::Unreadable)?;
         read_image_from(&mut archive, &self.info)
     }
 
@@ -398,14 +328,8 @@ impl Mod {
         let mut outer = Archive::open(open_regular(path)?, &Limits::MOD).map_err(ModError::from)?;
         match &part.source {
             PartSource::Archive => each_in(&mut outer, part, &want, &mut f),
-            PartSource::Inner {
-                index,
-                path: inner_path,
-            } => {
-                let ok = outer
-                    .entries()
-                    .iter()
-                    .any(|e| e.index == *index && &e.path == inner_path);
+            PartSource::Inner { index, path: inner_path } => {
+                let ok = outer.entries().iter().any(|e| e.index == *index && &e.path == inner_path);
                 if !ok {
                     return Err(ModError::Changed(inner_path.clone()).into());
                 }
@@ -436,10 +360,8 @@ fn each_in<R: io::Read + io::Seek, E: From<ModError>>(
     f: &mut impl FnMut(&PartFile, Vec<u8>) -> Result<(), E>,
 ) -> Result<(), E> {
     for file in part.applicable_files().filter(|f| want(f)) {
-        let matches = archive
-            .entries()
-            .iter()
-            .any(|e| e.index == file.index && e.path == file.path && e.size == file.size);
+        let matches =
+            archive.entries().iter().any(|e| e.index == file.index && e.path == file.path && e.size == file.size);
         if !matches {
             return Err(ModError::Changed(file.path.clone()).into());
         }
@@ -464,10 +386,7 @@ mod tests {
     fn container_by_extension() {
         assert_eq!(Container::from_file_name("a.ZIP"), Some(Container::Zip));
         assert_eq!(Container::from_file_name("a.jar"), Some(Container::Jar));
-        assert_eq!(
-            Container::from_file_name("a.Modpack"),
-            Some(Container::Modpack)
-        );
+        assert_eq!(Container::from_file_name("a.Modpack"), Some(Container::Modpack));
         assert_eq!(Container::from_file_name("a.txt"), None);
         assert_eq!(Container::from_file_name(".modpack-synced"), None);
     }
@@ -476,10 +395,7 @@ mod tests {
     fn a_resource_mod_with_metadata() {
         let dir = tempfile::tempdir().unwrap();
         let zip = simple_zip(&[
-            (
-                "mod.json",
-                br#"{"mod": {"name": "Acheron Trail", "version": "1",}}"#,
-            ),
+            ("mod.json", br#"{"mod": {"name": "Acheron Trail", "version": "1",}}"#),
             ("mod.png", b"png"),
             ("particle/a.dat", b"1"),
             ("config/item.dat", b"protected"),
@@ -491,15 +407,8 @@ mod tests {
         assert_eq!(m.parts.len(), 1);
         let p = &m.parts[0];
         assert_eq!(p.kind, Kind::Resource);
-        let paths: Vec<_> = p
-            .files
-            .iter()
-            .map(|f| (f.path.as_str(), f.protected))
-            .collect();
-        assert_eq!(
-            paths,
-            [("particle/a.dat", false), ("config/item.dat", true)]
-        );
+        let paths: Vec<_> = p.files.iter().map(|f| (f.path.as_str(), f.protected)).collect();
+        assert_eq!(paths, [("particle/a.dat", false), ("config/item.dat", true)]);
         assert_eq!(p.applicable_files().count(), 1);
         assert!(p.warnings.iter().any(|w| w.contains("protected")));
     }
@@ -507,10 +416,7 @@ mod tests {
     #[test]
     fn mod_json_in_a_folder_is_found_and_never_applied() {
         let dir = tempfile::tempdir().unwrap();
-        let zip = simple_zip(&[
-            ("item/mod.json", br#"{"mod": {"name": "Luck Monster"}}"#),
-            ("item/x.dat", b"1"),
-        ]);
+        let zip = simple_zip(&[("item/mod.json", br#"{"mod": {"name": "Luck Monster"}}"#), ("item/x.dat", b"1")]);
         let m = Mod::open(&write(dir.path(), "l.zip", &zip)).unwrap();
         assert_eq!(m.display_name(), "Luck Monster");
         let files: Vec<_> = m.parts[0].files.iter().map(|f| f.path.as_str()).collect();
@@ -525,11 +431,7 @@ mod tests {
         assert_eq!(m.display_name(), "plain.zip");
         assert_eq!(m.parts[0].name, "plain.zip");
         assert!(m.parts[0].warnings.is_empty());
-        let junk = write(
-            dir.path(),
-            "junk.zip",
-            &simple_zip(&[("mod.json", b"{{{ not json"), ("a.png", b"1")]),
-        );
+        let junk = write(dir.path(), "junk.zip", &simple_zip(&[("mod.json", b"{{{ not json"), ("a.png", b"1")]));
         let m = Mod::open(&junk).unwrap();
         assert_eq!(m.parts[0].kind, Kind::Resource);
         assert_eq!(m.parts[0].files.len(), 1);
@@ -540,10 +442,7 @@ mod tests {
     fn a_class_mod_and_its_game_version_check() {
         let dir = tempfile::tempdir().unwrap();
         let zip = simple_zip(&[
-            (
-                "mod.json",
-                br#"{"mod": {"name": "C", "type": "class", "pxVersion": "20261110044614"}}"#,
-            ),
+            ("mod.json", br#"{"mod": {"name": "C", "type": "class", "pxVersion": "20261110044614"}}"#),
             ("com/x/Y.class", b"cafebabe"),
         ]);
         let m = Mod::open(&write(dir.path(), "c.jar", &zip)).unwrap();
@@ -568,15 +467,9 @@ mod tests {
     #[test]
     fn a_modpack_holds_several_mods() {
         let dir = tempfile::tempdir().unwrap();
-        let class = simple_zip(&[
-            ("mod.json", br#"{"type": "class", "name": "Inner Class"}"#),
-            ("a/B.class", b"x"),
-        ]);
+        let class = simple_zip(&[("mod.json", br#"{"type": "class", "name": "Inner Class"}"#), ("a/B.class", b"x")]);
         let res = simple_zip(&[
-            (
-                "mod.json",
-                br#"{"name": "Inner Res", "locale": {"m.properties": {"k": "v"}}}"#,
-            ),
+            ("mod.json", br#"{"name": "Inner Res", "locale": {"m.properties": {"k": "v"}}}"#),
             ("t/x.png", b"1"),
         ]);
         let pack = simple_zip(&[
@@ -592,15 +485,8 @@ mod tests {
         assert_eq!(m.container, Container::Modpack);
         assert_eq!(m.display_name(), "The Pack");
         let names: Vec<_> = m.parts.iter().map(|p| (p.name.as_str(), p.kind)).collect();
-        assert_eq!(
-            names,
-            [("Inner Class", Kind::Class), ("Inner Res", Kind::Resource)]
-        );
-        assert!(
-            m.warnings.iter().any(|w| w.contains("broken.zip")),
-            "{:?}",
-            m.warnings
-        );
+        assert_eq!(names, [("Inner Class", Kind::Class), ("Inner Res", Kind::Resource)]);
+        assert!(m.warnings.iter().any(|w| w.contains("broken.zip")), "{:?}", m.warnings);
         assert_eq!(m.pack_info().is_some(), m.container == Container::Modpack);
         assert_eq!(m.parts[1].info.locale_changes(), 1);
     }
@@ -608,11 +494,7 @@ mod tests {
     #[test]
     fn each_file_streams_applicable_files_from_a_mod_and_from_a_modpack() {
         let dir = tempfile::tempdir().unwrap();
-        let inner = simple_zip(&[
-            ("a/1.png", b"one"),
-            ("config/wall.dat", b"no"),
-            ("b/2.png", b"two"),
-        ]);
+        let inner = simple_zip(&[("a/1.png", b"one"), ("config/wall.dat", b"no"), ("b/2.png", b"two")]);
         let pack = simple_zip(&[("in.zip", &inner)]);
         let path = write(dir.path(), "p.modpack", &pack);
         let m = Mod::open(&path).unwrap();
@@ -622,13 +504,7 @@ mod tests {
             Ok(())
         })
         .unwrap();
-        assert_eq!(
-            seen,
-            [
-                ("a/1.png".to_owned(), b"one".to_vec()),
-                ("b/2.png".to_owned(), b"two".to_vec())
-            ]
-        );
+        assert_eq!(seen, [("a/1.png".to_owned(), b"one".to_vec()), ("b/2.png".to_owned(), b"two".to_vec())]);
     }
 
     #[test]
@@ -637,9 +513,7 @@ mod tests {
         let path = write(dir.path(), "m.zip", &simple_zip(&[("a.png", b"1")]));
         let m = Mod::open(&path).unwrap();
         std::fs::write(&path, simple_zip(&[("other.png", b"1"), ("a.png", b"2")])).unwrap();
-        let err = m
-            .each_file::<ModError>(&path, &m.parts[0], |_, _| Ok(()))
-            .unwrap_err();
+        let err = m.each_file::<ModError>(&path, &m.parts[0], |_, _| Ok(())).unwrap_err();
         assert!(matches!(err, ModError::Changed(_)), "{err}");
     }
 
@@ -647,15 +521,9 @@ mod tests {
     fn hostile_archives_are_rejected_whole() {
         let dir = tempfile::tempdir().unwrap();
         let cases: Vec<(&str, Vec<u8>)> = vec![
-            (
-                "slip.zip",
-                simple_zip(&[("ok.png", b"1"), ("../../evil", b"x")]),
-            ),
+            ("slip.zip", simple_zip(&[("ok.png", b"1"), ("../../evil", b"x")])),
             ("abs.zip", simple_zip(&[("/etc/x", b"x")])),
-            (
-                "link.zip",
-                zip_with(&[("l", b"/etc/passwd", Some(0o120777))]),
-            ),
+            ("link.zip", zip_with(&[("l", b"/etc/passwd", Some(0o120777))])),
             ("trunc.zip", simple_zip(&[("a", b"hello")])[..20].to_vec()),
             ("garbage.zip", b"MZ garbage".to_vec()),
             ("empty.zip", Vec::new()),

@@ -42,9 +42,7 @@ pub struct ModInfo {
 
 impl ModInfo {
     pub fn is_class(&self) -> bool {
-        self.mod_type
-            .as_deref()
-            .is_some_and(|t| t.trim().eq_ignore_ascii_case("class"))
+        self.mod_type.as_deref().is_some_and(|t| t.trim().eq_ignore_ascii_case("class"))
     }
 
     pub fn locale_changes(&self) -> usize {
@@ -120,8 +118,8 @@ pub fn parse_mod_json(bytes: &[u8]) -> Result<(ModInfo, Vec<String>), MetaError>
     }
     let text = String::from_utf8_lossy(bytes);
     let text = text.strip_prefix('\u{feff}').unwrap_or(&text);
-    let value: Value = serde_json::from_str(&strip_trailing_commas(text))
-        .map_err(|e| MetaError::Json(e.to_string()))?;
+    let value: Value =
+        serde_json::from_str(&strip_trailing_commas(text)).map_err(|e| MetaError::Json(e.to_string()))?;
     let root = value.as_object().ok_or(MetaError::NotAnObject)?;
     let obj = root.get("mod").and_then(Value::as_object).unwrap_or(root);
     let mut warnings = Vec::new();
@@ -144,9 +142,7 @@ pub fn parse_mod_json(bytes: &[u8]) -> Result<(ModInfo, Vec<String>), MetaError>
         Some(Value::Object(bundles)) => {
             for (bundle, changes) in bundles {
                 let Some(changes) = changes.as_object() else {
-                    warnings.push(format!(
-                        "locale bundle {bundle:?} is not an object, ignored"
-                    ));
+                    warnings.push(format!("locale bundle {bundle:?} is not an object, ignored"));
                     continue;
                 };
                 let mut map = BTreeMap::new();
@@ -155,9 +151,7 @@ pub fn parse_mod_json(bytes: &[u8]) -> Result<(ModInfo, Vec<String>), MetaError>
                         Value::String(s) => {
                             map.insert(key.clone(), s.clone());
                         }
-                        _ => warnings.push(format!(
-                            "locale entry {bundle:?}/{key:?} is not text, ignored"
-                        )),
+                        _ => warnings.push(format!("locale entry {bundle:?}/{key:?} is not text, ignored")),
                     }
                 }
                 if !map.is_empty() {
@@ -186,10 +180,7 @@ pub fn locale_jar_path(bundle: &str) -> Option<String> {
 pub fn set_properties(existing: &[u8], changes: &BTreeMap<String, String>) -> Vec<u8> {
     let text: String = existing.iter().map(|&b| b as char).collect();
     let newline = if text.contains("\r\n") { "\r\n" } else { "\n" };
-    let mut pending: BTreeMap<&str, &str> = changes
-        .iter()
-        .map(|(k, v)| (k.as_str(), v.as_str()))
-        .collect();
+    let mut pending: BTreeMap<&str, &str> = changes.iter().map(|(k, v)| (k.as_str(), v.as_str())).collect();
     let mut out = String::with_capacity(text.len() + 64);
     let mut group = String::new();
     let flush = |group: &mut String, out: &mut String, pending: &mut BTreeMap<&str, &str>| {
@@ -198,12 +189,7 @@ pub fn set_properties(existing: &[u8], changes: &BTreeMap<String, String>) -> Ve
         }
         match logical_key(group).and_then(|k| changes.get(&k).map(|v| (k, v))) {
             Some((key, value)) => {
-                let _ = write!(
-                    out,
-                    "{}={}{newline}",
-                    escape(&key, true),
-                    escape(value, false)
-                );
+                let _ = write!(out, "{}={}{newline}", escape(&key, true), escape(value, false));
                 pending.remove(key.as_str());
             }
             None => out.push_str(group),
@@ -228,12 +214,7 @@ pub fn set_properties(existing: &[u8], changes: &BTreeMap<String, String>) -> Ve
         out.push_str(newline);
     }
     for (key, value) in pending {
-        let _ = write!(
-            out,
-            "{}={}{newline}",
-            escape(key, true),
-            escape(value, false)
-        );
+        let _ = write!(out, "{}={}{newline}", escape(key, true), escape(value, false));
     }
     out.chars().map(|c| c as u32 as u8).collect()
 }
@@ -306,12 +287,7 @@ mod tests {
 
     #[test]
     fn reads_the_icon_path_from_icon_or_image() {
-        assert_eq!(
-            parse(r#"{"mod":{"icon":" art/logo.png "}}"#)
-                .icon
-                .as_deref(),
-            Some("art/logo.png")
-        );
+        assert_eq!(parse(r#"{"mod":{"icon":" art/logo.png "}}"#).icon.as_deref(), Some("art/logo.png"));
         assert_eq!(parse(r#"{"image":"a.png"}"#).icon.as_deref(), Some("a.png"));
         assert_eq!(parse(r#"{"icon":"  "}"#).icon, None);
         assert_eq!(parse(r#"{"icon":["a.png"]}"#).icon, None);
@@ -337,6 +313,15 @@ mod tests {
     }
 
     #[test]
+    fn a_duplicate_key_keeps_the_last_value_instead_of_discarding_the_file() {
+        let info =
+            parse(r#"{"mod": {"name": "A", "type": "class", "locale": {"m": {"k": "1", "k": "2"}}, "name": "B"}}"#);
+        assert_eq!(info.name.as_deref(), Some("B"));
+        assert!(info.is_class());
+        assert_eq!(info.locale["m"]["k"], "2");
+    }
+
+    #[test]
     fn tolerates_trailing_commas_bom_and_crlf() {
         let json = "\u{feff}{\r\n  \"mod\": {\r\n    \"name\": \"A\",\r\n    \"version\": \"1.0\",\r\n  },\r\n}";
         let info = parse(json);
@@ -347,10 +332,7 @@ mod tests {
     #[test]
     fn commas_inside_strings_and_between_values_are_kept() {
         let json = r#"{"a": "x, }", "b": [1, 2,], "c": "q\", ]"}"#;
-        assert_eq!(
-            strip_trailing_commas(json),
-            r#"{"a": "x, }", "b": [1, 2], "c": "q\", ]"}"#
-        );
+        assert_eq!(strip_trailing_commas(json), r#"{"a": "x, }", "b": [1, 2], "c": "q\", ]"}"#);
         let info = parse(r#"{"name": "a, }", "version": 2}"#);
         assert_eq!(info.name.as_deref(), Some("a, }"));
         assert_eq!(info.version.as_deref(), Some("2"));
@@ -373,16 +355,9 @@ mod tests {
 
     #[test]
     fn garbage_is_an_error_never_a_panic() {
-        for bad in [
-            &b""[..],
-            b"not json",
-            b"{",
-            b"[1,2]",
-            b"\"str\"",
-            b"null",
-            b"\xff\xfe\x00{",
-            b"{\"mod\": {\"name\": }}",
-        ] {
+        for bad in
+            [&b""[..], b"not json", b"{", b"[1,2]", b"\"str\"", b"null", b"\xff\xfe\x00{", b"{\"mod\": {\"name\": }}"]
+        {
             assert!(parse_mod_json(bad).is_err(), "{bad:?}");
         }
         let deep = format!("{}{}", "[".repeat(100_000), "]".repeat(100_000));
@@ -393,8 +368,7 @@ mod tests {
 
     #[test]
     fn wrong_types_in_known_fields_are_ignored() {
-        let info =
-            parse(r#"{"mod": {"name": ["x"], "author": {"a": 1}, "type": null, "version": 1.5}}"#);
+        let info = parse(r#"{"mod": {"name": ["x"], "author": {"a": 1}, "type": null, "version": 1.5}}"#);
         assert_eq!(info.name, None);
         assert_eq!(info.author, None);
         assert_eq!(info.version.as_deref(), Some("1.5"));
@@ -403,24 +377,15 @@ mod tests {
 
     #[test]
     fn locale_bundle_names_are_confined() {
-        assert_eq!(
-            locale_jar_path("messages.properties").as_deref(),
-            Some("rsrc/i18n/messages.properties")
-        );
-        assert_eq!(
-            locale_jar_path("sub/a.properties").as_deref(),
-            Some("rsrc/i18n/sub/a.properties")
-        );
+        assert_eq!(locale_jar_path("messages.properties").as_deref(), Some("rsrc/i18n/messages.properties"));
+        assert_eq!(locale_jar_path("sub/a.properties").as_deref(), Some("rsrc/i18n/sub/a.properties"));
         for bad in ["../../x", "/etc/x", "a\\b", "", "dir/", "C:x", "a/../b"] {
             assert_eq!(locale_jar_path(bad), None, "{bad:?}");
         }
     }
 
     fn changes(pairs: &[(&str, &str)]) -> BTreeMap<String, String> {
-        pairs
-            .iter()
-            .map(|(k, v)| (k.to_string(), v.to_string()))
-            .collect()
+        pairs.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect()
     }
 
     fn set(existing: &str, pairs: &[(&str, &str)]) -> String {
@@ -432,10 +397,7 @@ mod tests {
     fn replaces_a_key_where_it_stands_and_keeps_other_lines() {
         let existing = "# header\n\nm.a = old\nm.b=keep\n! note\nm.c:also keep\n";
         let out = set(existing, &[("m.a", "new")]);
-        assert_eq!(
-            out,
-            "# header\n\nm.a=new\nm.b=keep\n! note\nm.c:also keep\n"
-        );
+        assert_eq!(out, "# header\n\nm.a=new\nm.b=keep\n! note\nm.c:also keep\n");
     }
 
     #[test]
@@ -484,14 +446,7 @@ mod tests {
 
     #[test]
     fn set_properties_never_panics_on_odd_input() {
-        for bytes in [
-            &b"\\"[..],
-            b"\\u",
-            b"\\u12",
-            b"=\n=",
-            b"\xff\xfe\\\n\\\n",
-            b"a\\\r\n",
-        ] {
+        for bytes in [&b"\\"[..], b"\\u", b"\\u12", b"=\n=", b"\xff\xfe\\\n\\\n", b"a\\\r\n"] {
             let _ = set_properties(bytes, &changes(&[("a", "1"), ("\\u12", "x")]));
         }
     }
