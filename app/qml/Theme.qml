@@ -26,8 +26,10 @@ QtObject {
     readonly property color accentText: "#FFFFFF"
     readonly property color accentTint: dark ? Qt.rgba(0.671, 0.290, 0.506, 0.22) : Qt.rgba(0.671, 0.290, 0.506, 0.13)
     readonly property color accentFocus: accentFg
-    readonly property color mint: "#C0DEDC"
-    readonly property color mintOutline: "#75A09C"
+    // the tile behind the glyph (pink over darker pink) follows the theme: white, or the icon's black gradient
+    readonly property color logoGround: dark ? logoGroundTop : "#FFFFFF"
+    readonly property color logoGroundTop: "#1F1F1F"
+    readonly property color logoGroundBottom: "#0E0E0E"
     // Buy Me a Coffee yellow (the donate button only); `ink` text on it is 13:1
     readonly property color coffee: "#FFDD00"
     readonly property color coffeeHover: "#FFE54D"

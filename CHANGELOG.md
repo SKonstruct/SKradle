@@ -9,6 +9,7 @@ history has the rest.
 
 ### Added
 
+- **New app icon**: a pink glyph with a darker-pink outline on black, on every OS (the app mark in the window, the macOS, Windows and Linux icons and the installer images).
 - **Mod presets**: save which mods are on as a preset and switch between presets on the Mods page. SirDank's Modpack is a built-in preset that follows the pack after every sync.
 - **Sidebar links**: Discord and Buy me a coffee (brand icons, icon and label, icon only when the sidebar is collapsed) sit at the bottom of the sidebar; the coffee button left Home.
 - **README screenshots**: the Home and Mods images are real (`skradle --shots <dir> --prefix live` uses the live feeds and whatever `SKRADLE_MODS_DIR` holds).

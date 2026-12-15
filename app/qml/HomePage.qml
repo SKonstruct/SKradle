@@ -284,7 +284,8 @@ PageScaffold {
                     // centre content, cross-faded per state
                     Logo {
                         anchors.centerIn: parent
-                        size: 36
+                        tile: false
+                        size: 44
                         opacity: page.st === "ready" || page.busyRing ? 1 : 0
                         Behavior on opacity {
                             NumberAnimation {

@@ -3,7 +3,7 @@
 Durable decisions and gotchas that the code, `docs/`, `app/README.md` and CHANGELOG do not carry. Conclusions only; update in the same pass as the change.
 
 ## Stack and decisions
-- Rust workspace: `core/` (no Qt) and `app/` (cxx-qt 0.10, Qt 6.11.3 QML). One look on all OSes, brand pink #AB4A81 on every control, shared SK icon. Pages: Home, Servers, Mods, Settings. Windows/macOS x64+arm64, Linux x64 only (the game has no Linux arm64 natives). Unsigned builds; installers only through GitHub Releases.
+- Rust workspace: `core/` (no Qt) and `app/` (cxx-qt 0.10, Qt 6.11.3 QML). One look on all OSes, brand pink #AB4A81 on every control, shared SK icon (pink glyph on a black ground; desktop icons are static and come from `packaging/render-icons.py`). Pages: Home, Servers, Mods, Settings. Windows/macOS x64+arm64, Linux x64 only (the game has no Linux arm64 natives). Unsigned builds; installers only through GitHub Releases.
 - English only, i18n-ready: `lupdate qml qml-web -source-language en -ts i18n/skradle_en.ts -no-obsolete -locations none`. Non-ASCII in QML strings is written as `\uXXXX` (Windows showed mojibake for raw characters).
 - Launch is the planner (`core::launch::plan`): mods -> server choice -> direct launch on a suitable Java. No pre-launch update check (Steam updates itself; standalone uses a local pending marker). Graphics enhancements (skgfx agent, Java 24+) are off by default. Steam installs need Steam running and signed in plus `SteamAppId`/`SteamGameId`=99900 (`core::launch::steam`, verified on macOS only).
 - skgfx: SKradle has no pin; it downloads the newest `SKonstruct/skgfx` release while graphics is on. A jar without `skgfx-agent.json` counts as hand-installed and is never replaced (`scripts/agent.sh --force` rebuilds it from the sibling checkout).
@@ -25,5 +25,5 @@ Durable decisions and gotchas that the code, `docs/`, `app/README.md` and CHANGE
 - Editors on Windows/Linux, the real Tortodrone engine, a real game launch on Windows, Steam sign-in on Windows, the web UI auto sign-in body shape, the banner cache offline.
 
 ## Open follow-ups (as of 2026-11-22; lag report 2026-12-08)
-- Auto-start the hosted Local Server at game launch; trim the Windows deploy size (about 1,460 files); the Steam wait cannot be cancelled from the UI; the Local Server row shows Unreachable while running in fixtures; the mobile apps' icons are still the old raster.
+- Auto-start the hosted Local Server at game launch; trim the Windows deploy size (about 1,460 files); the Steam wait cannot be cancelled from the UI; the Local Server row shows Unreachable while running in fixtures.
 - Desktop graphics lag report (movement delayed with graphics on): not reproduced on macOS; ruled out launcher pipes, `glFinish` (only under `-Dskgfx.gpuTime`) and agent socket use. Open lead: the game logs `Error sending datagram [Can't assign requested address]` after a route change (not graphics-specific). Ask for Windows numbers first (`-Dskgfx.stats=true -Dskgfx.gpuTime=true`, fps with the agent on and off) before changing code.

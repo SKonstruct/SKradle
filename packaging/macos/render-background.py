@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Draws the disk image's background: community artwork (background-art.jpg) behind the two icons, a rounded arrow in
-the brand colours (pink fill, mint halo, like the logo glyph on the app icon) level with them, and the artist's credit.
+the brand colours (pink fill, darker-pink halo, like the logo glyph on the app icon) level with them, and the artist's credit.
 
     python3 packaging/macos/render-background.py        (needs Pillow; the credit uses a macOS font)
 
@@ -15,7 +15,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
 PINK = (0xAB, 0x4A, 0x81)
-MINT = (0xC0, 0xDE, 0xDC)
+OUTLINE = (0x96, 0x3F, 0x6E)
 VEIL = (250, 246, 249, 214)   # the white over the blurred art in each pill
 LABEL_Y = 282                 # the centre line of the icon names (Finder puts them under the icons)
 LABEL_HALF_W, LABEL_HALF_H = 60, 12
@@ -103,7 +103,7 @@ def arrow(scale: int) -> Image.Image:
     big.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(7 * s)))
 
     d = ImageDraw.Draw(big)
-    rounded(d, pts, MINT + (255,), body_round + halo)    # the mint halo
+    rounded(d, pts, OUTLINE + (255,), body_round + halo) # the darker-pink halo
     rounded(d, pts, PINK + (255,), body_round)           # the pink body
     return big.resize((W * scale, H * scale), Image.LANCZOS)
 

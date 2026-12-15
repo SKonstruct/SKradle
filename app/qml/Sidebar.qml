@@ -44,10 +44,11 @@ Rectangle {
         Logo {
             x: Theme.s2
             anchors.verticalCenter: parent.verticalCenter
-            size: 32
+            tile: false
+            size: 40
         }
         Txt {
-            x: Theme.s2 + 32 + Theme.s3
+            x: Theme.s2 + 40 + Theme.s3
             anchors.verticalCenter: parent.verticalCenter
             text: "SKradle"
             kind: "heading"

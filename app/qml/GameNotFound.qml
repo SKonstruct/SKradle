@@ -46,7 +46,8 @@ Card {
             }
             Logo {
                 anchors.centerIn: parent
-                size: 64
+                tile: false
+                size: 76
             }
             Rectangle {
                 x: 70

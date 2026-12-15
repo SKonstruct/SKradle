@@ -968,7 +968,8 @@ Item {
                         Layout.bottomMargin: Theme.s3
                         spacing: Theme.s5
                         Logo {
-                            size: 56
+                            tile: false
+                            size: 64
                             Layout.alignment: Qt.AlignVCenter
                         }
                         ColumnLayout {

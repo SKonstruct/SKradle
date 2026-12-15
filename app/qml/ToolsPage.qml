@@ -267,7 +267,7 @@ Item {
 
         SettingsSection {
             title: qsTr("Community tools")
-            // `brand: true` rows wear the SKonstruct look (assets/brand: pink accent, mint glyph) because they are our own
+            // `brand: true` rows wear the SKonstruct look (assets/brand: pink accent and glyph) because they are our own
             // apps. The other tools stay neutral: they have no brand kit of ours to match, and a colour of our choosing
             // would suggest they are part of SKonstruct.
             Repeater {

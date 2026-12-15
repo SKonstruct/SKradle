@@ -2,7 +2,7 @@
 
 For whoever writes a page. Everything lives in `app/qml`; tokens in `Theme.qml`. The rules in "Never" are checked in review.
 
-Direction: calm, exact, a little warm. Surfaces stay neutral; the world shows in the one accent (brand pink) and the mint of the logo.
+Direction: calm, exact, a little warm. Surfaces stay neutral; the world shows in the one accent (brand pink), which is also the logo glyph on its black tile.
 The launch card is the one rich moment; everything else is quiet chrome. The live status dot is the only looping decoration.
 
 ## Tokens (`Theme`)

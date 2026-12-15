@@ -18,6 +18,19 @@ app="$work/SKradle.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$binary" "$app/Contents/MacOS/skradle"
 cp "$root/assets/icons/skradle.icns" "$app/Contents/Resources/skradle.icns"
+# macOS 26 draws the layered icon (its ground follows the theme) from the compiled Icon Composer document. Older systems
+# read the .icns inside it; without Xcode 26's actool the flat icon above stays.
+icon_name_key=""
+icon_out=$(mktemp -d)
+if xcrun actool "$root/assets/brand/skonstruct.icon" --compile "$icon_out" --platform macosx --minimum-deployment-target 13.0 \
+    --app-icon skonstruct --output-partial-info-plist "$icon_out/info.plist" >/dev/null 2>&1 \
+    && [ -f "$icon_out/Assets.car" ] && [ -f "$icon_out/skonstruct.icns" ]; then
+  cp "$icon_out/Assets.car" "$app/Contents/Resources/Assets.car"
+  cp "$icon_out/skonstruct.icns" "$app/Contents/Resources/skradle.icns"
+  icon_name_key="<key>CFBundleIconName</key><string>skonstruct</string>"
+else
+  echo "warning: actool could not build skonstruct.icon (needs Xcode 26); using the flat icon" >&2
+fi
 cat > "$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -28,6 +41,7 @@ cat > "$app/Contents/Info.plist" <<PLIST
   <key>CFBundleExecutable</key><string>skradle</string>
   <key>CFBundleIdentifier</key><string>com.skradle.SKradle</string>
   <key>CFBundleIconFile</key><string>skradle</string>
+  ${icon_name_key}
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>${version}</string>
   <key>CFBundleVersion</key><string>${version}</string>
