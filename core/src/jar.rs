@@ -322,6 +322,11 @@ impl<R: Read + Seek> Archive<R> {
         self.entries.iter().find(|e| e.path == path)
     }
 
+    /// The entry at a position of the archive. The list is in archive order, so this is a binary search.
+    pub fn entry_at(&self, index: usize) -> Option<&EntryMeta> {
+        self.entries.binary_search_by_key(&index, |e| e.index).ok().map(|i| &self.entries[i])
+    }
+
     /// Reads an entry into memory, at most its declared size.
     pub fn read(&mut self, index: usize) -> Result<Vec<u8>, JarError> {
         let mut out = Vec::new();
@@ -331,12 +336,7 @@ impl<R: Read + Seek> Archive<R> {
 
     /// Streams an entry into `out`. Fails if the entry is not exactly the size it declares.
     pub fn copy_to(&mut self, index: usize, out: &mut dyn Write) -> Result<u64, JarError> {
-        let meta = self
-            .entries
-            .iter()
-            .find(|e| e.index == index)
-            .ok_or_else(|| JarError::Zip(format!("no entry {index}")))?
-            .clone();
+        let meta = self.entry_at(index).ok_or_else(|| JarError::Zip(format!("no entry {index}")))?.clone();
         let mut file = self.zip.by_index(index)?;
         let mut reader = (&mut file).take(meta.size.saturating_add(1));
         let mut buf = [0u8; 64 * 1024];
@@ -754,6 +754,17 @@ mod tests {
         let a = Archive::from_bytes(bytes, &Limits::BUNDLE).unwrap();
         assert_eq!(a.entries().len(), 2);
         assert_eq!(a.skipped(), 1);
+    }
+
+    #[test]
+    fn entries_are_found_by_archive_position_even_with_gaps() {
+        let bytes = simple_zip(&[("ok.txt", b"1"), ("../bad.txt", b"2"), ("fine/x", b"3")]);
+        let mut a = Archive::from_bytes(bytes, &Limits::BUNDLE).unwrap();
+        assert!(a.entry_at(1).is_none(), "the skipped entry has no position of its own");
+        assert_eq!(a.entry_at(0).map(|e| e.path.as_str()), Some("ok.txt"));
+        assert_eq!(a.entry_at(2).map(|e| e.path.as_str()), Some("fine/x"));
+        assert_eq!(a.read(2).unwrap(), b"3");
+        assert!(a.read(1).is_err());
     }
 
     #[test]

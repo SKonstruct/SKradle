@@ -414,3 +414,24 @@ jobs:
           else
             gh release create "$TAG" $files SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --title "SKradle ${TAG#v}" --generate-notes --verify-tag
           fi
+
+      # The name is the launcher's own release (app/src/reporter.rs), so Sentry shows each issue's first release,
+      # the crash-free rate per release and the deploy. Skipped without the token and never fails a published release.
+      - name: Check out Cargo.toml for the version
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          sparse-checkout: Cargo.toml
+          sparse-checkout-cone-mode: false
+
+      - name: Record Sentry release and deploy
+        continue-on-error: true
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+        run: |
+          [ -n "$SENTRY_AUTH_TOKEN" ] || { echo "SENTRY_AUTH_TOKEN is not set; skipping."; exit 0; }
+          # The version the binary reports (CARGO_PKG_VERSION), not the tag: they match for a release.
+          version=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
+          api=https://us.sentry.io/api/0/organizations/dankware/releases
+          post() { curl -fsS -X POST "$1" -H "Authorization: Bearer $SENTRY_AUTH_TOKEN" -H "Content-Type: application/json" -d "$2"; }
+          post "$api/" "{\"version\":\"skradle@$version\",\"projects\":[\"skradle\"]}"
+          post "$api/skradle%40$version/deploys/" '{"environment":"production"}'

@@ -26,6 +26,7 @@ use options::Options;
 const MAIN_QML: &str = "qrc:/qt/qml/com/skradle/app/qml/Main.qml";
 
 fn main() {
+    let process_start = std::time::Instant::now();
     console::attach_parent_for_flags();
     let reduce = std::env::var("SKRADLE_REDUCE_MOTION").is_ok_and(|v| !v.is_empty() && v != "0");
     let options = match Options::parse(std::env::args().skip(1), reduce) {
@@ -66,6 +67,8 @@ fn main() {
     // No reports from the self-test or screenshot runs, which are not a player's session.
     reporter::init(settings::global().get().crash_reports && !(options.selftest || options.shots.is_some()));
 
+    reporter::start_session();
+
     logging::start(&options);
 
     // The Basic style looks the same on every OS and all visible controls are our own templates.
@@ -88,6 +91,14 @@ fn main() {
     bridge::glue::init_webview();
     let mut app = QGuiApplication::new();
     bridge::glue::init_app();
+    // One launcher per settings folder: two would overwrite each other's settings and the mods folder. The second one
+    // brings the first to the front and ends.
+    if !bridge::glue::acquire_single_instance(&settings::config_dir().to_string_lossy()) {
+        eprintln!("skradle: already running; the open window was brought to the front");
+        remove_run_dir(&run_dir);
+        remove_run_dir(&mods_fixture_dir);
+        std::process::exit(0);
+    }
     options::set_style_name(QQuickStyle::name().to_string());
     logging::write_header_in_background();
 
@@ -105,7 +116,9 @@ fn main() {
         remove_run_dir(&mods_fixture_dir);
         std::process::exit(1);
     }
+    reporter::startup_done(process_start.elapsed());
     let status = app.as_mut().map_or(1, |app| app.exec());
+    reporter::end_session();
     // The hosted server (if the player started one) is stopped properly, not killed when the process ends.
     server_host::shutdown();
     settings::global().flush();

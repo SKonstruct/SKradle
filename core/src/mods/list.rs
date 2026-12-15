@@ -48,6 +48,9 @@ struct State {
     /// automatic, unless the player already chose an order (then that order stays theirs).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     auto_sort: Option<bool>,
+    /// The player's own presets: a name and the mods (file names) that are on while it is chosen.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    presets: BTreeMap<String, BTreeSet<String>>,
 }
 
 impl State {
@@ -259,6 +262,137 @@ pub fn set_enabled(dir: &Path, file_name: &str, enabled: bool) -> io::Result<()>
     write_atomic(&dir.join(STATE_FILE), &json)
 }
 
+fn write_state(dir: &Path, state: &State) -> io::Result<()> {
+    fs::create_dir_all(dir)?;
+    let mut json = serde_json::to_vec_pretty(state).map_err(io::Error::other)?;
+    json.push(b'\n');
+    write_atomic(&dir.join(STATE_FILE), &json)
+}
+
+/// The built-in preset: the mods of SirDank's Modpack, as the last sync wrote them (`.modpack-synced`). It follows the
+/// pack, so it is never stored.
+pub const PACK_PRESET: &str = "SirDank's Modpack";
+const MAX_PRESET_NAME: usize = 60;
+
+/// A named choice of which mods are on.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Preset {
+    pub name: String,
+    /// The pack's preset: it cannot be saved over, renamed or deleted.
+    pub builtin: bool,
+    /// The mods that are on, only those that are in the folder.
+    pub files: BTreeSet<String>,
+}
+
+fn invalid(msg: &str) -> io::Error {
+    io::Error::new(io::ErrorKind::InvalidInput, msg.to_owned())
+}
+
+/// A preset name as it will be kept: trimmed, 1 to 60 characters, no control characters, and not the pack's name.
+fn clean_preset_name(name: &str) -> io::Result<String> {
+    let name = name.trim();
+    if name.is_empty() || name.chars().count() > MAX_PRESET_NAME || name.chars().any(char::is_control) {
+        return Err(invalid("a preset name has 1 to 60 characters"));
+    }
+    if name.eq_ignore_ascii_case(PACK_PRESET) {
+        return Err(invalid("that name is the modpack's own preset"));
+    }
+    Ok(name.to_owned())
+}
+
+fn enabled_now(dir: &Path, state: &State) -> io::Result<BTreeSet<String>> {
+    Ok(mod_file_names(dir)?.into_iter().filter(|f| !state.disabled.contains(f)).collect())
+}
+
+/// The presets, the modpack's first (when a sync has written mods that are still here), then the player's by name.
+pub fn presets(dir: &Path) -> io::Result<Vec<Preset>> {
+    let state = read_state(dir)?;
+    let present: BTreeSet<String> = mod_file_names(dir)?.into_iter().collect();
+    let mut out = Vec::new();
+    let pack: BTreeSet<String> = super::sync::synced_files(dir).into_iter().filter(|f| present.contains(f)).collect();
+    if !pack.is_empty() {
+        out.push(Preset { name: PACK_PRESET.to_owned(), builtin: true, files: pack });
+    }
+    for (name, files) in &state.presets {
+        out.push(Preset {
+            name: name.clone(),
+            builtin: false,
+            files: files.iter().filter(|f| present.contains(*f)).cloned().collect(),
+        });
+    }
+    Ok(out)
+}
+
+/// The preset that is exactly what is on now, if any (the first one when two are the same); `None` is "custom".
+pub fn current_preset(dir: &Path) -> io::Result<Option<String>> {
+    let state = read_state(dir)?;
+    let now = enabled_now(dir, &state)?;
+    Ok(presets(dir)?.into_iter().find(|p| p.files == now).map(|p| p.name))
+}
+
+/// Keeps what is on now under `name` (replacing a preset of that name of the player's).
+pub fn save_preset(dir: &Path, name: &str) -> io::Result<String> {
+    let name = clean_preset_name(name)?;
+    let mut state = read_state(dir)?;
+    let now = enabled_now(dir, &state)?;
+    state.presets.insert(name.clone(), now);
+    write_state(dir, &state)?;
+    Ok(name)
+}
+
+pub fn delete_preset(dir: &Path, name: &str) -> io::Result<()> {
+    let mut state = read_state(dir)?;
+    if state.presets.remove(name).is_none() {
+        return Err(invalid("there is no such preset of yours"));
+    }
+    write_state(dir, &state)
+}
+
+pub fn rename_preset(dir: &Path, from: &str, to: &str) -> io::Result<String> {
+    let to = clean_preset_name(to)?;
+    let mut state = read_state(dir)?;
+    if from != to && state.presets.contains_key(&to) {
+        return Err(invalid("a preset with that name already exists"));
+    }
+    let files = state.presets.remove(from).ok_or_else(|| invalid("there is no such preset of yours"))?;
+    state.presets.insert(to.clone(), files);
+    write_state(dir, &state)?;
+    Ok(to)
+}
+
+/// Switches the mods to exactly those of the preset: every mod in the folder that is not in it goes off. Entries
+/// for files that are not in the folder are left alone.
+pub fn apply_preset(dir: &Path, name: &str) -> io::Result<()> {
+    let preset =
+        presets(dir)?.into_iter().find(|p| p.name == name).ok_or_else(|| invalid("there is no such preset"))?;
+    let mut state = read_state(dir)?;
+    let before = state.disabled.clone();
+    for f in mod_file_names(dir)? {
+        if preset.files.contains(&f) {
+            state.disabled.remove(&f);
+        } else {
+            state.disabled.insert(f);
+        }
+    }
+    if state.disabled == before {
+        return Ok(());
+    }
+    write_state(dir, &state)
+}
+
+/// Drops a file's switch and its place in every preset of the player's.
+fn forget(dir: &Path, file_name: &str) -> io::Result<()> {
+    let mut state = read_state(dir)?;
+    let mut changed = state.disabled.remove(file_name);
+    for files in state.presets.values_mut() {
+        changed |= files.remove(file_name);
+    }
+    if changed {
+        write_state(dir, &state)?;
+    }
+    Ok(())
+}
+
 /// Deletes a mod file and forgets its switch. A link is removed itself, never what it points to; a folder is
 /// refused. A mod a modpack sync wrote comes back at the next sync while the pack still has it.
 pub fn remove(dir: &Path, file_name: &str) -> io::Result<()> {
@@ -272,7 +406,7 @@ pub fn remove(dir: &Path, file_name: &str) -> io::Result<()> {
     }
     fs::remove_file(&path)?;
     // A damaged state file must not turn a successful removal into an error.
-    let _ = set_enabled(dir, file_name, true);
+    let _ = forget(dir, file_name);
     Ok(())
 }
 
@@ -461,5 +595,100 @@ mod tests {
         assert_eq!(names(dir.path()), ["small.zip", "mid.zip", "big.zip", "Alpha.zip"]);
         set_auto_sort(dir.path(), true).unwrap();
         assert_eq!(names(dir.path()), ["big.zip", "mid.zip", "Alpha.zip", "small.zip"]);
+    }
+
+    fn on(dir: &Path) -> Vec<String> {
+        list(dir)
+            .unwrap()
+            .into_iter()
+            .filter(|m| m.enabled)
+            .map(|m| m.file_name)
+            .collect::<BTreeSet<_>>()
+            .into_iter()
+            .collect()
+    }
+
+    #[test]
+    fn the_pack_preset_is_the_synced_files_that_are_still_here() {
+        let dir = mods_dir();
+        fs::write(dir.path().join(".modpack-synced"), "b.zip\ngone.zip\n").unwrap();
+        let all = presets(dir.path()).unwrap();
+        assert_eq!(all.len(), 1);
+        assert_eq!((all[0].name.as_str(), all[0].builtin), (PACK_PRESET, true));
+        assert_eq!(all[0].files.iter().collect::<Vec<_>>(), ["b.zip"]);
+        fs::remove_file(dir.path().join(".modpack-synced")).unwrap();
+        assert!(presets(dir.path()).unwrap().is_empty());
+    }
+
+    #[test]
+    fn activating_a_preset_turns_every_other_mod_off_and_it_then_reads_as_current() {
+        let dir = mods_dir();
+        fs::write(dir.path().join(".modpack-synced"), "b.zip\nd.modpack\n").unwrap();
+        assert_eq!(current_preset(dir.path()).unwrap(), None);
+        apply_preset(dir.path(), PACK_PRESET).unwrap();
+        assert_eq!(on(dir.path()), ["b.zip", "d.modpack"]);
+        assert_eq!(current_preset(dir.path()).unwrap().as_deref(), Some(PACK_PRESET));
+        set_enabled(dir.path(), "A.zip", true).unwrap();
+        assert_eq!(current_preset(dir.path()).unwrap(), None);
+    }
+
+    #[test]
+    fn a_saved_preset_keeps_what_was_on_and_can_be_renamed_replaced_and_deleted() {
+        let dir = mods_dir();
+        set_enabled(dir.path(), "A.zip", false).unwrap();
+        set_enabled(dir.path(), "c.JAR", false).unwrap();
+        assert_eq!(save_preset(dir.path(), "  Quiet  ").unwrap(), "Quiet");
+        apply_preset_all_on(dir.path());
+        assert_eq!(on(dir.path()).len(), 4);
+        apply_preset(dir.path(), "Quiet").unwrap();
+        assert_eq!(on(dir.path()), ["b.zip", "d.modpack"]);
+        assert_eq!(current_preset(dir.path()).unwrap().as_deref(), Some("Quiet"));
+        assert_eq!(rename_preset(dir.path(), "Quiet", "Calm").unwrap(), "Calm");
+        assert!(apply_preset(dir.path(), "Quiet").is_err());
+        set_enabled(dir.path(), "A.zip", true).unwrap();
+        save_preset(dir.path(), "Calm").unwrap();
+        assert_eq!(current_preset(dir.path()).unwrap().as_deref(), Some("Calm"));
+        delete_preset(dir.path(), "Calm").unwrap();
+        assert!(delete_preset(dir.path(), "Calm").is_err());
+        assert!(presets(dir.path()).unwrap().iter().all(|p| p.builtin));
+    }
+
+    fn apply_preset_all_on(dir: &Path) {
+        for f in mod_file_names(dir).unwrap() {
+            set_enabled(dir, &f, true).unwrap();
+        }
+    }
+
+    #[test]
+    fn preset_names_are_checked_and_the_packs_cannot_be_taken_over() {
+        let dir = mods_dir();
+        for bad in ["", "   ", "a\nb", &"x".repeat(61), "sirdank's modpack"] {
+            assert!(save_preset(dir.path(), bad).is_err(), "{bad:?}");
+        }
+        save_preset(dir.path(), "One").unwrap();
+        save_preset(dir.path(), "Two").unwrap();
+        assert!(rename_preset(dir.path(), "One", "Two").is_err());
+        assert!(rename_preset(dir.path(), "One", PACK_PRESET).is_err());
+        assert!(delete_preset(dir.path(), PACK_PRESET).is_err());
+    }
+
+    #[test]
+    fn removing_a_mod_takes_it_out_of_every_preset() {
+        let dir = mods_dir();
+        save_preset(dir.path(), "All").unwrap();
+        remove(dir.path(), "b.zip").unwrap();
+        let all = presets(dir.path()).unwrap();
+        assert!(!all[0].files.contains("b.zip"));
+        let state = read_state(dir.path()).unwrap();
+        assert!(!state.presets["All"].contains("b.zip"));
+    }
+
+    #[test]
+    fn an_older_state_file_without_presets_still_reads() {
+        let dir = mods_dir();
+        fs::write(dir.path().join(STATE_FILE), r#"{"disabled":["A.zip"]}"#).unwrap();
+        assert!(presets(dir.path()).unwrap().iter().all(|p| p.builtin));
+        save_preset(dir.path(), "Mine").unwrap();
+        assert!(fs::read_to_string(dir.path().join(STATE_FILE)).unwrap().contains("\"disabled\""));
     }
 }

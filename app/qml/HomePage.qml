@@ -2,6 +2,7 @@ import QtQuick
 import com.skradle.app
 import QtQuick.Controls
 import QtQuick.Layouts
+import QtQuick.Effects
 
 PageScaffold {
     id: page
@@ -43,6 +44,13 @@ PageScaffold {
         } catch (e) {
             return [];
         }
+    }
+    // The first event picture in the cache: the launch card's backdrop.
+    readonly property string heroBanner: {
+        for (const e of events)
+            if (e.image)
+                return e.image;
+        return "";
     }
     readonly property bool showEvents: HomeFeed.eventsState === "ok" || HomeFeed.eventsState === "offline"
     function refresh() {
@@ -137,6 +145,11 @@ PageScaffold {
         return qsTr("Ended");
     }
 
+    // The state in one line (the hero's headline); screen readers hear it when it changes.
+    readonly property string headline: page.st === "ready" ? qsTr("Ready to play") : page.st === "error" ? qsTr("Could not start the game") : page.st === "updating" && LaunchModel.step === "downloading" ? qsTr("Updating game files") : (page.st === "updating" || page.st === "launching") && LaunchModel.step === "steam" ? qsTr("Starting Steam") : (page.st === "updating" || page.st === "launching") && LaunchModel.step === "mods" ? qsTr("Applying your mods") : (page.st === "updating" || page.st === "launching") && LaunchModel.step === "server" ? qsTr("Choosing the server") : (page.st === "updating" || page.st === "launching") && LaunchModel.step === "starting" ? qsTr("Starting the game") : page.st === "updating" || page.st === "launching" ? qsTr("Getting ready") : qsTr("Game is running")
+    onHeadlineChanged: if (shown)
+        AppEnv.announce(st === "error" && LaunchModel.message !== "" ? headline + ". " + LaunchModel.message : headline)
+
     readonly property bool busyRing: st === "launching" || (st === "updating" && !LaunchModel.determinate)
 
     // The blocks fade in one after another the first time Home is shown.
@@ -190,6 +203,60 @@ PageScaffold {
             Behavior on opacity {
                 NumberAnimation {
                     duration: Motion.base
+                }
+            }
+
+            // The newest event picture, blurred and dimmed to the card colour: depth without a wash of pink. Needs shaders.
+            Item {
+                id: backdrop
+                anchors.fill: parent
+                visible: opacity > 0.01
+                opacity: GraphicsInfo.api !== GraphicsInfo.Software && art.status === Image.Ready ? 1 : 0
+                Accessible.ignored: true
+                Behavior on opacity {
+                    NumberAnimation {
+                        duration: Motion.slow
+                    }
+                }
+                Image {
+                    id: art
+                    anchors.fill: parent
+                    source: page.heroBanner
+                    opacity: 0
+                    asynchronous: true
+                    cache: true
+                    fillMode: Image.PreserveAspectCrop
+                    sourceSize.width: 640
+                }
+                Item {
+                    id: backdropMask
+                    anchors.fill: parent
+                    visible: false
+                    layer.enabled: true
+                    Rectangle {
+                        anchors.fill: parent
+                        radius: hero.radius
+                        color: "black"
+                    }
+                }
+                Loader {
+                    anchors.fill: parent
+                    active: backdrop.visible
+                    sourceComponent: MultiEffect {
+                        source: art
+                        blurEnabled: true
+                        blur: 1.0
+                        blurMax: 64
+                        autoPaddingEnabled: false
+                        maskEnabled: true
+                        maskSource: backdropMask
+                    }
+                }
+                Rectangle {
+                    anchors.fill: parent
+                    radius: hero.radius
+                    color: hero.fill
+                    opacity: 0.84
                 }
             }
 
@@ -286,7 +353,7 @@ PageScaffold {
                         Layout.fillWidth: true
                         kind: "title"
                         maximumLineCount: 2
-                        text: page.st === "ready" ? qsTr("Ready to play") : page.st === "error" ? qsTr("Could not start the game") : page.st === "updating" && LaunchModel.step === "downloading" ? qsTr("Updating game files") : (page.st === "updating" || page.st === "launching") && LaunchModel.step === "steam" ? qsTr("Starting Steam") : (page.st === "updating" || page.st === "launching") && LaunchModel.step === "mods" ? qsTr("Applying your mods") : (page.st === "updating" || page.st === "launching") && LaunchModel.step === "server" ? qsTr("Choosing the server") : (page.st === "updating" || page.st === "launching") && LaunchModel.step === "starting" ? qsTr("Starting the game") : page.st === "updating" || page.st === "launching" ? qsTr("Getting ready") : qsTr("Game is running")
+                        text: page.headline
                     }
                     Txt {
                         Layout.fillWidth: true
@@ -393,124 +460,12 @@ PageScaffold {
         }
     }
 
-    // Clicking it opens the history: the numbers over the last day, week and month.
-    Card {
+    PlayersPanel {
         id: playersCard
         Layout.fillWidth: true
         Layout.topMargin: page.tight - Theme.gapSection
-        implicitHeight: playersGrid.implicitHeight + 2 * Theme.s3
-        activeFocusOnTab: true
-        Accessible.role: Accessible.Button
-        Accessible.name: (HomeFeed.playersState === "ok" ? qsTr("About %1 players online right now (estimate)").arg(HomeFeed.players) : qsTr("Players online: not available")) + ". " + qsTr("Show the history")
-        Accessible.onPressAction: playersDlg.openFrom(playersCard)
-        Keys.onReturnPressed: playersDlg.openFrom(playersCard)
-        Keys.onSpacePressed: playersDlg.openFrom(playersCard)
-        Rectangle {
-            anchors.fill: parent
-            radius: playersCard.radius
-            color: Theme.stateHover
-            opacity: playersArea.containsMouse ? 1 : 0
-            Behavior on opacity {
-                NumberAnimation {
-                    duration: Motion.fast
-                }
-            }
-        }
-        MouseArea {
-            id: playersArea
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: playersDlg.openFrom(playersCard)
-        }
-        FocusRing {
-            visible: playersCard.activeFocus
-        }
-        Icon {
-            anchors.right: parent.right
-            anchors.rightMargin: Theme.padCompact
-            anchors.verticalCenter: parent.verticalCenter
-            name: "chart"
-            size: 20
-            color: playersArea.containsMouse || playersCard.activeFocus ? Theme.accentFg : Theme.textSecondary
-        }
-        GridLayout {
-            id: playersGrid
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            anchors.leftMargin: Theme.padCompact
-            anchors.rightMargin: Theme.padCompact + 32
-            columns: page.wide ? 2 : 1
-            columnSpacing: Theme.s5
-            rowSpacing: Theme.s1
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: Theme.s2
-                StatusDot {
-                    color: HomeFeed.playersState === "ok" ? Theme.ok : Theme.textTertiary
-                    pulse: HomeFeed.playersState === "ok"
-                    Layout.alignment: Qt.AlignVCenter
-                }
-                Txt {
-                    text: HomeFeed.playersState === "ok" ? qsTr("About %1").arg(page.number(HomeFeed.players)) : "\u2013"
-                    kind: "heading"
-                    numeric: true
-                    wrapMode: Text.NoWrap
-                }
-                Txt {
-                    Layout.fillWidth: HomeFeed.playersState !== "ok"
-                    kind: "caption"
-                    elide: Text.ElideRight
-                    maximumLineCount: 1
-                    text: HomeFeed.playersState === "ok" ? qsTr("players online now") : HomeFeed.playersState === "unavailable" ? qsTr("The player count is not available right now.") : qsTr("Asking Steam\u2026")
-                }
-                IconButton {
-                    visible: HomeFeed.playersState === "ok"
-                    size: "sm"
-                    glyph: "info"
-                    iconSize: 16
-                    Layout.rightMargin: Theme.s0
-                    tip: qsTr("Steam counts only some of the players, so each Steam count is multiplied by %1 to include players of the standalone client.").arg(Number(page.players.factor || 1.4).toLocaleString(Qt.locale(), "f", 1))
-                }
-                Item {
-                    Layout.fillWidth: HomeFeed.playersState === "ok"
-                }
-            }
-            GridLayout {
-                Layout.fillWidth: true
-                visible: HomeFeed.playersState === "ok"
-                columns: 2
-                columnSpacing: Theme.s3
-                rowSpacing: 0
-                Txt {
-                    text: qsTr("Live")
-                    kind: "caption"
-                    font.weight: Font.DemiBold
-                    color: Theme.text
-                    Layout.alignment: Qt.AlignTop
-                }
-                Txt {
-                    Layout.fillWidth: true
-                    kind: "caption"
-                    numeric: true
-                    text: qsTr("%1 on Steam, about %2 in total").arg(page.number(page.players.liveSteam || 0)).arg(page.number(page.players.liveTotal || 0))
-                }
-                Txt {
-                    text: qsTr("Preview")
-                    kind: "caption"
-                    font.weight: Font.DemiBold
-                    color: Theme.text
-                    Layout.alignment: Qt.AlignTop
-                }
-                Txt {
-                    Layout.fillWidth: true
-                    kind: "caption"
-                    numeric: true
-                    text: qsTr("%1 on Steam, about %2 in total").arg(page.number(page.players.previewSteam || 0)).arg(page.number(page.players.previewTotal || 0))
-                }
-            }
-        }
+        players: page.players
+        wide: page.wide
     }
 
     GridLayout {
@@ -868,27 +823,11 @@ PageScaffold {
             Accessible.name: qsTr("Release notes, version %1").arg(AppEnv.version)
             onClicked: Data.releaseNotes()
         }
-        SButton {
-            size: "sm"
-            variant: "coffee"
-            glyph: "coffee"
-            text: qsTr("Buy me a coffee")
-            onClicked: Qt.openUrlExternally("https://buymeacoffee.com/sirdankk")
-        }
     }
 
-    // Screenshots: the history dialog.
-    function openPlayers() {
-        playersDlg.openFrom(playersCard);
-    }
-    function closePlayers() {
-        playersDlg.close();
-    }
+    // Screenshots: the hover marker on the 24-hour chart.
     function hoverPlayers() {
-        playersDlg.hoverDemo();
-    }
-    PlayersDialog {
-        id: playersDlg
+        playersCard.hoverDemo();
     }
     Connections {
         target: LaunchModel

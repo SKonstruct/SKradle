@@ -3,11 +3,16 @@
 #include <QtCore/QCoreApplication>
 #include <QtCore/QDir>
 #include <QtCore/QFileInfo>
+#include <QtCore/QCryptographicHash>
 #include <QtCore/QLibrary>
+#include <QtCore/QLockFile>
 #include <QtCore/QLocale>
 #include <QtCore/QPluginLoader>
 #include <QtCore/QPointer>
 #include <QtCore/QTranslator>
+#include <QtGui/QAccessible>
+#include <QtNetwork/QLocalServer>
+#include <QtNetwork/QLocalSocket>
 #include <QtGui/QClipboard>
 #include <QtGui/QGuiApplication>
 #include <QtGui/QIcon>
@@ -151,6 +156,72 @@ bool grab_window(const QString &path) {
     // The screenshot folder may not exist yet.
     QFileInfo(path).dir().mkpath(QStringLiteral("."));
     return window->grabWindow().save(path);
+}
+
+namespace {
+// Kept for the life of the process: the lock is released when they are destroyed.
+std::unique_ptr<QLockFile> g_instance_lock;
+QLocalServer *g_instance_server = nullptr;
+
+QString instance_socket_name(const QString &dir) {
+    const QByteArray id = QCryptographicHash::hash(QDir::cleanPath(dir).toUtf8(), QCryptographicHash::Sha1).toHex();
+    return QStringLiteral("skradle-") + QString::fromLatin1(id.left(16));
+}
+
+void raise_first_window() {
+    if (!g_engine) return;
+    auto *window = qobject_cast<QQuickWindow *>(g_engine->rootObjects().value(0));
+    if (!window) return;
+    if (window->windowStates() & Qt::WindowMinimized) window->showNormal();
+    window->show();
+    window->raise();
+    window->requestActivate();
+}
+}  // namespace
+
+bool acquire_single_instance(const QString &dir) {
+    QDir().mkpath(dir);
+    auto lock = std::make_unique<QLockFile>(QDir(dir).filePath(QStringLiteral("skradle.lock")));
+    // A lock left by a crashed run is detected by its process id and removed by Qt; the lock has no timeout.
+    lock->setStaleLockTime(0);
+    const QString name = instance_socket_name(dir);
+    if (!lock->tryLock(0)) {
+        if (lock->error() == QLockFile::LockFailedError) {
+            QLocalSocket socket;
+            socket.connectToServer(name);
+            if (socket.waitForConnected(1000)) {
+                socket.write("raise");
+                socket.waitForBytesWritten(1000);
+                socket.disconnectFromServer();
+            }
+            return false;
+        }
+        // The folder is not writable or similar: better to start than to refuse.
+        return true;
+    }
+    g_instance_lock = std::move(lock);
+    auto *server = new QLocalServer(QCoreApplication::instance());
+    QLocalServer::removeServer(name);
+    server->setSocketOptions(QLocalServer::UserAccessOption);
+    if (server->listen(name)) {
+        g_instance_server = server;
+        QObject::connect(server, &QLocalServer::newConnection, server, [server] {
+            while (QLocalSocket *client = server->nextPendingConnection()) {
+                client->deleteLater();
+                raise_first_window();
+            }
+        });
+    }
+    return true;
+}
+
+void announce(const QString &text) {
+    if (!QAccessible::isActive() || !g_engine || text.isEmpty()) return;
+    QObject *window = g_engine->rootObjects().value(0);
+    if (!window) return;
+    QAccessibleAnnouncementEvent event(window, text);
+    event.setPoliteness(QAccessible::AnnouncementPoliteness::Polite);
+    QAccessible::updateAccessibility(&event);
 }
 
 void copy_text(const QString &text) {

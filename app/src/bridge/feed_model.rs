@@ -197,7 +197,7 @@ impl EventsApi for FixtureEvents {
 }
 
 fn events_api() -> Arc<dyn EventsApi> {
-    if crate::options::get().is_test_run() {
+    if crate::options::get().is_test_run() && !crate::options::get().live_feeds() {
         Arc::new(FixtureEvents)
     } else {
         Arc::new(HttpEvents)
@@ -206,7 +206,7 @@ fn events_api() -> Arc<dyn EventsApi> {
 
 /// The banner of the fixtures, or the real download.
 fn download_banner(url: &str) -> Option<Vec<u8>> {
-    if crate::options::get().is_test_run() {
+    if crate::options::get().is_test_run() && !crate::options::get().live_feeds() {
         (url == FIXTURE_BANNER_URL).then(|| FIXTURE_BANNER.to_vec())
     } else {
         live_events::download_image(url)
@@ -299,7 +299,7 @@ fn players_to_json(e: &PlayerEstimate) -> String {
 }
 
 fn api() -> Arc<dyn SteamApi> {
-    if crate::options::get().is_test_run() {
+    if crate::options::get().is_test_run() && !crate::options::get().live_feeds() {
         Arc::new(FixtureSteam)
     } else {
         Arc::new(HttpSteam::new())
@@ -527,7 +527,7 @@ impl qobject::HomeFeed {
 
     pub fn refresh_history(mut self: Pin<&mut Self>, tz_offset_min: i32) {
         // Test and screenshot runs never use the network (the local fixture history is shown).
-        if crate::options::get().is_test_run()
+        if crate::options::get().is_test_run() && !crate::options::get().live_feeds()
             || self.history_busy
             || !self.as_mut().rust_mut().history_gate.ready(Instant::now())
         {
@@ -556,7 +556,7 @@ impl qobject::HomeFeed {
 
     pub fn history_json(&self, tz_offset_min: i32) -> QString {
         let now = now_secs();
-        let history = if crate::options::get().is_test_run() {
+        let history = if crate::options::get().is_test_run() && !crate::options::get().live_feeds() {
             player_history::History::fixture(now)
         } else {
             player_history::History::load(&history_path())

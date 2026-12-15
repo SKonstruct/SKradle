@@ -216,6 +216,7 @@ Control {
         height: root.tile
         radius: Theme.rMd - 1
         source: root.item.image
+        name: root.item.name
         warned: root.warned
         opacity: root.item.enabled ? 1 : 0.65
         Behavior on opacity {

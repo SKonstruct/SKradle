@@ -25,6 +25,7 @@ Item {
     }
     function show(text, k) {
         message = text;
+        AppEnv.announce(text);
         kind = k === "error" || k === "success" ? k : "info";
         fadeOut.stop();
         anim.restart();

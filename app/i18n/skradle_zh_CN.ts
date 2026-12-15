@@ -442,50 +442,6 @@
         <translation>计划于%1进行维护。</translation>
     </message>
     <message>
-        <source>About %1 players online right now (estimate)</source>
-        <translation>当前约有%1名玩家在线（估算）</translation>
-    </message>
-    <message>
-        <source>Players online: not available</source>
-        <translation>在线玩家数：暂无数据</translation>
-    </message>
-    <message>
-        <source>Show the history</source>
-        <translation>查看历史记录</translation>
-    </message>
-    <message>
-        <source>About %1</source>
-        <translation>约%1</translation>
-    </message>
-    <message>
-        <source>players online now</source>
-        <translation>名玩家当前在线</translation>
-    </message>
-    <message>
-        <source>The player count is not available right now.</source>
-        <translation>暂无法获取当前在线玩家数。</translation>
-    </message>
-    <message>
-        <source>Asking Steam…</source>
-        <translation>正在向Steam查询…</translation>
-    </message>
-    <message>
-        <source>Steam counts only some of the players, so each Steam count is multiplied by %1 to include players of the standalone client.</source>
-        <translation>Steam仅统计了部分玩家，因此会将Steam玩家数乘以%1以估算包含独立客户端在内的总玩家数。</translation>
-    </message>
-    <message>
-        <source>Live</source>
-        <translation>实时</translation>
-    </message>
-    <message>
-        <source>%1 on Steam, about %2 in total</source>
-        <translation>Steam上%1人，总计约%2人</translation>
-    </message>
-    <message>
-        <source>Preview</source>
-        <translation>预览</translation>
-    </message>
-    <message>
         <source>Live events</source>
         <translation>实时活动</translation>
     </message>
@@ -544,10 +500,6 @@
     <message>
         <source>Release notes, version %1</source>
         <translation>发行说明，版本%1</translation>
-    </message>
-    <message>
-        <source>Buy me a coffee</source>
-        <translation>请我喝杯咖啡</translation>
     </message>
     <message>
         <source>Another client is starting. It uses little memory, so it suits a second account.</source>
@@ -817,6 +769,22 @@
             <numerusform>已禁用%n个模组</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Preset switched</source>
+        <translation>已切换预设</translation>
+    </message>
+    <message>
+        <source>Preset saved</source>
+        <translation>已保存预设</translation>
+    </message>
+    <message>
+        <source>Preset renamed</source>
+        <translation>已重命名预设</translation>
+    </message>
+    <message>
+        <source>Preset deleted</source>
+        <translation>已删除预设</translation>
+    </message>
     <message numerus="yes">
         <source>%n mod(s) removed</source>
         <translation>
@@ -920,6 +888,18 @@
     <message>
         <source>Search mods</source>
         <translation>搜索模组</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>自定义</translation>
+    </message>
+    <message>
+        <source>Preset: %1</source>
+        <translation>预设：%1</translation>
+    </message>
+    <message>
+        <source>Presets</source>
+        <translation>预设</translation>
     </message>
     <message>
         <source>Keyboard shortcuts</source>
@@ -1048,6 +1028,26 @@
     <message>
         <source>All files (*)</source>
         <translation>所有文件(*)</translation>
+    </message>
+    <message>
+        <source>Save as preset…</source>
+        <translation>另存为预设…</translation>
+    </message>
+    <message>
+        <source>Rename preset…</source>
+        <translation>重命名预设…</translation>
+    </message>
+    <message>
+        <source>Delete preset…</source>
+        <translation>删除预设…</translation>
+    </message>
+    <message>
+        <source>Delete preset “%1”?</source>
+        <translation>删除预设“%1”？</translation>
+    </message>
+    <message>
+        <source>Your mods stay as they are. Only the preset is removed.</source>
+        <translation>你的 Mod 保持不变，只会移除预设。</translation>
     </message>
     <message numerus="yes">
         <source>Remove %n mod(s)?</source>
@@ -1226,19 +1226,7 @@
     </message>
 </context>
 <context>
-    <name>PlayersDialog</name>
-    <message>
-        <source>Players online</source>
-        <translation>在线玩家</translation>
-    </message>
-    <message>
-        <source>Steam's player counts, with an estimate for the standalone client added.</source>
-        <translation>Steam玩家数量，加上独立客户端的估算人数。</translation>
-    </message>
-    <message>
-        <source>Player counts recorded by the Knight Launcher service.</source>
-        <translation>由Knight Launcher服务记录的玩家数量。</translation>
-    </message>
+    <name>PlayersPanel</name>
     <message>
         <source>Trending up over the last hour.</source>
         <translation>过去一小时呈上升趋势。</translation>
@@ -1246,6 +1234,38 @@
     <message>
         <source>Trending down over the last hour.</source>
         <translation>过去一小时呈下降趋势。</translation>
+    </message>
+    <message>
+        <source>About %1</source>
+        <translation>约%1</translation>
+    </message>
+    <message>
+        <source>players online now</source>
+        <translation>名玩家当前在线</translation>
+    </message>
+    <message>
+        <source>The player count is not available right now.</source>
+        <translation>暂无法获取当前在线玩家数。</translation>
+    </message>
+    <message>
+        <source>Asking Steam…</source>
+        <translation>正在向Steam查询…</translation>
+    </message>
+    <message>
+        <source>Steam counts only some of the players, so each Steam count is multiplied by %1 to include players of the standalone client.</source>
+        <translation>Steam仅统计了部分玩家，因此会将Steam玩家数乘以%1以估算包含独立客户端在内的总玩家数。</translation>
+    </message>
+    <message>
+        <source>Live</source>
+        <translation>实时</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>预览</translation>
+    </message>
+    <message>
+        <source>%1 on Steam</source>
+        <translation>Steam %1</translation>
     </message>
     <message>
         <source>The Knight Launcher service records the player count of the official server around the clock, so these charts are full from the start. Times are in your time zone.</source>
@@ -1294,6 +1314,45 @@
     <message>
         <source>Last 30 days</source>
         <translation>过去30天</translation>
+    </message>
+</context>
+<context>
+    <name>PresetNameDialog</name>
+    <message>
+        <source>Save as preset</source>
+        <translation>另存为预设</translation>
+    </message>
+    <message>
+        <source>Rename preset</source>
+        <translation>重命名预设</translation>
+    </message>
+    <message>
+        <source>A preset keeps which mods are on. Choose it later to switch to exactly those mods.</source>
+        <translation>预设会记住哪些 Mod 处于开启状态。以后选择它，即可只开启这些 Mod。</translation>
+    </message>
+    <message>
+        <source>Preset name</source>
+        <translation>预设名称</translation>
+    </message>
+    <message>
+        <source>A preset with this name exists. Saving replaces it.</source>
+        <translation>已有同名预设，保存将替换它。</translation>
+    </message>
+    <message>
+        <source>This name is not available.</source>
+        <translation>此名称不可用。</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>保存</translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation>重命名</translation>
     </message>
 </context>
 <context>
@@ -2135,10 +2194,6 @@ Content URL: %4</source>
         <translation>无法下载Java。请重试。</translation>
     </message>
     <message>
-        <source>Off: the game starts with its own Java and no graphics agent, as the game ships. Turn it on to use the options below; they need Java 24 or newer with the java.instrument module.</source>
-        <translation>关闭：游戏将按默认方式使用自带Java启动，不加载图形代理。开启后可使用下方选项；这些选项需要带有java.instrument模块的Java 24或更高版本。</translation>
-    </message>
-    <message>
         <source>Downloading the graphics agent…</source>
         <translation>正在下载图形代理……</translation>
     </message>
@@ -2157,6 +2212,14 @@ Content URL: %4</source>
     <message>
         <source>A suitable Java and the graphics agent were found. These options apply the next time the game starts.</source>
         <translation>已找到合适的Java与图形代理。这些选项将在下次启动游戏时生效。</translation>
+    </message>
+    <message>
+        <source>Off: the game starts as it ships. Turn it on to see the options; they need Java 24 or newer.</source>
+        <translation>已关闭：游戏按原样启动。开启后可查看选项；需要 Java 24 或更新版本。</translation>
+    </message>
+    <message>
+        <source>The Java you chose in Settings &gt; Game cannot load the graphics agent (it needs Java 24 or newer with the java.instrument module), so the game starts without it. Choose another Java there, or clear the choice to let SKradle use its own.</source>
+        <translation>您在设置 &gt; 游戏中选择的Java无法加载图形代理（需要包含java.instrument模块的Java 24或更高版本），因此游戏将在不启用它的情况下启动。请在那里选择其他Java，或清除该选项以让SKradle使用自带的Java。</translation>
     </message>
     <message>
         <source>Settings</source>
@@ -2597,6 +2660,18 @@ Content URL: %4</source>
 </context>
 <context>
     <name>Sidebar</name>
+    <message>
+        <source>Discord</source>
+        <translation>Discord</translation>
+    </message>
+    <message>
+        <source>Join the Discord</source>
+        <translation>加入 Discord</translation>
+    </message>
+    <message>
+        <source>Buy me a coffee</source>
+        <translation>请我喝杯咖啡</translation>
+    </message>
     <message>
         <source>Expand sidebar</source>
         <translation>展开侧边栏</translation>

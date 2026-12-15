@@ -49,6 +49,11 @@ impl Options {
         self.selftest || self.shots.is_some()
     }
 
+    /// README showcase run (`--shots <dir> --prefix live`): Home's feeds (news, events, banners, players) are the real ones.
+    pub fn live_feeds(&self) -> bool {
+        self.shots.is_some() && self.prefix == "live"
+    }
+
     /// Parses the arguments after the program name. Flags this program does not know (Qt's own, such as
     /// `-platform`) are ignored; a flag that needs a value but has none is an error.
     pub fn parse<I: IntoIterator<Item = String>>(args: I, reduce_motion_env: bool) -> Result<Self, String> {

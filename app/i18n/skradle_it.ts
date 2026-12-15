@@ -444,50 +444,6 @@
         <translation>La manutenzione è programmata per %1.</translation>
     </message>
     <message>
-        <source>About %1 players online right now (estimate)</source>
-        <translation>Circa %1 giocatori online in questo momento (stima)</translation>
-    </message>
-    <message>
-        <source>Players online: not available</source>
-        <translation>Giocatori online: non disponibile</translation>
-    </message>
-    <message>
-        <source>Show the history</source>
-        <translation>Mostra la cronologia</translation>
-    </message>
-    <message>
-        <source>About %1</source>
-        <translation>Circa %1</translation>
-    </message>
-    <message>
-        <source>players online now</source>
-        <translation>giocatori online ora</translation>
-    </message>
-    <message>
-        <source>The player count is not available right now.</source>
-        <translation>Il conteggio dei giocatori non è disponibile al momento.</translation>
-    </message>
-    <message>
-        <source>Asking Steam…</source>
-        <translation>Interrogazione di Steam…</translation>
-    </message>
-    <message>
-        <source>Steam counts only some of the players, so each Steam count is multiplied by %1 to include players of the standalone client.</source>
-        <translation>Steam conta solo una parte dei giocatori, quindi ogni conteggio di Steam viene moltiplicato per %1 per includere i giocatori del client indipendente.</translation>
-    </message>
-    <message>
-        <source>Live</source>
-        <translation>Live</translation>
-    </message>
-    <message>
-        <source>%1 on Steam, about %2 in total</source>
-        <translation>%1 su Steam, circa %2 in totale</translation>
-    </message>
-    <message>
-        <source>Preview</source>
-        <translation>Preview</translation>
-    </message>
-    <message>
         <source>Live events</source>
         <translation>Eventi dal vivo</translation>
     </message>
@@ -546,10 +502,6 @@
     <message>
         <source>Release notes, version %1</source>
         <translation>Note di rilascio, versione %1</translation>
-    </message>
-    <message>
-        <source>Buy me a coffee</source>
-        <translation>Offrimi un caffè</translation>
     </message>
     <message>
         <source>Another client is starting. It uses little memory, so it suits a second account.</source>
@@ -826,6 +778,22 @@
             <numerusform>%n mod disabilitate</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Preset switched</source>
+        <translation>Preset cambiato</translation>
+    </message>
+    <message>
+        <source>Preset saved</source>
+        <translation>Preset salvato</translation>
+    </message>
+    <message>
+        <source>Preset renamed</source>
+        <translation>Preset rinominato</translation>
+    </message>
+    <message>
+        <source>Preset deleted</source>
+        <translation>Preset eliminato</translation>
+    </message>
     <message numerus="yes">
         <source>%n mod(s) removed</source>
         <translation>
@@ -935,6 +903,18 @@
     <message>
         <source>Search mods</source>
         <translation>Cerca mod</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Personalizzato</translation>
+    </message>
+    <message>
+        <source>Preset: %1</source>
+        <translation>Preset: %1</translation>
+    </message>
+    <message>
+        <source>Presets</source>
+        <translation>Preset</translation>
     </message>
     <message>
         <source>Keyboard shortcuts</source>
@@ -1063,6 +1043,26 @@
     <message>
         <source>All files (*)</source>
         <translation>Tutti i file (*)</translation>
+    </message>
+    <message>
+        <source>Save as preset…</source>
+        <translation>Salva come preset…</translation>
+    </message>
+    <message>
+        <source>Rename preset…</source>
+        <translation>Rinomina preset…</translation>
+    </message>
+    <message>
+        <source>Delete preset…</source>
+        <translation>Elimina preset…</translation>
+    </message>
+    <message>
+        <source>Delete preset “%1”?</source>
+        <translation>Eliminare il preset “%1”?</translation>
+    </message>
+    <message>
+        <source>Your mods stay as they are. Only the preset is removed.</source>
+        <translation>Le tue mod restano come sono. Viene rimosso solo il preset.</translation>
     </message>
     <message numerus="yes">
         <source>Remove %n mod(s)?</source>
@@ -1244,19 +1244,7 @@
     </message>
 </context>
 <context>
-    <name>PlayersDialog</name>
-    <message>
-        <source>Players online</source>
-        <translation>Giocatori online</translation>
-    </message>
-    <message>
-        <source>Steam's player counts, with an estimate for the standalone client added.</source>
-        <translation>Conteggi dei giocatori di Steam, con una stima aggiunta per il client indipendente.</translation>
-    </message>
-    <message>
-        <source>Player counts recorded by the Knight Launcher service.</source>
-        <translation>Conteggi dei giocatori registrati dal servizio Knight Launcher.</translation>
-    </message>
+    <name>PlayersPanel</name>
     <message>
         <source>Trending up over the last hour.</source>
         <translation>Tendenza in aumento nell'ultima ora.</translation>
@@ -1264,6 +1252,38 @@
     <message>
         <source>Trending down over the last hour.</source>
         <translation>Tendenza in calo nell'ultima ora.</translation>
+    </message>
+    <message>
+        <source>About %1</source>
+        <translation>Circa %1</translation>
+    </message>
+    <message>
+        <source>players online now</source>
+        <translation>giocatori online ora</translation>
+    </message>
+    <message>
+        <source>The player count is not available right now.</source>
+        <translation>Il conteggio dei giocatori non è disponibile al momento.</translation>
+    </message>
+    <message>
+        <source>Asking Steam…</source>
+        <translation>Interrogazione di Steam…</translation>
+    </message>
+    <message>
+        <source>Steam counts only some of the players, so each Steam count is multiplied by %1 to include players of the standalone client.</source>
+        <translation>Steam conta solo una parte dei giocatori, quindi ogni conteggio di Steam viene moltiplicato per %1 per includere i giocatori del client indipendente.</translation>
+    </message>
+    <message>
+        <source>Live</source>
+        <translation>Live</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>Preview</translation>
+    </message>
+    <message>
+        <source>%1 on Steam</source>
+        <translation>%1 su Steam</translation>
     </message>
     <message>
         <source>The Knight Launcher service records the player count of the official server around the clock, so these charts are full from the start. Times are in your time zone.</source>
@@ -1312,6 +1332,45 @@
     <message>
         <source>Last 30 days</source>
         <translation>Ultimi 30 giorni</translation>
+    </message>
+</context>
+<context>
+    <name>PresetNameDialog</name>
+    <message>
+        <source>Save as preset</source>
+        <translation>Salva come preset</translation>
+    </message>
+    <message>
+        <source>Rename preset</source>
+        <translation>Rinomina preset</translation>
+    </message>
+    <message>
+        <source>A preset keeps which mods are on. Choose it later to switch to exactly those mods.</source>
+        <translation>Un preset ricorda quali mod sono attive. Sceglilo più tardi per attivare esattamente quelle mod.</translation>
+    </message>
+    <message>
+        <source>Preset name</source>
+        <translation>Nome del preset</translation>
+    </message>
+    <message>
+        <source>A preset with this name exists. Saving replaces it.</source>
+        <translation>Esiste già un preset con questo nome. Salvando lo sostituisci.</translation>
+    </message>
+    <message>
+        <source>This name is not available.</source>
+        <translation>Questo nome non è disponibile.</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annulla</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Salva</translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation>Rinomina</translation>
     </message>
 </context>
 <context>
@@ -2158,10 +2217,6 @@ URL del contenuto: %4</translation>
         <translation>Impossibile scaricare Java. Riprova.</translation>
     </message>
     <message>
-        <source>Off: the game starts with its own Java and no graphics agent, as the game ships. Turn it on to use the options below; they need Java 24 or newer with the java.instrument module.</source>
-        <translation>Disattivato: il gioco si avvia con il proprio Java e senza agente grafico, così come viene distribuito. Attivalo per usare le opzioni sottostanti; richiedono Java 24 o più recente con il modulo java.instrument.</translation>
-    </message>
-    <message>
         <source>Downloading the graphics agent…</source>
         <translation>Download dell'agente grafico in corso…</translation>
     </message>
@@ -2180,6 +2235,14 @@ URL del contenuto: %4</translation>
     <message>
         <source>A suitable Java and the graphics agent were found. These options apply the next time the game starts.</source>
         <translation>Sono stati trovati un Java adeguato e l'agente grafico. Queste opzioni verranno applicate al prossimo avvio del gioco.</translation>
+    </message>
+    <message>
+        <source>Off: the game starts as it ships. Turn it on to see the options; they need Java 24 or newer.</source>
+        <translation>Disattivato: il gioco si avvia così com'è distribuito. Attivalo per vedere le opzioni; richiedono Java 24 o successivo.</translation>
+    </message>
+    <message>
+        <source>The Java you chose in Settings &gt; Game cannot load the graphics agent (it needs Java 24 or newer with the java.instrument module), so the game starts without it. Choose another Java there, or clear the choice to let SKradle use its own.</source>
+        <translation>La versione di Java scelta in Impostazioni &gt; Gioco non può caricare l'agente grafico (richiede Java 24 o successivo con il modulo java.instrument), quindi il gioco si avvia senza. Scegli un altro Java lì, oppure cancella la scelta per lasciare che SKradle usi il proprio.</translation>
     </message>
     <message>
         <source>Settings</source>
@@ -2620,6 +2683,18 @@ URL del contenuto: %4</translation>
 </context>
 <context>
     <name>Sidebar</name>
+    <message>
+        <source>Discord</source>
+        <translation>Discord</translation>
+    </message>
+    <message>
+        <source>Join the Discord</source>
+        <translation>Unisciti al Discord</translation>
+    </message>
+    <message>
+        <source>Buy me a coffee</source>
+        <translation>Offrimi un caffè</translation>
+    </message>
     <message>
         <source>Expand sidebar</source>
         <translation>Espandi barra laterale</translation>

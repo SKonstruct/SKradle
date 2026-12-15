@@ -324,6 +324,11 @@ fn classify(path: &Path) -> io::Result<Local> {
 
 /// The names a sync recorded earlier. Anything that is not a safe mod name is dropped, so a hand-edited or hostile
 /// manifest cannot point a deletion anywhere else.
+/// The files the last sync wrote (`.modpack-synced`), by name.
+pub fn synced_files(dir: &Path) -> BTreeSet<String> {
+    read_manifest(dir)
+}
+
 fn read_manifest(dir: &Path) -> BTreeSet<String> {
     let Ok(bytes) = crate::bounded::read_regular(&dir.join(MANIFEST), 1024 * 1024) else {
         return BTreeSet::new();

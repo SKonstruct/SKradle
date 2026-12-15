@@ -34,6 +34,14 @@ int qml_warning_count();
 // The Qt version the program runs with, for example "6.11.3".
 QString qt_version();
 
+// Takes the single-instance lock in `dir` (the launcher's settings folder, so self-test and screenshot runs with their
+// own folder never collide with a running launcher). Returns true when this is the only instance. When another one
+// holds the lock, it is asked to come to the front and false is returned.
+bool acquire_single_instance(const QString &dir);
+
+// Tells screen readers about a change nobody focused (a toast, the launch phase). A no-op without an active reader.
+void announce(const QString &text);
+
 // Puts text on the system clipboard (the UI thread's clipboard; safe to call from a QML invokable).
 void copy_text(const QString &text);
 

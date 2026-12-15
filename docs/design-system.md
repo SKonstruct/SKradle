@@ -102,3 +102,22 @@ An ellipsis on a button only when it opens a dialog or picker. Shortcut hints go
 
 Run `skradle --scheme dark|light --size 1180x780 --shots <dir> --prefix d` and again with `--size 900x600`; add your states to `shotNames`
 and `setupShot` in `Main.qml`. `skradle --selftest` (also with `SKRADLE_REDUCE_MOTION=1`) fails on any QML warning.
+
+## Direction: next level (2026-12-15)
+
+Borrowed from taste-skill's principles (one system, restraint, one dealt moment per screen, purposeful micro-interactions,
+real product content over decoration); its web-page rules (heroes, photography, scroll scenes) do not apply to a launcher,
+and where a principle collides with "Never" above, "Never" wins. Judged from the screenshots (sample data).
+
+Built: the Settings tab underline is one item that slides between tabs (and down a row when they wrap).
+Already there, so not proposals: the sidebar pill morphs between items, the launch card is the one rich moment (ring,
+state-morphing button), `Skeleton` for news, `EmptyState` pattern.
+
+Built (2026-12-15): players strip as numbers, launch-card backdrop (software renderer skips it), hidden dependent Graphics
+options, letter tiles for pictureless mods, Skeleton on the players strip, screen-reader announcements (Home status, toasts).
+
+Still proposed: **fill Home's composition.** Content ends about 70% down and leaves a dead lower third at 1180x780. Let events
+and news share the free height and scroll inside, and pin the footer to the bottom edge. Home is a scrolling `PageScaffold`,
+so this needs the content to be at least viewport height first.
+
+Verify each with `scripts/shots.sh` in light and dark, reduced motion on and off.

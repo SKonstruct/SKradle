@@ -7,6 +7,10 @@ SKradle can report its own crashes to Sentry so they can be fixed. It is on by d
 When SKradle itself panics (a bug in the launcher's Rust code), one report is sent: the panic message, the backtrace,
 the source location, the launcher version (`skradle@<version>`), the operating system name and the CPU architecture.
 
+While SKradle runs it also sends two small session updates (when it starts and when it exits, or crashes) so the
+share of crash-free sessions can be counted per version, and one timing of how long the launcher took to start. They
+carry the version, the operating system name, the CPU architecture and durations; no user or machine id.
+
 Nothing else is sent: no logs, no settings, no game files, no account or server details, no mod names.
 
 Before anything is built, the text is scrubbed: home folders become `~`, user names become `<user>`, IPv4 addresses,
@@ -33,6 +37,12 @@ never send anything, and neither do the self-test and screenshot runs.
    program, so anyone can read it; a rate limit keeps spam cheap to ignore.
 5. Add the DSN as a GitHub Actions secret named `SKRADLE_SENTRY_DSN` so release builds compile it in.
 6. For a local build with reporting: `SKRADLE_SENTRY_DSN=https://... cargo build -p skradle-app --release`.
+
+7. Releases and deploys: add the Actions secret `SENTRY_AUTH_TOKEN` (an organisation token with `project:releases`). The
+   tag build then records the release `skradle@<version>` and a `production` deploy, so Sentry shows each issue's first
+   release and the crash-free rate per release. Without the token that step is skipped.
+8. Apdex is measured on the `app.startup` transaction (process start to the event loop). Set the project's response-time
+   threshold in Sentry (Project Settings, Performance) to what counts as a fast start; the default is 300 ms.
 
 To check that the project accepts events, send one test event:
 

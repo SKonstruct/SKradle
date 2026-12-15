@@ -12,7 +12,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Enter the details the server&apos;s owner gave you. Only the name and the address are required.</source>
+        <source>Enter the details the server's owner gave you. Only the name and the address are required.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -28,11 +28,11 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Enter the server&apos;s address, like play.example.com or 192.168.1.20.</source>
+        <source>Enter the server's address, like play.example.com or 192.168.1.20.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>This isn&apos;t a valid host name or address. Use letters, digits, dots and dashes.</source>
+        <source>This isn't a valid host name or address. Use letters, digits, dots and dashes.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -112,11 +112,11 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Official&apos;s key (not changed)</source>
+        <source>Official's key (not changed)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Official&apos;s address (not changed)</source>
+        <source>Official's address (not changed)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -124,7 +124,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>My friends&apos; server</source>
+        <source>My friends' server</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -148,7 +148,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>This server can&apos;t be saved.</source>
+        <source>This server can't be saved.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -160,7 +160,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Only add servers you trust. A server receives your sign-in, and these addresses decide where the game&apos;s files and content are loaded from.</source>
+        <source>Only add servers you trust. A server receives your sign-in, and these addresses decide where the game's files and content are loaded from.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -183,7 +183,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>A backup holds the server&apos;s data and settings. The server stops while a backup or a restore runs, and starts again afterwards if it was running.</source>
+        <source>A backup holds the server's data and settings. The server stops while a backup or a restore runs, and starts again afterwards if it was running.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -195,7 +195,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Back up now saves the server&apos;s data and settings so you can come back to them.</source>
+        <source>Back up now saves the server's data and settings so you can come back to them.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -211,7 +211,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The server&apos;s current data and settings are replaced by the backup. A backup of the current state is made first, so you can go back.</source>
+        <source>The server's current data and settings are replaced by the backup. A backup of the current state is made first, so you can go back.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -452,7 +452,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Checking Java and the game&apos;s files…</source>
+        <source>Checking Java and the game's files…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -465,10 +465,6 @@
     </message>
     <message>
         <source>Steam did not open. Use the download page instead.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Show the history</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -508,51 +504,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>About %1 players online right now (estimate)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Players online: not available</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>About %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>%1, opens the article</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>players online now</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>The player count is not available right now.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Asking Steam…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Live</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>%1 on Steam, about %2 in total</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Preview</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Steam counts only some of the players, so each Steam count is multiplied by %1 to include players of the standalone client.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Buy me a coffee</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -881,6 +833,22 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Preset switched</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preset saved</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preset renamed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preset deleted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>SirDank’s Modpack</source>
         <translation type="unfinished"></translation>
     </message>
@@ -918,6 +886,18 @@
     </message>
     <message>
         <source>Removed %1 (dropped from SirDank’s Modpack)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preset: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Presets</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1022,6 +1002,26 @@
     </message>
     <message>
         <source>All files (*)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save as preset…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rename preset…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete preset…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete preset “%1”?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Your mods stay as they are. Only the preset is removed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
@@ -1134,11 +1134,11 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The server&apos;s own page for accounts, items and its console.</source>
+        <source>The server's own page for accounts, items and its console.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The server isn&apos;t running, so there is nothing to show.</source>
+        <source>The server isn't running, so there is nothing to show.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1146,11 +1146,11 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The built-in web view could not show the server&apos;s interface, so it opens in your browser.</source>
+        <source>The built-in web view could not show the server's interface, so it opens in your browser.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>This computer has no built-in web view, so the server&apos;s interface opens in your browser.</source>
+        <source>This computer has no built-in web view, so the server's interface opens in your browser.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1174,7 +1174,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The server isn&apos;t running. Start it from the server controls, then open its web interface.</source>
+        <source>The server isn't running. Start it from the server controls, then open its web interface.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1244,25 +1244,45 @@
     </message>
 </context>
 <context>
-    <name>PlayersDialog</name>
-    <message>
-        <source>Players online</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Steam&apos;s player counts, with an estimate for the standalone client added.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Player counts recorded by the Knight Launcher service.</source>
-        <translation type="unfinished"></translation>
-    </message>
+    <name>PlayersPanel</name>
     <message>
         <source>Trending up over the last hour.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Trending down over the last hour.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>About %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>players online now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The player count is not available right now.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Asking Steam…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Steam counts only some of the players, so each Steam count is multiplied by %1 to include players of the standalone client.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Live</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 on Steam</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1311,6 +1331,45 @@
     </message>
     <message>
         <source>Last 30 days</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PresetNameDialog</name>
+    <message>
+        <source>Save as preset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rename preset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A preset keeps which mods are on. Choose it later to switch to exactly those mods.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preset name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A preset with this name exists. Saving replaces it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This name is not available.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rename</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1470,7 +1529,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The server isn&apos;t running.</source>
+        <source>The server isn't running.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1494,7 +1553,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The server isn&apos;t running</source>
+        <source>The server isn't running</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1545,19 +1604,19 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The server didn&apos;t finish starting in time. Try again; its log is in the server folder under data/logs.</source>
+        <source>The server didn't finish starting in time. Try again; its log is in the server folder under data/logs.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The server isn&apos;t running.</source>
+        <source>The server isn't running.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Another server is already using this server&apos;s data folder. Close it and try again.</source>
+        <source>Another server is already using this server's data folder. Close it and try again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Couldn&apos;t reach GitHub, where the server engine is downloaded from. Check your internet connection and try again.</source>
+        <source>Couldn't reach GitHub, where the server engine is downloaded from. Check your internet connection and try again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1573,7 +1632,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The download didn&apos;t match its checksum, so it was thrown away. Try again.</source>
+        <source>The download didn't match its checksum, so it was thrown away. Try again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1605,15 +1664,15 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>A server you saved is already named “Local Server”, so your own server isn&apos;t in the list. Rename or delete it.</source>
+        <source>A server you saved is already named “Local Server”, so your own server isn't in the list. Rename or delete it.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Checking the server&apos;s files…</source>
+        <source>Checking the server's files…</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Not installed. SKradle downloads the server engine (Tortodrone) from its author&apos;s GitHub releases.</source>
+        <source>Not installed. SKradle downloads the server engine (Tortodrone) from its author's GitHub releases.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1685,7 +1744,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Java 25 or newer wasn&apos;t found on this computer. The server can&apos;t start without it.</source>
+        <source>Java 25 or newer wasn't found on this computer. The server can't start without it.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1697,7 +1756,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Open the server&apos;s folder</source>
+        <source>Open the server's folder</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1713,7 +1772,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Reset the web interface password. Only needed if the server&apos;s page won&apos;t sign in.</source>
+        <source>Reset the web interface password. Only needed if the server's page won't sign in.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1725,15 +1784,15 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The server engine isn&apos;t installed yet. Choose Install server first.</source>
+        <source>The server engine isn't installed yet. Choose Install server first.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The server&apos;s settings file isn&apos;t in the form SKradle uses. Apply the ports under Manage, then start again.</source>
+        <source>The server's settings file isn't in the form SKradle uses. Apply the ports under Manage, then start again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The server couldn&apos;t be started. Check that Java 25 or newer is installed, then try again.</source>
+        <source>The server couldn't be started. Check that Java 25 or newer is installed, then try again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1741,15 +1800,15 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The server didn&apos;t accept the request. Try again in a moment.</source>
+        <source>The server didn't accept the request. Try again in a moment.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The server&apos;s settings couldn&apos;t be saved. Check that the server folder is writable.</source>
+        <source>The server's settings couldn't be saved. Check that the server folder is writable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>A file couldn&apos;t be read or written. Check that the server folder is writable and the disk isn&apos;t full.</source>
+        <source>A file couldn't be read or written. Check that the server folder is writable and the disk isn't full.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1765,7 +1824,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The download wasn&apos;t a usable server release. Try again later.</source>
+        <source>The download wasn't a usable server release. Try again later.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1773,7 +1832,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Your server couldn&apos;t be added to the list. Check that the settings folder is writable.</source>
+        <source>Your server couldn't be added to the list. Check that the settings folder is writable.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1832,7 +1891,7 @@ Content URL: %4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Web port, used by the server&apos;s web page and news</source>
+        <source>Web port, used by the server's web page and news</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1848,7 +1907,7 @@ Content URL: %4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Network access also opens the server&apos;s web page to your network, protected only by its sign-in. Turn it on only on a network you trust.</source>
+        <source>Network access also opens the server's web page to your network, protected only by its sign-in. Turn it on only on a network you trust.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1948,7 +2007,7 @@ Content URL: %4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The official server can&apos;t be reached. Check your internet connection. Servers on your own network may still work.</source>
+        <source>The official server can't be reached. Check your internet connection. Servers on your own network may still work.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2043,7 +2102,7 @@ Content URL: %4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>the game&apos;s own runtime</source>
+        <source>the game's own runtime</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2103,7 +2162,7 @@ Content URL: %4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>GitHub&apos;s answer was not understood. Try again later.</source>
+        <source>GitHub's answer was not understood. Try again later.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2116,10 +2175,6 @@ Content URL: %4</source>
     </message>
     <message>
         <source>Could not check for updates. Try again.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Off: the game starts with its own Java and no graphics agent, as the game ships. Turn it on to use the options below; they need Java 24 or newer with the java.instrument module.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2283,7 +2338,7 @@ Content URL: %4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>This puts the game in %1 back to its original state: the changes of every mod are removed and the game&apos;s loose files are rebuilt from its own data. Nothing is downloaded. Your mods folder and your settings are not touched, and your mods are applied again the next time you launch.</source>
+        <source>This puts the game in %1 back to its original state: the changes of every mod are removed and the game's loose files are rebuilt from its own data. Nothing is downloaded. Your mods folder and your settings are not touched, and your mods are applied again the next time you launch.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2323,7 +2378,15 @@ Content URL: %4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Graphics enhancements need Java 24 or newer with the java.instrument module. None was found, so the game starts without them. The game&apos;s own runtime cannot load them. SKradle can download one for you.</source>
+        <source>Graphics enhancements need Java 24 or newer with the java.instrument module. None was found, so the game starts without them. The game's own runtime cannot load them. SKradle can download one for you.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Off: the game starts as it ships. Turn it on to see the options; they need Java 24 or newer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The Java you chose in Settings &gt; Game cannot load the graphics agent (it needs Java 24 or newer with the java.instrument module), so the game starts without it. Choose another Java there, or clear the choice to let SKradle use its own.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2331,7 +2394,7 @@ Content URL: %4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Looks for a newer SKradle a moment after it starts and downloads it in the background. You choose when to install. &quot;Check for updates&quot; in About works either way.</source>
+        <source>Looks for a newer SKradle a moment after it starts and downloads it in the background. You choose when to install. "Check for updates" in About works either way.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2343,7 +2406,7 @@ Content URL: %4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The game&apos;s own setting: %1 MB</source>
+        <source>The game's own setting: %1 MB</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2359,7 +2422,7 @@ Content URL: %4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Use the game&apos;s setting</source>
+        <source>Use the game's setting</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2367,7 +2430,7 @@ Content URL: %4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>How the Java runtime frees memory. Default leaves the game&apos;s own choice.</source>
+        <source>How the Java runtime frees memory. Default leaves the game's own choice.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2395,7 +2458,7 @@ Content URL: %4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Ignores the game&apos;s own requests to collect garbage, which avoids some stop-the-world pauses.</source>
+        <source>Ignores the game's own requests to collect garbage, which avoids some stop-the-world pauses.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2411,7 +2474,7 @@ Content URL: %4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Memory, collector and arguments are used when SKradle starts the game itself. A launch that first updates the game runs the game&apos;s own updater, which uses the game&apos;s own settings (only the memory limit is passed on).</source>
+        <source>Memory, collector and arguments are used when SKradle starts the game itself. A launch that first updates the game runs the game's own updater, which uses the game's own settings (only the memory limit is passed on).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2547,7 +2610,7 @@ Content URL: %4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Cleans the game files whenever a mod is added, changed, removed or switched on or off: the files mods changed are put back to the game&apos;s originals first, so nothing of a removed mod is left. Turn it off only to keep changes made by other tools.</source>
+        <source>Cleans the game files whenever a mod is added, changed, removed or switched on or off: the files mods changed are put back to the game's originals first, so nothing of a removed mod is left. Turn it off only to keep changes made by other tools.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2555,7 +2618,7 @@ Content URL: %4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Puts the game back to its original, unmodified state: every mod&apos;s changes and the files mods added are removed, and the game&apos;s loose files are rebuilt from its own data. Works offline and downloads nothing. Your mods folder and settings stay, and your mods are applied again the next time you launch.</source>
+        <source>Puts the game back to its original, unmodified state: every mod's changes and the files mods added are removed, and the game's loose files are rebuilt from its own data. Works offline and downloads nothing. Your mods folder and settings stay, and your mods are applied again the next time you launch.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2563,15 +2626,15 @@ Content URL: %4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Adds SKradle&apos;s graphics agent to the game. Off by default.</source>
+        <source>Adds SKradle's graphics agent to the game. Off by default.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Experimental. Draws extra frames to reach the frame cap, by default the screen&apos;s own refresh rate.</source>
+        <source>Experimental. Draws extra frames to reach the frame cap, by default the screen's own refresh rate.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Reset the frame cap to the screen&apos;s refresh rate</source>
+        <source>Reset the frame cap to the screen's refresh rate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2607,7 +2670,7 @@ Content URL: %4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The graphics enhancements need Java 25, and none was found on this computer. SKradle can download it now: about 50 MB from Eclipse Adoptium (Temurin), kept in SKradle&apos;s own folder and used only for the game. Nothing else on this computer is changed.</source>
+        <source>The graphics enhancements need Java 25, and none was found on this computer. SKradle can download it now: about 50 MB from Eclipse Adoptium (Temurin), kept in SKradle's own folder and used only for the game. Nothing else on this computer is changed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2617,6 +2680,18 @@ Content URL: %4</source>
 </context>
 <context>
     <name>Sidebar</name>
+    <message>
+        <source>Discord</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Join the Discord</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Buy me a coffee</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message>
         <source>Expand sidebar</source>
         <translation type="unfinished"></translation>
@@ -2750,7 +2825,7 @@ Content URL: %4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The game&apos;s scene and template editor.</source>
+        <source>The game's scene and template editor.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2774,7 +2849,7 @@ Content URL: %4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Look at the game&apos;s models and animations.</source>
+        <source>Look at the game's models and animations.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2782,7 +2857,7 @@ Content URL: %4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Edit the game&apos;s particle effects.</source>
+        <source>Edit the game's particle effects.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2790,7 +2865,7 @@ Content URL: %4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Try the game&apos;s interface layouts.</source>
+        <source>Try the game's interface layouts.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2798,7 +2873,7 @@ Content URL: %4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Export and import the game&apos;s .dat and .xml files.</source>
+        <source>Export and import the game's .dat and .xml files.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2842,7 +2917,7 @@ Content URL: %4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Websites for Spiral Knights that open here, and the game&apos;s editors.</source>
+        <source>Websites for Spiral Knights that open here, and the game's editors.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2886,11 +2961,11 @@ Content URL: %4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Imports 3D models (.dae, .obj) into the game&apos;s model format. A Windows program (GPL-3.0); other systems run it from source.</source>
+        <source>Imports 3D models (.dae, .obj) into the game's model format. A Windows program (GPL-3.0); other systems run it from source.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Exports the game&apos;s models and animations as glTF for Blender and other tools. A Windows program that is no longer updated.</source>
+        <source>Exports the game's models and animations as glTF for Blender and other tools. A Windows program that is no longer updated.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2980,7 +3055,7 @@ Content URL: %4</source>
 <context>
     <name>rust</name>
     <message>
-        <source>Can&apos;t be used. %1.</source>
+        <source>Can't be used. %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2996,7 +3071,7 @@ Content URL: %4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Could not reach SirDank&apos;s Modpack. Check your internet connection and try again.</source>
+        <source>Could not reach SirDank's Modpack. Check your internet connection and try again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3008,7 +3083,7 @@ Content URL: %4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>GitHub is limiting requests from this connection, so SirDank&apos;s Modpack cannot be checked right now. Try again in about an hour.</source>
+        <source>GitHub is limiting requests from this connection, so SirDank's Modpack cannot be checked right now. Try again in about an hour.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3060,11 +3135,11 @@ Content URL: %4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>SirDank&apos;s Modpack could not be updated. Try again.</source>
+        <source>SirDank's Modpack could not be updated. Try again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>SirDank&apos;s Modpack is empty right now. Try again later.</source>
+        <source>SirDank's Modpack is empty right now. Try again later.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3164,15 +3239,15 @@ Content URL: %4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The game&apos;s configuration could not be read: %1</source>
+        <source>The game's configuration could not be read: %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The game&apos;s updater stopped (%1).</source>
+        <source>The game's updater stopped (%1).</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The game&apos;s updater stopped (%1): %2</source>
+        <source>The game's updater stopped (%1): %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

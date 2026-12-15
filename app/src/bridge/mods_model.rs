@@ -20,6 +20,10 @@ pub mod qobject {
         #[qproperty(QString, tags, READ, WRITE, NOTIFY)]
         /// The apply order is worked out automatically (Settings > Files); the page then does not let mods be moved.
         #[qproperty(bool, auto_sort, cxx_name = "autoSort", READ, WRITE, NOTIFY)]
+        /// JSON array of `{name, builtin, count}`: the presets (the modpack's first, then the player's).
+        #[qproperty(QString, presets, READ, WRITE, NOTIFY)]
+        /// The preset that is exactly what is on now; empty when it is a custom choice.
+        #[qproperty(QString, preset, READ, WRITE, NOTIFY)]
         /// The mods folder as a path and as a `file://` URL.
         #[qproperty(QString, folder, READ, WRITE, NOTIFY)]
         #[qproperty(QString, folder_url, cxx_name = "folderUrl", READ, WRITE, NOTIFY)]
@@ -45,6 +49,24 @@ pub mod qobject {
         /// empty when there is none to show.
         #[qproperty(QString, pack_report, cxx_name = "packReport", READ, WRITE, NOTIFY)]
         type ModsModel = super::ModsModelRust;
+
+        /// Switches the mods to exactly those of the preset.
+        #[qinvokable]
+        #[cxx_name = "applyPreset"]
+        fn apply_preset(self: Pin<&mut ModsModel>, name: &QString);
+
+        /// Keeps what is on now under `name`; the player's own preset of that name is replaced.
+        #[qinvokable]
+        #[cxx_name = "savePreset"]
+        fn save_preset(self: Pin<&mut ModsModel>, name: &QString);
+
+        #[qinvokable]
+        #[cxx_name = "renamePreset"]
+        fn rename_preset(self: Pin<&mut ModsModel>, from: &QString, to: &QString);
+
+        #[qinvokable]
+        #[cxx_name = "deletePreset"]
+        fn delete_preset(self: Pin<&mut ModsModel>, name: &QString);
 
         /// Scans the folder again. `game_version` marks class mods built for another version.
         #[qinvokable]
@@ -125,6 +147,8 @@ pub struct ModsModelRust {
     auto_sort: bool,
     items: QString,
     tags: QString,
+    presets: QString,
+    preset: QString,
     folder: QString,
     folder_url: QString,
     error: QString,
@@ -154,6 +178,8 @@ impl Default for ModsModelRust {
             auto_sort: true,
             items: QString::from("[]"),
             tags: QString::from("[]"),
+            presets: QString::from("[]"),
+            preset: QString::default(),
             folder: QString::from(
                 dir.as_deref().map(|d| d.to_string_lossy().into_owned()).unwrap_or_default().as_str(),
             ),
@@ -208,6 +234,9 @@ impl qobject::ModsModel {
         self.as_mut().set_auto_sort(listing.auto_sort);
         self.as_mut().set_items(QString::from(items.as_str()));
         self.as_mut().set_tags(QString::from(tags.as_str()));
+        let presets = serde_json::to_string(&listing.presets).unwrap_or_else(|_| "[]".into());
+        self.as_mut().set_presets(QString::from(presets.as_str()));
+        self.as_mut().set_preset(QString::from(listing.preset.as_str()));
         self.as_mut().set_error(QString::from(listing.error.as_deref().unwrap_or("")));
         self.as_mut().set_loaded(true);
     }
@@ -268,6 +297,38 @@ impl qobject::ModsModel {
         }
         let files = files_from_json(files);
         self.as_mut().scan_then(move |dir| Some(mods_host::set_enabled_all(dir, &files, on)));
+    }
+
+    pub fn apply_preset(mut self: Pin<&mut Self>, name: &QString) {
+        if self.busy || self.pack_state.to_string() == "syncing" {
+            return;
+        }
+        let name = name.to_string();
+        self.as_mut().scan_then(move |dir| Some(mods_host::preset_apply(dir, &name)));
+    }
+
+    pub fn save_preset(mut self: Pin<&mut Self>, name: &QString) {
+        if self.busy || self.pack_state.to_string() == "syncing" {
+            return;
+        }
+        let name = name.to_string();
+        self.as_mut().scan_then(move |dir| Some(mods_host::preset_save(dir, &name)));
+    }
+
+    pub fn rename_preset(mut self: Pin<&mut Self>, from: &QString, to: &QString) {
+        if self.busy || self.pack_state.to_string() == "syncing" {
+            return;
+        }
+        let (from, to) = (from.to_string(), to.to_string());
+        self.as_mut().scan_then(move |dir| Some(mods_host::preset_rename(dir, &from, &to)));
+    }
+
+    pub fn delete_preset(mut self: Pin<&mut Self>, name: &QString) {
+        if self.busy || self.pack_state.to_string() == "syncing" {
+            return;
+        }
+        let name = name.to_string();
+        self.as_mut().scan_then(move |dir| Some(mods_host::preset_delete(dir, &name)));
     }
 
     pub fn use_auto_sort(mut self: Pin<&mut Self>, on: bool) {

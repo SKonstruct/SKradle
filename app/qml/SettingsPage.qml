@@ -20,10 +20,14 @@ Item {
     readonly property int gutter: width < 1000 - 224 ? Theme.s6 : Theme.s8
     readonly property int memMax: Math.max(GameTools.memoryMaxMb, memShown)
 
+    // The tab the player clicked stays current while the page rests where the jump put it, even when the page is too
+    // short to scroll that far (then the bottom would count as the last section).
+    property int jumpTarget: -1
     function scrollTo(i) {
         const it = sections[i];
         if (!it)
             return;
+        jumpTarget = i;
         const y = it.mapToItem(sv.contentItem, 0, 0).y;
         scrollAnim.stop();
         scrollAnim.to = Math.max(0, Math.min(y - Theme.s4, sv.contentHeight - sv.height));
@@ -49,6 +53,13 @@ Item {
     }
 
     function updateCurrent() {
+        if (jumpTarget >= 0) {
+            if (scrollAnim.running || Math.abs(sv.contentY - scrollAnim.to) <= 2) {
+                currentSection = jumpTarget;
+                return;
+            }
+            jumpTarget = -1;
+        }
         let cur = 0;
         for (let i = 0; i < sections.length; i++) {
             if (sections[i].mapToItem(sv.contentItem, 0, 0).y - 96 <= sv.contentY)
@@ -224,7 +235,7 @@ Item {
     readonly property string javaDownloadLine: GraphicsAgent.javaState === "downloading" ? qsTr("Downloading Java… %1%").arg(Math.round(GraphicsAgent.javaProgress * 100)) : GraphicsAgent.javaState === "installing" ? qsTr("Installing Java…") : GraphicsAgent.javaState === "error" ? (GraphicsAgent.javaReason === "ratelimit" ? qsTr("The download server is limiting requests from this connection. Try again later.") : GraphicsAgent.javaReason === "offline" ? qsTr("Could not reach the download server. Check your internet connection and try again.") : GraphicsAgent.javaReason === "checksum" ? qsTr("The download did not match its checksum and was discarded. Try again.") : qsTr("Could not download Java. Try again.")) : ""
     // The player's Java always wins: downloading another cannot give the agent a runtime.
     readonly property bool customBlocksAgent: GameTools.javaSource === "custom" && !GameTools.agentJavaOk
-    readonly property string agentLine: !Settings.graphicsEnabled ? qsTr("Off: the game starts with its own Java and no graphics agent, as the game ships. Turn it on to use the options below; they need Java 24 or newer with the java.instrument module.") : page.javaDownloadLine !== "" ? page.javaDownloadLine : page.customBlocksAgent ? qsTr("The Java you chose in Settings > Game cannot load the graphics agent (it needs Java 24 or newer with the java.instrument module), so the game starts without it. Choose another Java there, or clear the choice to let SKradle use its own.") : !GameTools.agentJavaOk ? qsTr("Graphics enhancements need Java 24 or newer with the java.instrument module. None was found, so the game starts without them. The game's own runtime cannot load them. SKradle can download one for you.") : GraphicsAgent.state === "checking" || GraphicsAgent.state === "downloading" ? qsTr("Downloading the graphics agent\u2026") : !GameTools.agentInstalled && GraphicsAgent.state === "error" ? (GraphicsAgent.reason === "unpublished" ? qsTr("No graphics agent has been published yet, so these options are saved and take effect once it is.") : GraphicsAgent.reason === "ratelimit" ? qsTr("GitHub is limiting requests from this connection. Try again in about an hour.") : GraphicsAgent.reason === "offline" ? qsTr("Could not reach GitHub. Check your internet connection and try again.") : qsTr("Could not download the graphics agent. It is tried again the next time this page opens.")) : !GameTools.agentInstalled ? qsTr("A suitable Java was found, but the graphics agent is not installed yet, so these options are saved and take effect once it is.") : qsTr("A suitable Java and the graphics agent were found. These options apply the next time the game starts.")
+    readonly property string agentLine: !Settings.graphicsEnabled ? qsTr("Off: the game starts as it ships. Turn it on to see the options; they need Java 24 or newer.") : page.javaDownloadLine !== "" ? page.javaDownloadLine : page.customBlocksAgent ? qsTr("The Java you chose in Settings > Game cannot load the graphics agent (it needs Java 24 or newer with the java.instrument module), so the game starts without it. Choose another Java there, or clear the choice to let SKradle use its own.") : !GameTools.agentJavaOk ? qsTr("Graphics enhancements need Java 24 or newer with the java.instrument module. None was found, so the game starts without them. The game's own runtime cannot load them. SKradle can download one for you.") : GraphicsAgent.state === "checking" || GraphicsAgent.state === "downloading" ? qsTr("Downloading the graphics agent\u2026") : !GameTools.agentInstalled && GraphicsAgent.state === "error" ? (GraphicsAgent.reason === "unpublished" ? qsTr("No graphics agent has been published yet, so these options are saved and take effect once it is.") : GraphicsAgent.reason === "ratelimit" ? qsTr("GitHub is limiting requests from this connection. Try again in about an hour.") : GraphicsAgent.reason === "offline" ? qsTr("Could not reach GitHub. Check your internet connection and try again.") : qsTr("Could not download the graphics agent. It is tried again the next time this page opens.")) : !GameTools.agentInstalled ? qsTr("A suitable Java was found, but the graphics agent is not installed yet, so these options are saved and take effect once it is.") : qsTr("A suitable Java and the graphics agent were found. These options apply the next time the game starts.")
 
     // ---- header and jump links (fixed) -------------------------------------------------------------------------
     Item {
@@ -247,17 +258,64 @@ Item {
                 title: qsTr("Settings")
                 subtitle: qsTr("Every option is saved and used the next time the game starts, unless it says otherwise.")
             }
-            Flow {
+            Item {
                 Layout.fillWidth: true
-                spacing: Theme.s2
-                Repeater {
-                    model: page.sectionNames
-                    SectionTab {
-                        required property int index
-                        required property string modelData
-                        text: modelData
-                        current: page.currentSection === index
-                        onClicked: page.scrollTo(index)
+                implicitHeight: tabsFlow.implicitHeight
+                Flow {
+                    id: tabsFlow
+                    width: parent.width
+                    spacing: Theme.s2
+                    Repeater {
+                        id: tabsRep
+                        model: page.sectionNames
+                        SectionTab {
+                            required property int index
+                            required property string modelData
+                            text: modelData
+                            current: page.currentSection === index
+                            onClicked: page.scrollTo(index)
+                        }
+                    }
+                }
+                // One underline that slides to the current tab (and down a row when the tabs wrap).
+                Rectangle {
+                    id: underline
+                    readonly property Item tab: {
+                        tabsRep.count;
+                        return tabsRep.itemAt(page.currentSection);
+                    }
+                    property bool ready: false
+                    visible: tab !== null
+                    x: tab ? tab.x + Theme.s3 : 0
+                    y: tab ? tab.y + tab.height - 2 : 0
+                    width: tab ? tab.width - 2 * Theme.s3 : 0
+                    height: 2
+                    radius: 1
+                    color: Theme.accentFg
+                    Component.onCompleted: ready = true
+                    Behavior on x {
+                        enabled: underline.ready
+                        NumberAnimation {
+                            duration: Motion.base
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: Motion.standard
+                        }
+                    }
+                    Behavior on y {
+                        enabled: underline.ready
+                        NumberAnimation {
+                            duration: Motion.base
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: Motion.standard
+                        }
+                    }
+                    Behavior on width {
+                        enabled: underline.ready
+                        NumberAnimation {
+                            duration: Motion.base
+                            easing.type: Easing.BezierSpline
+                            easing.bezierCurve: Motion.standard
+                        }
                     }
                 }
             }
@@ -737,7 +795,9 @@ Item {
                         Layout.fillWidth: true
                         spacing: 0
                         enabled: LaunchModel.state !== "running" && Settings.graphicsEnabled
-                        opacity: LaunchModel.state === "running" || !Settings.graphicsEnabled ? 0.5 : 1
+                        // Hidden while the master switch is off (a fade, then the layout closes: no height animation).
+                        visible: opacity > 0.01
+                        opacity: !Settings.graphicsEnabled ? 0 : LaunchModel.state === "running" ? 0.5 : 1
                         Behavior on opacity {
                             NumberAnimation {
                                 duration: Motion.base

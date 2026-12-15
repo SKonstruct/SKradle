@@ -30,6 +30,7 @@ pub mod txn;
 
 pub use apply::{apply, apply_with_options, restore_pristine, ApplyError, ApplyOptions, ApplyReport};
 pub use list::{
-    auto_sort, conflicts, list as list_mods, move_mod, remove, set_auto_sort, set_enabled, Conflict, InstalledMod,
+    apply_preset, auto_sort, conflicts, current_preset, delete_preset, list as list_mods, move_mod, presets, remove,
+    rename_preset, save_preset, set_auto_sort, set_enabled, Conflict, InstalledMod, Preset, PACK_PRESET,
 };
 pub use model::{Container, Kind, Mod, ModError};

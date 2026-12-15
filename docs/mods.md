@@ -82,6 +82,21 @@ sub folders are ignored. A mod is enabled unless `.skradle-mods.json` in the sam
 
 A damaged state file is an error, not "everything enabled".
 
+### Presets
+
+A preset is a named choice of which mods are on. `list::presets` lists them; `apply_preset` switches the mods to exactly
+those of the preset (every other mod in the folder goes off, through the same `disabled` list as the switches, so
+apply and the stamp need nothing new).
+- **SirDank's Modpack** is built in: the files in `.modpack-synced` that are still in the folder. It is never stored,
+  so it follows every sync, cannot be renamed, deleted or saved over, and the player's own presets cannot take its name.
+- **The player's presets** are kept in `.skradle-mods.json` under `presets` (name, then file names). Names are
+  trimmed, 1 to 60 characters, no control characters. Saving under a name that exists replaces it. Removing a mod file
+  takes it out of every preset.
+- **Current** is worked out, not stored: the first preset whose mods are exactly what is on now (`current_preset`);
+  none is "Custom". Switching a mod by hand therefore turns the picker to Custom, and a mod added later (on by
+  default) does too.
+- Presets do not remember the apply order.
+
 ## Pristine state and the updater
 
 The game's updater downloads `digest2.txt`, which lists the SHA-256 every file must have. Two facts matter:
@@ -236,6 +251,7 @@ The Mods page (`ModsPage.qml`, bridge `ModsModel`, logic in `app/src/mods_host.r
   overwrite. Refusals are listed per file with the reason, plus one summary toast.
 - **Selection and keys:** click, Ctrl/Cmd+click, Shift+click; Ctrl/Cmd+A, Esc; Up/Down, Shift+Up/Down, Home/End;
   Space switches the selected (else focused) mods, Delete removes after a confirmation. The list is one tab stop.
+- **Presets:** a picker next to the search field (shown once a preset exists) switches to a preset; the ⋯ menu saves what is on now as a preset and, while one of the player's is current, renames or deletes it. See "Presets" above.
 - **Remove** deletes the file and its switch entry. A file the modpack sync wrote returns at the next sync while the pack still lists it.
 - **SirDank's Modpack:** `sync::status` (one listing request) decides "install", "update (N files)" or "up to date"; the button
   runs `sync::sync_cancellable` on a worker thread with file n of total, then shows the report (downloaded, current,

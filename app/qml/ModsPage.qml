@@ -116,6 +116,16 @@ Item {
         tag = "";
     }
     readonly property int enabledCount: all.filter(m => m.enabled).length
+    readonly property var presetList: {
+        try {
+            return JSON.parse(ModsModel.presets);
+        } catch (e) {
+            return [];
+        }
+    }
+    readonly property var presetNames: presetList.map(p => p.name)
+    readonly property var ownPresets: presetList.filter(p => !p.builtin).map(p => p.name)
+    readonly property bool ownPresetCurrent: ownPresets.indexOf(ModsModel.preset) >= 0
 
     property var sel: ({})                 // file name -> true
     property int anchorIndex: -1
@@ -130,6 +140,8 @@ Item {
         query = t;
     }
     function resetShot() {
+        nameDlg.close();
+        presetMenu.close();
         dropForced = false;
         shotEmpty = false;
         setSearch("");
@@ -210,6 +222,12 @@ Item {
                     bad: false
                 }
             ];
+            break;
+        case "preset-save":
+            nameDlg.start("save", "", page.ownPresets);
+            break;
+        case "preset-menu":
+            presetMenu.popup(presetMenuBtn, presetMenuBtn.width - presetMenu.width, presetMenuBtn.height + Theme.s1);
             break;
         case "pack-update":
             ModsModel.forcePack("update");
@@ -393,10 +411,24 @@ Item {
             case "disable":
                 msg = qsTr("%n mod(s) disabled", "", r.ok);
                 break;
+            case "preset":
+                msg = qsTr("Preset switched");
+                break;
+            case "preset-save":
+                msg = qsTr("Preset saved");
+                break;
+            case "preset-rename":
+                msg = qsTr("Preset renamed");
+                break;
+            case "preset-delete":
+                msg = qsTr("Preset deleted");
+                break;
             default:
                 msg = qsTr("%n mod(s) removed", "", r.ok);
             }
-            if (r.kind !== "add" && r.failed.length > 0)
+            if (r.kind.indexOf("preset") === 0 && r.failed.length > 0)
+                msg = r.failed[0][1];
+            else if (r.kind !== "add" && r.failed.length > 0)
                 msg += qsTr(", %n failed", "", r.failed.length);
             Data.toast(msg);
         }
@@ -518,6 +550,23 @@ Item {
                     }
                     Item {
                         Layout.fillWidth: true
+                    }
+                    SComboBox {
+                        id: presetBox
+                        visible: page.presetNames.length > 0
+                        enabled: page.gameOk && !page.busy
+                        model: page.presetNames
+                        currentIndex: page.presetNames.indexOf(ModsModel.preset)
+                        displayText: ModsModel.preset !== "" ? ModsModel.preset : qsTr("Custom")
+                        Accessible.name: qsTr("Preset: %1").arg(displayText)
+                        onActivated: index => ModsModel.applyPreset(page.presetNames[index])
+                    }
+                    IconButton {
+                        id: presetMenuBtn
+                        enabled: page.gameOk && !page.busy
+                        glyph: "more"
+                        tip: qsTr("Presets")
+                        onClicked: presetMenu.popup(presetMenuBtn, presetMenuBtn.width - presetMenu.width, presetMenuBtn.height + Theme.s1)
                     }
                     IconButton {
                         id: helpBtn
@@ -753,6 +802,42 @@ Item {
         onAccepted: page.addUrls(selectedFiles)
     }
 
+    SMenu {
+        id: presetMenu
+        width: 240
+        SMenuItem {
+            text: qsTr("Save as preset\u2026")
+            onTriggered: nameDlg.start("save", page.ownPresetCurrent ? ModsModel.preset : "", page.ownPresets)
+        }
+        SMenuItem {
+            text: qsTr("Rename preset\u2026")
+            visible: page.ownPresetCurrent
+            height: visible ? implicitHeight : 0
+            onTriggered: nameDlg.start("rename", ModsModel.preset, page.ownPresets)
+        }
+        SMenuSeparator {
+            visible: page.ownPresetCurrent
+        }
+        SMenuItem {
+            danger: true
+            text: qsTr("Delete preset\u2026")
+            visible: page.ownPresetCurrent
+            height: visible ? implicitHeight : 0
+            onTriggered: deletePresetDlg.openFrom(presetMenuBtn)
+        }
+    }
+    PresetNameDialog {
+        id: nameDlg
+        onChosen: name => nameDlg.mode === "save" ? ModsModel.savePreset(name) : ModsModel.renamePreset(nameDlg.oldName, name)
+    }
+    ConfirmDialog {
+        id: deletePresetDlg
+        title: qsTr("Delete preset \u201c%1\u201d?").arg(ModsModel.preset)
+        message: qsTr("Your mods stay as they are. Only the preset is removed.")
+        confirmText: qsTr("Delete")
+        danger: true
+        onConfirmed: ModsModel.deletePreset(ModsModel.preset)
+    }
     ConfirmDialog {
         id: confirm
         title: qsTr("Remove %n mod(s)?", "", page.pendingRemove.length)

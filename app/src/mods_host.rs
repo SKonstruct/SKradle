@@ -406,6 +406,17 @@ pub struct Listing {
     pub error: Option<String>,
     /// Whether the apply order is worked out automatically (the page then does not let the player reorder).
     pub auto_sort: bool,
+    pub presets: Vec<PresetView>,
+    /// The preset that is exactly what is on now; empty when it is a custom choice.
+    pub preset: String,
+}
+
+/// A preset as the page lists it.
+#[derive(Debug, Serialize)]
+pub struct PresetView {
+    pub name: String,
+    pub builtin: bool,
+    pub count: usize,
 }
 
 /// Puts each conflict on both mods it concerns, with the other one's title.
@@ -464,6 +475,44 @@ pub fn move_one(dir: &Path, file: &str, to: usize) -> Outcome {
     out
 }
 
+/// What a preset action did. A refusal carries the words for the player.
+fn preset_outcome(kind: &'static str, name: &str, result: std::io::Result<()>) -> Outcome {
+    let mut out = Outcome { kind, ..Outcome::default() };
+    match result {
+        Ok(()) => out.ok = 1,
+        Err(e) => {
+            log_raw(name, &e.to_string());
+            let why = if e.kind() == std::io::ErrorKind::InvalidInput {
+                capitalised(&e.to_string())
+            } else {
+                plain_reason(&e.to_string())
+            };
+            out.failed.push((name.to_owned(), why));
+        }
+    }
+    out
+}
+
+pub fn preset_apply(dir: &Path, name: &str) -> Outcome {
+    skradle_core::log::info("mods", "switching to a preset");
+    preset_outcome("preset", name, mods::apply_preset(dir, name))
+}
+
+pub fn preset_save(dir: &Path, name: &str) -> Outcome {
+    skradle_core::log::info("mods", "saving a preset");
+    preset_outcome("preset-save", name, mods::save_preset(dir, name).map(|_| ()))
+}
+
+pub fn preset_rename(dir: &Path, from: &str, to: &str) -> Outcome {
+    skradle_core::log::info("mods", "renaming a preset");
+    preset_outcome("preset-rename", from, mods::rename_preset(dir, from, to).map(|_| ()))
+}
+
+pub fn preset_delete(dir: &Path, name: &str) -> Outcome {
+    skradle_core::log::info("mods", "deleting a preset");
+    preset_outcome("preset-delete", name, mods::delete_preset(dir, name))
+}
+
 /// Switches the automatic order on or off (see `skradle_core::mods::set_auto_sort`).
 pub fn set_auto_sort(dir: &Path, on: bool) {
     skradle_core::log::info("mods", format!("automatic order: {on}"));
@@ -484,7 +533,19 @@ pub fn build_listing(dir: &Path, game_version: Option<&str>) -> Listing {
                 let used = items.iter().filter_map(|i| i.image.rsplit('/').next().map(str::to_owned)).collect();
                 prune_icon_cache(cache, &used);
             }
-            Listing { tags: tag_counts(&items), items, error: None, auto_sort: mods::auto_sort(dir).unwrap_or(true) }
+            let presets = mods::presets(dir)
+                .unwrap_or_default()
+                .into_iter()
+                .map(|p| PresetView { count: p.files.len(), builtin: p.builtin, name: p.name })
+                .collect();
+            Listing {
+                tags: tag_counts(&items),
+                items,
+                error: None,
+                auto_sort: mods::auto_sort(dir).unwrap_or(true),
+                presets,
+                preset: mods::current_preset(dir).ok().flatten().unwrap_or_default(),
+            }
         }
         Err(e) => Listing {
             error: Some({
@@ -751,6 +812,8 @@ pub fn write_fixtures(dir: &Path) -> std::io::Result<()> {
     mods::set_enabled(dir, "Fanfare.zip", false)?;
     mods::set_enabled(dir, "Plain Speech.zip", false)?;
     mods::set_enabled(dir, "Protected Items.zip", false)?;
+    // As if a sync had installed three of them: the page then offers the modpack's preset.
+    write(".modpack-synced", b"Sharp HUD.zip\nPlain Speech.zip\nFanfare.zip\n".to_vec())?;
     Ok(())
 }
 

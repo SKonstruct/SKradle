@@ -189,7 +189,7 @@ fn read_info<R: io::Read + io::Seek>(archive: &mut Archive<R>, notes: &mut Vec<S
     let Some(index) = find_mod_json(archive) else {
         return ModInfo::default();
     };
-    let size = archive.entries().iter().find(|e| e.index == index).map_or(0, |e| e.size);
+    let size = archive.entry_at(index).map_or(0, |e| e.size);
     if size > MAX_MOD_JSON_BYTES {
         notes.push("mod.json is too large and was ignored".to_owned());
         return ModInfo::default();

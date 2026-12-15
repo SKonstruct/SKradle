@@ -44,6 +44,10 @@ pub mod qobject {
         #[qinvokable]
         fn grab(self: &AppEnv, path: &QString) -> bool;
 
+        /// Tells screen readers about a change nobody focused (a toast, the launch phase).
+        #[qinvokable]
+        fn announce(self: &AppEnv, text: &QString);
+
         /// Ends the self-test: exit status 0 when `ok`.
         #[qinvokable]
         #[cxx_name = "finishSelftest"]
@@ -105,6 +109,10 @@ impl qobject::AppEnv {
         QString::from(
             crate::discovery::local_path_from_url_text(&url.to_qstring().to_string()).to_string_lossy().as_ref(),
         )
+    }
+
+    fn announce(&self, text: &QString) {
+        super::glue::announce(&text.to_string());
     }
 
     fn grab(&self, path: &QString) -> bool {

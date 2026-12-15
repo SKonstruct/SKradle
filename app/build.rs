@@ -152,6 +152,7 @@ fn main() {
         }
     );
     let mut builder = CxxQtBuilder::new_qml_module(module)
+        .qt_module("Network")
         .qt_module("Quick")
         .qt_module("QuickControls2")
         .qt_module("QuickShapes")

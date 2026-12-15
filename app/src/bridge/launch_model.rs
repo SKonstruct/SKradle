@@ -115,11 +115,12 @@ impl qobject::LaunchModel {
     fn show(mut self: Pin<&mut Self>) {
         let status = self.status.clone();
         crate::presence_driver::phase_changed(status.phase, settings::global().get().discord_presence);
-        self.as_mut().set_state(QString::from(status.phase.as_str()));
+        // `state` last: QML handlers that run on its change then read the new step, message and progress.
         self.as_mut().set_step(QString::from(status.step.as_str()));
         self.as_mut().set_message(QString::from(status.message.as_str()));
         self.as_mut().set_progress(status.progress.unwrap_or(0.0));
         self.as_mut().set_determinate(status.progress.is_some());
+        self.as_mut().set_state(QString::from(status.phase.as_str()));
     }
 
     fn on_event(mut self: Pin<&mut Self>, id: u64, event: Event) {

@@ -28,6 +28,10 @@ pub mod ffi {
         #[namespace = "skradle"]
         fn qt_version() -> QString;
         #[namespace = "skradle"]
+        fn acquire_single_instance(dir: &QString) -> bool;
+        #[namespace = "skradle"]
+        fn announce(text: &QString);
+        #[namespace = "skradle"]
         fn copy_text(text: &QString);
         #[namespace = "skradle"]
         fn set_language(language: &QString) -> QString;
@@ -46,6 +50,17 @@ pub fn set_language(language: &str) -> String {
 /// The translation of `source` in the language in use (the text itself when there is none).
 pub fn translate_text(source: &str) -> String {
     ffi::translate_text(&cxx_qt_lib::QString::from(source)).to_string()
+}
+
+/// Takes the single-instance lock for the settings folder `dir`; false when another launcher holds it (it is asked to
+/// come to the front).
+pub fn acquire_single_instance(dir: &str) -> bool {
+    ffi::acquire_single_instance(&cxx_qt_lib::QString::from(dir))
+}
+
+/// Tells screen readers about `text` (a no-op without one running).
+pub fn announce(text: &str) {
+    ffi::announce(&cxx_qt_lib::QString::from(text));
 }
 
 /// Puts `text` on the clipboard.

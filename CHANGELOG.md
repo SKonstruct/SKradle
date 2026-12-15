@@ -9,9 +9,19 @@ history has the rest.
 
 ### Added
 
+- **Mod presets**: save which mods are on as a preset and switch between presets on the Mods page. SirDank's Modpack is a built-in preset that follows the pack after every sync.
+- **Sidebar links**: Discord and Buy me a coffee (brand icons, icon and label, icon only when the sidebar is collapsed) sit at the bottom of the sidebar; the coffee button left Home.
+- **README screenshots**: the Home and Mods images are real (`skradle --shots <dir> --prefix live` uses the live feeds and whatever `SKRADLE_MODS_DIR` holds).
+- **Sidebar**: the collapse button shows its label "Collapse sidebar" when expanded.
+- **Players on Home**: the players-online history (figures and the 24-hour, 7-day and 30-day charts) is shown on Home itself instead of in a dialog.
+- **Single instance**: starting SKradle while it is already open brings the open window to the front instead of
+  starting a second launcher. Screen readers now hear the Home status and toasts.
+- **Home and mods look**: Home's players strip shows the numbers large with a "Live"/"Preview" caption, the launch card
+  has a soft blurred backdrop from the newest event banner, and mods without a picture show their first letter. Graphics
+  options stay hidden until graphics enhancements are on.
 - **Polish**: Home's blocks fade in one after another the first time it opens, the launch ring settles when the game
   starts, banners and mod pictures fade in when loaded, news shows quiet placeholders while loading, and dialogs blur the
-  window behind them. The fades and the settle are off under reduced motion.
+  window behind them. The Settings tabs' underline slides to the current tab. The fades, the settle and the slide are off under reduced motion.
 - **Graphics agent download**: with Settings > Graphics > Enable graphics enhancements on, SKradle downloads the newest
   `skgfx` release's agent jar (verified against GitHub's SHA-256 of the file) and keeps it up to date by itself, silently;
   until a release exists the page says so. A jar placed by hand (`scripts/agent.sh`) is never replaced. Reset buttons
@@ -55,7 +65,8 @@ history has the rest.
   start, stop, restart, back up, open the folder of and update a local Tortodrone server (after accepting its licence), with its web
   interface shown inside the window while it runs (system web view on macOS and Windows; the browser on Linux).
 - **Updates and reports**: checks GitHub for a newer launcher (can be switched off); optional crash reports, scrubbed
-  of personal details, with an off switch.
+  of personal details, with an off switch. The same switch covers anonymous start and exit counts and the start-up
+  time, which show how many sessions end in a crash.
 - **Logs**: SKradle writes a log (`skradle.log`, scrubbed of your user name and secrets) with buttons in Settings > About
   to open its folder or copy its path; GitHub issue forms ask for it.
 - **Languages**: catalogues for Arabic, German, Spanish, Estonian, French, Italian, Japanese, Polish, Brazilian

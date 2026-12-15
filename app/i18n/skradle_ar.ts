@@ -452,50 +452,6 @@
         <translation>من المقرر إجراء الصيانة في %1.</translation>
     </message>
     <message>
-        <source>About %1 players online right now (estimate)</source>
-        <translation>نحو %1 لاعب متصل حاليًا (تقديري)</translation>
-    </message>
-    <message>
-        <source>Players online: not available</source>
-        <translation>اللاعبون المتصلون: غير متاح</translation>
-    </message>
-    <message>
-        <source>Show the history</source>
-        <translation>عرض السجل</translation>
-    </message>
-    <message>
-        <source>About %1</source>
-        <translation>نحو %1</translation>
-    </message>
-    <message>
-        <source>players online now</source>
-        <translation>لاعب متصل الآن</translation>
-    </message>
-    <message>
-        <source>The player count is not available right now.</source>
-        <translation>عدد اللاعبين غير متاح حاليًا.</translation>
-    </message>
-    <message>
-        <source>Asking Steam…</source>
-        <translation>جارٍ الاستعلام من Steam…</translation>
-    </message>
-    <message>
-        <source>Steam counts only some of the players, so each Steam count is multiplied by %1 to include players of the standalone client.</source>
-        <translation>يحسب Steam بعض اللاعبين فقط، لذلك يُضرب عدد Steam في %1 ليشمل لاعبي العميل المستقل.</translation>
-    </message>
-    <message>
-        <source>Live</source>
-        <translation>مباشر</translation>
-    </message>
-    <message>
-        <source>%1 on Steam, about %2 in total</source>
-        <translation>%1 على Steam، ونحو %2 إجمالاً</translation>
-    </message>
-    <message>
-        <source>Preview</source>
-        <translation>معاينة</translation>
-    </message>
-    <message>
         <source>Live events</source>
         <translation>الفعاليات المباشرة</translation>
     </message>
@@ -554,10 +510,6 @@
     <message>
         <source>Release notes, version %1</source>
         <translation>ملاحظات الإصدار، النسخة %1</translation>
-    </message>
-    <message>
-        <source>Buy me a coffee</source>
-        <translation>اشترِ لي قهوة</translation>
     </message>
     <message>
         <source>Another client is starting. It uses little memory, so it suits a second account.</source>
@@ -862,6 +814,22 @@
             <numerusform>تم تعطيل %n تعديل</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Preset switched</source>
+        <translation>تم تبديل الإعداد المسبق</translation>
+    </message>
+    <message>
+        <source>Preset saved</source>
+        <translation>تم حفظ الإعداد المسبق</translation>
+    </message>
+    <message>
+        <source>Preset renamed</source>
+        <translation>تمت إعادة تسمية الإعداد المسبق</translation>
+    </message>
+    <message>
+        <source>Preset deleted</source>
+        <translation>تم حذف الإعداد المسبق</translation>
+    </message>
     <message numerus="yes">
         <source>%n mod(s) removed</source>
         <translation>
@@ -997,6 +965,18 @@
         <translation>ابحث في التعديلات</translation>
     </message>
     <message>
+        <source>Custom</source>
+        <translation>مخصص</translation>
+    </message>
+    <message>
+        <source>Preset: %1</source>
+        <translation>الإعداد المسبق: %1</translation>
+    </message>
+    <message>
+        <source>Presets</source>
+        <translation>الإعدادات المسبقة</translation>
+    </message>
+    <message>
         <source>Keyboard shortcuts</source>
         <translation>اختصارات لوحة المفاتيح</translation>
     </message>
@@ -1123,6 +1103,26 @@
     <message>
         <source>All files (*)</source>
         <translation>جميع الملفات (*)</translation>
+    </message>
+    <message>
+        <source>Save as preset…</source>
+        <translation>حفظ كإعداد مسبق…</translation>
+    </message>
+    <message>
+        <source>Rename preset…</source>
+        <translation>إعادة تسمية الإعداد المسبق…</translation>
+    </message>
+    <message>
+        <source>Delete preset…</source>
+        <translation>حذف الإعداد المسبق…</translation>
+    </message>
+    <message>
+        <source>Delete preset “%1”?</source>
+        <translation>حذف الإعداد المسبق «%1»؟</translation>
+    </message>
+    <message>
+        <source>Your mods stay as they are. Only the preset is removed.</source>
+        <translation>تبقى مودّاتك كما هي. يُحذف الإعداد المسبق فقط.</translation>
     </message>
     <message numerus="yes">
         <source>Remove %n mod(s)?</source>
@@ -1316,19 +1316,7 @@
     </message>
 </context>
 <context>
-    <name>PlayersDialog</name>
-    <message>
-        <source>Players online</source>
-        <translation>اللاعبون المتصلون</translation>
-    </message>
-    <message>
-        <source>Steam's player counts, with an estimate for the standalone client added.</source>
-        <translation>أعداد لاعبي Steam، مع إضافة تقدير للعميل المستقل.</translation>
-    </message>
-    <message>
-        <source>Player counts recorded by the Knight Launcher service.</source>
-        <translation>أعداد اللاعبين المسجّلة بواسطة خدمة Knight Launcher.</translation>
-    </message>
+    <name>PlayersPanel</name>
     <message>
         <source>Trending up over the last hour.</source>
         <translation>في ارتفاع خلال الساعة الماضية.</translation>
@@ -1336,6 +1324,38 @@
     <message>
         <source>Trending down over the last hour.</source>
         <translation>في انخفاض خلال الساعة الماضية.</translation>
+    </message>
+    <message>
+        <source>About %1</source>
+        <translation>نحو %1</translation>
+    </message>
+    <message>
+        <source>players online now</source>
+        <translation>لاعب متصل الآن</translation>
+    </message>
+    <message>
+        <source>The player count is not available right now.</source>
+        <translation>عدد اللاعبين غير متاح حاليًا.</translation>
+    </message>
+    <message>
+        <source>Asking Steam…</source>
+        <translation>جارٍ الاستعلام من Steam…</translation>
+    </message>
+    <message>
+        <source>Steam counts only some of the players, so each Steam count is multiplied by %1 to include players of the standalone client.</source>
+        <translation>يحسب Steam بعض اللاعبين فقط، لذلك يُضرب عدد Steam في %1 ليشمل لاعبي العميل المستقل.</translation>
+    </message>
+    <message>
+        <source>Live</source>
+        <translation>مباشر</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>معاينة</translation>
+    </message>
+    <message>
+        <source>%1 on Steam</source>
+        <translation>%1 على Steam</translation>
     </message>
     <message>
         <source>The Knight Launcher service records the player count of the official server around the clock, so these charts are full from the start. Times are in your time zone.</source>
@@ -1384,6 +1404,45 @@
     <message>
         <source>Last 30 days</source>
         <translation>آخر 30 يومًا</translation>
+    </message>
+</context>
+<context>
+    <name>PresetNameDialog</name>
+    <message>
+        <source>Save as preset</source>
+        <translation>حفظ كإعداد مسبق</translation>
+    </message>
+    <message>
+        <source>Rename preset</source>
+        <translation>إعادة تسمية الإعداد المسبق</translation>
+    </message>
+    <message>
+        <source>A preset keeps which mods are on. Choose it later to switch to exactly those mods.</source>
+        <translation>يحفظ الإعداد المسبق المودّات المفعّلة. اخترْه لاحقًا لتفعيل هذه المودّات بالضبط.</translation>
+    </message>
+    <message>
+        <source>Preset name</source>
+        <translation>اسم الإعداد المسبق</translation>
+    </message>
+    <message>
+        <source>A preset with this name exists. Saving replaces it.</source>
+        <translation>يوجد إعداد مسبق بهذا الاسم. الحفظ سيستبدله.</translation>
+    </message>
+    <message>
+        <source>This name is not available.</source>
+        <translation>هذا الاسم غير متاح.</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>إلغاء</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>حفظ</translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation>إعادة تسمية</translation>
     </message>
 </context>
 <context>
@@ -2238,10 +2297,6 @@ Content URL: %4</source>
         <translation>تعذّر تنزيل Java. حاول مرة أخرى.</translation>
     </message>
     <message>
-        <source>Off: the game starts with its own Java and no graphics agent, as the game ships. Turn it on to use the options below; they need Java 24 or newer with the java.instrument module.</source>
-        <translation>متوقف: تبدأ اللعبة ببيئة Java الخاصة بها ودون وكيل رسوميات، كما تأتي اللعبة افتراضيًا. فعّله لاستخدام الخيارات أدناه؛ فهي تتطلب Java 24 أو أحدث مع وحدة java.instrument.</translation>
-    </message>
-    <message>
         <source>Downloading the graphics agent…</source>
         <translation>جارٍ تنزيل وكيل الرسوميات…</translation>
     </message>
@@ -2260,6 +2315,14 @@ Content URL: %4</source>
     <message>
         <source>A suitable Java and the graphics agent were found. These options apply the next time the game starts.</source>
         <translation>تم العثور على إصدار Java مناسب ووكيل الرسوميات. ستُطبق هذه الخيارات في المرة القادمة التي تبدأ فيها اللعبة.</translation>
+    </message>
+    <message>
+        <source>Off: the game starts as it ships. Turn it on to see the options; they need Java 24 or newer.</source>
+        <translation>متوقف: تبدأ اللعبة كما تُشحن. فعّله لعرض الخيارات؛ تتطلب Java 24 أو أحدث.</translation>
+    </message>
+    <message>
+        <source>The Java you chose in Settings &gt; Game cannot load the graphics agent (it needs Java 24 or newer with the java.instrument module), so the game starts without it. Choose another Java there, or clear the choice to let SKradle use its own.</source>
+        <translation>لا يستطيع إصدار Java الذي اخترته في الإعدادات &gt; اللعبة تحميل وكيل الرسوميات (يتطلب Java 24 أو أحدث مع وحدة java.instrument)، لذا تبدأ اللعبة بدونه. اختر إصدار Java آخر هناك، أو امسح الاختيار ليستخدم SKradle نسخته الخاصة.</translation>
     </message>
     <message>
         <source>Settings</source>
@@ -2700,6 +2763,18 @@ Content URL: %4</source>
 </context>
 <context>
     <name>Sidebar</name>
+    <message>
+        <source>Discord</source>
+        <translation>Discord</translation>
+    </message>
+    <message>
+        <source>Join the Discord</source>
+        <translation>انضم إلى Discord</translation>
+    </message>
+    <message>
+        <source>Buy me a coffee</source>
+        <translation>اشترِ لي قهوة</translation>
+    </message>
     <message>
         <source>Expand sidebar</source>
         <translation>توسيع الشريط الجانبي</translation>

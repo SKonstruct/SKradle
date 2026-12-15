@@ -158,19 +158,48 @@ Rectangle {
         }
     }
 
-    IconButton {
-        x: root.collapsed ? (root.collapsedWidth - width) / 2 : navCol.x + Theme.s4 - 2 + 10 - width / 2   // under the nav icons
+    // Community and support links (brand icons), one above the other: icon and label, icon only when collapsed.
+    ColumnLayout {
+        id: links
+        x: Theme.s3
+        width: root.targetWidth - 2 * Theme.s3
+        anchors.bottom: collapseBtn.top
+        anchors.bottomMargin: Theme.s3
+        spacing: Theme.s1
+        NavItem {
+            Layout.fillWidth: true
+            glyph: "discord"
+            text: qsTr("Discord")
+            collapsed: root.collapsed
+            Accessible.role: Accessible.Button
+            Accessible.description: qsTr("Join the Discord")
+            onClicked: Qt.openUrlExternally("https://dankware.alwaysdata.net/discord")
+        }
+        NavItem {
+            Layout.fillWidth: true
+            glyph: "bmc"
+            text: qsTr("Buy me a coffee")
+            collapsed: root.collapsed
+            Accessible.role: Accessible.Button
+            onClicked: Qt.openUrlExternally("https://buymeacoffee.com/sirdankk")
+        }
+    }
+
+    NavItem {
+        id: collapseBtn
+        x: Theme.s3
+        width: root.targetWidth - 2 * Theme.s3
         anchors.bottom: parent.bottom
         anchors.bottomMargin: Theme.s4
         glyph: "panel"
-        tip: root.collapsed ? qsTr("Expand sidebar") : qsTr("Collapse sidebar")
+        text: qsTr("Collapse sidebar")
+        collapsed: root.collapsed
+        Accessible.role: Accessible.Button
+        Accessible.name: root.collapsed ? qsTr("Expand sidebar") : qsTr("Collapse sidebar")
         onClicked: root.toggleCollapsed()
-        Behavior on x {
-            NumberAnimation {
-                duration: Motion.slow
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Motion.standard
-            }
+        Tip {
+            text: qsTr("Expand sidebar")
+            wanted: root.collapsed && collapseBtn.hovered
         }
     }
 }

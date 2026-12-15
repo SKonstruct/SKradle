@@ -446,50 +446,6 @@
         <translation>Техобслуживание запланировано на %1.</translation>
     </message>
     <message>
-        <source>About %1 players online right now (estimate)</source>
-        <translation>Сейчас онлайн около %1 игроков (оценка)</translation>
-    </message>
-    <message>
-        <source>Players online: not available</source>
-        <translation>Игроки онлайн: недоступно</translation>
-    </message>
-    <message>
-        <source>Show the history</source>
-        <translation>Показать историю</translation>
-    </message>
-    <message>
-        <source>About %1</source>
-        <translation>Около %1</translation>
-    </message>
-    <message>
-        <source>players online now</source>
-        <translation>игроков онлайн сейчас</translation>
-    </message>
-    <message>
-        <source>The player count is not available right now.</source>
-        <translation>Количество игроков сейчас недоступно.</translation>
-    </message>
-    <message>
-        <source>Asking Steam…</source>
-        <translation>Запрос к Steam…</translation>
-    </message>
-    <message>
-        <source>Steam counts only some of the players, so each Steam count is multiplied by %1 to include players of the standalone client.</source>
-        <translation>Steam учитывает только часть игроков, поэтому каждое значение из Steam умножается на %1, чтобы учесть игроков отдельного клиента.</translation>
-    </message>
-    <message>
-        <source>Live</source>
-        <translation>Live</translation>
-    </message>
-    <message>
-        <source>%1 on Steam, about %2 in total</source>
-        <translation>%1 в Steam, около %2 всего</translation>
-    </message>
-    <message>
-        <source>Preview</source>
-        <translation>Preview</translation>
-    </message>
-    <message>
         <source>Live events</source>
         <translation>Текущие события</translation>
     </message>
@@ -548,10 +504,6 @@
     <message>
         <source>Release notes, version %1</source>
         <translation>Примечания к выпуску, версия %1</translation>
-    </message>
-    <message>
-        <source>Buy me a coffee</source>
-        <translation>Угостить кофе</translation>
     </message>
     <message>
         <source>Another client is starting. It uses little memory, so it suits a second account.</source>
@@ -835,6 +787,22 @@
             <numerusform>%n модов отключено</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Preset switched</source>
+        <translation>Набор переключён</translation>
+    </message>
+    <message>
+        <source>Preset saved</source>
+        <translation>Набор сохранён</translation>
+    </message>
+    <message>
+        <source>Preset renamed</source>
+        <translation>Набор переименован</translation>
+    </message>
+    <message>
+        <source>Preset deleted</source>
+        <translation>Набор удалён</translation>
+    </message>
     <message numerus="yes">
         <source>%n mod(s) removed</source>
         <translation>
@@ -950,6 +918,18 @@
     <message>
         <source>Search mods</source>
         <translation>Поиск модов</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Свой выбор</translation>
+    </message>
+    <message>
+        <source>Preset: %1</source>
+        <translation>Набор: %1</translation>
+    </message>
+    <message>
+        <source>Presets</source>
+        <translation>Наборы</translation>
     </message>
     <message>
         <source>Keyboard shortcuts</source>
@@ -1078,6 +1058,26 @@
     <message>
         <source>All files (*)</source>
         <translation>Все файлы (*)</translation>
+    </message>
+    <message>
+        <source>Save as preset…</source>
+        <translation>Сохранить как набор…</translation>
+    </message>
+    <message>
+        <source>Rename preset…</source>
+        <translation>Переименовать набор…</translation>
+    </message>
+    <message>
+        <source>Delete preset…</source>
+        <translation>Удалить набор…</translation>
+    </message>
+    <message>
+        <source>Delete preset “%1”?</source>
+        <translation>Удалить набор «%1»?</translation>
+    </message>
+    <message>
+        <source>Your mods stay as they are. Only the preset is removed.</source>
+        <translation>Ваши моды останутся как есть. Удаляется только набор.</translation>
     </message>
     <message numerus="yes">
         <source>Remove %n mod(s)?</source>
@@ -1262,19 +1262,7 @@
     </message>
 </context>
 <context>
-    <name>PlayersDialog</name>
-    <message>
-        <source>Players online</source>
-        <translation>Игроки онлайн</translation>
-    </message>
-    <message>
-        <source>Steam's player counts, with an estimate for the standalone client added.</source>
-        <translation>Количество игроков в Steam с добавлением примерной оценки для отдельного клиента.</translation>
-    </message>
-    <message>
-        <source>Player counts recorded by the Knight Launcher service.</source>
-        <translation>Количество игроков, зафиксированное сервисом Knight Launcher.</translation>
-    </message>
+    <name>PlayersPanel</name>
     <message>
         <source>Trending up over the last hour.</source>
         <translation>Тенденция к росту за последний час.</translation>
@@ -1282,6 +1270,38 @@
     <message>
         <source>Trending down over the last hour.</source>
         <translation>Тенденция к снижению за последний час.</translation>
+    </message>
+    <message>
+        <source>About %1</source>
+        <translation>Около %1</translation>
+    </message>
+    <message>
+        <source>players online now</source>
+        <translation>игроков онлайн сейчас</translation>
+    </message>
+    <message>
+        <source>The player count is not available right now.</source>
+        <translation>Количество игроков сейчас недоступно.</translation>
+    </message>
+    <message>
+        <source>Asking Steam…</source>
+        <translation>Запрос к Steam…</translation>
+    </message>
+    <message>
+        <source>Steam counts only some of the players, so each Steam count is multiplied by %1 to include players of the standalone client.</source>
+        <translation>Steam учитывает только часть игроков, поэтому каждое значение из Steam умножается на %1, чтобы учесть игроков отдельного клиента.</translation>
+    </message>
+    <message>
+        <source>Live</source>
+        <translation>Live</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>Preview</translation>
+    </message>
+    <message>
+        <source>%1 on Steam</source>
+        <translation>%1 в Steam</translation>
     </message>
     <message>
         <source>The Knight Launcher service records the player count of the official server around the clock, so these charts are full from the start. Times are in your time zone.</source>
@@ -1330,6 +1350,45 @@
     <message>
         <source>Last 30 days</source>
         <translation>Последние 30 дней</translation>
+    </message>
+</context>
+<context>
+    <name>PresetNameDialog</name>
+    <message>
+        <source>Save as preset</source>
+        <translation>Сохранить как набор</translation>
+    </message>
+    <message>
+        <source>Rename preset</source>
+        <translation>Переименовать набор</translation>
+    </message>
+    <message>
+        <source>A preset keeps which mods are on. Choose it later to switch to exactly those mods.</source>
+        <translation>Набор запоминает, какие моды включены. Выберите его позже, чтобы включить именно эти моды.</translation>
+    </message>
+    <message>
+        <source>Preset name</source>
+        <translation>Название набора</translation>
+    </message>
+    <message>
+        <source>A preset with this name exists. Saving replaces it.</source>
+        <translation>Набор с таким названием уже есть. Сохранение заменит его.</translation>
+    </message>
+    <message>
+        <source>This name is not available.</source>
+        <translation>Это название недоступно.</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Отмена</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Сохранить</translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation>Переименовать</translation>
     </message>
 </context>
 <context>
@@ -2178,10 +2237,6 @@ URL контента: %4</translation>
         <translation>Не удалось загрузить Java. Повторите попытку.</translation>
     </message>
     <message>
-        <source>Off: the game starts with its own Java and no graphics agent, as the game ships. Turn it on to use the options below; they need Java 24 or newer with the java.instrument module.</source>
-        <translation>Выключено: игра запускается с собственной Java и без графического агента, как поставляется по умолчанию. Включите эту опцию, чтобы использовать параметры ниже; для них требуется Java 24 или новее с модулем java.instrument.</translation>
-    </message>
-    <message>
         <source>Downloading the graphics agent…</source>
         <translation>Загрузка графического агента…</translation>
     </message>
@@ -2200,6 +2255,14 @@ URL контента: %4</translation>
     <message>
         <source>A suitable Java and the graphics agent were found. These options apply the next time the game starts.</source>
         <translation>Подходящая Java и графический агент найдены. Эти параметры применятся при следующем запуске игры.</translation>
+    </message>
+    <message>
+        <source>Off: the game starts as it ships. Turn it on to see the options; they need Java 24 or newer.</source>
+        <translation>Выключено: игра запускается в том виде, в каком поставляется. Включите, чтобы увидеть параметры; нужна Java 24 или новее.</translation>
+    </message>
+    <message>
+        <source>The Java you chose in Settings &gt; Game cannot load the graphics agent (it needs Java 24 or newer with the java.instrument module), so the game starts without it. Choose another Java there, or clear the choice to let SKradle use its own.</source>
+        <translation>Версия Java, выбранная в Настройки &gt; Игра, не может загрузить графического агента (требуется Java 24 или новее с модулем java.instrument), поэтому игра запустится без него. Выберите там другую версию Java или очистите выбор, чтобы SKradle использовал свою.</translation>
     </message>
     <message>
         <source>Settings</source>
@@ -2640,6 +2703,18 @@ URL контента: %4</translation>
 </context>
 <context>
     <name>Sidebar</name>
+    <message>
+        <source>Discord</source>
+        <translation>Discord</translation>
+    </message>
+    <message>
+        <source>Join the Discord</source>
+        <translation>Присоединиться к Discord</translation>
+    </message>
+    <message>
+        <source>Buy me a coffee</source>
+        <translation>Угостить кофе</translation>
+    </message>
     <message>
         <source>Expand sidebar</source>
         <translation>Развернуть боковую панель</translation>

@@ -10,6 +10,13 @@ Item {
     id: root
     property url source
     property bool warned: false
+    // The mod's name: with no picture, its first letter or digit marks the tile instead of one shared glyph.
+    property string name: ""
+    readonly property string initial: {
+        const c = name.trim().charAt(0);
+        // A letter has two cases; digits are allowed too. Anything else (a symbol, an emoji) keeps the glyph.
+        return c !== "" && (c.toUpperCase() !== c.toLowerCase() || (c >= "0" && c <= "9")) ? c.toUpperCase() : "";
+    }
     property int radius: Theme.rSm
     implicitWidth: Theme.hRow
     implicitHeight: Theme.hRow
@@ -30,8 +37,18 @@ Item {
             radius: root.radius
             color: root.warned ? Theme.warnTint : Theme.raised
         }
+        Txt {
+            visible: !root.shown && root.initial !== ""
+            anchors.centerIn: parent
+            anchors.horizontalCenterOffset: -root.radius / 2
+            text: root.initial
+            kind: "title"
+            font.weight: Font.DemiBold
+            wrapMode: Text.NoWrap
+            color: root.warned ? Theme.amberText : Theme.textSecondary
+        }
         Icon {
-            visible: !root.shown
+            visible: !root.shown && root.initial === ""
             x: (root.width - width) / 2
             y: (root.height - height) / 2
             name: "mods"

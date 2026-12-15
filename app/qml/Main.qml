@@ -354,7 +354,7 @@ ApplicationWindow {
     }
 
     // Screenshot driver: skradle --shots <dir> [--prefix name].
-    readonly property var shotNames: ["home-ready", "home-updating", "home-launching", "home-running", "home-error", "home-firstrun", "home-collapsed", "home-scrolled", "home-offline", "home-nonews", "home-noevents", "home-events-offline", "home-players-down", "home-notice", "home-players", "home-players-service", "home-players-hover", "home-notes", "home-notes-all", "home-notes-min", "servers", "servers-dialog", "mods", "mods-search", "mods-drop", "settings-general", "settings-game", "settings-files", "settings-graphics", "settings-graphics-running", "settings-integrations", "tools", "tools-community", "tools-web", "settings-about", "settings-reset", "toast-error", "toast-info", "focus", "focus-controls", "servers-menu", "settings-combo", "servers-myserver", "mods-selected", "mods-focus", "mods-tag", "mods-empty", "mods-nogame", "mods-confirm", "mods-issues", "mods-pack-update", "mods-pack-syncing", "mods-pack-report", "mods-pack-error", "mods-help", "mods-enabled", "mods-disabled", "mods-warning", "mods-combo", "mods-long", "mods-nomatch", "mods-scroll1", "mods-scroll2", "srv-notinstalled", "srv-offline", "srv-install", "srv-busy", "srv-nojava", "srv-stopped", "srv-starting", "srv-running", "srv-running-lan", "srv-failed", "srv-manage", "srv-portbusy", "srv-backup", "srv-console", "srv-add", "srv-add-errors", "srv-edit", "srv-info", "srv-delete", "srv-selected-menu"]
+    readonly property var shotNames: AppEnv.shotPrefix === "live" ? ["live-home", "live-mods"] : ["home-ready", "home-updating", "home-launching", "home-running", "home-error", "home-firstrun", "home-collapsed", "home-scrolled", "home-offline", "home-nonews", "home-noevents", "home-events-offline", "home-players-down", "home-notice", "home-players", "home-players-service", "home-players-hover", "home-notes", "home-notes-all", "home-notes-min", "servers", "servers-dialog", "mods", "mods-search", "mods-drop", "settings-general", "settings-game", "settings-files", "settings-graphics", "settings-graphics-running", "settings-integrations", "tools", "tools-community", "tools-web", "settings-about", "settings-reset", "toast-error", "toast-info", "focus", "focus-controls", "servers-menu", "settings-combo", "servers-myserver", "mods-selected", "mods-focus", "mods-tag", "mods-empty", "mods-nogame", "mods-confirm", "mods-issues", "mods-pack-update", "mods-pack-syncing", "mods-pack-report", "mods-pack-error", "mods-help", "mods-preset-save", "mods-preset-menu", "mods-enabled", "mods-disabled", "mods-warning", "mods-combo", "mods-long", "mods-nomatch", "mods-scroll1", "mods-scroll2", "srv-notinstalled", "srv-offline", "srv-install", "srv-busy", "srv-nojava", "srv-stopped", "srv-starting", "srv-running", "srv-running-lan", "srv-failed", "srv-manage", "srv-portbusy", "srv-backup", "srv-console", "srv-add", "srv-add-errors", "srv-edit", "srv-info", "srv-delete", "srv-selected-menu"]
     property int shotIndex: 0
     property int shotsFailed: 0
     function nextShot() {
@@ -376,7 +376,7 @@ ApplicationWindow {
     }
     Timer {
         id: shotTimer
-        interval: 850
+        interval: AppEnv.shotPrefix === "live" ? 9000 : 850
         onTriggered: win.nextShot()
     }
     Timer {
@@ -417,13 +417,14 @@ ApplicationWindow {
         const tp = pageItem(3);
         if (tp)
             tp.shot("");
-        const hm = pageItem(0);
-        if (hm)
-            hm.closePlayers();
-        HomeFeed.force("ok");
-        HomeFeed.forceEvents("present");
-        HomeFeed.forcePlayers("ok");
-        HomeFeed.forceHistory("");
+        // `--prefix live` (README showcase) keeps Home's feeds real (news, events, banners, player counts) and shows
+        // whatever SKRADLE_MODS_DIR holds on the Mods page.
+        if (name !== "live-home") {
+            HomeFeed.force("ok");
+            HomeFeed.forceEvents("present");
+            HomeFeed.forcePlayers("ok");
+            HomeFeed.forceHistory("");
+        }
         notes.close();
         const md = pageItem(2);
         if (md)
@@ -441,6 +442,7 @@ ApplicationWindow {
             return;
         }
         switch (name) {
+        case "live-home":
         case "home-ready":
             go(0);
             break;
@@ -487,6 +489,7 @@ ApplicationWindow {
                     p.openAdd();
             });
             break;
+        case "live-mods":
         case "mods":
             go(2);
             break;
@@ -532,30 +535,18 @@ ApplicationWindow {
             break;
         case "home-players":
             go(0);
-            Qt.callLater(() => {
-                const p = pageItem(0);
-                if (p)
-                    p.openPlayers();
-            });
             break;
         case "home-players-service":
             go(0);
             HomeFeed.forceHistory("service");
-            Qt.callLater(() => {
-                const p = pageItem(0);
-                if (p)
-                    p.openPlayers();
-            });
             break;
         case "home-players-hover":
             go(0);
             HomeFeed.forceHistory("service");
             Qt.callLater(() => {
                 const p = pageItem(0);
-                if (p) {
-                    p.openPlayers();
-                    Qt.callLater(() => p.hoverPlayers());
-                }
+                if (p)
+                    p.hoverPlayers();
             });
             break;
         case "home-notes":
@@ -678,6 +669,8 @@ ApplicationWindow {
         case "mods-pack-report":
         case "mods-pack-error":
         case "mods-help":
+        case "mods-preset-save":
+        case "mods-preset-menu":
         case "mods-enabled":
         case "mods-disabled":
         case "mods-warning":

@@ -444,50 +444,6 @@
         <translation>Hooldus on kavandatud ajaks %1.</translation>
     </message>
     <message>
-        <source>About %1 players online right now (estimate)</source>
-        <translation>Praegu on võrgus umbes %1 mängijat (hinnang)</translation>
-    </message>
-    <message>
-        <source>Players online: not available</source>
-        <translation>Mängijaid võrgus: pole saadaval</translation>
-    </message>
-    <message>
-        <source>Show the history</source>
-        <translation>Kuva ajalugu</translation>
-    </message>
-    <message>
-        <source>About %1</source>
-        <translation>Umbes %1</translation>
-    </message>
-    <message>
-        <source>players online now</source>
-        <translation>mängijat praegu võrgus</translation>
-    </message>
-    <message>
-        <source>The player count is not available right now.</source>
-        <translation>Mängijate arv pole praegu saadaval.</translation>
-    </message>
-    <message>
-        <source>Asking Steam…</source>
-        <translation>Pärin Steamilt…</translation>
-    </message>
-    <message>
-        <source>Steam counts only some of the players, so each Steam count is multiplied by %1 to include players of the standalone client.</source>
-        <translation>Steam loeb ainult osa mängijatest, seega korrutatakse iga Steami näit arvuga %1, et arvestada ka eraldiseisva kliendi mängijaid.</translation>
-    </message>
-    <message>
-        <source>Live</source>
-        <translation>Otse</translation>
-    </message>
-    <message>
-        <source>%1 on Steam, about %2 in total</source>
-        <translation>%1 Steamis, kokku umbes %2</translation>
-    </message>
-    <message>
-        <source>Preview</source>
-        <translation>Eelvaade</translation>
-    </message>
-    <message>
         <source>Live events</source>
         <translation>Käimasolevad sündmused</translation>
     </message>
@@ -546,10 +502,6 @@
     <message>
         <source>Release notes, version %1</source>
         <translation>Väljalaskemärkmed, versioon %1</translation>
-    </message>
-    <message>
-        <source>Buy me a coffee</source>
-        <translation>Osta mulle kohv</translation>
     </message>
     <message>
         <source>Another client is starting. It uses little memory, so it suits a second account.</source>
@@ -826,6 +778,22 @@
             <numerusform>%n modi keelatud</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Preset switched</source>
+        <translation>Eelseadistus vahetatud</translation>
+    </message>
+    <message>
+        <source>Preset saved</source>
+        <translation>Eelseadistus salvestatud</translation>
+    </message>
+    <message>
+        <source>Preset renamed</source>
+        <translation>Eelseadistus ümber nimetatud</translation>
+    </message>
+    <message>
+        <source>Preset deleted</source>
+        <translation>Eelseadistus kustutatud</translation>
+    </message>
     <message numerus="yes">
         <source>%n mod(s) removed</source>
         <translation>
@@ -935,6 +903,18 @@
     <message>
         <source>Search mods</source>
         <translation>Otsi modisid</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>Kohandatud</translation>
+    </message>
+    <message>
+        <source>Preset: %1</source>
+        <translation>Eelseadistus: %1</translation>
+    </message>
+    <message>
+        <source>Presets</source>
+        <translation>Eelseadistused</translation>
     </message>
     <message>
         <source>Keyboard shortcuts</source>
@@ -1063,6 +1043,26 @@
     <message>
         <source>All files (*)</source>
         <translation>Kõik failid (*)</translation>
+    </message>
+    <message>
+        <source>Save as preset…</source>
+        <translation>Salvesta eelseadistusena…</translation>
+    </message>
+    <message>
+        <source>Rename preset…</source>
+        <translation>Nimeta eelseadistus ümber…</translation>
+    </message>
+    <message>
+        <source>Delete preset…</source>
+        <translation>Kustuta eelseadistus…</translation>
+    </message>
+    <message>
+        <source>Delete preset “%1”?</source>
+        <translation>Kas kustutada eelseadistus „%1”?</translation>
+    </message>
+    <message>
+        <source>Your mods stay as they are. Only the preset is removed.</source>
+        <translation>Sinu modid jäävad nagu on. Eemaldatakse ainult eelseadistus.</translation>
     </message>
     <message numerus="yes">
         <source>Remove %n mod(s)?</source>
@@ -1244,19 +1244,7 @@
     </message>
 </context>
 <context>
-    <name>PlayersDialog</name>
-    <message>
-        <source>Players online</source>
-        <translation>Mängijaid võrgus</translation>
-    </message>
-    <message>
-        <source>Steam's player counts, with an estimate for the standalone client added.</source>
-        <translation>Steami mängijate arv koos eraldiseisva kliendi hinnanguga.</translation>
-    </message>
-    <message>
-        <source>Player counts recorded by the Knight Launcher service.</source>
-        <translation>Knight Launcheri teenuse salvestatud mängijate arv.</translation>
-    </message>
+    <name>PlayersPanel</name>
     <message>
         <source>Trending up over the last hour.</source>
         <translation>Viimase tunni jooksul tõusutrendis.</translation>
@@ -1264,6 +1252,38 @@
     <message>
         <source>Trending down over the last hour.</source>
         <translation>Viimase tunni jooksul langustrendis.</translation>
+    </message>
+    <message>
+        <source>About %1</source>
+        <translation>Umbes %1</translation>
+    </message>
+    <message>
+        <source>players online now</source>
+        <translation>mängijat praegu võrgus</translation>
+    </message>
+    <message>
+        <source>The player count is not available right now.</source>
+        <translation>Mängijate arv pole praegu saadaval.</translation>
+    </message>
+    <message>
+        <source>Asking Steam…</source>
+        <translation>Pärin Steamilt…</translation>
+    </message>
+    <message>
+        <source>Steam counts only some of the players, so each Steam count is multiplied by %1 to include players of the standalone client.</source>
+        <translation>Steam loeb ainult osa mängijatest, seega korrutatakse iga Steami näit arvuga %1, et arvestada ka eraldiseisva kliendi mängijaid.</translation>
+    </message>
+    <message>
+        <source>Live</source>
+        <translation>Otse</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>Eelvaade</translation>
+    </message>
+    <message>
+        <source>%1 on Steam</source>
+        <translation>%1 Steamis</translation>
     </message>
     <message>
         <source>The Knight Launcher service records the player count of the official server around the clock, so these charts are full from the start. Times are in your time zone.</source>
@@ -1312,6 +1332,45 @@
     <message>
         <source>Last 30 days</source>
         <translation>Viimased 30 päeva</translation>
+    </message>
+</context>
+<context>
+    <name>PresetNameDialog</name>
+    <message>
+        <source>Save as preset</source>
+        <translation>Salvesta eelseadistusena</translation>
+    </message>
+    <message>
+        <source>Rename preset</source>
+        <translation>Nimeta eelseadistus ümber</translation>
+    </message>
+    <message>
+        <source>A preset keeps which mods are on. Choose it later to switch to exactly those mods.</source>
+        <translation>Eelseadistus jätab meelde, millised modid on sees. Vali see hiljem, et lülitada sisse täpselt need modid.</translation>
+    </message>
+    <message>
+        <source>Preset name</source>
+        <translation>Eelseadistuse nimi</translation>
+    </message>
+    <message>
+        <source>A preset with this name exists. Saving replaces it.</source>
+        <translation>Selle nimega eelseadistus on olemas. Salvestamine asendab selle.</translation>
+    </message>
+    <message>
+        <source>This name is not available.</source>
+        <translation>See nimi pole saadaval.</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Tühista</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Salvesta</translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation>Nimeta ümber</translation>
     </message>
 </context>
 <context>
@@ -2155,10 +2214,6 @@ Content URL: %4</source>
         <translation>Javat ei õnnestunud alla laadida. Proovi uuesti.</translation>
     </message>
     <message>
-        <source>Off: the game starts with its own Java and no graphics agent, as the game ships. Turn it on to use the options below; they need Java 24 or newer with the java.instrument module.</source>
-        <translation>Väljas: mäng käivitub oma Java ja ilma graafikaagendita, nii nagu mäng vaikimisi tuleb. Lülita sisse, et kasutada allolevaid valikuid; need vajavad Java 24 või uuemat koos mooduliga java.instrument.</translation>
-    </message>
-    <message>
         <source>Downloading the graphics agent…</source>
         <translation>Graafikaagendi allalaadimine…</translation>
     </message>
@@ -2177,6 +2232,14 @@ Content URL: %4</source>
     <message>
         <source>A suitable Java and the graphics agent were found. These options apply the next time the game starts.</source>
         <translation>Sobiv Java ja graafikaagent leiti. Need valikud rakenduvad järgmisel mängu käivitamisel.</translation>
+    </message>
+    <message>
+        <source>Off: the game starts as it ships. Turn it on to see the options; they need Java 24 or newer.</source>
+        <translation>Väljas: mäng käivitub nii, nagu see tarnitakse. Lülita sisse, et valikuid näha; need vajavad Java 24 või uuemat.</translation>
+    </message>
+    <message>
+        <source>The Java you chose in Settings &gt; Game cannot load the graphics agent (it needs Java 24 or newer with the java.instrument module), so the game starts without it. Choose another Java there, or clear the choice to let SKradle use its own.</source>
+        <translation>Sinu valitud Java asukohas Seaded &gt; Mäng ei saa graafikaagenti laadida (vajalik on Java 24 või uuem koos mooduliga java.instrument), seega käivitub mäng ilma selleta. Vali seal muu Java või tühjenda valik, et SKradle kasutaks enda oma.</translation>
     </message>
     <message>
         <source>Settings</source>
@@ -2617,6 +2680,18 @@ Content URL: %4</source>
 </context>
 <context>
     <name>Sidebar</name>
+    <message>
+        <source>Discord</source>
+        <translation>Discord</translation>
+    </message>
+    <message>
+        <source>Join the Discord</source>
+        <translation>Liitu Discordiga</translation>
+    </message>
+    <message>
+        <source>Buy me a coffee</source>
+        <translation>Osta mulle kohvi</translation>
+    </message>
     <message>
         <source>Expand sidebar</source>
         <translation>Laienda külgriba</translation>

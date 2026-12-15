@@ -16,6 +16,8 @@ use crate::net::{sha256_hex, Client};
 
 const MAX_MESSAGE_CHARS: usize = 2000;
 const MAX_BACKTRACE_CHARS: usize = 16_000;
+/// Every report comes from a published build (a build without a DSN sends nothing), so there is one environment.
+const ENVIRONMENT: &str = "production";
 
 /// A parsed Sentry DSN: `https://<public key>@<host>/<project id>`.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -174,6 +176,7 @@ pub fn build_envelope(
         "platform": "native",
         "level": match report.level { Level::Fatal => "fatal", Level::Error => "error" },
         "release": release,
+        "environment": ENVIRONMENT,
         "message": { "formatted": clip(&report.message, MAX_MESSAGE_CHARS) },
         "tags": tags,
         "sdk": { "name": "skradle", "version": env!("CARGO_PKG_VERSION") },
@@ -192,6 +195,75 @@ pub fn build_envelope(
     )
 }
 
+fn envelope_header(dsn: &Dsn, event_id: Option<&str>) -> String {
+    let id = event_id.map(|id| format!("\"event_id\":\"{id}\",")).unwrap_or_default();
+    format!("{{{id}\"dsn\":\"https://{}@{}/{}\"}}", dsn.key, dsn.host, dsn.project_id)
+}
+
+fn envelope_with(dsn: &Dsn, event_id: Option<&str>, kind: &str, payload: &str) -> String {
+    format!("{}\n{{\"type\":\"{kind}\",\"length\":{}}}\n{payload}\n", envelope_header(dsn, event_id), payload.len())
+}
+
+/// A session update for release health (crash-free sessions). No user id is sent, so sessions cannot be tied to a
+/// person or a machine. `status` is `ok` (the first update), `exited` or `crashed`.
+#[allow(clippy::too_many_arguments)]
+pub fn build_session_envelope(
+    dsn: &Dsn,
+    sid: &str,
+    init: bool,
+    status: &str,
+    errors: u64,
+    started: f64,
+    now: f64,
+    release: &str,
+) -> String {
+    let payload = serde_json::json!({
+        "sid": sid,
+        "init": init,
+        "started": started,
+        "timestamp": now,
+        "status": status,
+        "errors": errors,
+        "duration": (now - started).max(0.0),
+        "attrs": { "release": release, "environment": ENVIRONMENT },
+    })
+    .to_string();
+    envelope_with(dsn, None, "session", &payload)
+}
+
+/// One finished operation, for the Performance views (Apdex, p95). Carries no data beyond its name and duration.
+pub fn build_transaction_envelope(
+    dsn: &Dsn,
+    event_id: &str,
+    name: &str,
+    op: &str,
+    start: f64,
+    end: f64,
+    release: &str,
+) -> String {
+    let trace_id = &event_id[..32.min(event_id.len())];
+    let span_id = &event_id[..16.min(event_id.len())];
+    let payload = serde_json::json!({
+        "event_id": event_id,
+        "type": "transaction",
+        "transaction": name,
+        "start_timestamp": start,
+        "timestamp": end,
+        "platform": "native",
+        "release": release,
+        "environment": ENVIRONMENT,
+        "sdk": { "name": "skradle", "version": env!("CARGO_PKG_VERSION") },
+        "contexts": {
+            "trace": { "trace_id": trace_id, "span_id": span_id, "op": op, "status": "ok" },
+            "os": { "name": std::env::consts::OS },
+            "device": { "arch": std::env::consts::ARCH },
+        },
+        "spans": [],
+    })
+    .to_string();
+    envelope_with(dsn, Some(event_id), "transaction", &payload)
+}
+
 /// Sends reports when enabled and a DSN is known. Clone-cheap; share it with the panic hook.
 pub struct Reporter {
     dsn: Option<Dsn>,
@@ -200,6 +272,19 @@ pub struct Reporter {
     scrubber: Scrubber,
     counter: AtomicU64,
     client: Client,
+    /// Release health: set once the first update of this run's session went out.
+    session: OnceLock<SessionClock>,
+    session_ended: AtomicBool,
+    errors: AtomicU64,
+}
+
+struct SessionClock {
+    sid: String,
+    started: f64,
+}
+
+fn unix_now() -> f64 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default().as_secs_f64()
 }
 
 impl Reporter {
@@ -212,6 +297,9 @@ impl Reporter {
             counter: AtomicU64::new(0),
             // Short timeouts: a report is sent from a panic hook and must not keep a dying program waiting.
             client: Client::with_timeouts(std::time::Duration::from_secs(3), std::time::Duration::from_secs(6)),
+            session: OnceLock::new(),
+            session_ended: AtomicBool::new(false),
+            errors: AtomicU64::new(0),
         })
     }
 
@@ -244,11 +332,7 @@ impl Reporter {
         self.send_now(report)
     }
 
-    fn send_now(&self, report: &Report) -> Result<(), crate::net::NetError> {
-        let Some(dsn) = &self.dsn else { return Ok(()) };
-        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default();
-        let id = self.event_id(now.as_nanos());
-        let body = build_envelope(report, dsn, &id, now.as_secs(), &self.scrubber, &self.release);
+    fn post(&self, dsn: &Dsn, body: &str) -> Result<(), crate::net::NetError> {
         self.client
             .post(
                 &dsn.envelope_url(),
@@ -258,6 +342,73 @@ impl Reporter {
                 64 * 1024,
             )
             .map(|_| ())
+    }
+
+    /// Opens this run's session (counted by Sentry as one session, crash-free unless it ends in a panic).
+    pub fn start_session(self: &Arc<Self>) {
+        if !self.is_active() || self.session.get().is_some() {
+            return;
+        }
+        let now = unix_now();
+        let sid = self.event_id((now * 1e9) as u128);
+        let sid = format!("{}-{}-{}-{}-{}", &sid[..8], &sid[8..12], &sid[12..16], &sid[16..20], &sid[20..32]);
+        if self.session.set(SessionClock { sid, started: now }).is_err() {
+            return;
+        }
+        let this = Arc::clone(self);
+        let _ = std::thread::Builder::new().name("skradle-session".into()).spawn(move || {
+            this.send_session(true, "ok", now);
+        });
+    }
+
+    /// Closes the session as a clean exit; waits for the answer (bounded by the client's timeouts). Nothing is sent when
+    /// no session was opened or a crash already closed it.
+    pub fn end_session(&self) {
+        if self.is_active() {
+            self.send_session(false, "exited", unix_now());
+        }
+    }
+
+    fn send_session(&self, init: bool, status: &str, now: f64) {
+        let (Some(dsn), Some(clock)) = (&self.dsn, self.session.get()) else { return };
+        if !init && self.session_ended.swap(true, Ordering::Relaxed) {
+            return;
+        }
+        let body = build_session_envelope(
+            dsn,
+            &clock.sid,
+            init,
+            status,
+            self.errors.load(Ordering::Relaxed),
+            clock.started,
+            now,
+            &self.release,
+        );
+        let _ = self.post(dsn, &body);
+    }
+
+    /// Records a finished operation on a background thread.
+    pub fn capture_transaction(self: &Arc<Self>, name: &'static str, op: &'static str, duration: std::time::Duration) {
+        if !self.is_active() {
+            return;
+        }
+        let this = Arc::clone(self);
+        let _ = std::thread::Builder::new().name("skradle-transaction".into()).spawn(move || {
+            let Some(dsn) = &this.dsn else { return };
+            let end = unix_now();
+            let id = this.event_id((end * 1e9) as u128);
+            let body = build_transaction_envelope(dsn, &id, name, op, end - duration.as_secs_f64(), end, &this.release);
+            let _ = this.post(dsn, &body);
+        });
+    }
+
+    fn send_now(&self, report: &Report) -> Result<(), crate::net::NetError> {
+        let Some(dsn) = &self.dsn else { return Ok(()) };
+        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap_or_default();
+        let id = self.event_id(now.as_nanos());
+        let body = build_envelope(report, dsn, &id, now.as_secs(), &self.scrubber, &self.release);
+        self.errors.fetch_add(1, Ordering::Relaxed);
+        self.post(dsn, &body)
     }
 
     fn event_id(&self, nanos: u128) -> String {
@@ -290,6 +441,7 @@ impl Reporter {
                     tags,
                 };
                 let _ = this.send_now(&report);
+                this.send_session(false, "crashed", unix_now());
             }
         }));
     }
@@ -377,6 +529,42 @@ mod tests {
         assert_eq!(event["message"]["formatted"], "failed at ~/secret/file from <ip>");
         assert_eq!(event["extra"]["backtrace"], "frame 0: ~/src/main.rs:10");
         assert!(!envelope.contains("alice") && !envelope.contains("10.0.0.5"));
+    }
+
+    #[test]
+    fn session_envelopes_carry_release_and_no_user() {
+        let dsn = Dsn::parse("https://abc@sentry.example.io/42").unwrap();
+        let sid = "0123456789abcdef-0123-456789abcdef";
+        let envelope = build_session_envelope(&dsn, sid, false, "crashed", 1, 1000.0, 1042.5, "skradle@0.1.0");
+        let lines: Vec<&str> = envelope.lines().collect();
+        assert_eq!(lines.len(), 3);
+        let item: serde_json::Value = serde_json::from_str(lines[1]).unwrap();
+        assert_eq!(item["type"], "session");
+        assert_eq!(item["length"].as_u64().unwrap() as usize, lines[2].len());
+        let session: serde_json::Value = serde_json::from_str(lines[2]).unwrap();
+        assert_eq!(session["status"], "crashed");
+        assert_eq!(session["init"], false);
+        assert_eq!(session["errors"], 1);
+        assert_eq!(session["duration"], 42.5);
+        assert_eq!(session["attrs"]["release"], "skradle@0.1.0");
+        assert_eq!(session["attrs"]["environment"], "production");
+        assert!(session.get("did").is_none(), "no user id is sent");
+    }
+
+    #[test]
+    fn transaction_envelopes_name_the_operation() {
+        let dsn = Dsn::parse("https://abc@sentry.example.io/42").unwrap();
+        let id = "0123456789abcdef0123456789abcdef";
+        let envelope = build_transaction_envelope(&dsn, id, "app.startup", "app.start", 10.0, 10.4, "skradle@0.1.0");
+        let lines: Vec<&str> = envelope.lines().collect();
+        let item: serde_json::Value = serde_json::from_str(lines[1]).unwrap();
+        assert_eq!(item["type"], "transaction");
+        assert_eq!(item["length"].as_u64().unwrap() as usize, lines[2].len());
+        let event: serde_json::Value = serde_json::from_str(lines[2]).unwrap();
+        assert_eq!(event["transaction"], "app.startup");
+        assert_eq!(event["contexts"]["trace"]["trace_id"], id);
+        assert_eq!(event["contexts"]["trace"]["span_id"], &id[..16]);
+        assert_eq!(event["environment"], "production");
     }
 
     #[test]

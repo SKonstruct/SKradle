@@ -154,6 +154,7 @@ pub fn install(
     fs::create_dir_all(managed_dir)?;
     let work = managed_dir.join(".download");
     let staging = managed_dir.join(".staging");
+    let previous = managed_dir.join(".previous");
     let result = (|| {
         remove_all(&work)?;
         remove_all(&staging)?;
@@ -170,13 +171,30 @@ pub fn install(
             _ => return Err(JavaError::BadArchive("the runtime cannot load the graphics agent".into())),
         }
         let target = managed_dir.join(FOLDER);
-        remove_all(&target)?;
-        fs::rename(&home, &target)?;
+        swap_in(&home, &target, &previous)?;
         Ok(target)
     })();
     let _ = remove_all(&work);
     let _ = remove_all(&staging);
+    let _ = remove_all(&previous);
     result
+}
+
+/// Puts `home` at `target`. The runtime already there moves to `previous` first and comes back if the new one cannot be
+/// put in place, so a failed update never leaves the player without a runtime.
+fn swap_in(home: &Path, target: &Path, previous: &Path) -> io::Result<()> {
+    remove_all(previous)?;
+    let had_old = target.exists();
+    if had_old {
+        fs::rename(target, previous)?;
+    }
+    if let Err(e) = fs::rename(home, target) {
+        if had_old {
+            let _ = fs::rename(previous, target);
+        }
+        return Err(e);
+    }
+    Ok(())
 }
 
 fn remove_all(path: &Path) -> io::Result<()> {
@@ -402,6 +420,22 @@ mod tests {
         }
         let (_dir, result) = install_from(&evil, "b.zip");
         assert!(matches!(result, Err(JavaError::BadArchive(_))));
+    }
+
+    #[test]
+    fn a_failed_swap_keeps_the_old_runtime_and_a_good_one_replaces_it() {
+        let dir = tempfile::tempdir().unwrap();
+        let (target, previous) = (dir.path().join("jre"), dir.path().join(".previous"));
+        fs::create_dir_all(&target).unwrap();
+        fs::write(target.join("old"), b"1").unwrap();
+        // The new home does not exist: the rename fails and the old runtime is put back.
+        assert!(swap_in(&dir.path().join("missing"), &target, &previous).is_err());
+        assert!(target.join("old").is_file());
+        let home = dir.path().join("new");
+        fs::create_dir_all(&home).unwrap();
+        fs::write(home.join("new"), b"2").unwrap();
+        swap_in(&home, &target, &previous).unwrap();
+        assert!(target.join("new").is_file() && !target.join("old").exists());
     }
 
     #[test]

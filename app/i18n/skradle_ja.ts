@@ -442,50 +442,6 @@
         <translation>%1にメンテナンスが予定されています。</translation>
     </message>
     <message>
-        <source>About %1 players online right now (estimate)</source>
-        <translation>現在のオンラインプレイヤー数：約%1人（推定）</translation>
-    </message>
-    <message>
-        <source>Players online: not available</source>
-        <translation>オンラインプレイヤー数：取得不可</translation>
-    </message>
-    <message>
-        <source>Show the history</source>
-        <translation>履歴を表示</translation>
-    </message>
-    <message>
-        <source>About %1</source>
-        <translation>約%1人</translation>
-    </message>
-    <message>
-        <source>players online now</source>
-        <translation>現在オンライン中</translation>
-    </message>
-    <message>
-        <source>The player count is not available right now.</source>
-        <translation>プレイヤー数は現在取得できません。</translation>
-    </message>
-    <message>
-        <source>Asking Steam…</source>
-        <translation>Steamに問い合わせ中…</translation>
-    </message>
-    <message>
-        <source>Steam counts only some of the players, so each Steam count is multiplied by %1 to include players of the standalone client.</source>
-        <translation>Steamでは一部のプレイヤーのみが集計されるため、スタンドアロン版クライアントのプレイヤーを含めるようSteamの集計数に%1を掛けています。</translation>
-    </message>
-    <message>
-        <source>Live</source>
-        <translation>ライブ</translation>
-    </message>
-    <message>
-        <source>%1 on Steam, about %2 in total</source>
-        <translation>Steamで%1人、合計約%2人</translation>
-    </message>
-    <message>
-        <source>Preview</source>
-        <translation>プレビュー</translation>
-    </message>
-    <message>
         <source>Live events</source>
         <translation>開催中のイベント</translation>
     </message>
@@ -544,10 +500,6 @@
     <message>
         <source>Release notes, version %1</source>
         <translation>リリースノート、バージョン%1</translation>
-    </message>
-    <message>
-        <source>Buy me a coffee</source>
-        <translation>コーヒーをおごる</translation>
     </message>
     <message>
         <source>Another client is starting. It uses little memory, so it suits a second account.</source>
@@ -817,6 +769,22 @@
             <numerusform>%n個のMODを無効にしました</numerusform>
         </translation>
     </message>
+    <message>
+        <source>Preset switched</source>
+        <translation>プリセットを切り替えました</translation>
+    </message>
+    <message>
+        <source>Preset saved</source>
+        <translation>プリセットを保存しました</translation>
+    </message>
+    <message>
+        <source>Preset renamed</source>
+        <translation>プリセット名を変更しました</translation>
+    </message>
+    <message>
+        <source>Preset deleted</source>
+        <translation>プリセットを削除しました</translation>
+    </message>
     <message numerus="yes">
         <source>%n mod(s) removed</source>
         <translation>
@@ -920,6 +888,18 @@
     <message>
         <source>Search mods</source>
         <translation>Modを検索</translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation>カスタム</translation>
+    </message>
+    <message>
+        <source>Preset: %1</source>
+        <translation>プリセット: %1</translation>
+    </message>
+    <message>
+        <source>Presets</source>
+        <translation>プリセット</translation>
     </message>
     <message>
         <source>Keyboard shortcuts</source>
@@ -1048,6 +1028,26 @@
     <message>
         <source>All files (*)</source>
         <translation>すべてのファイル（*）</translation>
+    </message>
+    <message>
+        <source>Save as preset…</source>
+        <translation>プリセットとして保存…</translation>
+    </message>
+    <message>
+        <source>Rename preset…</source>
+        <translation>プリセット名を変更…</translation>
+    </message>
+    <message>
+        <source>Delete preset…</source>
+        <translation>プリセットを削除…</translation>
+    </message>
+    <message>
+        <source>Delete preset “%1”?</source>
+        <translation>プリセット「%1」を削除しますか？</translation>
+    </message>
+    <message>
+        <source>Your mods stay as they are. Only the preset is removed.</source>
+        <translation>Mod はそのまま残ります。削除されるのはプリセットだけです。</translation>
     </message>
     <message numerus="yes">
         <source>Remove %n mod(s)?</source>
@@ -1226,19 +1226,7 @@
     </message>
 </context>
 <context>
-    <name>PlayersDialog</name>
-    <message>
-        <source>Players online</source>
-        <translation>オンラインプレイヤー数</translation>
-    </message>
-    <message>
-        <source>Steam's player counts, with an estimate for the standalone client added.</source>
-        <translation>Steamのプレイヤー数に、スタンドアロン版クライアントの推定数を加えた値です。</translation>
-    </message>
-    <message>
-        <source>Player counts recorded by the Knight Launcher service.</source>
-        <translation>Knight Launcherサービスによって記録されたプレイヤー数です。</translation>
-    </message>
+    <name>PlayersPanel</name>
     <message>
         <source>Trending up over the last hour.</source>
         <translation>過去1時間で増加傾向にあります。</translation>
@@ -1246,6 +1234,38 @@
     <message>
         <source>Trending down over the last hour.</source>
         <translation>過去1時間で減少傾向にあります。</translation>
+    </message>
+    <message>
+        <source>About %1</source>
+        <translation>約%1人</translation>
+    </message>
+    <message>
+        <source>players online now</source>
+        <translation>現在オンライン中</translation>
+    </message>
+    <message>
+        <source>The player count is not available right now.</source>
+        <translation>プレイヤー数は現在取得できません。</translation>
+    </message>
+    <message>
+        <source>Asking Steam…</source>
+        <translation>Steamに問い合わせ中…</translation>
+    </message>
+    <message>
+        <source>Steam counts only some of the players, so each Steam count is multiplied by %1 to include players of the standalone client.</source>
+        <translation>Steamでは一部のプレイヤーのみが集計されるため、スタンドアロン版クライアントのプレイヤーを含めるようSteamの集計数に%1を掛けています。</translation>
+    </message>
+    <message>
+        <source>Live</source>
+        <translation>ライブ</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>プレビュー</translation>
+    </message>
+    <message>
+        <source>%1 on Steam</source>
+        <translation>Steam %1</translation>
     </message>
     <message>
         <source>The Knight Launcher service records the player count of the official server around the clock, so these charts are full from the start. Times are in your time zone.</source>
@@ -1294,6 +1314,45 @@
     <message>
         <source>Last 30 days</source>
         <translation>過去30日間</translation>
+    </message>
+</context>
+<context>
+    <name>PresetNameDialog</name>
+    <message>
+        <source>Save as preset</source>
+        <translation>プリセットとして保存</translation>
+    </message>
+    <message>
+        <source>Rename preset</source>
+        <translation>プリセット名を変更</translation>
+    </message>
+    <message>
+        <source>A preset keeps which mods are on. Choose it later to switch to exactly those mods.</source>
+        <translation>プリセットは、どの Mod をオンにするかを記憶します。後で選ぶと、その Mod だけがオンになります。</translation>
+    </message>
+    <message>
+        <source>Preset name</source>
+        <translation>プリセット名</translation>
+    </message>
+    <message>
+        <source>A preset with this name exists. Saving replaces it.</source>
+        <translation>この名前のプリセットは既にあります。保存すると置き換わります。</translation>
+    </message>
+    <message>
+        <source>This name is not available.</source>
+        <translation>この名前は使えません。</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>保存</translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation>名前を変更</translation>
     </message>
 </context>
 <context>
@@ -2138,10 +2197,6 @@ Content URL: %4</source>
         <translation>Javaをダウンロードできませんでした。もう一度お試しください。</translation>
     </message>
     <message>
-        <source>Off: the game starts with its own Java and no graphics agent, as the game ships. Turn it on to use the options below; they need Java 24 or newer with the java.instrument module.</source>
-        <translation>オフ：ゲームに付属するJavaを使用し、グラフィックエージェントなしでそのまま起動します。以下のオプションを使用するにはオンにしてください（java.instrumentモジュールを備えたJava 24以降が必要です）。</translation>
-    </message>
-    <message>
         <source>Downloading the graphics agent…</source>
         <translation>グラフィックエージェントをダウンロード中…</translation>
     </message>
@@ -2160,6 +2215,14 @@ Content URL: %4</source>
     <message>
         <source>A suitable Java and the graphics agent were found. These options apply the next time the game starts.</source>
         <translation>適切なJavaとグラフィックエージェントが見つかりました。これらの設定は次回のゲーム起動時から適用されます。</translation>
+    </message>
+    <message>
+        <source>Off: the game starts as it ships. Turn it on to see the options; they need Java 24 or newer.</source>
+        <translation>オフ: ゲームは配布されたままの状態で起動します。オンにするとオプションが表示されます。Java 24 以降が必要です。</translation>
+    </message>
+    <message>
+        <source>The Java you chose in Settings &gt; Game cannot load the graphics agent (it needs Java 24 or newer with the java.instrument module), so the game starts without it. Choose another Java there, or clear the choice to let SKradle use its own.</source>
+        <translation>設定＞ゲームで選択したJavaはグラフィックエージェントを読み込めないため（java.instrumentモジュールを備えたJava 24以降が必要）、それを使用せずにゲームを起動します。そこで別のJavaを選択するか、選択を解除してSKradle独自のJavaを使用するようにしてください。</translation>
     </message>
     <message>
         <source>Settings</source>
@@ -2600,6 +2663,18 @@ Content URL: %4</source>
 </context>
 <context>
     <name>Sidebar</name>
+    <message>
+        <source>Discord</source>
+        <translation>Discord</translation>
+    </message>
+    <message>
+        <source>Join the Discord</source>
+        <translation>Discord に参加</translation>
+    </message>
+    <message>
+        <source>Buy me a coffee</source>
+        <translation>コーヒーをおごる</translation>
+    </message>
     <message>
         <source>Expand sidebar</source>
         <translation>サイドバーを展開</translation>

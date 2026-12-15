@@ -2,7 +2,7 @@ import QtQuick
 import com.skradle.app
 import QtQuick.Controls
 
-// A jump tab of the Settings page: the current section has bold text and an underline.
+// A jump tab of the Settings page: the current section has bold text; the underline is one item the Settings page slides between the tabs.
 AbstractButton {
     id: root
     property bool current: false
@@ -28,21 +28,6 @@ AbstractButton {
         Behavior on color {
             ColorAnimation {
                 duration: Motion.fast
-            }
-        }
-        // The current section: bold text plus a 2 px underline.
-        Rectangle {
-            x: Theme.s3
-            width: parent.width - 2 * Theme.s3
-            y: parent.height - 2
-            height: 2
-            radius: 1
-            color: Theme.accentFg
-            opacity: root.current ? 1 : 0
-            Behavior on opacity {
-                NumberAnimation {
-                    duration: Motion.fast
-                }
             }
         }
     }
