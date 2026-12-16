@@ -2,11 +2,11 @@ import QtQuick
 import com.skradle.app
 import QtQuick.Layouts
 
-// Players online, always open on Home: the headline and the two counts, then the figures (now with its trend, the
-// 24-hour peak, the all-time peak, the usual busiest hour of the day and of the week) and three charts (24 hours,
-// 7 days, 30 days). When the Knight Launcher service answers (asked when this shows) its recorded history is used;
-// otherwise the numbers are Steam's, with the standalone estimate added, recorded by SKradle on this computer while it
-// is open (see core::player_history).
+// Players online, always open on Home. When the Knight Launcher service answers (asked when this shows) its live
+// count and recorded history are shown as they are: the headline with its trend, the 24-hour and all-time peaks, the
+// usual busiest hours and three charts (24 hours, 7 days, 30 days). Only when the service cannot be reached is there
+// an estimate instead: Steam's counts for Live and Preview times the standalone factor, with a history SKradle records
+// on this computer while it is open (see core::player_history).
 Card {
     id: panel
     property var players: ({})
@@ -71,6 +71,9 @@ Card {
         anchors.top: parent.top
         anchors.margins: Theme.padCompact
         spacing: Theme.s3
+        // The Knight Launcher service counts the players itself, so its number is shown as it is. The Steam estimate
+        // is only the fallback while the service cannot be reached.
+        readonly property bool waiting: HomeFeed.historyState === "unknown"
         GridLayout {
             id: playersGrid
             Layout.fillWidth: true
@@ -80,26 +83,35 @@ Card {
             RowLayout {
                 Layout.fillWidth: true
                 spacing: Theme.s2
+                readonly property bool known: panel.fromService ? panel.snap.current !== undefined && panel.snap.current !== null : HomeFeed.playersState === "ok" && !col.waiting
                 StatusDot {
-                    color: HomeFeed.playersState === "ok" ? Theme.ok : Theme.textTertiary
-                    pulse: HomeFeed.playersState === "ok"
+                    color: parent.known ? Theme.ok : Theme.textTertiary
+                    pulse: parent.known
                     Layout.alignment: Qt.AlignVCenter
                 }
                 Txt {
-                    text: HomeFeed.playersState === "ok" ? qsTr("About %1").arg(panel.number(HomeFeed.players)) : "\u2013"
+                    text: !parent.known ? "\u2013" : panel.fromService ? panel.number(panel.snap.current) : qsTr("About %1").arg(panel.number(HomeFeed.players))
                     kind: "heading"
                     numeric: true
                     wrapMode: Text.NoWrap
                 }
                 Txt {
-                    Layout.fillWidth: HomeFeed.playersState !== "ok"
+                    Layout.fillWidth: !parent.known
                     kind: "caption"
                     elide: Text.ElideRight
                     maximumLineCount: 1
-                    text: HomeFeed.playersState === "ok" ? qsTr("players online now") : HomeFeed.playersState === "unavailable" ? qsTr("The player count is not available right now.") : qsTr("Asking Steam\u2026")
+                    text: parent.known ? qsTr("players online now") : col.waiting || HomeFeed.playersState === "unknown" ? "" : qsTr("The player count is not available right now.")
+                }
+                Txt {
+                    visible: panel.trendText !== ""
+                    kind: "caption"
+                    color: Theme.textSecondary
+                    elide: Text.ElideRight
+                    maximumLineCount: 1
+                    text: "\u00b7  " + panel.trendText
                 }
                 IconButton {
-                    visible: HomeFeed.playersState === "ok"
+                    visible: !panel.fromService && HomeFeed.playersState === "ok" && !col.waiting
                     size: "sm"
                     glyph: "info"
                     iconSize: 16
@@ -107,13 +119,13 @@ Card {
                     tip: qsTr("Steam counts only some of the players, so each Steam count is multiplied by %1 to include players of the standalone client.").arg(Number(panel.players.factor || 1.4).toLocaleString(Qt.locale(), "f", 1))
                 }
                 Item {
-                    Layout.fillWidth: HomeFeed.playersState === "ok"
+                    Layout.fillWidth: parent.known
                 }
             }
-            // The two counts on their way: quiet blocks in the places the numbers will take.
+            // The numbers on their way: quiet blocks in the places they will take.
             RowLayout {
                 Layout.fillWidth: true
-                visible: HomeFeed.playersState === "unknown"
+                visible: col.waiting || (!panel.fromService && HomeFeed.playersState === "unknown")
                 spacing: Theme.s6
                 Accessible.ignored: true
                 Repeater {
@@ -134,9 +146,10 @@ Card {
                     Layout.fillWidth: true
                 }
             }
+            // The estimate's two servers, only while it stands in for the service.
             RowLayout {
                 Layout.fillWidth: true
-                visible: HomeFeed.playersState === "ok"
+                visible: !panel.fromService && !col.waiting && HomeFeed.playersState === "ok"
                 spacing: Theme.s6
                 Repeater {
                     model: [
@@ -176,6 +189,7 @@ Card {
 
         Txt {
             Layout.fillWidth: true
+            visible: !col.waiting
             kind: "caption"
             paragraph: true
             text: panel.fromService ? qsTr("The Knight Launcher service records the player count of the official server around the clock, so these charts are full from the start. Times are in your time zone.") : qsTr("Each Steam count is multiplied by %1 to include players of the standalone client, so the figures are close to, not exactly, the real numbers. SKradle records a point every few minutes while it is open, so the charts fill in over time. Times are in your time zone.").arg(Number(1.4).toLocaleString(Qt.locale(), "f", 1))
@@ -183,37 +197,32 @@ Card {
 
         GridLayout {
             Layout.fillWidth: true
-            columns: panel.width > 760 ? 5 : panel.width > 620 ? 3 : 2
+            columns: panel.width > 620 ? 4 : 2
             columnSpacing: Theme.s2
             rowSpacing: Theme.s2
             Repeater {
-                model: [
-                    {
-                        caption: qsTr("Online now"),
-                        value: panel.num(panel.snap.current),
-                        hint: panel.trendText
-                    },
-                    {
-                        caption: qsTr("24-hour peak"),
-                        value: panel.num(panel.snap.day_peak),
-                        hint: ""
-                    },
-                    {
-                        caption: qsTr("Highest recorded"),
-                        value: panel.num(panel.snap.all_time_peak ? panel.snap.all_time_peak.n : null),
-                        hint: panel.snap.all_time_peak && panel.snap.all_time_peak.t > 0 ? Qt.formatDateTime(new Date(panel.snap.all_time_peak.t * 1000), "d MMM HH:mm") : ""
-                    },
-                    {
-                        caption: qsTr("Usual daily peak"),
-                        value: panel.hourText(panel.snap.usual_day_peak_hour),
-                        hint: panel.snap.usual_day_peak_hour === undefined || panel.snap.usual_day_peak_hour === null ? qsTr("Needs two days of data.") : ""
-                    },
-                    {
-                        caption: qsTr("Usual weekly peak"),
-                        value: panel.weekText(panel.snap.usual_week_peak),
-                        hint: panel.snap.usual_week_peak ? "" : qsTr("Needs a week of data.")
-                    }
-                ]
+                model: ([
+                        {
+                            caption: qsTr("24-hour peak"),
+                            value: panel.num(panel.snap.day_peak),
+                            hint: ""
+                        },
+                        {
+                            caption: qsTr("Highest recorded"),
+                            value: panel.num(panel.snap.all_time_peak ? panel.snap.all_time_peak.n : null),
+                            hint: panel.snap.all_time_peak && panel.snap.all_time_peak.t > 0 ? Qt.formatDateTime(new Date(panel.snap.all_time_peak.t * 1000), "d MMM HH:mm") : ""
+                        },
+                        {
+                            caption: qsTr("Usual daily peak"),
+                            value: panel.hourText(panel.snap.usual_day_peak_hour),
+                            hint: panel.snap.usual_day_peak_hour === undefined || panel.snap.usual_day_peak_hour === null ? qsTr("Needs two days of data.") : ""
+                        },
+                        {
+                            caption: qsTr("Usual weekly peak"),
+                            value: panel.weekText(panel.snap.usual_week_peak),
+                            hint: panel.snap.usual_week_peak ? "" : qsTr("Needs a week of data.")
+                        }
+                    ])
                 Card {
                     id: stat
                     required property var modelData

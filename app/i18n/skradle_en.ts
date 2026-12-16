@@ -1266,10 +1266,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Asking Steam…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Steam counts only some of the players, so each Steam count is multiplied by %1 to include players of the standalone client.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1291,10 +1287,6 @@
     </message>
     <message>
         <source>Each Steam count is multiplied by %1 to include players of the standalone client, so the figures are close to, not exactly, the real numbers. SKradle records a point every few minutes while it is open, so the charts fill in over time. Times are in your time zone.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Online now</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

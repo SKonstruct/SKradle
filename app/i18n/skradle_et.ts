@@ -1266,10 +1266,6 @@
         <translation>Mängijate arv pole praegu saadaval.</translation>
     </message>
     <message>
-        <source>Asking Steam…</source>
-        <translation>Pärin Steamilt…</translation>
-    </message>
-    <message>
         <source>Steam counts only some of the players, so each Steam count is multiplied by %1 to include players of the standalone client.</source>
         <translation>Steam loeb ainult osa mängijatest, seega korrutatakse iga Steami näit arvuga %1, et arvestada ka eraldiseisva kliendi mängijaid.</translation>
     </message>
@@ -1292,10 +1288,6 @@
     <message>
         <source>Each Steam count is multiplied by %1 to include players of the standalone client, so the figures are close to, not exactly, the real numbers. SKradle records a point every few minutes while it is open, so the charts fill in over time. Times are in your time zone.</source>
         <translation>Iga Steami näitaja korrutatakse %1-ga, et arvestada ka eraldiseisva kliendi mängijaid, seega on arvud tegelikele lähedased, mitte täpsed. SKradle salvestab avatud olekus punkti iga paari minuti järel, seega täituvad graafikud ajapikku. Kellaajad on sinu ajavööndis.</translation>
-    </message>
-    <message>
-        <source>Online now</source>
-        <translation>Praegu võrgus</translation>
     </message>
     <message>
         <source>24-hour peak</source>

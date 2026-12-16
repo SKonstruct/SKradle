@@ -1266,10 +1266,6 @@
         <translation>Le nombre de joueurs n'est pas disponible pour le moment.</translation>
     </message>
     <message>
-        <source>Asking Steam…</source>
-        <translation>Interrogation de Steam…</translation>
-    </message>
-    <message>
         <source>Steam counts only some of the players, so each Steam count is multiplied by %1 to include players of the standalone client.</source>
         <translation>Steam ne comptabilise qu'une partie des joueurs, chaque décompte de Steam est donc multiplié par %1 pour inclure les joueurs du client autonome.</translation>
     </message>
@@ -1292,10 +1288,6 @@
     <message>
         <source>Each Steam count is multiplied by %1 to include players of the standalone client, so the figures are close to, not exactly, the real numbers. SKradle records a point every few minutes while it is open, so the charts fill in over time. Times are in your time zone.</source>
         <translation>Chaque décompte de Steam est multiplié par %1 pour inclure les joueurs du client autonome, les chiffres sont donc proches des valeurs réelles, sans être tout à fait exacts. SKradle enregistre un point toutes les quelques minutes lorsqu'il est ouvert, les graphiques se complètent donc au fil du temps. Les heures sont indiquées dans votre fuseau horaire.</translation>
-    </message>
-    <message>
-        <source>Online now</source>
-        <translation>En ligne actuellement</translation>
     </message>
     <message>
         <source>24-hour peak</source>

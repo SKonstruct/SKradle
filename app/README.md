@@ -106,10 +106,14 @@ generates its Rust setter from it; nothing in QML assigns them.
 
 ### Home: players, events and release notes
 
-**Players online** is an estimate: `core::steam_api` asks Steam for Live (app 99900) and Preview (99920), multiplies each
-count by `STANDALONE_FACTOR` (1.4, because Steam counts only part of the player base), rounds each to the nearest whole
-player and sums them. Either request failing means "not available" (never half an estimate). Refreshed at most once a
-minute while Home is visible. The news shows the 3 newest items.
+**Players online** come from the Knight Launcher service (`/player-count/history/`, asked when Home shows, at most every
+two minutes, nothing about the player in the request): its live count with trend, 24-hour and all-time peaks, usual
+busiest hours and recorded history are shown as they are (`HomeFeed.remoteHistory`, `historyState`). Only while the
+service cannot be reached (`historyState` "unavailable") is there an estimate: `core::steam_api` asks Steam for Live
+(app 99900) and Preview (99920), multiplies each count by `STANDALONE_FACTOR` (1.4), rounds and sums them, shown as
+"About N" with its Live/Preview breakdown and a history SKradle records locally. Either Steam request failing means "not
+available" (never half an estimate). Until the service has answered once Home shows placeholders, never the estimate, so
+the two numbers never appear together. The news shows the 3 newest items.
 
 **Live events** (`core::live_events`, `HomeFeed.eventsJson`): read from a third-party feed that is cleartext and
 optional, see `docs/live-events.md`. The Official server's events that have not ended (upcoming ones stay) are shown;

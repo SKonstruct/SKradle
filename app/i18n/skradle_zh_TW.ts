@@ -1248,10 +1248,6 @@
         <translation>目前無法取得玩家人數。</translation>
     </message>
     <message>
-        <source>Asking Steam…</source>
-        <translation>正在向Steam查詢…</translation>
-    </message>
-    <message>
         <source>Steam counts only some of the players, so each Steam count is multiplied by %1 to include players of the standalone client.</source>
         <translation>Steam僅統計部分玩家人數，因此系統會將Steam人數乘以%1，以納入獨立用戶端的玩家。</translation>
     </message>
@@ -1274,10 +1270,6 @@
     <message>
         <source>Each Steam count is multiplied by %1 to include players of the standalone client, so the figures are close to, not exactly, the real numbers. SKradle records a point every few minutes while it is open, so the charts fill in over time. Times are in your time zone.</source>
         <translation>每個Steam人數都會乘以%1以計入獨立用戶端的玩家，因此數值僅接近而非完全等於實際人數。SKradle在開啟期間會每隔幾分鐘記錄一個資料點，圖表會隨時間逐步補齊。時間顯示為您所在的時區。</translation>
-    </message>
-    <message>
-        <source>Online now</source>
-        <translation>目前在線</translation>
     </message>
     <message>
         <source>24-hour peak</source>

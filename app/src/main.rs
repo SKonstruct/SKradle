@@ -45,6 +45,11 @@ fn main() {
         }
     }
 
+    // Screenshots show times (chart axes, busiest hours): in UTC, so they never reveal the machine's time zone.
+    if options.shots.is_some() {
+        std::env::set_var("TZ", "UTC");
+    }
+
     // Tests and screenshot runs never touch the player's own settings; their throw-away folder goes at the end.
     let mut run_dir = None;
     let mut mods_fixture_dir = None;

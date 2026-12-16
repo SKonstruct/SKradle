@@ -31,6 +31,9 @@ pub mod qobject {
         /// The players-online history the Knight Launcher service answered, as JSON (see
         /// `skradle_core::player_history::Snapshot`); "" until it answered (or when it cannot be reached).
         #[qproperty(QString, remote_history, cxx_name = "remoteHistory", READ, WRITE, NOTIFY)]
+        /// "unknown" until the service answered or failed the first time, then "ok" or "unavailable". Home shows the
+        /// service's live count when "ok" and falls back to the Steam estimate only when "unavailable".
+        #[qproperty(QString, history_state, cxx_name = "historyState", READ, WRITE, NOTIFY)]
         /// The live events as a JSON array of `{title, description, image, link, startsAt, endsAt}` (Unix seconds, 0
         /// when none; `image` a file URL of the cached banner and `link` an https address, "" when none); "[]" when
         /// there are none.
@@ -332,6 +335,7 @@ pub struct HomeFeedRust {
     players: i32,
     players_json: QString,
     remote_history: QString,
+    history_state: QString,
     history_busy: bool,
     history_gate: MinInterval,
     events_json: QString,
@@ -356,6 +360,7 @@ impl Default for HomeFeedRust {
             players: 0,
             players_json: QString::from("{}"),
             remote_history: QString::default(),
+            history_state: QString::from("unknown"),
             history_busy: false,
             history_gate: MinInterval::new(Duration::from_secs(120)),
             events_json: QString::from("[]"),
@@ -527,10 +532,13 @@ impl qobject::HomeFeed {
 
     pub fn refresh_history(mut self: Pin<&mut Self>, tz_offset_min: i32) {
         // Test and screenshot runs never use the network (the local fixture history is shown).
-        if crate::options::get().is_test_run() && !crate::options::get().live_feeds()
-            || self.history_busy
-            || !self.as_mut().rust_mut().history_gate.ready(Instant::now())
-        {
+        if crate::options::get().is_test_run() && !crate::options::get().live_feeds() {
+            if self.history_state().to_string() == "unknown" {
+                self.as_mut().set_history_state(QString::from("unavailable"));
+            }
+            return;
+        }
+        if self.history_busy || !self.as_mut().rust_mut().history_gate.ready(Instant::now()) {
             return;
         }
         self.as_mut().rust_mut().history_busy = true;
@@ -545,12 +553,16 @@ impl qobject::HomeFeed {
                 model.as_mut().rust_mut().history_busy = false;
                 // A failed ask keeps what the last good answer put there.
                 if !json.is_empty() {
-                    model.set_remote_history(QString::from(json.as_str()));
+                    model.as_mut().set_remote_history(QString::from(json.as_str()));
+                    model.set_history_state(QString::from("ok"));
+                } else if model.remote_history().is_empty() {
+                    model.set_history_state(QString::from("unavailable"));
                 }
             });
         });
         if spawned.is_err() {
             self.as_mut().rust_mut().history_busy = false;
+            self.set_history_state(QString::from("unavailable"));
         }
     }
 
@@ -572,7 +584,9 @@ impl qobject::HomeFeed {
         } else {
             String::new()
         };
+        let state = if json.is_empty() { "unavailable" } else { "ok" };
         self.as_mut().set_remote_history(QString::from(json.as_str()));
+        self.set_history_state(QString::from(state));
     }
 
     pub fn force(mut self: Pin<&mut Self>, state: &QString) {
