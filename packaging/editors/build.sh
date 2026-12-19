@@ -9,7 +9,8 @@
 # ended up in it.
 #
 #   build.sh resolve <work-dir>          prints build=<id> plus the inputs it was resolved from (no build)
-#   build.sh build <work-dir> <out-dir>  writes skradle-editors.jar, editors.json and NOTICES.txt into <out-dir>
+#   build.sh build <work-dir> <out-dir>  writes skradle-editors.jar, skradle-editors-mobile.jar, editors.json and
+#                                        NOTICES.txt into <out-dir>
 set -euo pipefail
 
 SPIRALVIEW_URL=https://github.com/lucasluqui/spiralview.git
@@ -20,6 +21,7 @@ DATDEC_API=https://api.github.com/repos/lucasluqui/datdec/releases/latest
 DATDEC_RAW=https://raw.githubusercontent.com/lucasluqui/datdec
 GAME_GETDOWN=https://gamemedia2.spiralknights.com/spiral/latest/getdown.txt
 JAR_NAME=skradle-editors.jar
+MOBILE_JAR_NAME=skradle-editors-mobile.jar
 
 here=$(cd "$(dirname "$0")" && pwd)
 mode=${1:?usage: build.sh resolve|build <work-dir> [<out-dir>]}
@@ -152,6 +154,21 @@ java_min=$(sed -n 's|.*<release>\([0-9][0-9]*\)</release>.*|\1|p' "$work/spiralv
 sha=$(shasum -a 256 "$out/$JAR_NAME" | cut -d' ' -f1)
 size=$(wc -c < "$out/$JAR_NAME" | tr -d ' ')
 
+# The same jar without the desktop LWJGL classes and native libraries, for SKapsule and SKapsule-iOS: on Android and iOS the host supplies LWJGL,
+# and the jar's own copy would shadow it. Same rule as SKapsule's EditorsPack.isDesktopNative.
+python3 - "$built" "$out/$MOBILE_JAR_NAME" <<'PY'
+import sys, zipfile
+src, dst = sys.argv[1:3]
+def desktop(n):
+    return n.startswith("org/lwjgl/") or n.startswith("META-INF/native/") or n.endswith((".so", ".dll", ".dylib", ".jnilib"))
+with zipfile.ZipFile(src) as a, zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED) as b:
+    for i in a.infolist():
+        if not desktop(i.filename):
+            b.writestr(i, a.read(i.filename))
+PY
+mobile_sha=$(shasum -a 256 "$out/$MOBILE_JAR_NAME" | cut -d' ' -f1)
+mobile_size=$(wc -c < "$out/$MOBILE_JAR_NAME" | tr -d ' ')
+
 {
   echo "SKradle editors: third-party notices"
   echo "====================================="
@@ -180,6 +197,7 @@ json.dump({
     "build": "$build",
     "built_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     "jar": {"name": "$JAR_NAME", "sha256": "$sha", "size": $size},
+    "mobile_jar": {"name": "$MOBILE_JAR_NAME", "sha256": "$mobile_sha", "size": $mobile_size},
     "java_min": $java_min,
     "spiralview": {"commit": "$spiralview_commit"},
     "clyde": {"version": "$clyde_version"},
@@ -188,4 +206,4 @@ json.dump({
 }, open(sys.argv[1], "w"), indent=2)
 open(sys.argv[1], "a").write("\n")
 PY
-echo "Wrote $out/$JAR_NAME ($size bytes), editors.json and NOTICES.txt"
+echo "Wrote $out/$JAR_NAME ($size bytes), $MOBILE_JAR_NAME ($mobile_size bytes), editors.json and NOTICES.txt"

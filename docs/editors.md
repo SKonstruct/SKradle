@@ -23,7 +23,8 @@ the same jar (`com.lucasluqui.datdec.DatdecApp`); a new datdec release triggers 
 - The **Editors** workflow (`.github/workflows/editors.yml`, `packaging/editors/build.sh`) runs every day. It resolves the
   newest spiralview commit, the newest released Clyde (Maven Central) and the game's current code jar, and rebuilds only
   when one of them changed. The result is the rolling `editors` release (a pre-release, so the launcher's own update
-  check ignores it): `skradle-editors.jar`, `editors.json` (build id, SHA-256, size, minimum Java) and `NOTICES.txt`.
+  check ignores it): `skradle-editors.jar`, `skradle-editors-mobile.jar` (the same without the desktop LWJGL classes and natives, for SKapsule),
+  `editors.json` (build id, SHA-256 and size of both jars, minimum Java) and `NOTICES.txt`.
 - spiralview is compiled against the game's `projectx-pcode.jar`, which is proprietary. The build downloads it from the
   game's official host for the compile only, leaves it out of the jar, and fails if any class of the game's jar ended up
   in the output (a class identical to one in the game is allowed only when an open-source dependency carries the same

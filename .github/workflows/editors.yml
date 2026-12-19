@@ -80,6 +80,6 @@ jobs:
             gh release create editors --target "$GITHUB_SHA" --title "Editors (rolling)" --notes "$notes" --prerelease --latest=false
           fi
           # The jar goes first so a reader never sees a new manifest next to an old jar.
-          gh release upload editors "$RUNNER_TEMP/out/skradle-editors.jar" --clobber
+          gh release upload editors "$RUNNER_TEMP/out/skradle-editors.jar" "$RUNNER_TEMP/out/skradle-editors-mobile.jar" --clobber
           gh release upload editors "$RUNNER_TEMP/out/NOTICES.txt" "$RUNNER_TEMP/out/editors.json" --clobber
           echo "Published $BUILD"

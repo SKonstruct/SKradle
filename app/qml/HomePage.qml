@@ -45,12 +45,13 @@ PageScaffold {
             return [];
         }
     }
-    // The first event picture in the cache: the launch card's backdrop.
-    readonly property string heroBanner: {
+    // Every event picture in the cache: the launch card's drifting backdrop.
+    readonly property var heroImages: {
+        const out = [];
         for (const e of events)
             if (e.image)
-                return e.image;
-        return "";
+                out.push(e.image);
+        return out;
     }
     readonly property bool showEvents: HomeFeed.eventsState === "ok" || HomeFeed.eventsState === "offline"
     function refresh() {
@@ -206,27 +207,19 @@ PageScaffold {
                 }
             }
 
-            // The newest event picture, blurred and dimmed to the card colour: depth without a wash of pink. Needs shaders.
+            // All event pictures, blurred, drifting right to left in a seamless loop, their edges feathered into each other
+            // and into the card, dimmed to the card colour: depth without a wash of pink. Needs shaders. Drifts only while
+            // the window is active; static under reduced motion.
             Item {
                 id: backdrop
                 anchors.fill: parent
                 visible: opacity > 0.01
-                opacity: GraphicsInfo.api !== GraphicsInfo.Software && art.status === Image.Ready ? 1 : 0
+                opacity: GraphicsInfo.api !== GraphicsInfo.Software && page.heroImages.length > 0 ? 1 : 0
                 Accessible.ignored: true
                 Behavior on opacity {
                     NumberAnimation {
                         duration: Motion.slow
                     }
-                }
-                Image {
-                    id: art
-                    anchors.fill: parent
-                    source: page.heroBanner
-                    opacity: 0
-                    asynchronous: true
-                    cache: true
-                    fillMode: Image.PreserveAspectCrop
-                    sourceSize.width: 640
                 }
                 Item {
                     id: backdropMask
@@ -239,24 +232,127 @@ PageScaffold {
                         color: "black"
                     }
                 }
-                Loader {
+                Item {
+                    id: drift
                     anchors.fill: parent
-                    active: backdrop.visible
-                    sourceComponent: MultiEffect {
-                        source: art
-                        blurEnabled: true
-                        blur: 1.0
-                        blurMax: 64
-                        autoPaddingEnabled: false
-                        maskEnabled: true
-                        maskSource: backdropMask
+                    visible: false
+                    layer.enabled: backdrop.visible
+                    readonly property int n: Math.max(1, page.heroImages.length)
+                    readonly property real tileW: Math.max(260, hero.width / 3)
+                    readonly property real step: tileW * 0.7
+                    readonly property real period: n * step
+                    readonly property int copies: Math.ceil(hero.width / period) + 2
+                    Item {
+                        id: strip
+                        // Taller than the card by the blur radius, so the blur has picture to sample at the top and
+                        // bottom edges (it darkened them, worst in the corners).
+                        y: -64
+                        height: parent.height + 128
+                        NumberAnimation {
+                            id: driftAnim
+                            target: strip
+                            property: "x"
+                            from: 0
+                            to: -drift.period
+                            duration: Math.max(1, drift.period / 22 * 1000)
+                            loops: Animation.Infinite
+                            running: backdrop.visible && !Motion.reduce
+                        }
+                        // Paused (keeping its place) whenever the page is hidden or the window is not the active one.
+                        Binding {
+                            target: driftAnim
+                            property: "paused"
+                            value: !page.shown || !page.Window.active
+                            when: driftAnim.running
+                        }
+                        Repeater {
+                            model: drift.n * drift.copies
+                            Item {
+                                id: tile
+                                required property int index
+                                x: index * drift.step
+                                width: drift.tileW
+                                height: strip.height
+                                Image {
+                                    id: art
+                                    anchors.fill: parent
+                                    source: page.heroImages[tile.index % drift.n] || ""
+                                    visible: false
+                                    asynchronous: true
+                                    cache: true
+                                    fillMode: Image.PreserveAspectCrop
+                                    sourceSize.width: 480
+                                }
+                                MultiEffect {
+                                    anchors.fill: parent
+                                    source: art
+                                    opacity: art.status === Image.Ready ? 1 : 0
+                                    blurEnabled: true
+                                    blur: 1.0
+                                    blurMax: 64
+                                    Behavior on opacity {
+                                        NumberAnimation {
+                                            duration: Motion.slow
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
+                }
+                MultiEffect {
+                    anchors.fill: parent
+                    source: drift
+                    autoPaddingEnabled: false
+                    maskEnabled: true
+                    maskSource: backdropMask
                 }
                 Rectangle {
                     anchors.fill: parent
                     radius: hero.radius
                     color: hero.fill
-                    opacity: 0.84
+                    opacity: 0.7
+                }
+                // The sides melt into the card.
+                Rectangle {
+                    anchors {
+                        left: parent.left
+                        top: parent.top
+                        bottom: parent.bottom
+                    }
+                    width: parent.width * 0.14
+                    radius: hero.radius
+                    gradient: Gradient {
+                        orientation: Gradient.Horizontal
+                        GradientStop {
+                            position: 0
+                            color: hero.fill
+                        }
+                        GradientStop {
+                            position: 1
+                            color: Qt.rgba(hero.fill.r, hero.fill.g, hero.fill.b, 0)
+                        }
+                    }
+                }
+                Rectangle {
+                    anchors {
+                        right: parent.right
+                        top: parent.top
+                        bottom: parent.bottom
+                    }
+                    width: parent.width * 0.14
+                    radius: hero.radius
+                    gradient: Gradient {
+                        orientation: Gradient.Horizontal
+                        GradientStop {
+                            position: 0
+                            color: Qt.rgba(hero.fill.r, hero.fill.g, hero.fill.b, 0)
+                        }
+                        GradientStop {
+                            position: 1
+                            color: hero.fill
+                        }
+                    }
                 }
             }
 
