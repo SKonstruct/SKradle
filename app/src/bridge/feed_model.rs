@@ -203,7 +203,7 @@ fn events_api() -> Arc<dyn EventsApi> {
     if crate::options::get().is_test_run() && !crate::options::get().live_feeds() {
         Arc::new(FixtureEvents)
     } else {
-        Arc::new(HttpEvents)
+        Arc::new(HttpEvents { id_file: settings::config_dir().join("machine-id") })
     }
 }
 

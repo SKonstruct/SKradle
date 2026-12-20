@@ -1,8 +1,7 @@
 //! Live events for the Home page, read from the same feed the owner's mobile launchers read.
 //!
-//! The feed is third-party, cleartext and optional: `http://flamingo.knightlauncher.com:6060/server-list/?machineId=
-//! skradle` (plain HTTP, the service has no TLS listener; see [`crate::net`] for the one narrow exception that
-//! allows it). The launcher must work normally when it is unreachable. Everything it returns is untrusted data: the
+//! The feed is third-party, cleartext and optional: `http://flamingo.knightlauncher.com:6060/server-list/?machineId=<id>`
+//! (plain HTTP, the service has no TLS listener; see [`crate::net`] for the one narrow exception that allows it). The launcher must work normally when it is unreachable. Everything it returns is untrusted data: the
 //! only things used are text for the card (control characters removed, lengths capped) and `https://` links and
 //! images (images are size capped, PNG or JPEG only, with a pixel cap, and cached on disk).
 //!
@@ -27,8 +26,49 @@ use crate::net::{
     is_plain_https_url, sha256_hex, Client, NetError, EVENTS_FEED_HOST, EVENTS_FEED_PATH, EVENTS_FEED_PORT,
 };
 
-/// A fixed label, not a device id: the service uses it for beta codes, which SKradle never redeems.
-pub const MACHINE_ID: &str = "skradle";
+/// An id for this install, like the one Knight Launcher makes for its machine: a name-based (version 3) UUID, which is
+/// the only shape the service answers the events feed to (with the Knight Launcher `User-Agent`,
+/// [`crate::net::FEED_USER_AGENT`]). It is random, made once and kept in `file`: it is not derived from the hardware or
+/// the player, so it identifies nothing but this install. A file that cannot be read or written only means a new id
+/// for this run.
+pub fn machine_id(file: &Path) -> String {
+    if let Ok(saved) = std::fs::read_to_string(file) {
+        let saved = saved.trim();
+        if is_machine_id(saved) {
+            return saved.to_owned();
+        }
+    }
+    let id = new_machine_id();
+    // Best effort; the folder may not exist yet.
+    if let Some(dir) = file.parent() {
+        let _ = std::fs::create_dir_all(dir);
+    }
+    let _ = write_atomic(file, id.as_bytes());
+    id
+}
+
+/// 16 random bytes with the version-3 and variant bits set.
+pub fn new_machine_id() -> String {
+    let mut b = [0u8; 16];
+    if getrandom::fill(&mut b).is_err() {
+        b = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |d| d.as_nanos())
+            .to_le_bytes();
+    }
+    b[6] = (b[6] & 0x0f) | 0x30;
+    b[8] = (b[8] & 0x3f) | 0x80;
+    let h: String = b.iter().map(|x| format!("{x:02x}")).collect();
+    format!("{}-{}-{}-{}-{}", &h[..8], &h[8..12], &h[12..16], &h[16..20], &h[20..])
+}
+
+fn is_machine_id(s: &str) -> bool {
+    let p: Vec<&str> = s.split('-').collect();
+    s.len() == 36
+        && p.iter().map(|x| x.len()).collect::<Vec<_>>() == [8, 4, 4, 4, 12]
+        && s.bytes().all(|c| c == b'-' || c.is_ascii_hexdigit())
+        && p[2].starts_with('3')
+}
 
 pub const MAX_FEED_BYTES: u64 = 256 * 1024;
 pub const MAX_IMAGE_BYTES: u64 = 1024 * 1024;
@@ -42,8 +82,8 @@ pub const MAX_DESCRIPTION_CHARS: usize = 600;
 pub const MAX_URL_CHARS: usize = 512;
 
 /// The feed's address.
-pub fn feed_url() -> String {
-    format!("http://{EVENTS_FEED_HOST}:{EVENTS_FEED_PORT}{EVENTS_FEED_PATH}?machineId={MACHINE_ID}")
+pub fn feed_url(machine_id: &str) -> String {
+    format!("http://{EVENTS_FEED_HOST}:{EVENTS_FEED_PORT}{EVENTS_FEED_PATH}?machineId={machine_id}")
 }
 
 /// One event, validated and cleaned.
@@ -87,12 +127,16 @@ pub trait EventsApi: Send + Sync {
 }
 
 /// The real feed, through the one plain-HTTP exception in [`crate::net`].
-#[derive(Default)]
-pub struct HttpEvents;
+pub struct HttpEvents {
+    /// Where this install's [`machine_id`] is kept.
+    pub id_file: PathBuf,
+}
 
 impl EventsApi for HttpEvents {
     fn fetch(&self) -> Result<String, EventsError> {
-        Client::get_text_insecure_for_events(&feed_url(), MAX_FEED_BYTES)
+        // The service answers `500` to the feed until this address has asked for its status.
+        let _ = Client::get_text_insecure_for_status(4096);
+        Client::get_text_insecure_for_events(&feed_url(&machine_id(&self.id_file)), MAX_FEED_BYTES)
             .map_err(|e: NetError| EventsError::Network(e.to_string()))
     }
 }
@@ -354,14 +398,20 @@ pub fn cached_feed(cache: &Path, now: i64) -> Option<EventsFeed> {
 /// Fetches the events. An answer with events is cached; an answer that is valid but empty means no events (the card
 /// hides); a failed or unreadable answer returns the cache, marked offline. `now` is Unix seconds.
 pub fn load_events(api: &dyn EventsApi, cache: &Path, now: i64) -> EventsFeed {
-    if let Ok(body) = api.fetch() {
-        // Parsed before it is kept: a captive portal's answer must not replace a good cache.
-        if let Ok(events) = parse_feed(&body, now) {
-            if !events.is_empty() {
-                write_cache(cache, &body, now);
+    match api.fetch() {
+        Ok(body) => {
+            // Parsed before it is kept: a captive portal's answer must not replace a good cache.
+            if let Ok(events) = parse_feed(&body, now) {
+                if !events.is_empty() {
+                    write_cache(cache, &body, now);
+                }
+                return EventsFeed { events, offline: false, fetched_at: now, notice: parse_notice(&body, now) };
             }
-            return EventsFeed { events, offline: false, fetched_at: now, notice: parse_notice(&body, now) };
+            // The service answers 200 with `500` when it refuses a request.
+            let start: String = body.chars().filter(|c| !c.is_control()).take(40).collect();
+            crate::log::warn("events", format!("not a feed: {} bytes, starts {start:?}", body.len()));
         }
+        Err(e) => crate::log::warn("events", format!("feed request failed: {e}")),
     }
     let (events, fetched_at, notice) = read_cache(cache, now).unwrap_or_default();
     EventsFeed { events, offline: true, fetched_at, notice }
@@ -554,9 +604,24 @@ mod tests {
 
     #[test]
     fn the_feed_address_is_the_one_allowed_exception() {
-        let url = feed_url();
-        assert_eq!(url, "http://flamingo.knightlauncher.com:6060/server-list/?machineId=skradle");
+        let id = new_machine_id();
+        let url = feed_url(&id);
+        assert_eq!(url, format!("http://flamingo.knightlauncher.com:6060/server-list/?machineId={id}"));
         assert!(crate::net::is_events_feed_url(&url));
+    }
+
+    #[test]
+    fn the_machine_id_is_a_version_3_uuid_made_once_per_install() {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("sub").join("machine-id");
+        let first = machine_id(&file);
+        assert!(is_machine_id(&first), "{first}");
+        assert_eq!(first.as_bytes()[14], b'3');
+        assert_eq!(machine_id(&file), first);
+        std::fs::write(&file, "skradle").unwrap();
+        let again = machine_id(&file);
+        assert!(is_machine_id(&again) && again != first);
+        assert_ne!(new_machine_id(), new_machine_id());
     }
 
     #[test]

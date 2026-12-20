@@ -10,6 +10,9 @@ use std::time::{Duration, Instant};
 use sha2::{Digest, Sha256};
 
 const USER_AGENT: &str = concat!("SKradle/", env!("CARGO_PKG_VERSION"));
+/// The Knight Launcher `User-Agent`: the events feed answers `500` to any other.
+pub const FEED_USER_AGENT: &str =
+    "Mozilla/5.0 (Windows NT 6.1; WOW64) AppleWebKit/537.11 (KHTML, like Gecko) Chrome/23.0.1271.95 Safari/537.11";
 const CHUNK: usize = 64 * 1024;
 
 #[derive(Debug)]
@@ -296,6 +299,9 @@ pub const EVENTS_FEED_HOST: &str = "flamingo.knightlauncher.com";
 pub const EVENTS_FEED_PORT: u16 = 6060;
 /// Path prefix of the live-events feed.
 pub const EVENTS_FEED_PATH: &str = "/server-list/";
+/// The service's status address. It only answers the events feed to an address that asked for this first (as Knight
+/// Launcher does at start), so it is read, and ignored, before each feed request.
+pub const EVENTS_STATUS_URL: &str = "http://flamingo.knightlauncher.com:6060/status/";
 /// The same service's players-online history, the only other address that may be read over plain HTTP.
 pub const PLAYER_HISTORY_URL: &str = "http://flamingo.knightlauncher.com:6060/player-count/history/?tz=UTC";
 
@@ -328,22 +334,28 @@ impl Client {
         if !is_events_feed_url(url) {
             return Err(NetError::InsecureUrl(url.to_owned()));
         }
-        Self::get_text_insecure(url, max_bytes)
+        Self::get_text_insecure(url, max_bytes, FEED_USER_AGENT)
+    }
+
+    /// Asks the service's status ([`EVENTS_STATUS_URL`]) with the feed's `User-Agent`; the answer is only a greeting
+    /// the feed needs first, so callers ignore it.
+    pub fn get_text_insecure_for_status(max_bytes: u64) -> Result<String, NetError> {
+        Self::get_text_insecure(EVENTS_STATUS_URL, max_bytes, FEED_USER_AGENT)
     }
 
     /// Fetches the players-online history of the same service, with the same limits as the events feed. Only
     /// [`PLAYER_HISTORY_URL`] is accepted; the request carries nothing about the player.
     pub fn get_text_insecure_for_history(max_bytes: u64) -> Result<String, NetError> {
-        Self::get_text_insecure(PLAYER_HISTORY_URL, max_bytes)
+        Self::get_text_insecure(PLAYER_HISTORY_URL, max_bytes, USER_AGENT)
     }
 
-    fn get_text_insecure(url: &str, max_bytes: u64) -> Result<String, NetError> {
+    fn get_text_insecure(url: &str, max_bytes: u64, user_agent: &str) -> Result<String, NetError> {
         let agent: ureq::Agent = ureq::Agent::config_builder()
             .https_only(false)
             .max_redirects(0)
             .timeout_connect(Some(Duration::from_secs(4)))
             .timeout_global(Some(Duration::from_secs(8)))
-            .user_agent(USER_AGENT)
+            .user_agent(user_agent)
             .build()
             .into();
         let mut response = agent.get(url).call().map_err(|e| match e {
@@ -500,6 +512,7 @@ mod tests {
             assert!(!is_events_feed_url(bad), "{bad}");
             assert!(matches!(Client::get_text_insecure_for_events(bad, 10), Err(NetError::InsecureUrl(_))));
         }
+        assert!(!is_events_feed_url(EVENTS_STATUS_URL));
         // The general client still refuses the feed's own address.
         assert!(matches!(Client::new().get_text(feed, 10), Err(NetError::InsecureUrl(_))));
     }

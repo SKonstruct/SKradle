@@ -3,8 +3,11 @@
 The Home page shows the game's live events from a feed that other community launchers read too. SKradle has no events
 backend of its own.
 
-- Address: `http://flamingo.knightlauncher.com:6060/server-list/?machineId=skradle` (constants in
-  `core/src/net.rs`; the fixed `machineId` identifies nothing about the player).
+- Address: `http://flamingo.knightlauncher.com:6060/server-list/?machineId=<id>` (constants in
+  `core/src/net.rs`; `machineId` is a random name-based UUID made once per install and kept in `machine-id` in the config folder, like
+  Knight Launcher's; it is not derived from the hardware or the player). The service answers `500` unless the id is UUID-shaped and the `User-Agent` is Knight Launcher's, so this
+  one request sends `net::FEED_USER_AGENT`. It also answers `500` to an address that has not asked `/status/` first
+  (as Knight Launcher does at start), so each fetch sends that request first and ignores its answer.
 - **Third-party, cleartext and optional.** The service has no TLS listener, so this is the only plain HTTP request
   SKradle makes. If the feed is unreachable, changed or gone, everything else works the same; the card shows the last
   saved events with an offline note, or hides.
