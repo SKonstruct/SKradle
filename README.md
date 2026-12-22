@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/SKonstruct/SKradle/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/SKonstruct/SKradle/actions/workflows/ci.yml/badge.svg"></a>
-  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
+  <a href="LICENSE"><img alt="License: PolyForm Noncommercial" src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-blue.svg"></a>
   <img alt="Platforms" src="https://img.shields.io/badge/platforms-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-lightgrey.svg">
 </p>
 
@@ -129,4 +129,6 @@ Built with love by [SirDank](https://dankware.alwaysdata.net/). SKradle stands o
 
 ## License
 
-[MIT](LICENSE)
+[PolyForm Noncommercial 1.0.0](LICENSE): use, change and share for noncommercial purposes; commercial use needs written
+permission. Code published before this change stays available under the MIT License. The SKradle and SKonstruct names,
+logo and icons are not covered by this licence: all rights reserved.

@@ -109,7 +109,7 @@ fn embed_windows_resources() {
     resource.set_icon("../assets/icons/skradle.ico");
     resource.set("ProductName", "SKradle");
     resource.set("FileDescription", "SKradle");
-    resource.set("LegalCopyright", "MIT license");
+    resource.set("LegalCopyright", "PolyForm Noncommercial license");
     resource.set("OriginalFilename", "skradle.exe");
     if let Err(e) = resource.compile() {
         println!("cargo:warning=could not embed the icon into skradle.exe: {e}");

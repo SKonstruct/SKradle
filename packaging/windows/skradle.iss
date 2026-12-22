@@ -64,7 +64,7 @@ RestartApplications=no
 SetupLogging=yes
 VersionInfoVersion={#VersionNum}
 VersionInfoCompany=SKonstruct
-VersionInfoCopyright=MIT license
+VersionInfoCopyright=PolyForm Noncommercial license
 VersionInfoProductName=SKradle
 VersionInfoDescription=SKradle installer
 

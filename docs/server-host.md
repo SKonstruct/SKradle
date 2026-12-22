@@ -46,7 +46,7 @@ with the server folder as the working directory.
 
 ## Licence handling
 
-Tortodrone is under the **PolyForm Noncommercial License 1.0.0**; SKradle is MIT. The two stay apart:
+Tortodrone is under the **PolyForm Noncommercial License 1.0.0**; SKradle contains none of it. The two stay apart:
 
 - SKradle contains no part of the engine: not the jar, not the content pack (which holds game-derived data its author
   does not license for redistribution), not its text. `core/src/serverhost/terms.rs` holds the launcher's own summary

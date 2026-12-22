@@ -1,6 +1,6 @@
 //! The engine's licence and the player's recorded acceptance of it.
 //!
-//! Tortodrone is published under the PolyForm Noncommercial License 1.0.0; SKradle is MIT and contains none of
+//! Tortodrone is published under the PolyForm Noncommercial License 1.0.0; SKradle contains none of
 //! the engine. The launcher downloads the engine from the engine's own releases only after the player has
 //! confirmed they understand the licence applies to them, and records that confirmation in the server folder
 //! (`terms-accepted.json`). The licence and notice files from the release stay next to the jar.

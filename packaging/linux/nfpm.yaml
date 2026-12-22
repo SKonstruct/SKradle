@@ -15,7 +15,7 @@ description: |
   server. Unofficial fan project, not affiliated with Grey Havens.
 vendor: SKonstruct
 homepage: https://github.com/SKonstruct/SKradle
-license: MIT
+license: PolyForm-Noncommercial-1.0.0
 contents:
   - src: ./AppDir
     dst: /opt/SKradle
