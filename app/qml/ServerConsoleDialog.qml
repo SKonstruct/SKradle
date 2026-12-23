@@ -8,6 +8,8 @@ import QtQuick.Layouts
 ServerDialog {
     id: dlg
     property int cursor: 0
+    // The engine is asking for input that must not show on screen.
+    property bool secret: false
     readonly property int cap: 2000
     readonly property bool live: ServerHost.state === "running" || ServerHost.state === "starting"
     preferredWidth: 760
@@ -47,6 +49,7 @@ ServerDialog {
             add([qsTr("\u2014 the server restarted \u2014")]);
         }
         add(r.lines);
+        secret = r.secret;
         if (r.live)
             cursor = r.cursor;
     }
@@ -114,6 +117,8 @@ ServerDialog {
                 font.family: Theme.monoFamily
                 font.pixelSize: Theme.fsCaption
                 color: line.startsWith("> ") ? Theme.accent : Theme.text
+                Accessible.role: Accessible.StaticText
+                Accessible.name: line
             }
             Txt {
                 anchors.centerIn: parent
@@ -140,6 +145,7 @@ ServerDialog {
         placeholderText: dlg.live ? qsTr("Type a command and press Enter") : qsTr("The server isn't running")
         enabled: dlg.live
         font.family: Theme.monoFamily
+        echoMode: dlg.secret ? TextInput.Password : TextInput.Normal
         onAccepted: dlg.send()
         Keys.onUpPressed: e => {
             text = ServerHost.consoleRecall(true, text);

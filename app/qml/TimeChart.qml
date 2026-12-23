@@ -103,6 +103,7 @@ Card {
                 text: root.title
                 font.weight: Font.DemiBold
                 Accessible.role: Accessible.Heading
+                Accessible.name: text
             }
             Txt {
                 visible: root.enough && root.peak !== null

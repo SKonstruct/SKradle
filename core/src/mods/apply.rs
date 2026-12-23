@@ -603,7 +603,8 @@ pub(crate) fn run(
                 continue;
             }
             if !installed.enabled {
-                report.skipped.push(SkippedMod { file_name, reason: "disabled".to_owned() });
+                let reason = if installed.needs_ok { "it has code that was not allowed" } else { "disabled" };
+                report.skipped.push(SkippedMod { file_name, reason: reason.to_owned() });
                 continue;
             }
             let m = match installed.parsed {
@@ -934,6 +935,11 @@ mod tests {
         }
 
         fn add_mod(&self, name: &str, bytes: &[u8]) {
+            self.add_mod_unasked(name, bytes);
+            list::allow_code(&self.mods, &[name.to_owned()]).unwrap();
+        }
+
+        fn add_mod_unasked(&self, name: &str, bytes: &[u8]) {
             fs::write(self.mods.join(name), bytes).unwrap();
         }
 
@@ -1023,6 +1029,17 @@ mod tests {
         let mut all: Vec<(&str, &[u8])> = vec![("mod.json", json.as_bytes())];
         all.extend_from_slice(files);
         simple_zip(&all)
+    }
+
+    #[test]
+    fn code_the_player_has_not_allowed_never_reaches_the_game() {
+        let fx = fixture();
+        fx.add_mod_unasked("1_class.zip", &class_mod("20261110044614", &[("com/x/Y.class", b"class!")]));
+        fx.add_mod_unasked("2_res.zip", &resource_mod(&[("texture/a.png", b"MOD-A")]));
+        let report = fx.apply().unwrap();
+        assert_eq!(report.applied.iter().map(|m| m.file_name.as_str()).collect::<Vec<_>>(), ["2_res.zip"]);
+        assert!(report.skipped[0].reason.contains("not allowed"));
+        assert_eq!(fs::read(fx.root.join("code/config.jar")).unwrap(), fx.config_jar);
     }
 
     #[test]

@@ -233,6 +233,7 @@ Card {
                     text: qsTr("Your server")
                     font.weight: Font.DemiBold
                     Accessible.role: Accessible.Heading
+                    Accessible.name: text
                 }
                 Txt {
                     id: stateText
@@ -240,6 +241,7 @@ Card {
                     text: root.sentence()
                     kind: "caption"
                     Accessible.role: Accessible.StaticText
+                    Accessible.name: text
                 }
             }
             SButton {
@@ -341,13 +343,15 @@ Card {
         // The one thing the player should know, with the fix when there is one.
         Banner {
             id: noticeBar
-            visible: root.s.notice !== null && root.s.notice !== undefined
-            kind: visible ? (root.s.notice.kind === "error" ? "danger" : root.s.notice.kind === "warn" ? "warn" : "info") : "info"
-            text: visible ? root.noticeText(root.s.notice) : ""
-            actionText: visible && root.s.notice.suggestion > 0 && root.idle ? qsTr("Use port %1").arg(root.s.notice.suggestion) : ""
-            dismissible: visible && !(root.st === "failed" && root.s.notice.code === "ended")
+            // Read once: `visible` can still be true when the notice is already gone.
+            readonly property var notice: root.s.notice ?? null
+            visible: notice !== null
+            kind: notice ? (notice.kind === "error" ? "danger" : notice.kind === "warn" ? "warn" : "info") : "info"
+            text: notice ? root.noticeText(notice) : ""
+            actionText: notice && notice.suggestion > 0 && root.idle ? qsTr("Use port %1").arg(notice.suggestion) : ""
+            dismissible: notice !== null && !(root.st === "failed" && notice.code === "ended")
             onAction: {
-                const n = root.s.notice;
+                const n = notice;
                 if (n.code === "port_game_busy")
                     ServerHost.setPorts(n.suggestion, root.s.webPort);
                 else

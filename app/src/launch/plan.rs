@@ -22,7 +22,7 @@ impl Machine {
         Self {
             os: Os::current(),
             runtime_env: RuntimeEnv::current(),
-            managed_dir: dirs::data_dir().map(|d| d.join("SKradle").join("runtimes")),
+            managed_dir: crate::settings::data_dir().map(|d| d.join("SKradle").join("runtimes")),
         }
     }
 }

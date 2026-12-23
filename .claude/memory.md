@@ -13,16 +13,19 @@ Durable decisions and gotchas that the code, `docs/`, `app/README.md` and CHANGE
 - Sentry: org `dankware`, project `skradle`; DSN compiled in from the `SKRADLE_SENTRY_DSN` Actions secret, scrubbed, with an off switch. Release health: `Reporter` sends session envelopes (no user id) plus an `app.startup` transaction for Apdex; the tag build records release `skradle@<Cargo version>` and a `production` deploy with the `SENTRY_AUTH_TOKEN` secret. Logs: `<data dir>/SKradle/logs/skradle.log`, scrubbed.
 - Every app shows a quiet "Built with ♥ by SirDank" in one primary place (SKradle: Home footer), the name linking to https://dankware.alwaysdata.net/.
 - Single instance: `QLockFile` `skradle.lock` plus a `QLocalServer` in the settings dir (`app/cpp/glue.cpp`); a second launch raises the first window and exits. Tests and shots use their own `SKRADLE_CONFIG_DIR`, so they never collide. Screen-reader announcements go through `AppEnv.announce`.
+- Control mode (`docs/automation.md`): text on screen needs `Accessible.name`, not just a role, and a Qt button resets `Accessible.checked` to its own `checked`: set `checkable`/`checked` instead. `scripts/smoke.sh` fails on `[unnamed]`. Anything new that opens or starts something outside the app must ask `control::holds_back` first.
+- Mods with code are not sandboxed (owner decision 2026-12-23): documented, marked and off until allowed per file hash; the official modpack never asks. See `docs/mods.md`.
 
 ## Clean-room rules
 - Never copy code, assets, lang files or jars from other launchers. The provenance log and comparison notes are private (`.private/`, gitignored). Ported own code only after a git-blame audit (the skgfx agent).
 
 ## Environment and CI
-- Build needs Qt 6.8+ (`QMAKE`) and a Rust toolchain; `scripts/env.sh` finds both (`~/Qt`, `/opt/Qt`, rustup toolchain). `scripts/check.sh` is the whole verification pass (fmt, clippy, tests, release self-test in both motion modes); `scripts/format.sh` formats Rust, C++ and QML.
+- Build needs Qt 6.8+ (`QMAKE`) and a Rust toolchain; `scripts/env.sh` finds both (`~/Qt`, `/opt/Qt`, rustup toolchain). `scripts/check.sh` is the whole verification pass (fmt, clippy, tests, release self-test in both motion modes, smoke test); `scripts/format.sh` formats Rust, C++ and QML.
 - Windows and Linux behaviour cannot be tested locally. CI is one workflow, `ci.yml` (core on 3 OSes, app on 5 legs: build, test, clippy, selftest, screenshots, then packages for pushes to main, tags and manual runs). `editors.yml` builds the editors pack weekly. Windows CI has caught real bugs twice.
 
 ## Unverified (as of 2026-11-22)
-- Editors on Windows/Linux, the real Tortodrone engine, a real game launch on Windows, Steam sign-in on Windows, the web UI auto sign-in body shape, the banner cache offline.
+- Editors on Windows/Linux, a real game launch on Windows, Steam sign-in on Windows, the banner cache offline.
+- Tortodrone: run on macOS with engine 0.44.2 (2026-12-23); what that did not cover is in `docs/server-host.md`. That engine cannot be joined with game build 20261218170451 (`PlayerObject.watchQuests`).
 
 ## Open follow-ups (as of 2026-11-22; lag report 2026-12-08)
 - Auto-start the hosted Local Server at game launch; trim the Windows deploy size (about 1,460 files); the Steam wait cannot be cancelled from the UI; the Local Server row shows Unreachable while running in fixtures.

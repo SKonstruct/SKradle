@@ -152,7 +152,7 @@ jobs:
         with:
           # One cache per target for the app, only main saves it
           # (a pull request's cache cannot be used by main and only crowds out the useful ones).
-          shared-key: app-release
+          shared-key: app-release-${{ matrix.name }}
           save-if: ${{ github.ref == 'refs/heads/main' }}
           # The release build is the slowest step: keep what it compiled even when a later step (a flaky self-test) fails.
           cache-on-failure: true
@@ -185,6 +185,12 @@ jobs:
           if [ "$RUNNER_OS" = Linux ]; then export QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software; fi
           exe=target/release/skradle; if [ -f "$exe.exe" ]; then exe="$exe.exe"; fi
           "$exe" --selftest
+
+      - name: Control mode
+        timeout-minutes: 5
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then export QT_QUICK_BACKEND=software; fi
+          scripts/smoke.sh
 
       - name: Screenshots
         timeout-minutes: 10

@@ -129,6 +129,9 @@ impl Default for SettingsRust {
 pub fn language_for(setting: &str) -> String {
     if crate::options::get().pseudo {
         "pseudo".to_owned()
+    } else if setting == "system" && crate::options::get().control.is_some() {
+        // Commands name elements by their English text.
+        "en".to_owned()
     } else {
         setting.to_owned()
     }
@@ -231,7 +234,7 @@ impl qobject::Settings {
             s.target_fps = target_fps;
             s.clone()
         });
-        crate::reporter::set_enabled(after.crash_reports);
+        crate::reporter::set_enabled(after.crash_reports && !crate::options::get().is_private_run());
         crate::presence_driver::setting_changed(after.discord_presence);
         let language = language_for(&after.language);
         if language != self.applied_language {

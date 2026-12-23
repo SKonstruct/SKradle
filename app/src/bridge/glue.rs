@@ -37,10 +37,20 @@ pub mod ffi {
         fn set_language(language: &QString) -> QString;
         #[namespace = "skradle"]
         fn translate_text(source: &QString) -> QString;
+
+        include!("control.h");
+        #[namespace = "skradle"]
+        fn prepare_control();
+        #[namespace = "skradle"]
+        fn start_control(name: &QString, idle_minutes: i32, sample: bool) -> QString;
+        #[namespace = "skradle"]
+        fn control_event(kind: &QString, text: &QString);
     }
 }
 
-pub use ffi::{has_window, init_app, init_webview, quit_app, register_engine, webview_backend_available};
+pub use ffi::{
+    has_window, init_app, init_webview, prepare_control, quit_app, register_engine, webview_backend_available,
+};
 
 /// Installs the translator for `language`; returns the catalogue in use (empty for the English source text).
 pub fn set_language(language: &str) -> String {
@@ -81,4 +91,15 @@ pub fn grab_window(path: &str) -> bool {
 /// QML warnings so far that point into the app's own QML files.
 pub fn qml_warning_count() -> i32 {
     ffi::qml_warning_count()
+}
+
+/// Opens the control socket (control mode); returns its full name, `None` when it could not listen.
+pub fn start_control(name: &str, idle_minutes: i32, sample: bool) -> Option<String> {
+    let full = ffi::start_control(&cxx_qt_lib::QString::from(name), idle_minutes, sample).to_string();
+    (!full.is_empty()).then_some(full)
+}
+
+/// Notes something for the control client (a no-op outside control mode).
+pub fn control_event(kind: &str, text: &str) {
+    ffi::control_event(&cxx_qt_lib::QString::from(kind), &cxx_qt_lib::QString::from(text));
 }

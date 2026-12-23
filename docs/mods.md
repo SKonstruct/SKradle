@@ -82,6 +82,20 @@ sub folders are ignored. A mod is enabled unless `.skradle-mods.json` in the sam
 
 A damaged state file is an error, not "everything enabled".
 
+### Mods with code
+
+A class mod (or a modpack that holds one) runs as part of the game, unconfined: it can do whatever the player's account
+can. SKradle does not sandbox it, so the player decides:
+
+- Such a mod is **off until the player allows that exact file**, whatever its switch says (`InstalledMod::needs_ok`).
+  `code_allowed` in `.skradle-mods.json` maps its file name to the SHA-256 it had then (`list::allow_code`). A mod that
+  was dropped into the folder or replaced by another file therefore never reaches the game unasked; removing the mod
+  forgets the answer. The rule is in `list::list`, so apply, conflicts and presets all follow it.
+- The page asks when such a mod is added, switched on or part of a chosen preset. Cancel changes nothing.
+- **SirDank's Modpack does not ask:** a sync allows the code of the files it has just checked against the pack's published
+  hashes (the pack has no code mods as of 2026-12-23). Another file under a pack file's name still asks.
+- Only class mods count: a `.class` in a resource mod is a loose file in `rsrc/`, which is not on the game's class path.
+
 ### Presets
 
 A preset is a named choice of which mods are on. `list::presets` lists them; `apply_preset` switches the mods to exactly
@@ -151,7 +165,7 @@ let report = skradle_core::mods::restore_pristine(game_root)?;     // remove all
 - Before a file is replaced or deleted, the original is renamed into `.skradle/txn/b/` and the intent is appended to
   `.skradle/txn/journal`. New content goes to `<file>.skradle-tmp`, is synced and renamed into place.
 - Any error rolls every file back and removes the folders the apply created. After a crash the journal is still
-  there, and the next apply (or `txn::recover`) rolls back first. The journal is renamed to `committed` before the
+  there, and the next launch (with or without mods) or apply rolls back first. The journal is renamed to `committed` before the
   backups are deleted, so an interrupted clean-up is never mistaken for an unfinished change.
 - A mod that scans fine but turns out corrupt when its data is read is excluded and the apply starts again without it.
 - Not guaranteed: after a power cut, journal lines still in the operating system's cache may be lost. The next apply
@@ -242,6 +256,7 @@ The Mods page (`ModsPage.qml`, bridge `ModsModel`, logic in `app/src/mods_host.r
 - **Warnings:** a mod has a warning when it cannot be read, a class mod is built for another game version than the
   install, or the scan noted something (a modpack part that was skipped, protected files left out, files all under
   `rsrc/`, an unreadable `mod.json`). The reasons are written on the row.
+- **Code:** the Code tag is amber, and a mod whose code is not allowed yet says so on its second line. It is not a warning.
 - **Tags** come from the scan only (`mods::tags`): modpack, code (class mod), textures (images), audio, text (locale
   changes), game files (other loose files). An unreadable mod has no type; it is a warning. The type chips list only
   tags that exist.

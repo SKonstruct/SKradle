@@ -10,7 +10,8 @@ SKradle is a launcher for Spiral Knights: a Rust workspace (`core/` without Qt, 
 
 ## Build and verify
 
-- `scripts/check.sh` is the one verification pass: `cargo fmt --check`, clippy with warnings as errors, all tests, then the self-test in both motion modes on a release build. Run it once after a batch of changes, not after each one.
+- `scripts/check.sh` is the one verification pass: `cargo fmt --check`, clippy with warnings as errors, all tests, then the self-test in both motion modes and `scripts/smoke.sh` (control mode) on a release build. Run it once after a batch of changes, not after each one.
+- Look at and try the app with `scripts/ctl.sh` ([docs/automation.md](docs/automation.md)), never with the system's mouse, a window in front or this machine's own profile. Pictures (`grab`) only for questions about looks.
 - `scripts/format.sh` formats Rust (`rustfmt.toml`), C++ (`.clang-format`) and QML (`.qmlformat.ini`). `scripts/env.sh` finds Qt and Rust.
 - `scripts/shots.sh` re-takes the README showcase images (`docs/images/`) from sample data; redo them when a page's look changes.
 - CI is `.github/workflows/ci.yml`. Windows and Linux cannot be tested locally, so say what was not run.

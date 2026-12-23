@@ -40,6 +40,7 @@ Item {
             text: root.title
             kind: "heading"
             Accessible.role: Accessible.Heading
+            Accessible.name: text
         }
         Txt {
             Layout.fillWidth: true

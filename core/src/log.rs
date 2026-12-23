@@ -4,6 +4,7 @@
 //! of secrets and home folders before it is written. Logging never panics and never returns an error; if the file
 //! cannot be opened or written, lines are dropped. Calls made before [`init`] are dropped too.
 
+use std::cell::Cell;
 use std::collections::VecDeque;
 use std::fs::{self, File, OpenOptions};
 use std::io::{BufRead, BufReader, Write};
@@ -279,6 +280,19 @@ pub fn current_file() -> Option<PathBuf> {
 }
 
 pub fn log(level: Level, target: &str, message: &str) {
+    thread_local!(static WRITING: Cell<bool> = const { Cell::new(false) });
+    // A panic inside the writer reaches the panic hook with the lock still held: drop that entry, do not deadlock.
+    if WRITING.replace(true) {
+        return;
+    }
+    // Cleared by a guard, so a caught panic does not silence the thread for good.
+    struct Done;
+    impl Drop for Done {
+        fn drop(&mut self) {
+            WRITING.set(false);
+        }
+    }
+    let _done = Done;
     if let Some(mut logger) = lock() {
         logger.write(&now_text(), level, target, message);
     }

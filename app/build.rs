@@ -1,5 +1,5 @@
-// `CxxQtBuilder::cc_builder` is an `unsafe fn` (the callback may break the build's own flags); the one use below
-// only adds a preprocessor define.
+// `CxxQtBuilder::cc_builder` is an `unsafe fn` (the callback may break the build's own flags); the uses below
+// only add a preprocessor define and MSVC's exception flag.
 #![allow(unsafe_code)]
 
 use std::fs;
@@ -160,6 +160,7 @@ fn main() {
         .qt_module("QuickDialogs2")
         .qrc("resources.qrc")
         .cpp_file("cpp/glue.cpp")
+        .cpp_file("cpp/control.cpp")
         .include_dir("cpp")
         .files([
             "src/bridge/app_env.rs",
@@ -178,6 +179,14 @@ fn main() {
             "src/bridge/graphics_agent_model.rs",
             "src/bridge/servers_model.rs",
         ]);
+    if std::env::var("CARGO_CFG_TARGET_ENV").is_ok_and(|env| env == "msvc") {
+        // SAFETY: only turns on standard C++ exceptions, which MSVC leaves off (cpp/control.cpp uses them).
+        builder = unsafe {
+            builder.cc_builder(|cc| {
+                cc.flag("/EHsc");
+            })
+        };
+    }
     if webview {
         builder = builder.qt_module("WebView");
         // SAFETY: only a define is added.

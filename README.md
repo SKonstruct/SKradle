@@ -32,7 +32,7 @@ Qt Quick application with one look on every system, light and dark themes, and k
 | --- | --- |
 | **Launch** | Finds Steam and standalone installs (or add a folder), signs in through Steam for you, starts the game directly on a suitable Java, and keeps a second client (alt mode) lightweight. |
 | **Servers** | Live status and ping for every server, add your own, install, start, stop, back up and update a server on your computer with its web interface and console inside the window. |
-| **Mods** | Drag and drop, on/off switches, pictures, tags, filters and search, conflict detection between mods, automatic best-order sorting, and one-click install and update of the maintained modpack. |
+| **Mods** | Drag and drop, on/off switches, pictures, tags, filters and search, conflict detection between mods, automatic best-order sorting, a question before a mod that runs its own code is turned on, and one-click install and update of the maintained modpack. |
 | **Tools** | The game's editors (Crucible, scene editor, Silverweave, Model Viewer, Particle Editor, Interface Tester, datdec), always the newest builds, plus Spiral Knights websites that open inside the launcher and keep your sign-in. |
 | **Home** | Live events with countdowns, the latest news, and the number of players online with charts of the last 24 hours, 7 days and 30 days. |
 | **Settings** | Memory, garbage collector and Java, file cleaning and reset, optional graphics enhancements, Discord Rich Presence, themes, reduced motion, language, and automatic updates of SKradle itself. |
@@ -104,6 +104,7 @@ CI builds, tests and lints on Windows, macOS and Linux, then packages the instal
 | [Live events](docs/live-events.md) | The events feed and why it is the only plain-HTTP request. |
 | [Translating](docs/translating.md) | Catalogues, the workflow and a model prompt. |
 | [Logging](docs/logging.md) · [Crash reports](docs/crash-reports.md) | What is logged, scrubbed and sent, and how to turn it off. |
+| [Automation](docs/automation.md) | Driving and testing SKradle by commands or MCP, without the mouse. |
 | [Design system](docs/design-system.md) | Tokens, components and the rules the interface follows. |
 
 ## Support

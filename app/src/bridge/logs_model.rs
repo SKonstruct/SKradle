@@ -63,6 +63,9 @@ impl qobject::Logs {
         let Some(folder) = log::folder().and_then(|f| f.parent().map(std::path::Path::to_path_buf)) else {
             return;
         };
+        if crate::control::holds_back(&format!("open the folder {}", folder.display())) {
+            return;
+        }
         let mut command = std::process::Command::new(file_manager_command());
         command
             .arg(&folder)

@@ -6,7 +6,7 @@ import QtQuick.Layouts
 // One row of the server list. The whole row chooses the server (one action). The choice is shown once: a 3 px
 // accent bar on the left edge and a ticked circle. Status is shown once, in one right-aligned column: the ping
 // when the server answers, a word only when it does not.
-Control {
+AbstractButton {
     id: root
     required property string sid
     required property string name
@@ -36,11 +36,20 @@ Control {
 
     Accessible.role: Accessible.RadioButton
     Accessible.name: name + ", " + address + ", " + (live === "up" ? qsTr("reachable, %1 milliseconds").arg(ping) : statusText)
-    Accessible.checkable: true
-    Accessible.checked: selected
+    // Not `Accessible.checked`: the button resets that to its own `checked`.
+    checkable: true
+    autoExclusive: true
+    checked: selected
     Accessible.onPressAction: root.select()
     Keys.onReturnPressed: root.select()
-    Keys.onSpacePressed: root.select()
+    // A button, not a MouseArea in the background: a control with click focus takes the press before it gets there.
+    onClicked: {
+        root.forceActiveFocus();
+        root.select();
+    }
+    HoverHandler {
+        cursorShape: Qt.PointingHandCursor
+    }
 
     background: Item {
         Card {
@@ -57,14 +66,6 @@ Control {
                 height: parent.height - 2 * Theme.s3
                 radius: Theme.rXs
                 color: Theme.accent
-            }
-        }
-        MouseArea {
-            anchors.fill: parent
-            cursorShape: Qt.PointingHandCursor
-            onClicked: {
-                root.forceActiveFocus();
-                root.select();
             }
         }
         FocusRing {

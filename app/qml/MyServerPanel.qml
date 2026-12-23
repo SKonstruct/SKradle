@@ -37,54 +37,91 @@ Item {
 
     ColumnLayout {
         anchors.fill: parent
-        spacing: Theme.s4
+        spacing: 0
 
-        PageHeader {
+        // Same compact header as the web tools, so the page gets the rest of the window.
+        RowLayout {
             Layout.fillWidth: true
-            title: qsTr("Server web interface")
-            subtitle: root.running ? qsTr("The server's own page for accounts, items and its console.") : qsTr("The server isn't running, so there is nothing to show.")
+            Layout.leftMargin: Theme.s3
+            Layout.rightMargin: Theme.s3
+            Layout.topMargin: Theme.s1
+            Layout.bottomMargin: Theme.s1
+            spacing: Theme.s2
+            Txt {
+                text: qsTr("Server web interface")
+                font.weight: Font.DemiBold
+                wrapMode: Text.NoWrap
+                Accessible.role: Accessible.Heading
+                Accessible.name: text
+            }
+            Txt {
+                Layout.fillWidth: true
+                text: root.running ? root.origin.replace(/^https?:\/\//, "") : qsTr("The server isn't running.")
+                kind: "caption"
+                color: Theme.textSecondary
+                wrapMode: Text.NoWrap
+                elide: Text.ElideRight
+            }
+            IconButton {
+                size: "sm"
+                glyph: "refresh"
+                tip: qsTr("Reload the page")
+                visible: root.mode === "embedded"
+                onClicked: if (loader.item)
+                    loader.item.reload()
+            }
+            IconButton {
+                size: "sm"
+                glyph: "globe"
+                tip: qsTr("Open in your browser")
+                visible: root.running
+                // Only a web address can be handed to the browser.
+                onClicked: if (/^https?:\/\//.test(String(ServerHost.url)))
+                    Qt.openUrlExternally(ServerHost.url)
+            }
             SButton {
+                size: "sm"
                 text: qsTr("Back to servers")
                 variant: "ghost"
                 onClicked: root.back()
                 Accessible.name: text
             }
         }
+        Divider {
+            Layout.fillWidth: true
+        }
 
         Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
             Layout.minimumHeight: 240
-
-            Card {
+            Rectangle {
                 anchors.fill: parent
-                radius: Theme.rLg
-                // Native web views are drawn above Qt Quick; keep a margin so the card border stays visible.
-                Loader {
-                    id: loader
-                    anchors.fill: parent
-                    anchors.margins: 2
-                    // A failed native view stays on top of everything below it, so it must not stay mounted.
-                    active: root.shown && root.running && AppEnv.webViewAvailable && !root.failed
-                    source: "qrc:/qt/qml/com/skradle/app/web/WebPane.qml"
-                    onLoaded: item.loadFailed.connect(why => {
-                        console.warn("web view: " + why);
-                        root.failed = true;
-                    })
-                    // A Binding, not a one-off assignment: the view follows the server to another address.
-                    Binding {
-                        target: loader.item
-                        property: "address"
-                        value: ServerHost.url
-                        when: loader.status === Loader.Ready
-                    }
-                    // Sign in automatically: the script only runs on the server's own origin and holds the password.
-                    Binding {
-                        target: loader.item
-                        property: "signInScript"
-                        value: root.origin.length > 0 ? ServerHost.signInScript(root.origin) : ""
-                        when: loader.status === Loader.Ready
-                    }
+                color: Theme.card
+            }
+            Loader {
+                id: loader
+                anchors.fill: parent
+                // A failed native view stays on top of everything below it, so it must not stay mounted.
+                active: root.shown && root.running && AppEnv.webViewAvailable && !root.failed
+                source: "qrc:/qt/qml/com/skradle/app/web/WebPane.qml"
+                onLoaded: item.loadFailed.connect(why => {
+                    console.warn("web view: " + why);
+                    root.failed = true;
+                })
+                // A Binding, not a one-off assignment: the view follows the server to another address.
+                Binding {
+                    target: loader.item
+                    property: "address"
+                    value: ServerHost.url
+                    when: loader.status === Loader.Ready
+                }
+                // Sign in automatically: the script only runs on the server's own origin and holds the password.
+                Binding {
+                    target: loader.item
+                    property: "signInScript"
+                    value: root.origin.length > 0 ? ServerHost.signInScript(root.origin) : ""
+                    when: loader.status === Loader.Ready
                 }
             }
 

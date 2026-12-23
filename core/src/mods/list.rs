@@ -8,7 +8,9 @@
 //! {"disabled": ["Some Mod.zip"]}
 //! ```
 //!
-//! so a mod the player drops into the folder is on by default. The mods apply in an order the launcher works out (the
+//! so a mod the player drops into the folder is on by default. The exception is a mod with code ([`Mod::has_code`]):
+//! it stays off until the player allows that exact file ([`allow_code`]; `"code_allowed"`, file name to SHA-256), so
+//! one that was dropped in or replaced never runs unasked. The mods apply in an order the launcher works out (the
 //! ones that change the most files first, see [`optimal`]) unless the player chose their own with [`move_mod`] or
 //! switched the automatic order off ([`set_auto_sort`]); a later mod wins when two change the same file. An unreadable state file is an error, not "all
 //! enabled": switching a mod back on by accident is worse than asking the player. Links are never followed: a link
@@ -23,6 +25,7 @@ use serde::{Deserialize, Serialize};
 
 use super::model::{Container, Kind, Mod, ModError};
 use crate::jar::write_atomic;
+use crate::net::sha256_file;
 
 /// The file that records which mods are switched off.
 pub const STATE_FILE: &str = ".skradle-mods.json";
@@ -31,7 +34,10 @@ pub const STATE_FILE: &str = ".skradle-mods.json";
 #[derive(Debug)]
 pub struct InstalledMod {
     pub file_name: String,
+    /// Switched on, and allowed when it has code.
     pub enabled: bool,
+    /// It has code the player has not allowed, so it is off whatever its switch says.
+    pub needs_ok: bool,
     /// The scanned mod, or why it cannot be used.
     pub parsed: Result<Mod, ModError>,
 }
@@ -51,9 +57,18 @@ struct State {
     /// The player's own presets: a name and the mods (file names) that are on while it is chosen.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     presets: BTreeMap<String, BTreeSet<String>>,
+    /// The mods with code the player allowed: file name and the SHA-256 the file had then.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    code_allowed: BTreeMap<String, String>,
 }
 
 impl State {
+    fn allows_code_of(&self, dir: &Path, file_name: &str) -> bool {
+        self.code_allowed
+            .get(file_name)
+            .is_some_and(|sha| sha256_file(&dir.join(file_name)).is_ok_and(|now| now == *sha))
+    }
+
     fn is_auto(&self) -> bool {
         self.auto_sort.unwrap_or(self.order.is_empty())
     }
@@ -212,10 +227,10 @@ pub fn list(dir: &Path) -> io::Result<Vec<InstalledMod>> {
     let state = read_state(dir)?;
     let mut mods: Vec<InstalledMod> = mod_file_names(dir)?
         .into_iter()
-        .map(|file_name| InstalledMod {
-            enabled: !state.disabled.contains(&file_name),
-            parsed: Mod::open(&dir.join(&file_name)),
-            file_name,
+        .map(|file_name| {
+            let parsed = Mod::open(&dir.join(&file_name));
+            let needs_ok = parsed.as_ref().is_ok_and(Mod::has_code) && !state.allows_code_of(dir, &file_name);
+            InstalledMod { enabled: !needs_ok && !state.disabled.contains(&file_name), needs_ok, parsed, file_name }
         })
         .collect();
     if state.is_auto() {
@@ -262,6 +277,27 @@ pub fn set_enabled(dir: &Path, file_name: &str, enabled: bool) -> io::Result<()>
     write_atomic(&dir.join(STATE_FILE), &json)
 }
 
+/// Allows the code of the named mods, as the files are now. Names without code (or that cannot be read) are ignored.
+pub fn allow_code(dir: &Path, file_names: &[String]) -> io::Result<()> {
+    let mut found = Vec::new();
+    for name in file_names.iter().filter(|n| is_mod_file_name(n)) {
+        let path = dir.join(name);
+        if Mod::open(&path).is_ok_and(|m| m.has_code()) {
+            found.push((name.clone(), sha256_file(&path)?));
+        }
+    }
+    if found.is_empty() {
+        return Ok(());
+    }
+    let mut state = read_state(dir)?;
+    let before = state.code_allowed.clone();
+    state.code_allowed.extend(found);
+    if state.code_allowed == before {
+        return Ok(());
+    }
+    write_state(dir, &state)
+}
+
 fn write_state(dir: &Path, state: &State) -> io::Result<()> {
     fs::create_dir_all(dir)?;
     let mut json = serde_json::to_vec_pretty(state).map_err(io::Error::other)?;
@@ -300,8 +336,8 @@ fn clean_preset_name(name: &str) -> io::Result<String> {
     Ok(name.to_owned())
 }
 
-fn enabled_now(dir: &Path, state: &State) -> io::Result<BTreeSet<String>> {
-    Ok(mod_file_names(dir)?.into_iter().filter(|f| !state.disabled.contains(f)).collect())
+fn enabled_names(mods: &[InstalledMod]) -> BTreeSet<String> {
+    mods.iter().filter(|m| m.enabled).map(|m| m.file_name.clone()).collect()
 }
 
 /// The presets, the modpack's first (when a sync has written mods that are still here), then the player's by name.
@@ -323,10 +359,10 @@ pub fn presets(dir: &Path) -> io::Result<Vec<Preset>> {
     Ok(out)
 }
 
-/// The preset that is exactly what is on now, if any (the first one when two are the same); `None` is "custom".
-pub fn current_preset(dir: &Path) -> io::Result<Option<String>> {
-    let state = read_state(dir)?;
-    let now = enabled_now(dir, &state)?;
+/// The preset that is exactly what is on in `mods` (a [`list`] of `dir`), if any (the first one when two are the
+/// same); `None` is "custom".
+pub fn current_preset(dir: &Path, mods: &[InstalledMod]) -> io::Result<Option<String>> {
+    let now = enabled_names(mods);
     Ok(presets(dir)?.into_iter().find(|p| p.files == now).map(|p| p.name))
 }
 
@@ -334,7 +370,7 @@ pub fn current_preset(dir: &Path) -> io::Result<Option<String>> {
 pub fn save_preset(dir: &Path, name: &str) -> io::Result<String> {
     let name = clean_preset_name(name)?;
     let mut state = read_state(dir)?;
-    let now = enabled_now(dir, &state)?;
+    let now = enabled_names(&list(dir)?);
     state.presets.insert(name.clone(), now);
     write_state(dir, &state)?;
     Ok(name)
@@ -380,10 +416,11 @@ pub fn apply_preset(dir: &Path, name: &str) -> io::Result<()> {
     write_state(dir, &state)
 }
 
-/// Drops a file's switch and its place in every preset of the player's.
+/// Drops a file's switch, its allowed code and its place in every preset of the player's.
 fn forget(dir: &Path, file_name: &str) -> io::Result<()> {
     let mut state = read_state(dir)?;
     let mut changed = state.disabled.remove(file_name);
+    changed |= state.code_allowed.remove(file_name).is_some();
     for files in state.presets.values_mut() {
         changed |= files.remove(file_name);
     }
@@ -624,12 +661,12 @@ mod tests {
     fn activating_a_preset_turns_every_other_mod_off_and_it_then_reads_as_current() {
         let dir = mods_dir();
         fs::write(dir.path().join(".modpack-synced"), "b.zip\nd.modpack\n").unwrap();
-        assert_eq!(current_preset(dir.path()).unwrap(), None);
+        assert_eq!(current_preset(dir.path(), &list(dir.path()).unwrap()).unwrap(), None);
         apply_preset(dir.path(), PACK_PRESET).unwrap();
         assert_eq!(on(dir.path()), ["b.zip", "d.modpack"]);
-        assert_eq!(current_preset(dir.path()).unwrap().as_deref(), Some(PACK_PRESET));
+        assert_eq!(current_preset(dir.path(), &list(dir.path()).unwrap()).unwrap().as_deref(), Some(PACK_PRESET));
         set_enabled(dir.path(), "A.zip", true).unwrap();
-        assert_eq!(current_preset(dir.path()).unwrap(), None);
+        assert_eq!(current_preset(dir.path(), &list(dir.path()).unwrap()).unwrap(), None);
     }
 
     #[test]
@@ -642,12 +679,12 @@ mod tests {
         assert_eq!(on(dir.path()).len(), 4);
         apply_preset(dir.path(), "Quiet").unwrap();
         assert_eq!(on(dir.path()), ["b.zip", "d.modpack"]);
-        assert_eq!(current_preset(dir.path()).unwrap().as_deref(), Some("Quiet"));
+        assert_eq!(current_preset(dir.path(), &list(dir.path()).unwrap()).unwrap().as_deref(), Some("Quiet"));
         assert_eq!(rename_preset(dir.path(), "Quiet", "Calm").unwrap(), "Calm");
         assert!(apply_preset(dir.path(), "Quiet").is_err());
         set_enabled(dir.path(), "A.zip", true).unwrap();
         save_preset(dir.path(), "Calm").unwrap();
-        assert_eq!(current_preset(dir.path()).unwrap().as_deref(), Some("Calm"));
+        assert_eq!(current_preset(dir.path(), &list(dir.path()).unwrap()).unwrap().as_deref(), Some("Calm"));
         delete_preset(dir.path(), "Calm").unwrap();
         assert!(delete_preset(dir.path(), "Calm").is_err());
         assert!(presets(dir.path()).unwrap().iter().all(|p| p.builtin));
@@ -690,5 +727,59 @@ mod tests {
         assert!(presets(dir.path()).unwrap().iter().all(|p| p.builtin));
         save_preset(dir.path(), "Mine").unwrap();
         assert!(fs::read_to_string(dir.path().join(STATE_FILE)).unwrap().contains("\"disabled\""));
+    }
+
+    fn code_zip(class: &[u8]) -> Vec<u8> {
+        simple_zip(&[("mod.json", br#"{"type":"class"}"#), ("a/B.class", class)])
+    }
+
+    fn one(dir: &Path, name: &str) -> (bool, bool) {
+        list(dir).unwrap().iter().find(|m| m.file_name == name).map(|m| (m.enabled, m.needs_ok)).unwrap()
+    }
+
+    #[test]
+    fn a_mod_with_code_is_off_until_that_exact_file_is_allowed() {
+        let dir = mods_dir();
+        let name = "code.jar".to_owned();
+        fs::write(dir.path().join(&name), code_zip(b"1")).unwrap();
+        assert_eq!(one(dir.path(), &name), (false, true));
+        assert_eq!(one(dir.path(), "A.zip"), (true, false));
+        // Its switch alone does not allow it, and neither does a preset that has it.
+        set_enabled(dir.path(), &name, true).unwrap();
+        assert_eq!(one(dir.path(), &name), (false, true));
+
+        allow_code(dir.path(), std::slice::from_ref(&name)).unwrap();
+        assert_eq!(one(dir.path(), &name), (true, false));
+        save_preset(dir.path(), "With code").unwrap();
+        // Off and on again does not ask again.
+        set_enabled(dir.path(), &name, false).unwrap();
+        assert_eq!(one(dir.path(), &name), (false, false));
+
+        // Another file under the same name is not the one that was allowed.
+        fs::write(dir.path().join(&name), code_zip(b"2")).unwrap();
+        apply_preset(dir.path(), "With code").unwrap();
+        assert_eq!(one(dir.path(), &name), (false, true));
+        assert_eq!(current_preset(dir.path(), &list(dir.path()).unwrap()).unwrap(), None);
+    }
+
+    #[test]
+    fn code_inside_a_modpack_counts_and_removing_a_mod_forgets_the_answer() {
+        let dir = tempfile::tempdir().unwrap();
+        let bytes = simple_zip(&[("art.zip", &simple_zip(&[("a.png", b"1")])), ("code.zip", &code_zip(b"1"))]);
+        let name = "p.modpack".to_owned();
+        fs::write(dir.path().join(&name), &bytes).unwrap();
+        assert_eq!(one(dir.path(), &name), (false, true));
+        allow_code(dir.path(), std::slice::from_ref(&name)).unwrap();
+        assert_eq!(one(dir.path(), &name), (true, false));
+        remove(dir.path(), &name).unwrap();
+        fs::write(dir.path().join(&name), &bytes).unwrap();
+        assert_eq!(one(dir.path(), &name), (false, true));
+    }
+
+    #[test]
+    fn mods_without_code_are_never_recorded_as_allowed() {
+        let dir = mods_dir();
+        allow_code(dir.path(), &["A.zip".to_owned(), "missing.zip".to_owned(), "../x.zip".to_owned()]).unwrap();
+        assert!(!dir.path().join(STATE_FILE).exists());
     }
 }

@@ -3,6 +3,7 @@
 
 mod bridge;
 mod console;
+mod control;
 mod discovery;
 mod i18n;
 mod launch;
@@ -28,8 +29,12 @@ const MAIN_QML: &str = "qrc:/qt/qml/com/skradle/app/qml/Main.qml";
 fn main() {
     let process_start = std::time::Instant::now();
     console::attach_parent_for_flags();
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if let Some(status) = control::front_end(&args) {
+        std::process::exit(status);
+    }
     let reduce = std::env::var("SKRADLE_REDUCE_MOTION").is_ok_and(|v| !v.is_empty() && v != "0");
-    let options = match Options::parse(std::env::args().skip(1), reduce) {
+    let options = match Options::parse(args, reduce) {
         Ok(options) => options,
         Err(message) => {
             eprintln!("skradle: {message}");
@@ -48,6 +53,13 @@ fn main() {
     // Screenshots show times (chart axes, busiest hours): in UTC, so they never reveal the machine's time zone.
     if options.shots.is_some() {
         std::env::set_var("TZ", "UTC");
+    }
+
+    if let Some(profile) = &options.control {
+        if let Err(e) = control::isolate(profile, &options) {
+            eprintln!("skradle: cannot use {}: {e}", profile.display());
+            std::process::exit(2);
+        }
     }
 
     // Tests and screenshot runs never touch the player's own settings; their throw-away folder goes at the end.
@@ -69,8 +81,8 @@ fn main() {
             mods_fixture_dir = Some(dir);
         }
     }
-    // No reports from the self-test or screenshot runs, which are not a player's session.
-    reporter::init(settings::global().get().crash_reports && !(options.selftest || options.shots.is_some()));
+    // No reports from runs that are not a player's session.
+    reporter::init(settings::global().get().crash_reports && !options.is_private_run());
 
     reporter::start_session();
 
@@ -107,6 +119,9 @@ fn main() {
     options::set_style_name(QQuickStyle::name().to_string());
     logging::write_header_in_background();
 
+    if options.control.is_some() {
+        bridge::glue::prepare_control();
+    }
     let mut engine = QQmlApplicationEngine::new();
     if let Some(mut engine) = engine.as_mut() {
         bridge::glue::register_engine(engine.as_mut());
@@ -121,6 +136,12 @@ fn main() {
         remove_run_dir(&mods_fixture_dir);
         std::process::exit(1);
     }
+    if let Some(profile) = &options.control {
+        if let Err(e) = control::listen(profile, &options) {
+            eprintln!("skradle: control mode: {e}");
+            std::process::exit(1);
+        }
+    }
     reporter::startup_done(process_start.elapsed());
     let status = app.as_mut().map_or(1, |app| app.exec());
     reporter::end_session();
@@ -131,6 +152,9 @@ fn main() {
     // the C++ static destructors; with them alive Qt crashes on the way out.
     drop(engine);
     drop(app);
+    if let Some(profile) = &options.control {
+        control::closed(profile);
+    }
     remove_run_dir(&run_dir);
     remove_run_dir(&mods_fixture_dir);
     std::process::exit(status);

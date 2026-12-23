@@ -124,9 +124,12 @@ FocusScope {
                 width: implicitWidth
                 hoverEnabled: true
                 focusPolicy: Qt.NoFocus
+                // Not `Accessible.checked`: the button resets that to its own `checked`.
+                checkable: true
+                autoExclusive: true
+                checked: on
                 Accessible.role: Accessible.RadioButton
                 Accessible.name: (modelData.badge ? modelData.label + ", " + modelData.badge : modelData.label)
-                Accessible.checked: on
                 onClicked: root.picked(modelData.id)
                 background: Rectangle {
                     radius: Theme.rSm - 1

@@ -1,25 +1,27 @@
 #include "glue.h"
 
 #include <QtCore/QCoreApplication>
+#include <QtCore/QCryptographicHash>
 #include <QtCore/QDir>
 #include <QtCore/QFileInfo>
-#include <QtCore/QCryptographicHash>
 #include <QtCore/QLibrary>
-#include <QtCore/QLockFile>
 #include <QtCore/QLocale>
+#include <QtCore/QLockFile>
 #include <QtCore/QPluginLoader>
 #include <QtCore/QPointer>
 #include <QtCore/QTranslator>
 #include <QtGui/QAccessible>
-#include <QtNetwork/QLocalServer>
-#include <QtNetwork/QLocalSocket>
 #include <QtGui/QClipboard>
 #include <QtGui/QGuiApplication>
 #include <QtGui/QIcon>
 #include <QtGui/QImage>
+#include <QtNetwork/QLocalServer>
+#include <QtNetwork/QLocalSocket>
 #include <QtQuick/QQuickWindow>
 #include <atomic>
 #include <mutex>
+
+#include "control.h"
 #ifdef SKRADLE_WEBVIEW
 #include <QtWebView/QtWebView>
 #endif
@@ -46,6 +48,7 @@ void message_handler(QtMsgType type, const QMessageLogContext &context, const QS
         message.startsWith(ours) || (context.file && QString::fromUtf8(context.file).startsWith(ours));
     if ((type == QtWarningMsg || type == QtCriticalMsg) && in_our_qml) {
         ++g_qml_warnings;
+        skradle::control_event(QStringLiteral("qml-warning"), message);
     }
     // Warnings and worse go to SKradle's log (scrubbed there); the chatty debug and info levels only in debug logs.
     {
@@ -147,6 +150,8 @@ void init_app() {
 
 void register_engine(QQmlApplicationEngine &engine) { g_engine = &engine; }
 
+QQmlApplicationEngine *current_engine() { return g_engine; }
+
 bool has_window() { return g_engine && !g_engine->rootObjects().isEmpty(); }
 
 bool grab_window(const QString &path) {
@@ -216,6 +221,7 @@ bool acquire_single_instance(const QString &dir) {
 }
 
 void announce(const QString &text) {
+    control_event(QStringLiteral("announced"), text);
     if (!QAccessible::isActive() || !g_engine || text.isEmpty()) return;
     QObject *window = g_engine->rootObjects().value(0);
     if (!window) return;

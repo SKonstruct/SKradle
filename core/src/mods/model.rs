@@ -292,6 +292,11 @@ impl Mod {
         read_image_from(&mut archive, &self.info)
     }
 
+    /// True when the mod adds classes to the game: they run with everything the player's account can do.
+    pub fn has_code(&self) -> bool {
+        self.parts.iter().any(|p| p.kind == Kind::Class)
+    }
+
     /// A name to show.
     pub fn display_name(&self) -> &str {
         self.info.name.as_deref().unwrap_or(&self.file_name)

@@ -245,6 +245,7 @@ Item {
                     text: qsTr("Play on")
                     kind: "heading"
                     Accessible.role: Accessible.Heading
+                    Accessible.name: text
                 }
                 Banner {
                     visible: page.officialDown
@@ -358,10 +359,6 @@ Item {
     MyServerPanel {
         id: panel
         anchors.fill: parent
-        anchors.leftMargin: Theme.s8
-        anchors.rightMargin: Theme.s8
-        anchors.topMargin: Theme.s8
-        anchors.bottomMargin: Theme.s8
         visible: page.showHost
         onBack: page.showHost = false
     }

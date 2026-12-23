@@ -42,12 +42,29 @@ resolve() {
   case "$spiralview_commit" in [0-9a-f]*) ;; *) echo "no spiralview commit" >&2; exit 1;; esac
   case "$clyde_version" in [0-9]*) ;; *) echo "no clyde release version" >&2; exit 1;; esac
   case "$game_version" in [0-9]*) ;; *) echo "no game version" >&2; exit 1;; esac
-  case "$datdec_version" in [0-9A-Za-z]*) ;; *) echo "no datdec release" >&2; exit 1;; esac
+  # These end up in file names, CI outputs and editors.json: nothing but version characters.
+  local value
+  for value in "$spiralview_commit" "$clyde_version" "$game_version" "$datdec_version"; do
+    case "$value" in ""|*[!0-9A-Za-z._-]*) echo "unusable version: $value" >&2; exit 1;; esac
+  done
   case "$datdec_url" in https://github.com/lucasluqui/datdec/releases/download/*.zip) ;; *) echo "unexpected datdec download: $datdec_url" >&2; exit 1;; esac
   case "$game_appbase" in https://gamemedia*.spiralknights.com/*) ;; *) echo "unexpected game host: $game_appbase" >&2; exit 1;; esac
   pcode_url="${game_appbase//%VERSION%/$game_version}/code/projectx-pcode.jar"
   fetch -o "$work/projectx-pcode.jar" "$pcode_url"
   unzip -tq "$work/projectx-pcode.jar" >/dev/null
+  fetch -o "$work/digest2.txt" "${game_appbase//%VERSION%/$game_version}/digest2.txt"
+  # The updater's jar digest: the entries' contents in name order (UTF-16), not the file's own hash.
+  python3 - "$work/projectx-pcode.jar" "$work/digest2.txt" <<'PY' >&2
+import hashlib, sys, zipfile
+jar, digests = sys.argv[1:3]
+want = next((l.split(" = ", 1)[1].strip() for l in open(digests, encoding="utf-8") if l.startswith("code/projectx-pcode.jar = ")), None)
+have = hashlib.sha256()
+with zipfile.ZipFile(jar) as z:
+    for item in sorted(z.infolist(), key=lambda i: i.filename.encode("utf-16-be")):
+        have.update(z.read(item))
+if want is None or have.hexdigest() != want.lower():
+    sys.exit("projectx-pcode.jar does not match the game's digest2.txt")
+PY
   pcode_sha=$(shasum -a 256 "$work/projectx-pcode.jar" | cut -d' ' -f1)
   build="${spiralview_commit:0:7}-${clyde_version}-datdec${datdec_version}-${pcode_sha:0:7}"
   echo "build=$build"
@@ -59,13 +76,21 @@ resolve() {
   echo "game_code_sha256=$pcode_sha"
 }
 
-if [ "$mode" = resolve ]; then resolve; exit 0; fi
+# `build` reuses what `resolve` saw, so the release notes and the jar cannot differ.
+save_resolved() { resolve > "$work/resolved.env.part"; mv "$work/resolved.env.part" "$work/resolved.env"; }
+
+if [ "$mode" = resolve ]; then save_resolved; cat "$work/resolved.env"; exit 0; fi
 [ "$mode" = build ] || { echo "unknown mode $mode" >&2; exit 2; }
 out=${3:?out dir}
 mkdir -p "$out"
 out=$(cd "$out" && pwd)
 
-eval "$(resolve | sed 's/^\([a-z_0-9]*\)=\(.*\)$/\1="\2"/')"
+[ -s "$work/resolved.env" ] && [ -s "$work/projectx-pcode.jar" ] || save_resolved
+while IFS='=' read -r key value; do
+  case "$key" in
+    build|spiralview_commit|clyde_version|datdec_version|datdec_url|game_version|game_code_sha256) printf -v "$key" '%s' "$value";;
+  esac
+done < "$work/resolved.env"
 echo "Building $build (spiralview $spiralview_commit, clyde $clyde_version, datdec $datdec_version, game $game_version)"
 
 rm -rf "$work/spiralview"
@@ -128,7 +153,7 @@ built, pcode, deps = sys.argv[1:4]
 game = {(i.filename, i.CRC) for i in zipfile.ZipFile(pcode).infolist() if not i.is_dir()}
 open_source = set()
 for line in open(deps, encoding="utf-8"):
-    m = re.search(r":(/\S+?\.jar)(?:\s|$)", line)
+    m = re.search(r":((?:[A-Za-z]:[\\/]|/)[^:]*?\.jar)(?:\s|$)", line)
     if m and "projectx-pcode" not in m.group(1):
         with zipfile.ZipFile(m.group(1)) as z:
             open_source |= {(i.filename, i.CRC) for i in z.infolist() if not i.is_dir()}

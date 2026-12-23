@@ -151,6 +151,7 @@ Item {
         cur = -1;
         issues = [];
         confirm.close();
+        codeDlg.close();
         keyboardNav = false;
         ModsModel.forcePack("");
         help.close();
@@ -209,6 +210,9 @@ Item {
                 });
             askRemove(selectedFiles);
             break;
+        case "code":
+            page.setEnabled(all.filter(m => m.needs_ok).map(m => m.file), true);
+            break;
         case "issues":
             issues = [
                 {
@@ -252,9 +256,12 @@ Item {
     }
     Component.onCompleted: {
         load();
-        if (!AppEnv.selftest && AppEnv.shotDir === "" && gameOk)
+        if (!AppEnv.selftest && !AppEnv.sample && AppEnv.shotDir === "" && gameOk)
             ModsModel.checkPack();
     }
+    // The files may have changed while another page was shown. Sample data and screenshots keep their forced lists.
+    onVisibleChanged: if (visible && !AppEnv.sample && AppEnv.shotDir === "")
+        load()
     Connections {
         target: GameModel
         function onGameVersionChanged() {
@@ -346,7 +353,24 @@ Item {
     function setEnabled(files, on) {
         if (files.length === 0 || busy || !gameOk)
             return;
-        ModsModel.setEnabled(JSON.stringify(files), on);
+        askCode(on ? files : [], allow => ModsModel.setEnabled(JSON.stringify(files), on, JSON.stringify(allow)));
+    }
+    // Runs `action` with the files whose code the player allows: at once when none of `files` needs asking, else after
+    // the player says yes. The core keeps such a mod off either way until it is allowed.
+    property var codeMods: []
+    property var codeAction: null
+    function askCode(files, action) {
+        codeMods = all.filter(m => m.needs_ok && files.indexOf(m.file) >= 0);
+        if (codeMods.length === 0) {
+            action([]);
+            return;
+        }
+        codeAction = action;
+        codeDlg.open();
+    }
+    function switchPreset(name) {
+        const p = presetList.find(x => x.name === name);
+        askCode(p ? p.needs_ok : [], allow => ModsModel.applyPreset(name, JSON.stringify(allow)));
     }
     function toggleTargets() {
         const t = targets();
@@ -431,6 +455,8 @@ Item {
             else if (r.kind !== "add" && r.failed.length > 0)
                 msg += qsTr(", %n failed", "", r.failed.length);
             Data.toast(msg);
+            if (r.kind === "add")
+                page.setEnabled(page.all.filter(m => m.needs_ok && r.added.indexOf(m.file) >= 0).map(m => m.file), true);
         }
     }
 
@@ -559,7 +585,7 @@ Item {
                         currentIndex: page.presetNames.indexOf(ModsModel.preset)
                         displayText: ModsModel.preset !== "" ? ModsModel.preset : qsTr("Custom")
                         Accessible.name: qsTr("Preset: %1").arg(displayText)
-                        onActivated: index => ModsModel.applyPreset(page.presetNames[index])
+                        onActivated: index => page.switchPreset(page.presetNames[index])
                     }
                     IconButton {
                         id: presetMenuBtn
@@ -771,6 +797,7 @@ Item {
                 text: qsTr("Selecting and switching")
                 kind: "heading"
                 Accessible.role: Accessible.Heading
+                Accessible.name: text
             }
             Repeater {
                 model: [[qsTr("Click"), qsTr("Select one mod")], [page.cmd + " + " + qsTr("click"), qsTr("Add or remove one")], [qsTr("Shift + click"), qsTr("Select a range")], [page.cmd + " + A", qsTr("Select all")], [qsTr("Up, Down"), qsTr("Move")], [qsTr("Space"), qsTr("Switch on or off")], [qsTr("Delete"), qsTr("Remove")], [qsTr("Esc"), qsTr("Clear the selection")]]
@@ -837,6 +864,17 @@ Item {
         confirmText: qsTr("Delete")
         danger: true
         onConfirmed: ModsModel.deletePreset(ModsModel.preset)
+    }
+    ConfirmDialog {
+        id: codeDlg
+        title: qsTr("Turn on %n mod(s) with code?", "", page.codeMods.length)
+        message: page.codeMods.map(m => m.name + (m.author.length > 0 ? " \u00B7 " + qsTr("by %1").arg(m.author) : "")).join("\n") + "\n\n" + qsTr("A mod with code runs as a program: it can read your files and accounts and use the internet, just like you can. Only allow it when you trust who made it and where you got it.")
+        confirmText: qsTr("Allow and turn on")
+        onConfirmed: page.codeAction(page.codeMods.map(m => m.file))
+        onClosed: {
+            presetBox.currentIndex = Qt.binding(() => page.presetNames.indexOf(ModsModel.preset));
+            rowsScope.forceActiveFocus();
+        }
     }
     ConfirmDialog {
         id: confirm

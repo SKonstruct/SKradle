@@ -22,7 +22,7 @@ pub fn mods_dir() -> Option<PathBuf> {
     if let Some(dir) = std::env::var_os("SKRADLE_MODS_DIR").filter(|d| !d.is_empty()) {
         return Some(PathBuf::from(dir));
     }
-    dirs::data_dir().map(|d| d.join("SKradle").join("mods"))
+    crate::settings::data_dir().map(|d| d.join("SKradle").join("mods"))
 }
 
 /// `file:///...` for a local path, percent-encoded, with the drive letter form on Windows.
@@ -142,6 +142,8 @@ pub struct ItemView {
     pub files: usize,
     pub size: u64,
     pub enabled: bool,
+    /// It has code the player has not allowed yet: switching it on asks first.
+    pub needs_ok: bool,
     /// Why it cannot be used; `None` for a mod that scanned.
     pub error: Option<String>,
     /// The engine's own text for `error`, for a tooltip; empty when there is no error.
@@ -330,6 +332,7 @@ pub fn item_view(dir: &Path, m: &InstalledMod, game_version: Option<&str>, cache
         files: 0,
         size,
         enabled: m.enabled,
+        needs_ok: m.needs_ok,
         error: None,
         error_detail: String::new(),
         warnings: Vec::new(),
@@ -417,6 +420,8 @@ pub struct PresetView {
     pub name: String,
     pub builtin: bool,
     pub count: usize,
+    /// Its mods with code the player has not allowed yet.
+    pub needs_ok: Vec<String>,
 }
 
 /// Puts each conflict on both mods it concerns, with the other one's title.
@@ -493,9 +498,10 @@ fn preset_outcome(kind: &'static str, name: &str, result: std::io::Result<()>) -
     out
 }
 
-pub fn preset_apply(dir: &Path, name: &str) -> Outcome {
+/// `allow`: the mods whose code the player just allowed (see `skradle_core::mods::allow_code`).
+pub fn preset_apply(dir: &Path, name: &str, allow: &[String]) -> Outcome {
     skradle_core::log::info("mods", "switching to a preset");
-    preset_outcome("preset", name, mods::apply_preset(dir, name))
+    preset_outcome("preset", name, mods::allow_code(dir, allow).and_then(|()| mods::apply_preset(dir, name)))
 }
 
 pub fn preset_save(dir: &Path, name: &str) -> Outcome {
@@ -536,7 +542,16 @@ pub fn build_listing(dir: &Path, game_version: Option<&str>) -> Listing {
             let presets = mods::presets(dir)
                 .unwrap_or_default()
                 .into_iter()
-                .map(|p| PresetView { count: p.files.len(), builtin: p.builtin, name: p.name })
+                .map(|p| PresetView {
+                    count: p.files.len(),
+                    builtin: p.builtin,
+                    needs_ok: items
+                        .iter()
+                        .filter(|i| i.needs_ok && p.files.contains(&i.file))
+                        .map(|i| i.file.clone())
+                        .collect(),
+                    name: p.name,
+                })
                 .collect();
             Listing {
                 tags: tag_counts(&items),
@@ -544,7 +559,7 @@ pub fn build_listing(dir: &Path, game_version: Option<&str>) -> Listing {
                 error: None,
                 auto_sort: mods::auto_sort(dir).unwrap_or(true),
                 presets,
-                preset: mods::current_preset(dir).ok().flatten().unwrap_or_default(),
+                preset: mods::current_preset(dir, &found).ok().flatten().unwrap_or_default(),
             }
         }
         Err(e) => Listing {
@@ -563,19 +578,26 @@ pub struct Outcome {
     /// `add`, `enable`, `disable` or `remove`.
     pub kind: &'static str,
     pub ok: usize,
+    /// The names the added files have in the mods folder.
+    pub added: Vec<String>,
     /// Files added under another name: (name asked for, name used).
     pub renamed: Vec<(String, String)>,
     /// File and why it was not handled.
     pub failed: Vec<(String, String)>,
 }
 
-/// Switches each named mod. The first failure of the state file stops (every other name would fail the same way).
-pub fn set_enabled_all(dir: &Path, files: &[String], enabled: bool) -> Outcome {
+/// Switches each named mod, after allowing the code of those in `allow` (the player was just asked).
+pub fn set_enabled_all(dir: &Path, files: &[String], enabled: bool, allow: &[String]) -> Outcome {
     skradle_core::log::info(
         "mods",
         format!("{} {} mod(s)", if enabled { "enabling" } else { "disabling" }, files.len()),
     );
     let mut out = Outcome { kind: if enabled { "enable" } else { "disable" }, ..Outcome::default() };
+    if let Err(e) = mods::allow_code(dir, allow) {
+        log_raw("allowing code", &e.to_string());
+        out.failed = files.iter().map(|f| (f.clone(), plain_reason(&e.to_string()))).collect();
+        return out;
+    }
     for f in files {
         match mods::set_enabled(dir, f, enabled) {
             Ok(()) => out.ok += 1,
@@ -617,6 +639,7 @@ pub fn add_all(dir: &Path, sources: &[String]) -> Outcome {
         match import_file(&path, dir) {
             Ok(done) => {
                 out.ok += 1;
+                out.added.push(done.file_name.clone());
                 if done.renamed {
                     out.renamed.push((shown, done.file_name));
                 }
@@ -955,7 +978,7 @@ mod tests {
         assert_eq!(failed, ["Broken Mod.zip", "notes.txt"]);
 
         let files = vec!["Sharp HUD.zip".to_owned(), "missing.zip".to_owned()];
-        let off = set_enabled_all(dir.path(), &files, false);
+        let off = set_enabled_all(dir.path(), &files, false, &[]);
         assert_eq!(off.ok, 2, "a disabled entry for a missing mod is harmless");
         let listing = build_listing(dir.path(), None);
         assert!(!listing.items.iter().find(|i| i.file == "Sharp HUD.zip").unwrap().enabled);
@@ -963,6 +986,33 @@ mod tests {
         assert_eq!(gone.ok, 1);
         assert_eq!(gone.failed.len(), 1);
         assert_eq!(build_listing(dir.path(), None).items.len(), 1);
+    }
+
+    #[test]
+    fn a_mod_with_code_asks_when_added_and_in_a_preset_until_allowed() {
+        let src = tempfile::tempdir().unwrap();
+        let dir = tempfile::tempdir().unwrap();
+        write_fixtures(src.path()).unwrap();
+        let name = "Damage Numbers.jar".to_owned();
+        let out = add_all(dir.path(), &[file_url(&src.path().join(&name)), file_url(&src.path().join("Fanfare.zip"))]);
+        assert_eq!(out.added, [name.as_str(), "Fanfare.zip"]);
+        let state = || {
+            let l = build_listing(dir.path(), None);
+            let i = l.items.iter().find(|i| i.file == name).unwrap();
+            (i.enabled, i.needs_ok, l.presets.iter().map(|p| p.needs_ok.len()).sum::<usize>())
+        };
+        assert_eq!(state(), (false, true, 0));
+        let files = std::slice::from_ref(&name);
+        set_enabled_all(dir.path(), files, true, files);
+        assert_eq!(state(), (true, false, 0));
+        preset_save(dir.path(), "Mine");
+        let mut jar = skradle_core::jar::Jar::default();
+        jar.set("mod.json", br#"{"type":"class"}"#.to_vec()).unwrap();
+        jar.set("B.class", b"y".to_vec()).unwrap();
+        std::fs::write(dir.path().join(&name), jar.to_bytes().unwrap()).unwrap();
+        assert_eq!(state(), (false, true, 1));
+        assert_eq!(preset_apply(dir.path(), "Mine", files).ok, 1);
+        assert_eq!(state(), (true, false, 0));
     }
 
     #[test]

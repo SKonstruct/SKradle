@@ -58,6 +58,9 @@ fn prepared(path: &Path) -> std::io::Result<PathBuf> {
 
 /// Starts the installer without waiting for it (a thread reaps the process, so it never lingers as a zombie).
 pub fn start_installer(path: &Path) -> std::io::Result<()> {
+    if crate::control::holds_back("start the installer") {
+        return Err(std::io::Error::other("not in control mode"));
+    }
     let path = prepared(path)?;
     let (program, args) = installer_command(&path, Os::current());
     let mut child = std::process::Command::new(program)

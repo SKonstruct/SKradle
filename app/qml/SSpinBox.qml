@@ -35,6 +35,7 @@ T.SpinBox {
         readOnly: !control.editable
         validator: control.validator
         inputMethodHints: Qt.ImhFormattedNumbersOnly
+        Accessible.name: control.Accessible.name
     }
     up.indicator: Rectangle {
         x: control.width - width

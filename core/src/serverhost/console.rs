@@ -4,10 +4,19 @@
 //! The engine's own output is already buffered by [`super::process`] (`ServerHost::log_since`) and commands go to
 //! its stdin with `ServerHost::send_console`; this module is only what sits between those and the screen.
 
+use super::prompts::{parse_log_line, CONSOLE_THREAD};
+
 /// Commands kept for Up/Down.
 pub const HISTORY_CAP: usize = 100;
 /// Longest command accepted (the engine's console reads one line at a time).
 pub const MAX_COMMAND: usize = 1000;
+
+/// The newest line the engine's console thread printed. Only that one can be asking for input: other threads (a
+/// client connecting, the launcher's own status checks) print between a prompt and its answer.
+pub fn newest_console_line(lines: &[String]) -> Option<&str> {
+    let by_console = |l: &&str| parse_log_line(l).is_some_and(|p| p.thread == CONSOLE_THREAD);
+    lines.iter().rev().map(String::as_str).find(by_console)
+}
 
 /// True when the engine's last line asks for input (a console `INFO` line ending in `:`, or one that names a
 /// password). What the player types next is then a secret: it is neither echoed nor remembered.
@@ -101,6 +110,17 @@ mod tests {
         assert!(looks_like_prompt("Retype PASSWORD please"));
         assert!(!looks_like_prompt("[10:00:02] [ServerConsole/INFO]: WebUI account saved: skradle"));
         assert!(!looks_like_prompt(""));
+    }
+
+    #[test]
+    fn a_prompt_is_still_found_after_other_threads_print() {
+        let lines = [
+            "[23-12-2026 14:31:32] [ServerConsole/INFO]: Password:",
+            "[23-12-2026 14:31:47] [Client-5/INFO]: Disconnected | reason=remote closed",
+        ]
+        .map(String::from);
+        assert!(newest_console_line(&lines).is_some_and(looks_like_prompt));
+        assert_eq!(newest_console_line(&lines[1..]), None);
     }
 
     #[test]

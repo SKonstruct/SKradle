@@ -239,7 +239,7 @@ impl qobject::GameTools {
     }
 
     pub fn launch_editor(self: Pin<&mut Self>, index: i32, path: &QString) {
-        if crate::options::get().is_test_run() {
+        if crate::control::holds_back_game("start an editor") || crate::options::get().is_test_run() {
             return;
         }
         let Some(editor) = usize::try_from(index).ok().and_then(|i| Editor::ALL.get(i)).copied() else {
@@ -258,7 +258,10 @@ impl qobject::GameTools {
     }
 
     pub fn reset_game_files(mut self: Pin<&mut Self>, path: &QString) {
-        if *self.busy() || crate::options::get().is_test_run() {
+        if *self.busy()
+            || crate::control::holds_back_game("reset the game's files")
+            || crate::options::get().is_test_run()
+        {
             return;
         }
         let path = path.to_string();
@@ -270,6 +273,8 @@ impl qobject::GameTools {
         let spawned = std::thread::Builder::new().name("skradle-reset".into()).spawn({
             let thread = thread.clone();
             move || {
+                // Not while a launch is rewriting the same files.
+                let _preparing = crate::launch::planned::PREPARING.lock().unwrap_or_else(|e| e.into_inner());
                 let result = skradle_core::reset::reset(std::path::Path::new(&path));
                 let _ = thread.queue(move |mut model| {
                     model.as_mut().set_busy(false);

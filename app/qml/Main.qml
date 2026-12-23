@@ -32,8 +32,13 @@ ApplicationWindow {
     palette.placeholderText: Theme.textTertiary
 
     // The settings file was unreadable and reset to the defaults: say so once, instead of silently forgetting choices.
-    Component.onCompleted: if (Settings.loadWarning.length > 0)
-        Qt.callLater(() => Data.toast(Settings.loadWarning, "error"))
+    Component.onCompleted: {
+        if (Settings.loadWarning.length > 0)
+            Qt.callLater(() => Data.toast(Settings.loadWarning, "error"));
+        // Control mode with sample data starts from the same state as the screenshots.
+        if (AppEnv.sample)
+            setupShot("home-ready");
+    }
 
     property int current: AppEnv.initialPage
     property int dir: 1
@@ -222,7 +227,10 @@ ApplicationWindow {
         }
         Component {
             id: serversC
-            ServersPage {}
+            ServersPage {
+                onShowHostChanged: if (showHost)
+                    win.collapsed = true
+            }
         }
         Component {
             id: modsC
@@ -257,6 +265,8 @@ ApplicationWindow {
         y: Theme.s3
         onAction: UpdateModel.install()
         onDismissed: dismissed = true
+        onVisibleChanged: if (visible)
+            AppEnv.announce(title + ". " + text)
     }
     Toast {
         id: toast
@@ -297,7 +307,7 @@ ApplicationWindow {
     }
     Labs.SystemTrayIcon {
         id: tray
-        visible: Settings.trayIcon && !AppEnv.selftest && AppEnv.shotDir === "" && available
+        visible: Settings.trayIcon && !AppEnv.control && !AppEnv.selftest && AppEnv.shotDir === "" && available
         icon.source: "qrc:/qt/qml/com/skradle/app/icons/skradle-32.png"
         tooltip: "SKradle"
         onActivated: reason => {
@@ -326,7 +336,7 @@ ApplicationWindow {
         target: LaunchModel
         function onStateChanged() {
             const st = LaunchModel.state;
-            if (st === "running" && Settings.minimizeWhilePlaying && !AppEnv.selftest && AppEnv.shotDir === "") {
+            if (st === "running" && Settings.minimizeWhilePlaying && !AppEnv.control && !AppEnv.selftest && AppEnv.shotDir === "") {
                 win.visibilityBeforeMinimize = win.visibility === Window.Maximized ? Window.Maximized : Window.Windowed;
                 win.minimizedByUs = true;
                 // With a tray icon the launcher leaves the taskbar and the Dock entirely; the tray brings it back.
@@ -354,7 +364,7 @@ ApplicationWindow {
     }
 
     // Screenshot driver: skradle --shots <dir> [--prefix name].
-    readonly property var shotNames: AppEnv.shotPrefix === "live" ? ["live-home", "live-mods"] : ["home-ready", "home-updating", "home-launching", "home-running", "home-error", "home-firstrun", "home-collapsed", "home-scrolled", "home-offline", "home-nonews", "home-noevents", "home-events-offline", "home-players-down", "home-notice", "home-players", "home-players-service", "home-players-hover", "home-notes", "home-notes-all", "home-notes-min", "servers", "servers-dialog", "mods", "mods-search", "mods-drop", "settings-general", "settings-game", "settings-files", "settings-graphics", "settings-graphics-running", "settings-integrations", "tools", "tools-community", "tools-web", "settings-about", "settings-reset", "toast-error", "toast-info", "focus", "focus-controls", "servers-menu", "settings-combo", "servers-myserver", "mods-selected", "mods-focus", "mods-tag", "mods-empty", "mods-nogame", "mods-confirm", "mods-issues", "mods-pack-update", "mods-pack-syncing", "mods-pack-report", "mods-pack-error", "mods-help", "mods-preset-save", "mods-preset-menu", "mods-enabled", "mods-disabled", "mods-warning", "mods-combo", "mods-long", "mods-nomatch", "mods-scroll1", "mods-scroll2", "srv-notinstalled", "srv-offline", "srv-install", "srv-busy", "srv-nojava", "srv-stopped", "srv-starting", "srv-running", "srv-running-lan", "srv-failed", "srv-manage", "srv-portbusy", "srv-backup", "srv-console", "srv-add", "srv-add-errors", "srv-edit", "srv-info", "srv-delete", "srv-selected-menu"]
+    readonly property var shotNames: AppEnv.shotPrefix === "live" ? ["live-home", "live-mods"] : ["home-ready", "home-updating", "home-launching", "home-running", "home-error", "home-firstrun", "home-collapsed", "home-scrolled", "home-offline", "home-nonews", "home-noevents", "home-events-offline", "home-players-down", "home-notice", "home-players", "home-players-service", "home-players-hover", "home-notes", "home-notes-all", "home-notes-min", "servers", "servers-dialog", "mods", "mods-search", "mods-drop", "settings-general", "settings-game", "settings-files", "settings-graphics", "settings-graphics-running", "settings-integrations", "tools", "tools-community", "tools-web", "settings-about", "settings-reset", "toast-error", "toast-info", "focus", "focus-controls", "servers-menu", "settings-combo", "servers-myserver", "mods-selected", "mods-focus", "mods-tag", "mods-empty", "mods-nogame", "mods-confirm", "mods-code", "mods-issues", "mods-pack-update", "mods-pack-syncing", "mods-pack-report", "mods-pack-error", "mods-help", "mods-preset-save", "mods-preset-menu", "mods-enabled", "mods-disabled", "mods-warning", "mods-combo", "mods-long", "mods-nomatch", "mods-scroll1", "mods-scroll2", "srv-notinstalled", "srv-offline", "srv-install", "srv-busy", "srv-nojava", "srv-stopped", "srv-starting", "srv-running", "srv-running-lan", "srv-failed", "srv-manage", "srv-portbusy", "srv-backup", "srv-console", "srv-add", "srv-add-errors", "srv-edit", "srv-info", "srv-delete", "srv-selected-menu"]
     property int shotIndex: 0
     property int shotsFailed: 0
     function nextShot() {
@@ -385,11 +395,11 @@ ApplicationWindow {
         onTriggered: win.nextShot()
     }
 
-    // The automatic update check: once, a moment after start, never in the self-test or screenshot runs.
+    // The automatic update check: once, a moment after start, never in the self-test, screenshot or control runs.
     Timer {
         id: autoUpdate
         interval: 2500
-        running: Settings.autoUpdate && !AppEnv.selftest && AppEnv.shotDir === "" && !autoUpdate.done
+        running: Settings.autoUpdate && !AppEnv.control && !AppEnv.selftest && AppEnv.shotDir === "" && !autoUpdate.done
         property bool done: false
         onTriggered: {
             done = true;
@@ -663,6 +673,7 @@ ApplicationWindow {
         case "mods-tag":
         case "mods-empty":
         case "mods-confirm":
+        case "mods-code":
         case "mods-issues":
         case "mods-pack-update":
         case "mods-pack-syncing":

@@ -46,4 +46,6 @@ Two notes from running the game's own editors (checked against a real install):
   not ship. The pack's scene editor replaces it.
 
 Run the workflow by hand with **Actions > Editors > Run workflow** (tick "force" to publish again without a change).
-`packaging/editors/build.sh build <work> <out>` does the same on a computer with Java 25, Maven and Python.
+`packaging/editors/build.sh build <work> <out>` does the same on a computer with Java 25, Maven and Python. It reuses
+`<work>/resolved.env` from an earlier `resolve` (delete it to resolve again). The game's `projectx-pcode.jar` must
+match the game's `digest2.txt`.

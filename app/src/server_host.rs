@@ -409,7 +409,7 @@ impl Inner {
     }
 
     fn refresh_java(&self) -> Option<JavaInfo> {
-        let managed = dirs::data_dir().map(|d| d.join("SKradle").join("runtimes"));
+        let managed = crate::settings::data_dir().map(|d| d.join("SKradle").join("runtimes"));
         let runtimes = runtime::find_runtimes(&RuntimeEnv::current(), None, managed.as_deref());
         let found = process::pick_server_runtime(&runtimes).map(|r| {
             let v = &r.release.version;
@@ -572,7 +572,7 @@ pub fn server_dir(test_run: bool) -> PathBuf {
     if test_run {
         return settings::config_dir().join("server");
     }
-    dirs::data_dir().unwrap_or_else(std::env::temp_dir).join("SKradle").join("server")
+    crate::settings::data_dir().unwrap_or_else(std::env::temp_dir).join("SKradle").join("server")
 }
 
 impl RealHost {

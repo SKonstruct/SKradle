@@ -26,7 +26,9 @@ The scripts in [`scripts/`](../scripts) do the same without exporting anything: 
 | `selftest.sh [--release] [--reduce-motion\|--full-motion]` | the self-test, in both motion modes by default |
 | `test.sh [core\|app\|all] [filter]` | unit tests |
 | `shots.sh [dir]` | screenshots, dark and light, at both window sizes |
-| `check.sh` | the whole pass once: fmt, clippy, all tests, self-test in both motion modes |
+| `ctl.sh start\|snapshot\|click\|...\|stop` | drives a separate, off-screen SKradle by commands ([automation](../docs/automation.md)) |
+| `smoke.sh` | the control-mode smoke test: a few flows, every screenshot state, the MCP server |
+| `check.sh` | the whole pass once: fmt, clippy, all tests, self-test in both motion modes, smoke test |
 
 Qt modules used: Core, Gui, Qml, Quick, QuickControls2, QuickShapes, QuickDialogs2, QuickVectorImage (the logo) and
 the optional **WebView** (see below). `lrelease` from the same Qt install compiles the translations; without it the
@@ -38,6 +40,7 @@ build still works and the UI stays English (a build warning says so).
 | --- | --- |
 | `--selftest` | Starts the QML engine, visits every page, opens "My server", checks that no QML binding or type warning was raised, prints one line and exits 0 (1 on failure, also after 60 s). Use `QT_QPA_PLATFORM=offscreen` on Linux. Uses a temporary settings folder and never starts the game. |
 | `--shots <dir> [--prefix name]` | Saves a screenshot of each state (about 60) into `<dir>` as `<prefix>-<state>.png`, then exits. Uses a temporary settings folder. |
+| `ctl ...`, `mcp` (first argument) | Control mode's client and MCP server, see [automation](../docs/automation.md). They start the app with `--control <profile>` (`--sample`, `--allow-game`, `--idle-minutes N`). |
 | `--scheme light\|dark` | Forces the colour scheme (the Appearance setting otherwise). |
 | `--pseudo` | Pseudo-localisation: every word is lengthened and accented to find clipping. |
 | `--style <Name>`, `--page <0-4>`, `--collapsed`, `--size WxH` | Qt Quick Controls style (default Basic), first page, sidebar collapsed, window size. |
@@ -46,6 +49,7 @@ build still works and the UI stays English (a build warning says so).
 | --- | --- |
 | `SKRADLE_REDUCE_MOTION=1` | Reduced motion (also a setting in Settings). |
 | `SKRADLE_CONFIG_DIR` | Folder for `settings.json` and downloaded launcher updates (default: the OS config folder, `SKradle` inside it). |
+| `SKRADLE_DATA_DIR` | The folder that holds `SKradle/` with mods, server, logs and downloads (default: the OS data folder). |
 | `SKRADLE_SENTRY_DSN` | Read at **build** time: the address crash reports go to. Without it nothing is ever sent, whatever the setting says. |
 
 The old prototype's `--bench` frame-time recorder was not ported (it needed render-thread C++).
@@ -66,7 +70,8 @@ Breakpoints work in the Rust code; QML errors appear in the Debug Console (`QT_F
 app/
   build.rs            QML module (every qml/*.qml; `pragma Singleton` files become singletons), resources,
                       lrelease, QtWebView detection
-  cpp/glue.{h,cpp}    the Qt calls cxx-qt-lib does not wrap (see below); the only C++ in the repository
+  cpp/glue.{h,cpp}    the Qt calls cxx-qt-lib does not wrap (see below)
+  cpp/control.{h,cpp} control mode, the in-app half; with glue the only C++ in the repository
   qml/                the UI (the pink design)
   qml-web/WebPane.qml the web view, deliberately NOT part of the QML module
   i18n/skradle_en.ts  the English catalogue (source of truth for strings)
@@ -74,6 +79,7 @@ app/
   src/
     main.rs options.rs reporter.rs
     settings.rs discovery.rs selfupdate.rs server_host.rs servers.rs
+    control/{mod,cli,client,mcp,tree,verbs}.rs
     launch/{mod,plan,planned,log,memory,supervisor,winprobe}.rs
     bridge/*.rs       the QObjects
 ```
@@ -89,7 +95,7 @@ result back with cxx-qt's `CxxQtThread::queue`.
 
 | Singleton | Properties | Methods |
 | --- | --- | --- |
-| `AppEnv` | `selftest pseudo reduceMotion scheme styleName version qtVersion webViewAvailable initialPage initialCollapsed initialWidth initialHeight shotDir shotPrefix` (constant) | `report(text) localPath(url) grab(path) finishSelftest(ok, text)` |
+| `AppEnv` | `selftest control sample pseudo reduceMotion scheme styleName version qtVersion webViewAvailable initialPage initialCollapsed initialWidth initialHeight shotDir shotPrefix` (constant) | `report(text) localPath(url) grab(path) finishSelftest(ok, text)` |
 | `Settings` | `theme reduceMotion language memoryMb javaPath extraJvmArgs minimizeWhilePlaying collector disableExplicitGc fileCleaning filePurging discordPresence crashReports autoUpdate graphicsEnabled renderScale sharpening antiAliasing sharpHud showFps frameGenMode targetFps loadWarning` (read/write, validated, saved in the background) | |
 | `GameModel` | `state` (`searching` `ready` `notfound`) `installPaths installKinds selectedPath selectedKind gameVersion detectedMemoryMb error` | `refresh() select(path) addCustomFolder(url) forgetCustom() force(state)` |
 | `LaunchModel` | `state` (`ready` `updating` `launching` `running` `error`) `step` (`checking` `downloading`) `message progress determinate` | `start(path) stop() cancel() dismiss() force(state, progress)` |

@@ -136,8 +136,11 @@ impl qobject::LaunchModel {
     }
 
     pub fn start(mut self: Pin<&mut Self>, path: &QString) {
+        if !self.status.can_start() || crate::control::holds_back_game("start the game") {
+            return;
+        }
         // Screenshot and self-test runs never start the real game.
-        if !self.status.can_start() || crate::options::get().is_test_run() {
+        if crate::options::get().is_test_run() {
             return;
         }
         let path = path.to_string();
@@ -204,7 +207,7 @@ impl qobject::LaunchModel {
 
     pub fn start_alt(self: Pin<&mut Self>, path: &QString) {
         // Screenshot and self-test runs never start the real game.
-        if crate::options::get().is_test_run() {
+        if crate::control::holds_back_game("start another game client") || crate::options::get().is_test_run() {
             return;
         }
         let path = path.to_string();

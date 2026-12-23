@@ -381,6 +381,7 @@ Item {
                 font.weight: Font.DemiBold
                 wrapMode: Text.NoWrap
                 Accessible.role: Accessible.Heading
+                Accessible.name: text
             }
             Txt {
                 Layout.fillWidth: true

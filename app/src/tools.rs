@@ -100,12 +100,12 @@ pub fn java_info(machine: &Machine, game_root: &Path, java_override: &str) -> Ja
 
 /// Where the graphics agent (`skgfx-agent.jar`) lives.
 pub fn agent_dir() -> PathBuf {
-    dirs::data_dir().unwrap_or_else(|| PathBuf::from(".")).join("SKradle").join("skgfx")
+    crate::settings::data_dir().unwrap_or_else(|| PathBuf::from(".")).join("SKradle").join("skgfx")
 }
 
 /// Where the downloaded editors pack lives.
 pub fn pack_dir() -> PathBuf {
-    dirs::data_dir().unwrap_or_else(|| PathBuf::from(".")).join("SKradle").join("editors")
+    crate::settings::data_dir().unwrap_or_else(|| PathBuf::from(".")).join("SKradle").join("editors")
 }
 
 /// What the editors pack offers on this machine.
@@ -224,6 +224,9 @@ pub fn launch_editor(machine: &Machine, game_root: &Path, java_override: &str, e
 pub fn open_folder(folder: &Path) -> Result<(), String> {
     if !folder.is_dir() {
         return Err("that folder does not exist".to_owned());
+    }
+    if crate::control::holds_back(&format!("open the folder {}", folder.display())) {
+        return Ok(());
     }
     let program = if cfg!(target_os = "macos") {
         "open"

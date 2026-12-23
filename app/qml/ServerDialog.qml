@@ -139,6 +139,7 @@ Popup {
                     text: dlg.title
                     kind: "title"
                     Accessible.role: Accessible.Heading
+                    Accessible.name: text
                 }
                 Txt {
                     Layout.fillWidth: true

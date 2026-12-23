@@ -461,6 +461,7 @@ PageScaffold {
                         text: page.st === "ready" ? page.readyLine : page.st === "error" ? LaunchModel.message : page.st === "updating" && LaunchModel.step === "downloading" ? qsTr("Downloading and verifying game files\u2026") : (page.st === "updating" || page.st === "launching") && LaunchModel.step === "steam" ? qsTr("Starting Steam and waiting for it to sign in\u2026") : (page.st === "updating" || page.st === "launching") && LaunchModel.step === "mods" ? qsTr("Putting your %n enabled mod(s) into the game. This is skipped when nothing changed.", "", page.modsOn) : (page.st === "updating" || page.st === "launching") && LaunchModel.step === "server" ? qsTr("Pointing the game at %1\u2026").arg(page.serverName) : (page.st === "updating" || page.st === "launching") && LaunchModel.step === "starting" ? qsTr("Starting Spiral Knights on %1 with Java %2. The window opens in a moment.").arg(page.serverName).arg(GameTools.javaVersion !== "" ? GameTools.javaVersion.split(".")[0] : "") : page.st === "updating" || page.st === "launching" ? qsTr("Checking Java and the game's files\u2026") : qsTr("The launcher stays open in the background.")
                         color: Theme.textSecondary
                         Accessible.role: page.st === "error" ? Accessible.AlertMessage : Accessible.StaticText
+                        Accessible.name: text
                     }
                     SButton {
                         Layout.topMargin: Theme.s1
@@ -592,6 +593,7 @@ PageScaffold {
                     text: qsTr("Live events")
                     kind: "heading"
                     Accessible.role: Accessible.Heading
+                    Accessible.name: text
                 }
                 Txt {
                     Layout.fillWidth: true
@@ -729,6 +731,7 @@ PageScaffold {
                         text: qsTr("Spiral Knights news")
                         kind: "heading"
                         Accessible.role: Accessible.Heading
+                        Accessible.name: text
                     }
                     IconButton {
                         glyph: "globe"
@@ -744,6 +747,7 @@ PageScaffold {
                     color: Theme.amberText
                     text: HomeFeed.newsFetchedAt > 0 ? qsTr("Offline. Showing the news saved on %1.").arg(page.formatDate(HomeFeed.newsFetchedAt)) : qsTr("Offline. Showing saved news.")
                     Accessible.role: Accessible.StaticText
+                    Accessible.name: text
                 }
                 Txt {
                     Layout.fillWidth: true

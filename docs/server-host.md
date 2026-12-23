@@ -4,8 +4,11 @@ SKradle can run a private Spiral Knights server on the player's own computer and
 **Tortodrone**, a separate Java program by its own author (<https://github.com/N0rule/Tortodrone>). SKradle manages it
 (download, start, stop, backups, connection details) and embeds the engine's own web administration page; it does not
 reimplement the engine's administration. Code: `core/src/serverhost/`. Facts below come from the engine's documentation
-and source (version 0.40.x) and from tests against stand-in `java` scripts. **No engine jar was available, so nothing
-here has been run against the real engine**; "unverified" marks what needs a real run.
+and source, from tests against stand-in `java` scripts and from a run on macOS with **engine 0.44.2**; "unverified" and
+the last section mark what that run did not cover.
+
+**Joining with the current game fails.** With engine 0.44.2 and game build 20261218170451 the engine accepts the login,
+then the client disconnects (`PlayerObject.watchQuests`, a field newer than the engine). Only a newer engine can fix it.
 
 ## What is managed
 
@@ -140,7 +143,8 @@ every session, so doing it at every start would undo a password the player chose
 changes is therefore kept. If the player locks themselves out, `reset_admin_password` generates a new one (`webui password`,
 falling back to `webui user` when the account is gone). Administrators created in the WebUI's own access page are never touched.
 
-Prompts are recognised by shape (a console-thread `INFO` line ending in `:`), not wording; `PromptScript` is a small state
+Engine log lines are `[dd-MM-yyyy HH:mm:ss] [thread/LEVEL]: text` (the date is optional to the parser). Prompts are
+recognised by shape (a console-thread `INFO` line ending in `:`), not wording; `PromptScript` is a small state
 machine over lines with recorded-style tests. Passwords never reach the output buffer, `Debug` output or a log.
 
 ## Process
@@ -219,21 +223,21 @@ The Servers page (`app/qml/ServersPage.qml`) has the **control strip** "Your ser
 - **Web UI and automatic sign-in.** The gear opens the web UI (embedded where a web view exists, else the system browser).
   In the embedded view `core::serverhost::signin::script` (built from the stored credentials by `signInScript`) runs once
   per address when the page has loaded: from the page's own origin it posts the administrator to `/admin/api/login`
-  (JSON, then form encoding, then it fills the page's own form) and reloads. It refuses any other origin. The request body
-  fields are **unverified** against the real engine. In the browser fallback a "Copy password" button is shown (user
+  as `application/x-www-form-urlencoded;charset=UTF-8` (the only type the engine's API accepts) and reloads; if that is
+  refused it fills the page's own form. It refuses any other origin. In the browser fallback a "Copy password" button is shown (user
   `skradle`). "Reset web password" is under Manage and only for recovery.
 - **Console.** The Server console dialog polls `consoleSince(cursor)` every 400 ms (the core's 2000-line `LogBuffer`;
   the dialog keeps the same cap, follows the end until scrolled up, Copy and Clear) and sends with `consoleSend`
-  (`ServerHost::send_console` writes to the engine's stdin). Up/Down walk `console::History` (100 commands). A line typed
-  right after a prompt-shaped line (ends with `:` or mentions a password) is echoed masked and not remembered.
+  (`ServerHost::send_console` writes to the engine's stdin). Up/Down walk `console::History` (100 commands). While the
+  newest **console-thread** line is prompt-shaped (ends with `:` or mentions a password) the field is masked, and the
+  line sent is echoed masked and not remembered. Other threads (pings) print after a prompt and do not count.
+- **Web interface page.** A compact header (address, reload, open in browser, back) over the full-bleed web view; opening
+  it collapses the sidebar, as the Tools web pages do.
 - **Quit.** `main` calls `server_host::shutdown()` after the event loop ends: a running engine gets the graceful stop
   sequence; an install or backup in progress is not waited for.
 - Test runs (`--selftest`, `--shots`) use `FixtureHost`: fixed states, no Java, no network, no files. The real host is
   covered by unit tests (state mapping, error wording, an empty folder, refused licence and ports).
 - Folder: `SKRADLE_SERVER_DIR`, else `<data dir>/SKradle/server`.
-
-Not verified: everything with a real engine and Java 25 (no jar was available), the clipboard copy on Windows and Linux,
-and the embedded view against the real WebUI.
 
 ## What the server cannot do
 
@@ -245,13 +249,15 @@ are not supported.
 
 ## Unverified
 
-- Everything about the running engine: the log lines, prompts and their exact wording are taken from its source, not from a
-  run. The tests use stand-in scripts that print those lines.
-- That the JVM ends after the confirmed `shutdown` and after SIGTERM (read from the engine's lifecycle code).
-- That `--skip-client-assets` leaves `/admin/` fully usable with fallback icons (the engine's operations guide says so).
-- That the engine starts with `webui/` replaced by the release's copy and with the web port set as above; the engine's
-  Host/Origin checks with `127.0.0.1` (read from source).
-- The GitHub release listing's `digest` field on the engine's real releases: the format is GitHub's documented one and the
-  parser is tested on generated listings, not on a live response.
-- The Windows `icacls` call and the Windows process paths (no SIGTERM step there; the kill is the fallback).
+Run on macOS with engine 0.44.2: install (GitHub's `digest` on a live release), start, readiness, ping, console and its
+prompts, administrator creation and password reset, the embedded web page and its sign-in, a game login, backup, engine
+update (`before-update` backup, swap, settings and accounts kept), the game port change, LAN binding on and off, stop
+and quit (the confirmed `shutdown` ends the JVM).
+
+Not run:
+
+- Restore, reset and engine rollback with a real engine.
+- That SIGTERM ends the JVM (read from the engine's lifecycle code; the confirmed shutdown was always enough).
+- Linux and Windows, including the `icacls` call, the Windows process paths (no SIGTERM step there; the kill is the
+  fallback) and the clipboard copy.
 - The size caps are guesses.

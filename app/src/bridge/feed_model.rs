@@ -224,12 +224,13 @@ fn events_image_dir() -> std::path::PathBuf {
     settings::config_dir().join("event-images")
 }
 
-/// The file URL of each event's cached banner, "" when it has none. With `download`, banners that are not cached yet
-/// are fetched now and banners no event refers to any more are removed (unless the feed is offline: then the list may
-/// be a stale one). Without it only files already on disk are used, so it never waits for the network.
-fn banner_urls(feed: &EventsFeed, dir: &std::path::Path, download: bool) -> Vec<String> {
-    let paths: Vec<Option<std::path::PathBuf>> = feed
-        .events
+/// The cached banner file of each event. With `download`, banners that are not cached yet are fetched now; without it
+/// only files already on disk are used, so it never waits for the network.
+fn banner_files(feed: &EventsFeed, dir: &std::path::Path, download: bool) -> Vec<Option<std::path::PathBuf>> {
+    // Sample states call this beside the refresh thread: two writers of one file would make one of them fail.
+    static ONE_AT_A_TIME: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    let _turn = ONE_AT_A_TIME.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    feed.events
         .iter()
         .map(|e| {
             e.image_url.as_deref().and_then(|url| {
@@ -240,12 +241,7 @@ fn banner_urls(feed: &EventsFeed, dir: &std::path::Path, download: bool) -> Vec<
                 }
             })
         })
-        .collect();
-    if download && !feed.offline {
-        let keep: Vec<_> = paths.iter().flatten().cloned().collect();
-        live_events::prune_images(dir, &keep);
-    }
-    paths.iter().map(|p| p.as_deref().map(crate::mods_host::file_url).unwrap_or_default()).collect()
+        .collect()
 }
 
 /// The state name for an events feed.
@@ -392,8 +388,22 @@ impl qobject::HomeFeed {
         self.set_players_state(QString::from("ok"));
     }
 
-    fn show_events(mut self: Pin<&mut Self>, feed: &EventsFeed, images: &[String]) {
-        let json = events_to_json(&feed.events, images);
+    /// Shows the events with their banners, then removes the banners no event refers to any more (not when offline:
+    /// the list may be a stale one).
+    fn show_events_and_prune(mut self: Pin<&mut Self>, feed: &EventsFeed, banners: &[Option<std::path::PathBuf>]) {
+        self.as_mut().show_events(feed, banners);
+        if feed.offline {
+            return;
+        }
+        let keep: Vec<_> = banners.iter().flatten().cloned().collect();
+        // Queued: the page drops the old cards on the next turn of the event loop and may still be loading their files.
+        let _ = self.qt_thread().queue(move |_| live_events::prune_images(&events_image_dir(), &keep));
+    }
+
+    fn show_events(mut self: Pin<&mut Self>, feed: &EventsFeed, banners: &[Option<std::path::PathBuf>]) {
+        let images: Vec<String> =
+            banners.iter().map(|p| p.as_deref().map(crate::mods_host::file_url).unwrap_or_default()).collect();
+        let json = events_to_json(&feed.events, &images);
         // Unchanged lists are not set again: the page would rebuild its cards and the banners would blink.
         if self.events_json().to_string() != json {
             self.as_mut().set_events_json(QString::from(json.as_str()));
@@ -415,20 +425,20 @@ impl qobject::HomeFeed {
         let spawned = std::thread::Builder::new().name("skradle-events".into()).spawn(move || {
             let dir = events_image_dir();
             if let Some(saved) = live_events::cached_feed(&events_cache_path(), unix_now()) {
-                let images = banner_urls(&saved, &dir, false);
+                let images = banner_files(&saved, &dir, false);
                 let _ = thread.queue(move |model| model.show_events(&saved, &images));
             }
             let feed = live_events::load_events(events_api().as_ref(), &events_cache_path(), unix_now());
-            let quick = banner_urls(&feed, &dir, false);
-            let complete = feed.events.iter().zip(&quick).all(|(e, image)| e.image_url.is_none() || !image.is_empty());
+            let quick = banner_files(&feed, &dir, false);
+            let complete = feed.events.iter().zip(&quick).all(|(e, image)| e.image_url.is_none() || image.is_some());
             if !complete {
                 let (shown, images) = (feed.clone(), quick);
                 let _ = thread.queue(move |model| model.show_events(&shown, &images));
             }
-            let images = banner_urls(&feed, &dir, true);
+            let images = banner_files(&feed, &dir, true);
             let _ = thread.queue(move |mut model| {
                 model.as_mut().rust_mut().events_busy = false;
-                model.show_events(&feed, &images);
+                model.show_events_and_prune(&feed, &images);
             });
         });
         if spawned.is_err() {
@@ -464,8 +474,8 @@ impl qobject::HomeFeed {
             }
             _ => EventsFeed { events: fixture_events(now), offline: false, fetched_at: now, notice: None },
         };
-        let images = banner_urls(&feed, &events_image_dir(), true);
-        self.as_mut().show_events(&feed, &images);
+        let images = banner_files(&feed, &events_image_dir(), true);
+        self.as_mut().show_events_and_prune(&feed, &images);
     }
 
     pub fn force_players(self: Pin<&mut Self>, state: &QString) {

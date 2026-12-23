@@ -381,6 +381,12 @@ pub fn config_dir() -> PathBuf {
     config_dir_from(std::env::var_os("SKRADLE_CONFIG_DIR"))
 }
 
+/// The folder that holds `SKradle/` with the mods, logs, server and downloads: `SKRADLE_DATA_DIR` if set, else the OS
+/// data folder.
+pub fn data_dir() -> Option<PathBuf> {
+    std::env::var_os("SKRADLE_DATA_DIR").filter(|v| !v.is_empty()).map(PathBuf::from).or_else(dirs::data_dir)
+}
+
 /// An empty value counts as unset (an empty path would make every save fail).
 fn config_dir_from(variable: Option<std::ffi::OsString>) -> PathBuf {
     variable

@@ -72,6 +72,7 @@ Card {
             text: qsTr("Game not found")
             kind: "title"
             Accessible.role: Accessible.Heading
+            Accessible.name: text
         }
         Txt {
             Layout.fillWidth: true

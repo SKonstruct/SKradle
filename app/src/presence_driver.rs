@@ -117,7 +117,7 @@ fn apply(g: &mut Global, enabled: bool, configured: bool) {
 
 /// The launch phase changed.
 pub fn phase_changed(phase: Phase, enabled: bool) {
-    if crate::options::get().is_test_run() {
+    if crate::options::get().is_private_run() {
         return;
     }
     if let Ok(mut g) = global().lock() {
@@ -132,7 +132,7 @@ pub fn phase_changed(phase: Phase, enabled: bool) {
 
 /// The setting was switched.
 pub fn setting_changed(enabled: bool) {
-    if crate::options::get().is_test_run() {
+    if crate::options::get().is_private_run() {
         return;
     }
     if let Ok(mut g) = global().lock() {

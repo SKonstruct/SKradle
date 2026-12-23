@@ -12,7 +12,7 @@
         <translation>添加服务器</translation>
     </message>
     <message>
-        <source>Enter the details the server's owner gave you. Only the name and the address are required.</source>
+        <source>Enter the details the server&apos;s owner gave you. Only the name and the address are required.</source>
         <translation>请输入服务器所有者提供的信息。只需填写名称和地址。</translation>
     </message>
     <message>
@@ -28,11 +28,11 @@
         <translation>已存在同名服务器。</translation>
     </message>
     <message>
-        <source>Enter the server's address, like play.example.com or 192.168.1.20.</source>
+        <source>Enter the server&apos;s address, like play.example.com or 192.168.1.20.</source>
         <translation>请输入服务器地址，例如play.example.com或192.168.1.20。</translation>
     </message>
     <message>
-        <source>This isn't a valid host name or address. Use letters, digits, dots and dashes.</source>
+        <source>This isn&apos;t a valid host name or address. Use letters, digits, dots and dashes.</source>
         <translation>这不是有效的主机名或地址。请使用字母、数字、点号和连字符。</translation>
     </message>
     <message>
@@ -112,11 +112,11 @@
         <translation>游戏内容来源</translation>
     </message>
     <message>
-        <source>Official's key (not changed)</source>
+        <source>Official&apos;s key (not changed)</source>
         <translation>官方密钥（未更改）</translation>
     </message>
     <message>
-        <source>Official's address (not changed)</source>
+        <source>Official&apos;s address (not changed)</source>
         <translation>官方地址（未更改）</translation>
     </message>
     <message>
@@ -124,7 +124,7 @@
         <translation>服务器名称</translation>
     </message>
     <message>
-        <source>My friends' server</source>
+        <source>My friends&apos; server</source>
         <translation>好友的服务器</translation>
     </message>
     <message>
@@ -148,7 +148,7 @@
         <translation>内容URL（可选）</translation>
     </message>
     <message>
-        <source>This server can't be saved.</source>
+        <source>This server can&apos;t be saved.</source>
         <translation>无法保存此服务器。</translation>
     </message>
     <message>
@@ -160,7 +160,7 @@
         <translation>填写名称和地址即可查看游戏将应用的设置。</translation>
     </message>
     <message>
-        <source>Only add servers you trust. A server receives your sign-in, and these addresses decide where the game's files and content are loaded from.</source>
+        <source>Only add servers you trust. A server receives your sign-in, and these addresses decide where the game&apos;s files and content are loaded from.</source>
         <translation>仅添加你信任的服务器。服务器会接收你的登录信息，且这些地址将决定游戏文件和内容的加载来源。</translation>
     </message>
     <message>
@@ -183,7 +183,7 @@
         <translation>备份与恢复</translation>
     </message>
     <message>
-        <source>A backup holds the server's data and settings. The server stops while a backup or a restore runs, and starts again afterwards if it was running.</source>
+        <source>A backup holds the server&apos;s data and settings. The server stops while a backup or a restore runs, and starts again afterwards if it was running.</source>
         <translation>备份包含服务器的数据和设置。执行备份或恢复期间服务器会停止运行；若之前处于运行状态，完成后将自动重启。</translation>
     </message>
     <message>
@@ -195,7 +195,7 @@
         <translation>暂无备份</translation>
     </message>
     <message>
-        <source>Back up now saves the server's data and settings so you can come back to them.</source>
+        <source>Back up now saves the server&apos;s data and settings so you can come back to them.</source>
         <translation>“立即备份”会保存服务器的数据和设置，以便日后还原。</translation>
     </message>
     <message>
@@ -211,7 +211,7 @@
         <translation>恢复此备份？</translation>
     </message>
     <message>
-        <source>The server's current data and settings are replaced by the backup. A backup of the current state is made first, so you can go back.</source>
+        <source>The server&apos;s current data and settings are replaced by the backup. A backup of the current state is made first, so you can go back.</source>
         <translation>服务器当前的数据和设置将被此备份替换。系统会先备份当前状态，以便日后回退。</translation>
     </message>
     <message>
@@ -394,7 +394,7 @@
         <translation>正在使用Java %2在%1上启动Spiral Knights。窗口稍后就会打开。</translation>
     </message>
     <message>
-        <source>Checking Java and the game's files…</source>
+        <source>Checking Java and the game&apos;s files…</source>
         <translation>正在检查Java和游戏文件…</translation>
     </message>
     <message>
@@ -667,6 +667,10 @@
     <message>
         <source>Built for another game version, so it is skipped at launch</source>
         <translation>此模组为其他游戏版本构建，启动时将跳过</translation>
+    </message>
+    <message>
+        <source>Runs its own code, so it stays off until you allow it</source>
+        <translation>会运行自己的代码，因此在你允许之前保持关闭</translation>
     </message>
     <message>
         <source>enabled</source>
@@ -1050,6 +1054,24 @@
         <translation>你的 Mod 保持不变，只会移除预设。</translation>
     </message>
     <message numerus="yes">
+        <source>Turn on %n mod(s) with code?</source>
+        <translation>
+            <numerusform>要开启 %n 个含代码的模组吗？</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>by %1</source>
+        <translation>作者：%1</translation>
+    </message>
+    <message>
+        <source>A mod with code runs as a program: it can read your files and accounts and use the internet, just like you can. Only allow it when you trust who made it and where you got it.</source>
+        <translation>含代码的模组会像程序一样运行：它能像你一样读取你的文件和账号，并使用网络。只有在信任作者和来源时才允许它。</translation>
+    </message>
+    <message>
+        <source>Allow and turn on</source>
+        <translation>允许并开启</translation>
+    </message>
+    <message numerus="yes">
         <source>Remove %n mod(s)?</source>
         <translation>
             <numerusform>要移除%n个模组吗？</numerusform>
@@ -1118,23 +1140,27 @@
         <translation>服务器网页界面</translation>
     </message>
     <message>
-        <source>The server's own page for accounts, items and its console.</source>
-        <translation>服务器自带的页面，用于管理账号、物品及其控制台。</translation>
+        <source>The server isn&apos;t running.</source>
+        <translation>服务器未运行。</translation>
     </message>
     <message>
-        <source>The server isn't running, so there is nothing to show.</source>
-        <translation>服务器未运行，暂无内容可显示。</translation>
+        <source>Reload the page</source>
+        <translation>重新加载页面</translation>
+    </message>
+    <message>
+        <source>Open in your browser</source>
+        <translation>在浏览器中打开</translation>
     </message>
     <message>
         <source>Back to servers</source>
         <translation>返回服务器列表</translation>
     </message>
     <message>
-        <source>The built-in web view could not show the server's interface, so it opens in your browser.</source>
+        <source>The built-in web view could not show the server&apos;s interface, so it opens in your browser.</source>
         <translation>内置网页视图无法显示服务器界面，因此已在您的浏览器中打开。</translation>
     </message>
     <message>
-        <source>This computer has no built-in web view, so the server's interface opens in your browser.</source>
+        <source>This computer has no built-in web view, so the server&apos;s interface opens in your browser.</source>
         <translation>此计算机没有内置网页视图，因此已在您的浏览器中打开服务器界面。</translation>
     </message>
     <message>
@@ -1158,7 +1184,7 @@
         <translation>正在启动服务器…</translation>
     </message>
     <message>
-        <source>The server isn't running. Start it from the server controls, then open its web interface.</source>
+        <source>The server isn&apos;t running. Start it from the server controls, then open its web interface.</source>
         <translation>服务器未运行。请先从服务器控制面板启动它，然后再打开其网页界面。</translation>
     </message>
 </context>
@@ -1501,7 +1527,7 @@
         <translation>——服务器已重启——</translation>
     </message>
     <message>
-        <source>The server isn't running.</source>
+        <source>The server isn&apos;t running.</source>
         <translation>服务器未运行。</translation>
     </message>
     <message>
@@ -1525,7 +1551,7 @@
         <translation>输入指令并按Enter键</translation>
     </message>
     <message>
-        <source>The server isn't running</source>
+        <source>The server isn&apos;t running</source>
         <translation>服务器未运行</translation>
     </message>
     <message>
@@ -1548,7 +1574,7 @@
 <context>
     <name>ServerControlStrip</name>
     <message>
-        <source>The server engine isn't installed yet. Choose Install server first.</source>
+        <source>The server engine isn&apos;t installed yet. Choose Install server first.</source>
         <translation>尚未安装服务器引擎。请先选择“安装服务器”。</translation>
     </message>
     <message>
@@ -1556,7 +1582,7 @@
         <translation>服务器需要Java 25或更高版本才能运行，但在此计算机上未找到。请安装后重试。</translation>
     </message>
     <message>
-        <source>The server's settings file isn't in the form SKradle uses. Apply the ports under Manage, then start again.</source>
+        <source>The server&apos;s settings file isn&apos;t in the form SKradle uses. Apply the ports under Manage, then start again.</source>
         <translation>服务器的设置文件格式与SKradle不兼容。请在“管理”下应用端口设置，然后重新启动。</translation>
     </message>
     <message>
@@ -1584,7 +1610,7 @@
         <translation>端口必须为1到65535之间的数字。</translation>
     </message>
     <message>
-        <source>The server couldn't be started. Check that Java 25 or newer is installed, then try again.</source>
+        <source>The server couldn&apos;t be started. Check that Java 25 or newer is installed, then try again.</source>
         <translation>无法启动服务器。请检查是否已安装Java 25或更高版本，然后重试。</translation>
     </message>
     <message>
@@ -1592,27 +1618,27 @@
         <translation>服务器在启动过程中停止。请重试；其日志位于服务器文件夹下的data/logs中。</translation>
     </message>
     <message>
-        <source>The server didn't finish starting in time. Try again; its log is in the server folder under data/logs.</source>
+        <source>The server didn&apos;t finish starting in time. Try again; its log is in the server folder under data/logs.</source>
         <translation>服务器未能在规定时间内完成启动。请重试；其日志位于服务器文件夹下的data/logs中。</translation>
     </message>
     <message>
-        <source>The server isn't running.</source>
+        <source>The server isn&apos;t running.</source>
         <translation>服务器未运行。</translation>
     </message>
     <message>
-        <source>The server didn't accept the request. Try again in a moment.</source>
+        <source>The server didn&apos;t accept the request. Try again in a moment.</source>
         <translation>服务器未接受该请求。请稍后重试。</translation>
     </message>
     <message>
-        <source>The server's settings couldn't be saved. Check that the server folder is writable.</source>
+        <source>The server&apos;s settings couldn&apos;t be saved. Check that the server folder is writable.</source>
         <translation>无法保存服务器设置。请检查服务器文件夹是否可写。</translation>
     </message>
     <message>
-        <source>A file couldn't be read or written. Check that the server folder is writable and the disk isn't full.</source>
+        <source>A file couldn&apos;t be read or written. Check that the server folder is writable and the disk isn&apos;t full.</source>
         <translation>无法读取或写入文件。请检查服务器文件夹是否可写，以及磁盘空间是否充足。</translation>
     </message>
     <message>
-        <source>Another server is already using this server's data folder. Close it and try again.</source>
+        <source>Another server is already using this server&apos;s data folder. Close it and try again.</source>
         <translation>另一个服务器正在使用此服务器的数据文件夹。请关闭它后重试。</translation>
     </message>
     <message>
@@ -1624,7 +1650,7 @@
         <translation>服务器意外停止。请重新启动；其日志位于服务器文件夹下的data/logs中。</translation>
     </message>
     <message>
-        <source>Couldn't reach GitHub, where the server engine is downloaded from. Check your internet connection and try again.</source>
+        <source>Couldn&apos;t reach GitHub, where the server engine is downloaded from. Check your internet connection and try again.</source>
         <translation>无法连接到下载服务器引擎的GitHub。请检查您的网络连接后重试。</translation>
     </message>
     <message>
@@ -1644,11 +1670,11 @@
         <translation>未找到可下载的服务器发行版。请稍后再试。</translation>
     </message>
     <message>
-        <source>The download didn't match its checksum, so it was thrown away. Try again.</source>
+        <source>The download didn&apos;t match its checksum, so it was thrown away. Try again.</source>
         <translation>下载内容与校验和不匹配，已被丢弃。请重试。</translation>
     </message>
     <message>
-        <source>The download wasn't a usable server release. Try again later.</source>
+        <source>The download wasn&apos;t a usable server release. Try again later.</source>
         <translation>下载的文件不是可用的服务器发行版。请稍后再试。</translation>
     </message>
     <message>
@@ -1684,11 +1710,11 @@
         <translation>更改这些设置前请先停止服务器。</translation>
     </message>
     <message>
-        <source>A server you saved is already named “Local Server”, so your own server isn't in the list. Rename or delete it.</source>
+        <source>A server you saved is already named “Local Server”, so your own server isn&apos;t in the list. Rename or delete it.</source>
         <translation>您已保存了一个名为“Local Server”的服务器，因此您自己的服务器未出现在列表中。请重命名或删除该条目。</translation>
     </message>
     <message>
-        <source>Your server couldn't be added to the list. Check that the settings folder is writable.</source>
+        <source>Your server couldn&apos;t be added to the list. Check that the settings folder is writable.</source>
         <translation>无法将你的服务器添加到列表。请检查设置文件夹是否可写。</translation>
     </message>
     <message>
@@ -1696,11 +1722,11 @@
         <translation>服务器出现问题。请重试。</translation>
     </message>
     <message>
-        <source>Checking the server's files…</source>
+        <source>Checking the server&apos;s files…</source>
         <translation>正在检查服务器文件……</translation>
     </message>
     <message>
-        <source>Not installed. SKradle downloads the server engine (Tortodrone) from its author's GitHub releases.</source>
+        <source>Not installed. SKradle downloads the server engine (Tortodrone) from its author&apos;s GitHub releases.</source>
         <translation>未安装。SKradle会从作者的GitHub发布页下载服务器引擎（Tortodrone）。</translation>
     </message>
     <message>
@@ -1800,7 +1826,7 @@
         <translation>使用端口%1</translation>
     </message>
     <message>
-        <source>Java 25 or newer wasn't found on this computer. The server can't start without it.</source>
+        <source>Java 25 or newer wasn&apos;t found on this computer. The server can&apos;t start without it.</source>
         <translation>此电脑上未找到Java 25或更高版本。没有它服务器将无法启动。</translation>
     </message>
     <message>
@@ -1820,7 +1846,7 @@
         <translation>打开文件夹</translation>
     </message>
     <message>
-        <source>Open the server's folder</source>
+        <source>Open the server&apos;s folder</source>
         <translation>打开服务器文件夹</translation>
     </message>
     <message>
@@ -1847,7 +1873,7 @@ Content URL: %4</source>
         <translation>重置网页密码</translation>
     </message>
     <message>
-        <source>Reset the web interface password. Only needed if the server's page won't sign in.</source>
+        <source>Reset the web interface password. Only needed if the server&apos;s page won&apos;t sign in.</source>
         <translation>重置网页界面密码。仅在服务器页面无法登录时才需要。</translation>
     </message>
     <message>
@@ -1863,7 +1889,7 @@ Content URL: %4</source>
         <translation>网页端口</translation>
     </message>
     <message>
-        <source>Web port, used by the server's web page and news</source>
+        <source>Web port, used by the server&apos;s web page and news</source>
         <translation>网页端口，用于服务器的网页与新闻</translation>
     </message>
     <message>
@@ -1879,7 +1905,7 @@ Content URL: %4</source>
         <translation>请使用1到65535之间的端口。</translation>
     </message>
     <message>
-        <source>Network access also opens the server's web page to your network, protected only by its sign-in. Turn it on only on a network you trust.</source>
+        <source>Network access also opens the server&apos;s web page to your network, protected only by its sign-in. Turn it on only on a network you trust.</source>
         <translation>开启网络访问后，服务器的网页也会向你的网络开放，且仅受登录密码保护。请仅在信任的网络中启用。</translation>
     </message>
     <message>
@@ -1983,7 +2009,7 @@ Content URL: %4</source>
         <translation>游玩服务器</translation>
     </message>
     <message>
-        <source>The official server can't be reached. Check your internet connection. Servers on your own network may still work.</source>
+        <source>The official server can&apos;t be reached. Check your internet connection. Servers on your own network may still work.</source>
         <translation>无法连接官方服务器。请检查你的网络连接。你本地网络上的服务器仍可能可用。</translation>
     </message>
     <message>
@@ -2086,7 +2112,7 @@ Content URL: %4</source>
         <translation>正在查找Java……</translation>
     </message>
     <message>
-        <source>the game's own runtime</source>
+        <source>the game&apos;s own runtime</source>
         <translation>游戏自带运行时</translation>
     </message>
     <message>
@@ -2150,7 +2176,7 @@ Content URL: %4</source>
         <translation>GitHub当前遇到故障。请几分钟后再试。</translation>
     </message>
     <message>
-        <source>GitHub's answer was not understood. Try again later.</source>
+        <source>GitHub&apos;s answer was not understood. Try again later.</source>
         <translation>无法解析GitHub的响应。请稍后再试。</translation>
     </message>
     <message>
@@ -2270,7 +2296,7 @@ Content URL: %4</source>
         <translation>自动更新</translation>
     </message>
     <message>
-        <source>Looks for a newer SKradle a moment after it starts and downloads it in the background. You choose when to install. "Check for updates" in About works either way.</source>
+        <source>Looks for a newer SKradle a moment after it starts and downloads it in the background. You choose when to install. &quot;Check for updates&quot; in About works either way.</source>
         <translation>启动后片刻自动检查新版本SKradle并在后台下载，你可以自行决定何时安装。无论是否开启，“关于”中的“检查更新”均可正常使用。</translation>
     </message>
     <message>
@@ -2362,7 +2388,7 @@ Content URL: %4</source>
         <translation>内存大小（MB）</translation>
     </message>
     <message>
-        <source>The game's own setting: %1 MB</source>
+        <source>The game&apos;s own setting: %1 MB</source>
         <translation>游戏默认设置：%1MB</translation>
     </message>
     <message>
@@ -2378,7 +2404,7 @@ Content URL: %4</source>
         <translation>你尚未更改此项，因此游戏将保持其默认设置。</translation>
     </message>
     <message>
-        <source>Use the game's setting</source>
+        <source>Use the game&apos;s setting</source>
         <translation>使用游戏默认设置</translation>
     </message>
     <message>
@@ -2386,7 +2412,7 @@ Content URL: %4</source>
         <translation>垃圾回收器</translation>
     </message>
     <message>
-        <source>How the Java runtime frees memory. Default leaves the game's own choice.</source>
+        <source>How the Java runtime frees memory. Default leaves the game&apos;s own choice.</source>
         <translation>Java运行时释放内存的方式。选择“默认”将保留游戏自身的设置。</translation>
     </message>
     <message>
@@ -2414,7 +2440,7 @@ Content URL: %4</source>
         <translation>禁用显式垃圾回收</translation>
     </message>
     <message>
-        <source>Ignores the game's own requests to collect garbage, which avoids some stop-the-world pauses.</source>
+        <source>Ignores the game&apos;s own requests to collect garbage, which avoids some stop-the-world pauses.</source>
         <translation>忽略游戏自身发起的垃圾回收请求，从而避免部分全局停顿。</translation>
     </message>
     <message>
@@ -2430,7 +2456,7 @@ Content URL: %4</source>
         <translation>无</translation>
     </message>
     <message>
-        <source>Memory, collector and arguments are used when SKradle starts the game itself. A launch that first updates the game runs the game's own updater, which uses the game's own settings (only the memory limit is passed on).</source>
+        <source>Memory, collector and arguments are used when SKradle starts the game itself. A launch that first updates the game runs the game&apos;s own updater, which uses the game&apos;s own settings (only the memory limit is passed on).</source>
         <translation>当SKradle直接启动游戏时，会使用此处设置的内存、垃圾回收器和额外参数。若启动时需要先更新游戏，则会运行游戏自带的更新器，该更新器会使用游戏自身的设置（仅会传入内存限制）。</translation>
     </message>
     <message>
@@ -2446,7 +2472,7 @@ Content URL: %4</source>
         <translation>文件清理</translation>
     </message>
     <message>
-        <source>Cleans the game files whenever a mod is added, changed, removed or switched on or off: the files mods changed are put back to the game's originals first, so nothing of a removed mod is left. Turn it off only to keep changes made by other tools.</source>
+        <source>Cleans the game files whenever a mod is added, changed, removed or switched on or off: the files mods changed are put back to the game&apos;s originals first, so nothing of a removed mod is left. Turn it off only to keep changes made by other tools.</source>
         <translation>每当添加、更改、移除或启用/禁用模组时清理游戏文件：先将被模组修改的文件恢复为游戏原始文件，确保已移除的模组不会留下任何残留。仅当需要保留其他工具所做的修改时才关闭此项。</translation>
     </message>
     <message>
@@ -2454,7 +2480,7 @@ Content URL: %4</source>
         <translation>在重新应用模组前，同时移除先前模组添加到游戏文件夹中的额外文件（即游戏本身不包含的文件）。只会移除SKradle自行记录的文件，绝不会删除其他任何内容。</translation>
     </message>
     <message>
-        <source>Puts the game back to its original, unmodified state: every mod's changes and the files mods added are removed, and the game's loose files are rebuilt from its own data. Works offline and downloads nothing. Your mods folder and settings stay, and your mods are applied again the next time you launch.</source>
+        <source>Puts the game back to its original, unmodified state: every mod&apos;s changes and the files mods added are removed, and the game&apos;s loose files are rebuilt from its own data. Works offline and downloads nothing. Your mods folder and settings stay, and your mods are applied again the next time you launch.</source>
         <translation>将游戏恢复为未修改的原始状态：移除所有模组的更改以及模组添加的文件，并根据游戏自身数据重建散装文件。可离线执行且不会下载任何内容。你的模组文件夹和设置均会保留，并在下次启动时重新应用模组。</translation>
     </message>
     <message>
@@ -2482,11 +2508,11 @@ Content URL: %4</source>
         <translation>实验性功能。3D场景中的环境光遮蔽、泛光和色彩分级。</translation>
     </message>
     <message>
-        <source>Experimental. Draws extra frames to reach the frame cap, by default the screen's own refresh rate.</source>
+        <source>Experimental. Draws extra frames to reach the frame cap, by default the screen&apos;s own refresh rate.</source>
         <translation>实验性功能。绘制额外帧以达到帧率上限，默认为屏幕刷新率。</translation>
     </message>
     <message>
-        <source>This puts the game in %1 back to its original state: the changes of every mod are removed and the game's loose files are rebuilt from its own data. Nothing is downloaded. Your mods folder and your settings are not touched, and your mods are applied again the next time you launch.</source>
+        <source>This puts the game in %1 back to its original state: the changes of every mod are removed and the game&apos;s loose files are rebuilt from its own data. Nothing is downloaded. Your mods folder and your settings are not touched, and your mods are applied again the next time you launch.</source>
         <translation>此操作会将%1中的游戏恢复到初始状态：移除所有模组的更改，并从游戏自身数据重建其散文件。不会下载任何内容，也不会改动你的模组文件夹和设置；下次启动时将重新应用模组。</translation>
     </message>
     <message>
@@ -2494,7 +2520,7 @@ Content URL: %4</source>
         <translation>文件清理</translation>
     </message>
     <message>
-        <source>Graphics enhancements need Java 24 or newer with the java.instrument module. None was found, so the game starts without them. The game's own runtime cannot load them. SKradle can download one for you.</source>
+        <source>Graphics enhancements need Java 24 or newer with the java.instrument module. None was found, so the game starts without them. The game&apos;s own runtime cannot load them. SKradle can download one for you.</source>
         <translation>图形增强功能需要包含java.instrument模块的Java 24或更高版本。未找到可用版本，因此游戏将在不启用这些功能的情况下启动。游戏自带的运行时无法加载它们。SKradle可为您下载。</translation>
     </message>
     <message>
@@ -2518,7 +2544,7 @@ Content URL: %4</source>
         <translation>启用图形增强</translation>
     </message>
     <message>
-        <source>Adds SKradle's graphics agent to the game. Off by default.</source>
+        <source>Adds SKradle&apos;s graphics agent to the game. Off by default.</source>
         <translation>向游戏添加SKradle的图形代理。默认关闭。</translation>
     </message>
     <message>
@@ -2562,7 +2588,7 @@ Content URL: %4</source>
         <translation>帧率上限</translation>
     </message>
     <message>
-        <source>Reset the frame cap to the screen's refresh rate</source>
+        <source>Reset the frame cap to the screen&apos;s refresh rate</source>
         <translation>将帧率上限重置为屏幕刷新率</translation>
     </message>
     <message>
@@ -2642,7 +2668,7 @@ Content URL: %4</source>
         <translation>下载Java？</translation>
     </message>
     <message>
-        <source>The graphics enhancements need Java 25, and none was found on this computer. SKradle can download it now: about 50 MB from Eclipse Adoptium (Temurin), kept in SKradle's own folder and used only for the game. Nothing else on this computer is changed.</source>
+        <source>The graphics enhancements need Java 25, and none was found on this computer. SKradle can download it now: about 50 MB from Eclipse Adoptium (Temurin), kept in SKradle&apos;s own folder and used only for the game. Nothing else on this computer is changed.</source>
         <translation>图形增强功能需要Java 25，但此电脑上未找到该版本。SKradle现在即可下载：来自Eclipse Adoptium (Temurin)，大小约50 MB，保存在SKradle自己的文件夹中且仅用于游戏。不会更改此电脑上的任何其他内容。</translation>
     </message>
     <message>
@@ -2736,7 +2762,7 @@ Content URL: %4</source>
         <translation>工具</translation>
     </message>
     <message>
-        <source>Websites for Spiral Knights that open here, and the game's editors.</source>
+        <source>Websites for Spiral Knights that open here, and the game&apos;s editors.</source>
         <translation>可在此处打开的Spiral Knights网站，以及游戏编辑器。</translation>
     </message>
     <message>
@@ -2844,7 +2870,7 @@ Content URL: %4</source>
         <translation>Crucible场景编辑器</translation>
     </message>
     <message>
-        <source>The game's scene and template editor.</source>
+        <source>The game&apos;s scene and template editor.</source>
         <translation>游戏的场景和模板编辑器。</translation>
     </message>
     <message>
@@ -2868,7 +2894,7 @@ Content URL: %4</source>
         <translation>模型查看器</translation>
     </message>
     <message>
-        <source>Look at the game's models and animations.</source>
+        <source>Look at the game&apos;s models and animations.</source>
         <translation>查看游戏的模型和动画。</translation>
     </message>
     <message>
@@ -2876,7 +2902,7 @@ Content URL: %4</source>
         <translation>粒子编辑器</translation>
     </message>
     <message>
-        <source>Edit the game's particle effects.</source>
+        <source>Edit the game&apos;s particle effects.</source>
         <translation>编辑游戏的粒子特效。</translation>
     </message>
     <message>
@@ -2884,7 +2910,7 @@ Content URL: %4</source>
         <translation>界面测试器</translation>
     </message>
     <message>
-        <source>Try the game's interface layouts.</source>
+        <source>Try the game&apos;s interface layouts.</source>
         <translation>测试游戏的界面布局。</translation>
     </message>
     <message>
@@ -2892,7 +2918,7 @@ Content URL: %4</source>
         <translation>datdec</translation>
     </message>
     <message>
-        <source>Export and import the game's .dat and .xml files.</source>
+        <source>Export and import the game&apos;s .dat and .xml files.</source>
         <translation>导出和导入游戏的.dat和.xml文件。</translation>
     </message>
     <message>
@@ -2932,11 +2958,11 @@ Content URL: %4</source>
         <translation>适用于iPhone和iPad的Spiral Knights启动器，由SKradle同一团队开发。</translation>
     </message>
     <message>
-        <source>Imports 3D models (.dae, .obj) into the game's model format. A Windows program (GPL-3.0); other systems run it from source.</source>
+        <source>Imports 3D models (.dae, .obj) into the game&apos;s model format. A Windows program (GPL-3.0); other systems run it from source.</source>
         <translation>将3D模型（.dae、.obj）导入为游戏的模型格式。这是一个Windows程序（GPL-3.0）；其他系统需从源代码运行。</translation>
     </message>
     <message>
-        <source>Exports the game's models and animations as glTF for Blender and other tools. A Windows program that is no longer updated.</source>
+        <source>Exports the game&apos;s models and animations as glTF for Blender and other tools. A Windows program that is no longer updated.</source>
         <translation>将游戏的模型和动画导出为glTF，以供Blender和其他工具使用。这是一个已停止更新的Windows程序。</translation>
     </message>
     <message>
@@ -3026,7 +3052,7 @@ Content URL: %4</source>
 <context>
     <name>rust</name>
     <message>
-        <source>Can't be used. %1.</source>
+        <source>Can&apos;t be used. %1.</source>
         <translation>无法使用。%1。</translation>
     </message>
     <message>
@@ -3042,8 +3068,8 @@ Content URL: %4</source>
         <translation>无法将内存限制应用到游戏文件夹：%1</translation>
     </message>
     <message>
-        <source>Could not reach SirDank's Modpack. Check your internet connection and try again.</source>
-        <translation>无法连接到SirDank's Modpack。请检查网络连接并重试。</translation>
+        <source>Could not reach SirDank&apos;s Modpack. Check your internet connection and try again.</source>
+        <translation>无法连接到SirDank&apos;s Modpack。请检查网络连接并重试。</translation>
     </message>
     <message>
         <source>Could not start the updater: %1</source>
@@ -3054,7 +3080,7 @@ Content URL: %4</source>
         <translation>缺少游戏文件（%1）。请先修复游戏再加入私人服务器。</translation>
     </message>
     <message>
-        <source>GitHub is limiting requests from this connection, so SirDank's Modpack cannot be checked right now. Try again in about an hour.</source>
+        <source>GitHub is limiting requests from this connection, so SirDank&apos;s Modpack cannot be checked right now. Try again in about an hour.</source>
         <translation>GitHub正在限制来自此连接的请求，因此目前无法检查SirDank的整合包。请约一小时后重试。</translation>
     </message>
     <message>
@@ -3106,12 +3132,12 @@ Content URL: %4</source>
         <translation>SKradle无权写入模组文件夹。</translation>
     </message>
     <message>
-        <source>SirDank's Modpack could not be updated. Try again.</source>
-        <translation>无法更新SirDank's Modpack。请重试。</translation>
+        <source>SirDank&apos;s Modpack could not be updated. Try again.</source>
+        <translation>无法更新SirDank&apos;s Modpack。请重试。</translation>
     </message>
     <message>
-        <source>SirDank's Modpack is empty right now. Try again later.</source>
-        <translation>SirDank's Modpack当前为空。请稍后再试。</translation>
+        <source>SirDank&apos;s Modpack is empty right now. Try again later.</source>
+        <translation>SirDank&apos;s Modpack当前为空。请稍后再试。</translation>
     </message>
     <message>
         <source>Steam did not start within a minute. Start Steam yourself, sign in, then launch again.</source>
@@ -3210,15 +3236,15 @@ Content URL: %4</source>
         <translation>由于前置步骤失败，游戏未能启动：%1</translation>
     </message>
     <message>
-        <source>The game's configuration could not be read: %1</source>
+        <source>The game&apos;s configuration could not be read: %1</source>
         <translation>无法读取游戏配置：%1</translation>
     </message>
     <message>
-        <source>The game's updater stopped (%1).</source>
+        <source>The game&apos;s updater stopped (%1).</source>
         <translation>游戏的更新程序已停止（%1）。</translation>
     </message>
     <message>
-        <source>The game's updater stopped (%1): %2</source>
+        <source>The game&apos;s updater stopped (%1): %2</source>
         <translation>游戏的更新程序已停止（%1）：%2</translation>
     </message>
     <message>

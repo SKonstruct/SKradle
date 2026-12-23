@@ -13,6 +13,7 @@
 //!   Downloaded and kept current by `skradle_core::agent` from the `skgfx` GitHub releases while the graphics switch is on.
 
 use std::path::{Path, PathBuf};
+use std::sync::Mutex;
 
 use skradle_core::game::{self, Env};
 use skradle_core::getdown::CommandSpec;
@@ -55,7 +56,7 @@ pub struct Surroundings {
 impl Surroundings {
     /// Looks around on this computer. Reads local files only: no network, no process probes.
     pub fn detect() -> Self {
-        let data = dirs::data_dir().map(|d| d.join("SKradle"));
+        let data = crate::settings::data_dir().map(|d| d.join("SKradle"));
         Self {
             arch: std::env::consts::ARCH.to_owned(),
             server: crate::servers::selected_server_from(&settings::config_dir()),
@@ -75,21 +76,36 @@ impl Surroundings {
 struct Deferred<'a> {
     inner: RealEffects,
     report: &'a dyn Fn(Step),
+    cancelled: &'a dyn Fn() -> bool,
+}
+
+impl Deferred<'_> {
+    /// A cancelled launch stops before the next step that changes the game folder.
+    fn check(&self) -> Result<(), String> {
+        if (self.cancelled)() {
+            Err("cancelled".into())
+        } else {
+            Ok(())
+        }
+    }
 }
 
 impl Effects for Deferred<'_> {
     type Handle = CommandSpec;
 
     fn clean_extra_txt(&mut self, game_root: &Path) -> Result<(), String> {
+        self.check()?;
         self.inner.clean_extra_txt(game_root)
     }
 
     fn apply_mods(&mut self, game_root: &Path, mods_dir: &Path, options: ApplyOptions) -> Result<Vec<String>, String> {
+        self.check()?;
         (self.report)(Step::Mods);
         self.inner.apply_mods(game_root, mods_dir, options)
     }
 
     fn apply_connection(&mut self, game_root: &Path, server: Option<&Server>) -> Result<(), String> {
+        self.check()?;
         (self.report)(Step::Server);
         self.inner.apply_connection(game_root, server)
     }
@@ -148,6 +164,9 @@ pub fn prepare(
 ) -> Result<(CommandSpec, LaunchKind), LaunchError> {
     let install = &request.install;
     let settings = &request.settings;
+    // A crash mid-apply is rolled back before anything reads the game files, also when this launch applies no mods.
+    skradle_core::mods::txn::recover(&install.path)
+        .map_err(|e| LaunchError::Prepare(format!("could not restore the game's files: {e}")))?;
     let minimum = plan::java_minimum(&install.path);
     // Checks the player's own Java first, so its problems keep their precise messages.
     let chosen = plan::pick_java(machine, install, &settings.java_path, minimum)?;
@@ -282,6 +301,9 @@ fn refusal_text(refusal: &core_plan::Refusal) -> String {
     }
 }
 
+/// Held while the game folder is rewritten (preparing a main or alt client, resetting): two at once would collide.
+pub(crate) static PREPARING: Mutex<()> = Mutex::new(());
+
 /// What an alt client gets: a small heap and a collector that costs the main client nothing (the same figures an
 /// established launcher uses for this), and none of the extras.
 pub const ALT_MEMORY_MB: u32 = 512;
@@ -290,6 +312,7 @@ pub const ALT_MEMORY_MB: u32 = 512;
 /// memory, the serial collector, no graphics agent. It is not tracked (the launch card follows the main client); the
 /// player closes it themselves. Steam installs must already have Steam running, which a first client implies.
 pub fn start_alt(mut request: Request) -> Result<(), LaunchError> {
+    let _preparing = PREPARING.lock().unwrap_or_else(|e| e.into_inner());
     if request.install.kind == Kind::Custom {
         request.install.kind = discovery::detect_kind(&request.install.path, &game::locate(&Env::current()));
     }
@@ -303,7 +326,7 @@ pub fn start_alt(mut request: Request) -> Result<(), LaunchError> {
     let mut around = Surroundings::detect();
     around.steam_running = true;
     let report = |_: Step| {};
-    let mut effects = Deferred { inner: RealEffects, report: &report };
+    let mut effects = Deferred { inner: RealEffects, report: &report, cancelled: &|| false };
     let (spec, kind) = prepare(&request, &machine, &around, &mut effects)?;
     if kind != LaunchKind::Direct {
         return Err(LaunchError::Refused(tr(
@@ -311,13 +334,18 @@ pub fn start_alt(mut request: Request) -> Result<(), LaunchError> {
         )));
     }
     let mut command = spec.to_command();
+    #[cfg(target_os = "linux")]
+    command.env("_JAVA_AWT_WM_NONREPARENTING", "1");
     command.stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null());
     #[cfg(windows)]
     {
         use std::os::windows::process::CommandExt;
         command.creation_flags(super::winprobe::CREATE_NO_WINDOW);
     }
-    command.spawn().map(|_| ()).map_err(|e| LaunchError::Spawn(e.to_string()))
+    let mut child = command.spawn().map_err(|e| LaunchError::Spawn(e.to_string()))?;
+    // Reaped here, or every closed alt client stays a zombie until the launcher quits.
+    let _ = std::thread::Builder::new().name("skradle-alt-wait".into()).spawn(move || child.wait());
+    Ok(())
 }
 
 /// Starts the game the way the core's planner decides.
@@ -361,7 +389,9 @@ impl Launcher for PlannedLauncher {
             }
             let local_getdown = std::fs::read_to_string(request.install.path.join("getdown.txt")).unwrap_or_default();
             let report = |step: Step| (ctx.sink)(Event::Phase(Phase::Launching, step));
-            let mut effects = Deferred { inner: RealEffects, report: &report };
+            let cancelled = || ctx.cancelled();
+            let mut effects = Deferred { inner: RealEffects, report: &report, cancelled: &cancelled };
+            let _preparing = PREPARING.lock().unwrap_or_else(|e| e.into_inner());
             let (spec, kind) = prepare(&request, &machine, &around, &mut effects)?;
             // Standalone installs check for a newer game in the background, after the launch is already going.
             if kind == LaunchKind::Direct && request.install.kind != Kind::Steam {
@@ -419,6 +449,16 @@ mod tests {
 
     const GETDOWN: &str = include_str!("../../../core/tests/fixtures/getdown.txt");
     const FULL: &str = "JAVA_VERSION=\"25.0.3\"\nMODULES=\"java.base java.desktop java.instrument\"\n";
+
+    #[test]
+    fn a_cancelled_launch_changes_nothing_in_the_game_folder() {
+        let dir = tempfile::tempdir().unwrap();
+        fs::write(dir.path().join("extra.txt"), "-Xmx1G\n").unwrap();
+        let mut effects = Deferred { inner: RealEffects, report: &|_| {}, cancelled: &|| true };
+        assert!(effects.clean_extra_txt(dir.path()).is_err());
+        assert!(effects.apply_connection(dir.path(), None).is_err());
+        assert_eq!(fs::read_to_string(dir.path().join("extra.txt")).unwrap(), "-Xmx1G\n");
+    }
 
     /// Records what the planner asked for; "start the game" returns the command.
     #[derive(Default)]
@@ -538,6 +578,18 @@ mod tests {
         let result = ensure_steam(steam, &Context { stop, sink: &sink });
         let events = seen.lock().unwrap().clone();
         (result, events)
+    }
+
+    #[test]
+    fn a_launch_without_mods_first_rolls_back_an_interrupted_apply() {
+        let w = world();
+        let jar = w.request.install.path.join("code/config.jar");
+        let mut txn = skradle_core::mods::txn::Txn::begin(&w.request.install.path).unwrap();
+        txn.put("code/config.jar", b"half applied").unwrap();
+        // Forgotten, not dropped: a drop would roll back by itself, a crash does not.
+        std::mem::forget(txn);
+        prepare(&w.request, &w.machine, &around(), &mut Recorder::default()).unwrap();
+        assert_eq!(fs::read(jar).unwrap(), b"jar");
     }
 
     #[test]

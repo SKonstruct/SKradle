@@ -18,6 +18,9 @@ void init_app();
 // The engine to retranslate when the language changes.
 void register_engine(QQmlApplicationEngine &engine);
 
+// The registered engine, or null once it is destroyed.
+QQmlApplicationEngine *current_engine();
+
 // Whether the engine loaded a root object (a window). False after a QML load error.
 bool has_window();
 

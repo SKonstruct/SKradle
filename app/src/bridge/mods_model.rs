@@ -20,7 +20,7 @@ pub mod qobject {
         #[qproperty(QString, tags, READ, WRITE, NOTIFY)]
         /// The apply order is worked out automatically (Settings > Files); the page then does not let mods be moved.
         #[qproperty(bool, auto_sort, cxx_name = "autoSort", READ, WRITE, NOTIFY)]
-        /// JSON array of `{name, builtin, count}`: the presets (the modpack's first, then the player's).
+        /// JSON array of `{name, builtin, count, needs_ok}`: the presets (the modpack's first, then the player's).
         #[qproperty(QString, presets, READ, WRITE, NOTIFY)]
         /// The preset that is exactly what is on now; empty when it is a custom choice.
         #[qproperty(QString, preset, READ, WRITE, NOTIFY)]
@@ -33,7 +33,7 @@ pub mod qobject {
         #[qproperty(bool, busy, READ, WRITE, NOTIFY)]
         /// The first scan has ended.
         #[qproperty(bool, loaded, READ, WRITE, NOTIFY)]
-        /// JSON of the last action's outcome (`seq`, `kind`, `ok`, `renamed`, `failed`); a new one each time.
+        /// JSON of the last action's outcome (`seq`, `kind`, `ok`, `added`, `renamed`, `failed`); a new one each time.
         #[qproperty(QString, result, READ, WRITE, NOTIFY)]
         /// "unknown", "checking", "notinstalled", "update", "current", "syncing" or "error".
         #[qproperty(QString, pack_state, cxx_name = "packState", READ, WRITE, NOTIFY)]
@@ -50,10 +50,10 @@ pub mod qobject {
         #[qproperty(QString, pack_report, cxx_name = "packReport", READ, WRITE, NOTIFY)]
         type ModsModel = super::ModsModelRust;
 
-        /// Switches the mods to exactly those of the preset.
+        /// Switches the mods to exactly those of the preset. `allow` is as in `setEnabled`.
         #[qinvokable]
         #[cxx_name = "applyPreset"]
-        fn apply_preset(self: Pin<&mut ModsModel>, name: &QString);
+        fn apply_preset(self: Pin<&mut ModsModel>, name: &QString, allow: &QString);
 
         /// Keeps what is on now under `name`; the player's own preset of that name is replaced.
         #[qinvokable]
@@ -72,10 +72,11 @@ pub mod qobject {
         #[qinvokable]
         fn refresh(self: Pin<&mut ModsModel>, game_version: &QString);
 
-        /// Switches the mods named in the JSON array of file names on or off.
+        /// Switches the mods named in the JSON array of file names on or off. `allow` is a JSON array too: the mods
+        /// whose code the player has just allowed. A mod with code that was never allowed stays off.
         #[qinvokable]
         #[cxx_name = "setEnabled"]
-        fn set_enabled(self: Pin<&mut ModsModel>, files: &QString, on: bool);
+        fn set_enabled(self: Pin<&mut ModsModel>, files: &QString, on: bool, allow: &QString);
 
         /// Switches the automatic order on or off; the list is scanned again.
         #[qinvokable]
@@ -291,20 +292,20 @@ impl qobject::ModsModel {
         self.scan_then(|_| None);
     }
 
-    pub fn set_enabled(mut self: Pin<&mut Self>, files: &QString, on: bool) {
+    pub fn set_enabled(mut self: Pin<&mut Self>, files: &QString, on: bool, allow: &QString) {
         if self.busy || self.pack_state.to_string() == "syncing" {
             return;
         }
-        let files = files_from_json(files);
-        self.as_mut().scan_then(move |dir| Some(mods_host::set_enabled_all(dir, &files, on)));
+        let (files, allow) = (files_from_json(files), files_from_json(allow));
+        self.as_mut().scan_then(move |dir| Some(mods_host::set_enabled_all(dir, &files, on, &allow)));
     }
 
-    pub fn apply_preset(mut self: Pin<&mut Self>, name: &QString) {
+    pub fn apply_preset(mut self: Pin<&mut Self>, name: &QString, allow: &QString) {
         if self.busy || self.pack_state.to_string() == "syncing" {
             return;
         }
-        let name = name.to_string();
-        self.as_mut().scan_then(move |dir| Some(mods_host::preset_apply(dir, &name)));
+        let (name, allow) = (name.to_string(), files_from_json(allow));
+        self.as_mut().scan_then(move |dir| Some(mods_host::preset_apply(dir, &name, &allow)));
     }
 
     pub fn save_preset(mut self: Pin<&mut Self>, name: &QString) {

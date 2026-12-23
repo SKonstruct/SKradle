@@ -243,6 +243,7 @@ Item {
                         kind: "caption"
                         font.weight: Font.DemiBold
                         Accessible.role: Accessible.Heading
+                        Accessible.name: text
                     }
                     Repeater {
                         model: sec.modelData.items

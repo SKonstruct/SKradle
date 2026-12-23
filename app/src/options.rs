@@ -1,7 +1,8 @@
 //! Command-line flags and the environment switches that are read once at start.
 //!
 //! Flags: `--selftest`, `--pseudo`, `--scheme light|dark`, `--style <Name>`, `--page <0-4>`, `--collapsed`,
-//! `--size WxH`, `--shots <dir>` with `--prefix <name>`. Environment: `SKRADLE_REDUCE_MOTION=1`.
+//! `--size WxH`, `--shots <dir>` with `--prefix <name>`, `--control <profile>` with `--sample`, `--allow-game` and
+//! `--idle-minutes <n>` (set by `skradle ctl start`). Environment: `SKRADLE_REDUCE_MOTION=1`.
 
 use std::path::PathBuf;
 use std::sync::OnceLock;
@@ -22,6 +23,14 @@ pub struct Options {
     /// Save a screenshot of each state into this folder, then exit.
     pub shots: Option<PathBuf>,
     pub prefix: String,
+    /// Control mode: the profile folder everything of this run lives in.
+    pub control: Option<PathBuf>,
+    /// Control mode with sample data instead of this computer's game, servers and feeds.
+    pub sample: bool,
+    /// Control mode may start the game and the editors, and reset game files.
+    pub allow_game: bool,
+    /// Control mode ends after this many minutes without a request (0: never).
+    pub idle_minutes: i32,
     pub reduce_motion: bool,
 }
 
@@ -38,15 +47,24 @@ impl Default for Options {
             height: 780,
             shots: None,
             prefix: "shot".to_owned(),
+            control: None,
+            sample: false,
+            allow_game: false,
+            idle_minutes: 30,
             reduce_motion: false,
         }
     }
 }
 
 impl Options {
-    /// Self-test and screenshot runs: nothing may start the real game.
+    /// Self-test, screenshot and sample-data runs: fixtures only, nothing may start the real game.
     pub fn is_test_run(&self) -> bool {
-        self.selftest || self.shots.is_some()
+        self.selftest || self.shots.is_some() || self.sample
+    }
+
+    /// A run that is not a player's session: its own folders, no crash reports.
+    pub fn is_private_run(&self) -> bool {
+        self.is_test_run() || self.control.is_some()
     }
 
     /// README showcase run (`--shots <dir> --prefix live`): Home's feeds (news, events, banners, players) are the real ones.
@@ -93,8 +111,22 @@ impl Options {
                 }
                 "--shots" => options.shots = Some(PathBuf::from(value("--shots")?)),
                 "--prefix" => options.prefix = value("--prefix")?,
+                "--control" => options.control = Some(PathBuf::from(value("--control")?)),
+                "--sample" => options.sample = true,
+                "--allow-game" => options.allow_game = true,
+                "--idle-minutes" => {
+                    let minutes = value("--idle-minutes")?;
+                    options.idle_minutes = minutes
+                        .parse::<i32>()
+                        .ok()
+                        .filter(|m| (0..=1440).contains(m))
+                        .ok_or_else(|| format!("--idle-minutes must be 0 to 1440, not {minutes}"))?;
+                }
                 _ => {}
             }
+        }
+        if options.control.is_none() && (options.sample || options.allow_game) {
+            return Err("--sample and --allow-game belong to --control".to_owned());
         }
         Ok(options)
     }
@@ -168,6 +200,17 @@ mod tests {
         assert!(parse(&["--page", "9"]).is_err());
         assert!(parse(&["--size", "10x10"]).is_err());
         assert!(parse(&["--shots"]).is_err());
+    }
+
+    #[test]
+    fn control_mode_is_private_and_opt_in() {
+        let o = parse(&["--control", "p", "--idle-minutes", "5"]).unwrap();
+        assert!(o.is_private_run() && !o.is_test_run() && !o.allow_game);
+        assert_eq!((o.control, o.idle_minutes), (Some(PathBuf::from("p")), 5));
+        assert!(parse(&["--control", "p", "--sample"]).unwrap().is_test_run());
+        assert!(!parse(&[]).unwrap().is_private_run());
+        assert!(parse(&["--sample"]).is_err() && parse(&["--allow-game"]).is_err());
+        assert!(parse(&["--control", "p", "--idle-minutes", "-1"]).is_err());
     }
 
     #[test]

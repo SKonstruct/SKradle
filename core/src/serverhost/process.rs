@@ -18,9 +18,8 @@
 //!
 //! **Stopping** (with the WebUI on, console `stop` only stops the game listener and the process waits for a
 //! restart; closing stdin does not end it either): send `shutdown`, answer its prompt with `SHUT DOWN PROCESS`,
-//! wait up to a timeout; then SIGTERM (`kill -TERM`, unix only, no `unsafe`), wait again; then kill. That the JVM
-//! actually exits after the confirmed shutdown, and that SIGTERM ends it, is read from the engine's source
-//! (`ServerControl.exit`, a shutdown hook) and has not been run: no engine jar was available.
+//! wait up to a timeout; then SIGTERM (`kill -TERM`, unix only, no `unsafe`), wait again; then kill. The confirmed
+//! shutdown ends the JVM (engine 0.44.2, macOS); that SIGTERM does is read from the engine's source, not run.
 //!
 //! **Locking**: [`ServerHost`] serialises start, stop, restart, engine updates, backups, restores and resets on one
 //! lifecycle lock. Status, log reads and everything the reader threads do never take it. A lifecycle call made from

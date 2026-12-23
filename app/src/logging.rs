@@ -15,7 +15,7 @@ pub fn start(options: &Options) {
     if (options.selftest || options.shots.is_some()) && !explicit {
         return;
     }
-    let Some(dir) = log::default_dir(dirs::data_dir()) else {
+    let Some(dir) = log::default_dir(crate::settings::data_dir()) else {
         return;
     };
     log::init(&dir, dirs::home_dir().as_deref());
@@ -38,7 +38,7 @@ fn detect() -> Session {
     let install = snapshot.resolved.selected_install().cloned();
     let java = install.as_ref().and_then(|install| {
         let minimum = crate::launch::plan::java_minimum(&install.path);
-        let managed: Option<PathBuf> = dirs::data_dir().map(|d| d.join("SKradle").join("runtimes"));
+        let managed: Option<PathBuf> = crate::settings::data_dir().map(|d| d.join("SKradle").join("runtimes"));
         let runtimes = runtime::find_runtimes(&RuntimeEnv::current(), Some(&install.path), managed.as_deref());
         runtime::pick_for_game(&runtimes, minimum).map(|r| {
             let v = r.release.version;

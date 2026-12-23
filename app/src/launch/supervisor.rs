@@ -165,6 +165,9 @@ fn run(prepare: Prepare, game_root: PathBuf, timing: Timing, stop: &AtomicBool, 
     let mut command = spec.to_command();
     command.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
     process_group(&mut command);
+    // Tiling and Wayland compositors otherwise leave Java's window blank.
+    #[cfg(target_os = "linux")]
+    command.env("_JAVA_AWT_WM_NONREPARENTING", "1");
     skradle_core::log::info(
         "launch",
         format!(
@@ -196,6 +199,10 @@ fn run(prepare: Prepare, game_root: PathBuf, timing: Timing, stop: &AtomicBool, 
     }
     let mut probe = GameProbe::new(&child, &game_root);
     if kind == LaunchKind::Direct {
+        #[cfg(not(unix))]
+        {
+            probe.direct = true;
+        }
         follow_game(child, probe, &output, &readers, timing, stop, sink);
         return;
     }
@@ -383,6 +390,9 @@ struct GameProbe {
     group: u32,
     #[cfg(not(unix))]
     root: PathBuf,
+    /// The child is the game itself, so stopping ends only its own tree.
+    #[cfg(not(unix))]
+    direct: bool,
     last_check: Instant,
 }
 
@@ -457,7 +467,12 @@ fn hidden(command: &mut Command) -> &mut Command {
 #[cfg(not(unix))]
 impl GameProbe {
     fn new(_child: &Child, game_root: &Path) -> Self {
-        Self { root_dir: game_root.to_path_buf(), root: game_root.to_path_buf(), last_check: Instant::now() }
+        Self {
+            root_dir: game_root.to_path_buf(),
+            root: game_root.to_path_buf(),
+            direct: false,
+            last_check: Instant::now(),
+        }
     }
 
     fn pids(&self) -> Vec<u32> {
@@ -478,14 +493,16 @@ impl GameProbe {
     }
 
     fn terminate(&mut self, child: &mut Child, _grace: Duration) {
-        let _ = child.kill();
-        for pid in self.pids() {
+        // Only the updater's game has to be found by folder; a search would also end alt clients and tools.
+        let pids = if self.direct { vec![child.id()] } else { self.pids() };
+        for pid in pids {
             let _ = hidden(Command::new("taskkill").args(super::winprobe::taskkill_args(pid)))
                 .stdin(Stdio::null())
                 .stdout(Stdio::null())
                 .stderr(Stdio::null())
                 .status();
         }
+        let _ = child.kill();
         let _ = child.wait();
     }
 }

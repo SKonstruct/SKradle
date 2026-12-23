@@ -28,13 +28,17 @@ pub struct ConsoleLine<'a> {
     pub text: &'a str,
 }
 
-/// Splits `[HH:mm:ss] [thread/LEVEL]: text`, or `None` for any other line (stack traces, banners, ...).
+/// Splits `[HH:mm:ss] [thread/LEVEL]: text` (engine 0.44 puts `dd-MM-yyyy ` before the time), or `None` for any
+/// other line (stack traces, banners, ...).
 pub fn parse_log_line(line: &str) -> Option<ConsoleLine<'_>> {
     let rest = line.strip_prefix('[')?;
-    let (time, rest) = rest.split_once("] [")?;
-    if time.len() != 8
-        || !time.bytes().enumerate().all(|(i, b)| if i == 2 || i == 5 { b == b':' } else { b.is_ascii_digit() })
-    {
+    let (stamp, rest) = rest.split_once("] [")?;
+    let time = match stamp.split_once(' ') {
+        Some((date, time)) if digits_with(date, b'-', [2, 5], 10) => time,
+        Some(_) => return None,
+        None => stamp,
+    };
+    if !digits_with(time, b':', [2, 5], 8) {
         return None;
     }
     let (tag, text) = rest.split_once("]: ")?;
@@ -44,6 +48,12 @@ pub fn parse_log_line(line: &str) -> Option<ConsoleLine<'_>> {
         level,
         text,
     })
+}
+
+/// Whether `text` is `len` bytes of digits with `separator` at the two positions given.
+fn digits_with(text: &str, separator: u8, at: [usize; 2], len: usize) -> bool {
+    text.len() == len
+        && text.bytes().enumerate().all(|(i, b)| if at.contains(&i) { b == separator } else { b.is_ascii_digit() })
 }
 
 /// The thread the console prints command output from.
@@ -188,11 +198,15 @@ mod tests {
         let line = parse_log_line("[12:01:59] [ServerConsole/INFO]: Account created: Alice").unwrap();
         assert_eq!(line, ConsoleLine { thread: "ServerConsole", level: "INFO", text: "Account created: Alice" });
         assert_eq!(parse_log_line("[00:00:01] [Client-3/WARN]: x").unwrap().thread, "Client-3");
+        // As engine 0.44.2 writes it.
+        let dated = "[23-12-2026 14:18:57] [ServerConsole/INFO]: WebUI password (8–128 characters):";
+        assert_eq!(parse_log_line(dated).unwrap().text, "WebUI password (8–128 characters):");
         for other in [
             "",
             "Exception in thread \"main\"",
             "\tat org.tortodrone.server.Server.main(Server.java:1)",
             "[12:01] [ServerConsole/INFO]: short time",
+            "[23/12/2026 12:01:59] [ServerConsole/INFO]: other date form",
             "[12:01:59] [ServerConsole/NOTICE]: odd level",
             "[ab:cd:ef] [ServerConsole/INFO]: not digits",
             "[12:01:59] ServerConsole/INFO: no brackets",

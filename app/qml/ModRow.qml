@@ -33,6 +33,8 @@ Control {
     readonly property string conflictText: conflictLines.length === 0 ? "" : conflictLines[0] + (conflictLines.length > 1 ? " " + qsTr("(+%1 more)").arg(conflictLines.length - 1) : "")
     readonly property string conflictDetail: item.conflicts.map(c => (c.other_wins ? qsTr("Overridden by %1 on %n file(s)", "", c.count).arg(c.other) : qsTr("Overrides %1 on %n file(s)", "", c.count).arg(c.other)) + ": " + c.examples.join(", ") + (c.count > c.examples.length ? ", \u2026" : "")).join("\n")
     readonly property string problem: broken ? item.error : item.incompatible ? qsTr("Built for another game version, so it is skipped at launch") : firstWarning + (item.warnings.length > 1 ? " " + qsTr("(+%1 more)").arg(item.warnings.length - 1) : "")
+    // Not a problem to fix, so not a warning: it waits for the player's answer.
+    readonly property string note: item.needs_ok ? qsTr("Runs its own code, so it stays off until you allow it") : conflictText
     hoverEnabled: true
     activeFocusOnTab: false
     // The picture is a square tile flush to the card's left, top and bottom edges (inside its 1 px border), so the
@@ -46,8 +48,8 @@ Control {
     Accessible.role: Accessible.ListItem
     Accessible.selected: selected
     Accessible.focusable: true
-    Accessible.name: item.name + ", " + item.tags.map(t => ModsText.tagLabel(t)).join(", ") + ", " + (item.enabled ? qsTr("enabled") : qsTr("disabled")) + (problem.length > 0 ? ", " + problem : "")
-    Accessible.description: fileInfo + (conflictText.length > 0 ? ". " + conflictText : "")
+    Accessible.name: [item.name, ...item.tags.map(t => ModsText.tagLabel(t))].join(", ") + ", " + (item.enabled ? qsTr("enabled") : qsTr("disabled")) + (problem.length > 0 ? ", " + problem : "")
+    Accessible.description: fileInfo + (note.length > 0 ? ". " + note : "")
     transform: Translate {
         y: root.dragging ? dragHandler.translation.y : 0
     }
@@ -117,7 +119,7 @@ Control {
                     Layout.fillWidth: true
                     spacing: Theme.s1
                     Icon {
-                        visible: root.problem.length > 0 || root.conflictText.length > 0
+                        visible: root.problem.length > 0 || root.note.length > 0
                         name: root.broken ? "error" : root.problem.length > 0 ? "warning" : "info"
                         size: 14
                         color: root.broken ? Theme.danger : root.problem.length > 0 ? Theme.amberText : Theme.accentFg
@@ -125,9 +127,9 @@ Control {
                     Txt {
                         id: lineTxt
                         Layout.fillWidth: true
-                        text: root.problem.length > 0 ? root.problem : root.conflictText.length > 0 ? root.conflictText : root.item.description.length > 0 ? root.item.description.replace(/\s+/g, " ") : root.fileInfo
+                        text: root.problem.length > 0 ? root.problem : root.note.length > 0 ? root.note : root.item.description.length > 0 ? root.item.description.replace(/\s+/g, " ") : root.fileInfo
                         kind: "caption"
-                        color: root.broken ? Theme.danger : root.problem.length > 0 ? Theme.amberText : root.conflictText.length > 0 ? Theme.text : Theme.textSecondary
+                        color: root.broken ? Theme.danger : root.problem.length > 0 ? Theme.amberText : root.note.length > 0 ? Theme.text : Theme.textSecondary
                         wrapMode: Text.NoWrap
                         elide: Text.ElideRight
                         HoverHandler {
@@ -135,7 +137,7 @@ Control {
                         }
                         Tip {
                             text: root.conflictDetail
-                            wanted: lineHover.hovered && root.conflictDetail.length > 0 && root.problem.length === 0
+                            wanted: lineHover.hovered && root.conflictDetail.length > 0 && root.problem.length === 0 && !root.item.needs_ok
                         }
                     }
                 }
@@ -159,6 +161,7 @@ Control {
                 delegate: Tag {
                     required property string modelData
                     text: ModsText.tagLabel(modelData)
+                    kind: modelData === "code" ? "warn" : "neutral"
                     Accessible.ignored: true
                 }
             }
@@ -204,7 +207,12 @@ Control {
             enabled: root.canToggle
             focusPolicy: Qt.NoFocus   // the list is one tab stop; Space toggles the focused or selected mods
             checked: root.item.enabled
-            onToggled: root.toggled(checked)
+            onToggled: {
+                root.toggled(checked);
+                // The page asks first: show what is true until the player has answered.
+                if (root.item.needs_ok)
+                    checked = Qt.binding(() => root.item.enabled);
+            }
             Accessible.name: qsTr("Enable %1").arg(root.item.name)
         }
     }

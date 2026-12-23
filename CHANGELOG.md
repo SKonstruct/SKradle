@@ -12,6 +12,8 @@ history has the rest.
 - **New app icon**: a pink glyph with a darker-pink outline on black, on every OS (the app mark in the window, the macOS, Windows and Linux icons and the installer images).
 - **Launch card backdrop**: all current event pictures drift right to left in a seamless loop, blurred and blended into each other and into the card (only while the window is active, and not at all under reduced motion).
 - **Players on Home, one number**: the live count comes from the Knight Launcher service (the one Knight Launcher shows), with its trend and peaks, and the Steam-based estimate ("About N", Live/Preview) is only shown when the service cannot be reached. The two counts no longer appear side by side.
+- **Automation**: `skradle ctl` and `skradle mcp` drive a separate, off-screen SKradle by commands, for testing. The one you play with cannot be controlled.
+- **Mods with code** are marked, and stay off until you allow them: they can do anything you can on your computer. SKradle asks once per file, and again if the file changes; SirDank's Modpack does not ask.
 - **Mod presets**: save which mods are on as a preset and switch between presets on the Mods page. SirDank's Modpack is a built-in preset that follows the pack after every sync.
 - **Sidebar links**: Discord and Buy me a coffee (brand icons, icon and label, icon only when the sidebar is collapsed) sit at the bottom of the sidebar; the coffee button left Home.
 - **README screenshots**: the Home and Mods images are real (`skradle --shots <dir> --prefix live` uses the live feeds and whatever `SKRADLE_MODS_DIR` holds).
@@ -115,6 +117,14 @@ history has the rest.
 
 ### Fixed
 
+- **Alt client**: a closed one no longer lingers as a dead process, and two quick clicks no longer prepare the game folder at once.
+- **Cancel** while a launch is preparing now stops before the next change to the game folder, and an alt client waits for the main launch to finish preparing.
+- **Windows**: stopping a game no longer ends alt clients or editors (direct launches).
+- **Linux**: tiling and Wayland compositors no longer leave the game window blank.
+- **A crash while mods were being applied** is now rolled back at the next launch even if that launch applies no mods.
+- **Screen readers** are told when an update is ready to install, read headings, the launch status and server console lines that were silent, and no longer call the selected option or server "off".
+- **Mods page**: files added to or removed from the mods folder show up when you open the page.
+- **A rare freeze**: a crash inside the log writer is no longer able to hang the launcher.
 - **Event banners**: a picture that changes behind the same address is fetched again after 30 days (the old one stays
   if that fails).
 - **Game wouldn't start after a Steam update**: Steam replaces the game's resource bundles without unpacking them, which

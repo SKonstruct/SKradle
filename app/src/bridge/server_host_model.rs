@@ -107,11 +107,12 @@ use crate::server_host::{self, Snapshot};
 use skradle_core::serverhost::console;
 use std::sync::Mutex;
 
-/// What the console remembers between calls: the history and the last line the engine printed (to tell a prompt).
+/// What the console remembers between calls: the history and the engine console's last line (to tell a prompt).
 #[derive(Default)]
 struct ConsoleState {
     history: console::History,
     last_line: String,
+    cursor: u64,
 }
 static CONSOLE: Mutex<Option<ConsoleState>> = Mutex::new(None);
 
@@ -185,10 +186,14 @@ impl qobject::ServerHost {
     }
     pub fn console_since(&self, cursor: i32) -> QString {
         let (lines, next, live) = server_host::global().console_since(cursor.max(0) as u64);
-        if let Some(last) = lines.last() {
-            with_console(|c| c.last_line = last.clone());
-        }
-        let json = serde_json::json!({ "lines": lines, "cursor": next, "live": live });
+        with_console(|c| {
+            c.cursor = next;
+            if let Some(last) = console::newest_console_line(&lines) {
+                c.last_line = last.to_owned();
+            }
+        });
+        let secret = with_console(|c| console::looks_like_prompt(&c.last_line));
+        let json = serde_json::json!({ "lines": lines, "cursor": next, "live": live, "secret": secret });
         QString::from(json.to_string().as_str())
     }
     pub fn console_send(&self, line: &QString) -> QString {
@@ -196,7 +201,11 @@ impl qobject::ServerHost {
         let Some(command) = console::clean_command(&text) else {
             return QString::from(r#"{"ok":false,"echo":""}"#);
         };
-        let secret = with_console(|c| console::looks_like_prompt(&c.last_line));
+        // Read the newest lines now: the page's polled copy can be behind the prompt being answered.
+        let cursor = with_console(|c| c.cursor);
+        let (lines, ..) = server_host::global().console_since(cursor);
+        let newest = console::newest_console_line(&lines);
+        let secret = with_console(|c| console::looks_like_prompt(newest.unwrap_or(&c.last_line)));
         let ok = server_host::global().console_send(&command);
         if ok && !secret {
             with_console(|c| c.history.push(&command));
