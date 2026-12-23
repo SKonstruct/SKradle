@@ -17,6 +17,10 @@ updates:
       interval: weekly
     commit-message:
       prefix: "chore(deps)"
+    # cxx and cxx-gen must be the same release or the app does not link, and Dependabot cannot move cxx-gen (cxx-qt
+    # brings it in). By hand: cargo update -p cxx -p cxx-build -p cxx-gen
+    ignore:
+      - dependency-name: "cxx"
     groups:
       rust:
         patterns: ["*"]
