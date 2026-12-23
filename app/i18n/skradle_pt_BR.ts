@@ -2863,6 +2863,10 @@ URL do conteúdo: %4</translation>
         <translation>Explore os mapas de Gate do Spiral Knights. Um fork de um visualizador da comunidade, mantido por SirDank.</translation>
     </message>
     <message>
+        <source>Discord Clips is running and can slow the editors down. If they lag, turn Clips off in Discord&apos;s settings.</source>
+        <translation>O Discord Clips está em execução e pode deixar os editores lentos. Se eles travarem, desative o Clips nas configurações do Discord.</translation>
+    </message>
+    <message>
         <source>Updating the editors… %1%</source>
         <translation>Atualizando os editores… %1%</translation>
     </message>

@@ -2863,6 +2863,10 @@ Content-URL: %4</translation>
         <translation>Die Gate-Karten von Spiral Knights durchsuchen. Ein Fork eines Community-Betrachters, betrieben von SirDank.</translation>
     </message>
     <message>
+        <source>Discord Clips is running and can slow the editors down. If they lag, turn Clips off in Discord&apos;s settings.</source>
+        <translation>Discord Clips läuft und kann die Editoren verlangsamen. Wenn sie ruckeln, Clips in den Discord-Einstellungen ausschalten.</translation>
+    </message>
+    <message>
         <source>Updating the editors… %1%</source>
         <translation>Editoren werden aktualisiert … %1 %</translation>
     </message>

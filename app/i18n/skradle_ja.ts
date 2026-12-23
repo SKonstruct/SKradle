@@ -2841,6 +2841,10 @@ Content URL: %4</source>
         <translation>Spiral KnightsのGateマップを閲覧します。コミュニティ製ビューアのフォークで、SirDankが運営しています。</translation>
     </message>
     <message>
+        <source>Discord Clips is running and can slow the editors down. If they lag, turn Clips off in Discord&apos;s settings.</source>
+        <translation>Discordのクリップ機能が動作中のため、エディターが遅くなることがあります。重い場合は、Discordの設定でクリップをオフにしてください。</translation>
+    </message>
+    <message>
         <source>Updating the editors… %1%</source>
         <translation>エディタを更新中…%1%</translation>
     </message>

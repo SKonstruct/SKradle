@@ -2838,6 +2838,10 @@ Content URL: %4</source>
         <translation>瀏覽Spiral Knights的Gate地圖。由SirDank維護的社群檢視器分支。</translation>
     </message>
     <message>
+        <source>Discord Clips is running and can slow the editors down. If they lag, turn Clips off in Discord&apos;s settings.</source>
+        <translation>Discord Clips 正在執行，可能會拖慢編輯器。如果出現卡頓，請在 Discord 設定中關閉 Clips。</translation>
+    </message>
+    <message>
         <source>Updating the editors… %1%</source>
         <translation>正在更新編輯器…%1%</translation>
     </message>

@@ -2885,6 +2885,10 @@ URL контента: %4</translation>
         <translation>Просматривайте карты Gate в Spiral Knights. Форк инструмента от сообщества, поддерживаемый SirDank.</translation>
     </message>
     <message>
+        <source>Discord Clips is running and can slow the editors down. If they lag, turn Clips off in Discord&apos;s settings.</source>
+        <translation>Работает Discord Clips, из-за этого редакторы могут тормозить. Если это происходит, отключите Clips в настройках Discord.</translation>
+    </message>
+    <message>
         <source>Updating the editors… %1%</source>
         <translation>Обновление редакторов… %1%</translation>
     </message>

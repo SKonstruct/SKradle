@@ -34,6 +34,8 @@ the same jar (`com.lucasluqui.datdec.DatdecApp`); a new datdec release triggers 
   installed pack by itself. It lives in the data folder, `SKradle/editors/`.
 - The editors need **Java 25 or newer** (spiralview is built for it, and Silverweave starts with Java 25's simple `main`).
   They run with the pack's jar in front of the game's own class path, in the game folder, without the graphics agent.
+- While Discord Clips runs (process `discord_clips`) the page warns that it can make the editors lag. It is looked for
+  when the page is shown and when an editor is opened.
 - Clyde's own newest source (1.2.2-SNAPSHOT) cannot be built alone: it needs unreleased snapshots of four sibling
   libraries. So "newest Clyde" means the newest released one.
 

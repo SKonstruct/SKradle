@@ -2951,6 +2951,10 @@ Content URL: %4</source>
         <translation>تصفح خرائط Gate للعبة Spiral Knights. نسخة متفرعة من عارض مجتمعي، يديرها SirDank.</translation>
     </message>
     <message>
+        <source>Discord Clips is running and can slow the editors down. If they lag, turn Clips off in Discord&apos;s settings.</source>
+        <translation>ميزة Clips في Discord تعمل الآن وقد تُبطئ المحررات. إذا لاحظت بطئًا، فأوقف Clips من إعدادات Discord.</translation>
+    </message>
+    <message>
         <source>Updating the editors… %1%</source>
         <translation>جارٍ تحديث المحررات… %1%</translation>
     </message>

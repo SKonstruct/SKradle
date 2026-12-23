@@ -2860,6 +2860,10 @@ Content URL: %4</source>
         <translation>Sirvi Spiral Knightsi Gate&apos;i kaarte. Kogukonnavaaturi haru, mida haldab SirDank.</translation>
     </message>
     <message>
+        <source>Discord Clips is running and can slow the editors down. If they lag, turn Clips off in Discord&apos;s settings.</source>
+        <translation>Discord Clips töötab ja võib redaktoreid aeglustada. Kui need hanguvad, lülita Clips Discordi seadetes välja.</translation>
+    </message>
+    <message>
         <source>Updating the editors… %1%</source>
         <translation>Redaktorite uuendamine… %1%</translation>
     </message>

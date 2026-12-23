@@ -674,7 +674,7 @@
     </message>
     <message>
         <source>Runs its own code, so it stays off until you allow it</source>
-        <translation>Exécute son propre code : il reste désactivé tant que vous ne l’autorisez pas</translation>
+        <translation>Exécute son propre code&#xa0;: il reste désactivé tant que vous ne l’autorisez pas</translation>
     </message>
     <message>
         <source>enabled</source>
@@ -1071,8 +1071,8 @@
     <message numerus="yes">
         <source>Turn on %n mod(s) with code?</source>
         <translation>
-            <numerusform>Activer %n mod contenant du code ?</numerusform>
-            <numerusform>Activer %n mods contenant du code ?</numerusform>
+            <numerusform>Activer %n mod contenant du code&#xa0;?</numerusform>
+            <numerusform>Activer %n mods contenant du code&#xa0;?</numerusform>
         </translation>
     </message>
     <message>
@@ -1081,7 +1081,7 @@
     </message>
     <message>
         <source>A mod with code runs as a program: it can read your files and accounts and use the internet, just like you can. Only allow it when you trust who made it and where you got it.</source>
-        <translation>Un mod contenant du code fonctionne comme un programme : il peut lire vos fichiers et vos comptes et utiliser Internet, tout comme vous. Ne l’autorisez que si vous faites confiance à son auteur et à l’endroit où vous l’avez obtenu.</translation>
+        <translation>Un mod contenant du code fonctionne comme un programme&#xa0;: il peut lire vos fichiers et vos comptes et utiliser Internet, tout comme vous. Ne l’autorisez que si vous faites confiance à son auteur et à l’endroit où vous l’avez obtenu.</translation>
     </message>
     <message>
         <source>Allow and turn on</source>
@@ -2861,6 +2861,10 @@ URL du contenu : %4</translation>
     <message>
         <source>Look through the Spiral Knights gate maps. A fork of a community viewer, run by SirDank.</source>
         <translation>Parcourez les cartes Gate de Spiral Knights. Un fork d&apos;un visualiseur communautaire, géré par SirDank.</translation>
+    </message>
+    <message>
+        <source>Discord Clips is running and can slow the editors down. If they lag, turn Clips off in Discord&apos;s settings.</source>
+        <translation>Discord Clips est actif et peut ralentir les éditeurs. S&apos;ils rament, désactivez Clips dans les paramètres de Discord.</translation>
     </message>
     <message>
         <source>Updating the editors… %1%</source>

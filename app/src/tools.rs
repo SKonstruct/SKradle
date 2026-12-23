@@ -220,6 +220,34 @@ pub fn launch_editor(machine: &Machine, game_root: &Path, java_override: &str, e
     Ok(())
 }
 
+/// The process of Discord's Clips feature, which hooks into the editors and can make them very slow.
+const CLIPS: &str = "discord_clips";
+
+/// Whether Discord Clips is running. Asks the system, so not on the UI thread.
+pub fn discord_clips_running() -> bool {
+    let mut command = if cfg!(windows) {
+        let mut c = std::process::Command::new("tasklist");
+        c.args(["/FI", &format!("IMAGENAME eq {CLIPS}.exe"), "/NH", "/FO", "CSV"]);
+        c
+    } else {
+        let mut c = std::process::Command::new("pgrep");
+        c.args(["-lx", CLIPS]);
+        c
+    };
+    #[cfg(windows)]
+    std::os::windows::process::CommandExt::creation_flags(&mut command, crate::launch::winprobe::CREATE_NO_WINDOW);
+    command
+        .stdin(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .output()
+        .is_ok_and(|out| names_clips(&String::from_utf8_lossy(&out.stdout)))
+}
+
+/// `tasklist` prints a sentence, not nothing, when there is no such process.
+fn names_clips(output: &str) -> bool {
+    output.to_lowercase().contains(CLIPS)
+}
+
 /// Opens `folder` in the system's file manager. Never goes through a shell.
 pub fn open_folder(folder: &Path) -> Result<(), String> {
     if !folder.is_dir() {
@@ -364,6 +392,13 @@ mod tests {
         fs::write(w.game.join("crucible.jar"), b"jar").unwrap();
         fs::create_dir_all(w.game.join("crucible/rsrc/config")).unwrap();
         assert_eq!(editor_blocker(Some(&w.game), &ok, Editor::Crucible, &PackAccess::Missing), None);
+    }
+
+    #[test]
+    fn clips_is_read_from_the_process_list_not_from_the_empty_answer() {
+        assert!(names_clips("\"Discord_Clips.exe\",\"4321\",\"Console\",\"1\",\"90,000 K\"\r\n"));
+        assert!(names_clips("4321 discord_clips\n"));
+        assert!(!names_clips("INFO: No tasks are running which match the specified criteria.\r\n") && !names_clips(""));
     }
 
     #[test]

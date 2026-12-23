@@ -45,20 +45,24 @@ Item {
 
     function refreshTools() {
         GameTools.refresh(GameModel.selectedPath);
+        if (visible)
+            GameTools.checkClips();
     }
     function back() {
         webTool = "";
     }
     // Screenshots: shows a website full page.
+    property bool shotClips: false
     function shot(name) {
+        shotClips = name === "clips";
         if (name === "web")
             webTool = "kozmas";
         else
             webTool = "";
-        if (name === "community")
+        if (name === "community" || name === "clips")
             Qt.callLater(() => {
                 const v = list.scroller;
-                v.contentY = Math.max(0, v.contentHeight - v.height);
+                v.contentY = name === "clips" ? editors.y : Math.max(0, v.contentHeight - v.height);
             });
     }
 
@@ -66,6 +70,7 @@ Item {
     property int pendingEditor: -1
     readonly property bool editorsBusy: EditorPack.state === "updating" || EditorPack.state === "downloading" || EditorPack.state === "checking"
     function openEditor(i) {
+        GameTools.checkClips();
         if (EditorPack.state === "ready") {
             pendingEditor = i;
             EditorPack.update();
@@ -181,7 +186,17 @@ Item {
         }
 
         SettingsSection {
+            id: editors
             title: qsTr("Game editors")
+            Banner {
+                visible: GameTools.discordClips || page.shotClips
+                kind: "warn"
+                text: qsTr("Discord Clips is running and can slow the editors down. If they lag, turn Clips off in Discord's settings.")
+                Layout.leftMargin: Theme.padCard
+                Layout.rightMargin: Theme.padCard
+                Layout.topMargin: Theme.s2
+                Layout.bottomMargin: Theme.s2
+            }
             SettingRow {
                 label: qsTr("Scene editor, Silverweave, Model Viewer, Particle Editor, Interface Tester and datdec")
                 hint: EditorPack.state === "downloading" ? (EditorPack.automatic ? qsTr("Updating the editors… %1%") : qsTr("Downloading… %1%")).arg(Math.round(EditorPack.progress * 100)) : EditorPack.state === "updating" ? qsTr("Looking for a newer version of the editors…") : EditorPack.state === "checking" ? qsTr("Looking for the editors…") : EditorPack.state === "ready" ? qsTr("Downloaded (build %1). They are brought up to date when you open one.").arg(EditorPack.build) : EditorPack.state === "error" ? (EditorPack.reason === "unpublished" ? qsTr("The editors have not been published yet. Try again later.") : EditorPack.reason === "ratelimit" ? qsTr("GitHub is limiting requests from this connection. Try again in about an hour.") : EditorPack.reason === "offline" ? qsTr("Could not reach GitHub. Check the connection and try again.") : EditorPack.reason === "server" ? qsTr("GitHub had a problem. Try again later.") : EditorPack.reason === "checksum" ? qsTr("The download was damaged, so it was discarded. Try again.") : qsTr("Could not download the editors.")) : qsTr("Open-source tools by Three Rings (Clyde), spiralview and datdec, downloaded once (about 25 MB) and kept up to date.")

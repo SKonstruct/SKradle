@@ -23,6 +23,8 @@ impl CommandSpec {
     pub fn to_command(&self) -> Command {
         let mut command = Command::new(&self.program);
         command.args(&self.args).current_dir(&self.cwd);
+        // Java lets this variable override the command line, so a leftover one would beat the player's own settings.
+        command.env_remove("_JAVA_OPTIONS");
         command.envs(self.env.iter().map(|(k, v)| (k, v)));
         command
     }
@@ -81,6 +83,12 @@ mod tests {
         assert_eq!(command.get_program(), "java");
         assert_eq!(command.get_current_dir(), Some(Path::new("/games/sk")));
         assert_eq!(command.get_args().count(), spec.args.len());
+    }
+
+    #[test]
+    fn a_leftover_java_options_variable_does_not_reach_the_game() {
+        let command = update_and_launch(&install(Path::new("/games/sk")), Path::new("java"), &[]).to_command();
+        assert!(command.get_envs().any(|(name, value)| name == "_JAVA_OPTIONS" && value.is_none()));
     }
 
     #[test]

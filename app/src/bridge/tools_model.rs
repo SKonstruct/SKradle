@@ -35,6 +35,8 @@ pub mod qobject {
         /// One entry per editor: "" when it can start, else "game", "java", "pack" (the editors are not downloaded),
         /// "javapack" (no Java new enough for them) or "files".
         #[qproperty(QStringList, editor_blockers, cxx_name = "editorBlockers", READ, WRITE, NOTIFY)]
+        /// Discord Clips was running at the last `checkClips`: it can make the editors lag.
+        #[qproperty(bool, discord_clips, cxx_name = "discordClips", READ, WRITE, NOTIFY)]
         /// A reset is running.
         #[qproperty(bool, busy, READ, WRITE, NOTIFY)]
         /// The last answer to the player, as a code plus detail: "reset-done", "reset-error", "editor-error",
@@ -48,6 +50,11 @@ pub mod qobject {
         /// Looks at the machine and the game folder `path` (empty for none) again.
         #[qinvokable]
         fn refresh(self: Pin<&mut GameTools>, path: &QString);
+
+        /// Looks for Discord Clips (`discordClips`).
+        #[qinvokable]
+        #[cxx_name = "checkClips"]
+        fn check_clips(self: Pin<&mut GameTools>);
 
         /// Opens the game folder in the file manager.
         #[qinvokable]
@@ -92,6 +99,7 @@ pub struct GameToolsRust {
     memory_min_mb: i32,
     memory_max_mb: i32,
     editor_blockers: QStringList,
+    discord_clips: bool,
     busy: bool,
     notice: QString,
     notice_detail: QString,
@@ -117,6 +125,7 @@ impl Default for GameToolsRust {
             memory_min_mb: min as i32,
             memory_max_mb: max as i32,
             editor_blockers: blockers,
+            discord_clips: false,
             busy: false,
             notice: QString::default(),
             notice_detail: QString::default(),
@@ -226,6 +235,17 @@ impl qobject::GameTools {
         let _ = std::thread::Builder::new().name("skradle-tools".into()).spawn(move || {
             let snap = snapshot(&path, &java_override);
             let _ = thread.queue(move |model| model.apply(snap));
+        });
+    }
+
+    pub fn check_clips(self: Pin<&mut Self>) {
+        if crate::options::get().is_test_run() {
+            return;
+        }
+        let thread = self.qt_thread();
+        let _ = std::thread::Builder::new().name("skradle-clips".into()).spawn(move || {
+            let running = tools::discord_clips_running();
+            let _ = thread.queue(move |model| model.set_discord_clips(running));
         });
     }
 
