@@ -13,7 +13,7 @@ The launch card is the one rich moment; everything else is quiet chrome. The liv
 | Semantic gaps | `gapInline 8` (icon to label, button to button), `gapStack 12`, `gapCard 16`, `gapSection 24`, `padCard 20`, `padCompact 16`, `padDialog 24`, `rowV 12` |
 | Radii | `rXs 4` tags, bars; `rSm 8` buttons, fields, chips, menu items; `rMd 12` cards, banners, menus; `rLg 16` dialogs, hero; `rPill` switch, dot, count only. `rXl` is an old alias of `rLg` |
 | Heights | `hSm 28`, `hMd 36`, `hLg 44`, `hRow 56`, `hNav 40`, `hLaunch 64` |
-| Type | `fsDisplay 32/33`, `fsTitle 24/25`, `fsHeading 16/17`, `fsBody 13/14`, `fsCaption 12/13`, `fsMicro 11/12`, `fsMono` (macOS / elsewhere) |
+| Type | `fsDisplay 26/27`, `fsTitle 20/21` (both in Unbounded, `titleFamily`, like the wordmark), `fsHeading 16/17`, `fsBody 13/14`, `fsCaption 12/13`, `fsMicro 11/12`, `fsMono` (macOS / elsewhere) |
 | Layout | `pageMax 960`, `readMeasure 560` (paragraphs: 60-75 characters) |
 | Surfaces | `bg sidebar card cardHover raised overlay track field` |
 | Text | `text textSecondary textTertiary` (tertiary: placeholders and meta only) |

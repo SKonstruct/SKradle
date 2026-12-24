@@ -132,4 +132,5 @@ Built with love by [SirDank](https://dankware.alwaysdata.net/). SKradle stands o
 
 [PolyForm Noncommercial 1.0.0](LICENSE): use, change and share for noncommercial purposes; commercial use needs written
 permission. Code published before this change stays available under the MIT License. The SKradle and SKonstruct names,
-logo and icons are not covered by this licence: all rights reserved.
+logo and icons are not covered by this licence: all rights reserved. The title font, Unbounded, is under the
+[SIL Open Font License 1.1](https://scripts.sil.org/OFL).

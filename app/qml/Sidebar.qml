@@ -52,6 +52,8 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             text: "SKradle"
             kind: "heading"
+            font.family: Theme.titleFamily
+            font.weight: Font.Medium
             wrapMode: Text.NoWrap
             opacity: root.collapsed ? 0 : 1
             Behavior on opacity {

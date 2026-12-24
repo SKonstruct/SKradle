@@ -10,6 +10,7 @@ history has the rest.
 ### Added
 
 - **New app icon**: a pink glyph with a darker-pink outline on black, on every OS (the app mark in the window, the macOS, Windows and Linux icons and the installer images).
+- **Titles in the SKonstruct typeface** (Unbounded), as on the website.
 - **Launch card backdrop**: all current event pictures drift right to left in a seamless loop, blurred and blended into each other and into the card (only while the window is active, and not at all under reduced motion).
 - **Players on Home, one number**: the live count comes from the Knight Launcher service (the one Knight Launcher shows), with its trend and peaks, and the Steam-based estimate ("About N", Live/Preview) is only shown when the service cannot be reached. The two counts no longer appear side by side.
 - **Automation**: `skradle ctl` and `skradle mcp` drive a separate, off-screen SKradle by commands, for testing. The one you play with cannot be controlled.

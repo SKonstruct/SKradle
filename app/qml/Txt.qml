@@ -25,11 +25,12 @@ Text {
             micro: 1.2
         })
     font.pixelSize: sizes[kind]
-    font.weight: kind === "display" || kind === "title" || kind === "heading" ? Font.DemiBold : kind === "micro" ? Font.Medium : Font.Normal
+    readonly property bool titled: kind === "display" || kind === "title"
+    font.weight: kind === "heading" ? Font.DemiBold : titled || kind === "micro" ? Font.Medium : Font.Normal
     font.features: numeric ? {
         "tnum": 1
     } : ({})
-    font.family: mono ? Theme.monoFamily : Qt.application.font.family
+    font.family: mono ? Theme.monoFamily : titled ? Theme.titleFamily : Qt.application.font.family
     color: kind === "caption" || kind === "micro" ? Theme.textSecondary : Theme.text
     textFormat: Text.PlainText
     wrapMode: Text.WordWrap

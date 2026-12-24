@@ -138,7 +138,11 @@ QtObject {
     readonly property int fsBody: base
     readonly property int fsMono: base
     readonly property int fsHeading: base + 3
-    readonly property int fsTitle: base + 11
-    readonly property int fsDisplay: base + 19
+    readonly property int fsTitle: base + 7   // Unbounded is wide
+    readonly property int fsDisplay: base + 13
+    property FontLoader titleFont: FontLoader {
+        source: "qrc:/qt/qml/com/skradle/app/brand/Unbounded-Medium.ttf"
+    }
+    readonly property string titleFamily: titleFont.name
     readonly property string monoFamily: Qt.platform.os === "osx" ? "Menlo" : Qt.platform.os === "windows" ? "Consolas" : "monospace"
 }

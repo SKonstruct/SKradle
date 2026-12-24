@@ -2,7 +2,7 @@ import QtQuick
 import com.skradle.app
 import QtQuick.Layouts
 
-// Page title (24, semibold), a subtitle only when it informs, actions on the right (at most two buttons).
+// Page title, a subtitle only when it informs, actions on the right (at most two buttons).
 // With no title and no actions the header takes no space.
 RowLayout {
     id: root

@@ -980,6 +980,8 @@ Item {
                                 Layout.fillWidth: true
                                 text: "SKradle"
                                 kind: "heading"
+                                font.family: Theme.titleFamily
+                                font.weight: Font.Medium
                             }
                             Txt {
                                 Layout.fillWidth: true
