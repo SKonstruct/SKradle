@@ -27,7 +27,7 @@ Durable decisions and gotchas that the code, `docs/`, `app/README.md` and CHANGE
 ## Environment and CI
 - Build needs Qt 6.8+ (`QMAKE`) and a Rust toolchain; `scripts/env.sh` finds both (`~/Qt`, `/opt/Qt`, rustup toolchain). `scripts/check.sh` is the whole verification pass (fmt, clippy, tests, release self-test in both motion modes, smoke test); `scripts/format.sh` formats Rust, C++ and QML.
 - Windows and Linux behaviour cannot be tested locally. CI is one workflow, `ci.yml` (core on 3 OSes, app on 5 legs: build, test, clippy, selftest, control mode, screenshots, installer; each leg uploads its own, so a missing macOS arm64 runner holds back only that one; only `release` waits for everything). `editors.yml` builds the editors pack weekly. Windows CI has caught real bugs twice.
-- Open: on 2026-12-25 the Windows arm64 leg once printed `BackupDialog.qml:97 SButton: Cannot find member data` (Qt: a living button lost its stored values, as after a garbage collection). Not reproduced on macOS, also not with `QV4_MM_AGGRESSIVE_GC`, `QV4_GC_TIMELIMIT=1` or the collector's cross-check. `smoke.sh` now names the step it follows.
+- `init_app` sets `QV4_GC_TIMELIMIT=0` (2026-12-25): Qt 6.11.3's sliced garbage collection can drop the stored properties of a living control (`SButton: Cannot find member data`, seen on Windows and macOS CI). To reproduce, run `scripts/smoke.sh` several times at once with `QV4_GC_TIMELIMIT=1`: 11 of 36 runs warned, 0 of 36 with `0`. Try without it after a Qt update.
 
 ## Unverified (as of 2026-11-22)
 - Editors on Windows/Linux, a real game launch on Windows, Steam sign-in on Windows, the banner cache offline.

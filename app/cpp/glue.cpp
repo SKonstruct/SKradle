@@ -127,6 +127,9 @@ bool webview_backend_available() {
 }
 
 void init_app() {
+    // Qt 6.11's collector works in slices and can drop the stored properties of a control created between two of them
+    // ("Cannot find member data"). 0 collects in one go. Not set_var in Rust: on Windows Qt would not see it.
+    if (!qEnvironmentVariableIsSet("QV4_GC_TIMELIMIT")) qputenv("QV4_GC_TIMELIMIT", "0");
     // Once only: a second call would make the handler its own predecessor and recurse forever.
     static std::once_flag once;
     std::call_once(once, [] { g_previous_handler.store(qInstallMessageHandler(message_handler)); });
