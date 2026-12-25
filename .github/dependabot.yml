@@ -4,6 +4,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+      day: saturday
+      time: "04:30" # UTC
     commit-message:
       prefix: "ci(deps)"
     groups:
@@ -15,6 +17,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+      day: saturday
+      time: "04:30" # UTC
     commit-message:
       prefix: "chore(deps)"
     # cxx and cxx-gen must be the same release or the app does not link, and Dependabot cannot move cxx-gen (cxx-qt

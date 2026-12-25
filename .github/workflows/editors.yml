@@ -14,7 +14,7 @@ on:
       - "packaging/editors/**"
       - ".github/workflows/editors.yml"
   schedule:
-    - cron: "17 4 * * *"
+    - cron: "30 4 * * *" # UTC
   workflow_dispatch:
     inputs:
       force:
