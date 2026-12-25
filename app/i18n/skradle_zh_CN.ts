@@ -2611,8 +2611,8 @@ Content URL: %4</source>
         <translation>着色器效果</translation>
     </message>
     <message>
-        <source>Ambient occlusion, bloom and colour grading on the 3D scene.</source>
-        <translation>3D场景中的环境光遮蔽、泛光和色彩分级。</translation>
+        <source>Experimental. Ambient occlusion, bloom and colour grading on the 3D scene.</source>
+        <translation>实验性功能。3D场景中的环境光遮蔽、泛光和色彩分级。</translation>
     </message>
     <message>
         <source>Shader quality</source>

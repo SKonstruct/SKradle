@@ -36,7 +36,7 @@ history has the rest.
   until a release exists the page says so. A jar placed by hand (`scripts/agent.sh`) is never replaced. Reset buttons
   next to Render scale, Sharpening and Frame cap; the defaults are 100 %, 0 %, the FPS counter on, frame generation off
   and a frame cap of the screen's own refresh rate.
-- **Shader effects** (off by default): ambient occlusion, soft shadows, lamp light, bloom and colour grading on
+- **Shader effects** (experimental, off by default): ambient occlusion, soft shadows, lamp light, bloom and colour grading on
   the 3D scene, from the graphics agent. **Shader quality** (Low, Medium, High, Ultra; Ultra by default) sets how much of it is drawn.
 - **Java for the graphics enhancements**: when none that can load the agent (Java 24 or newer with `java.instrument`) is
   found, SKradle asks, then downloads a Temurin 25 runtime (about 50 MB, from Eclipse Adoptium, checked against its

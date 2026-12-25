@@ -882,7 +882,7 @@ Item {
                         Sep {}
                         SettingRow {
                             label: qsTr("Shader effects")
-                            hint: qsTr("Ambient occlusion, bloom and colour grading on the 3D scene.")
+                            hint: qsTr("Experimental. Ambient occlusion, bloom and colour grading on the 3D scene.")
                             Item {
                                 Layout.fillWidth: true
                             }

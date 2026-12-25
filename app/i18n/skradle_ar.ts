@@ -2729,8 +2729,8 @@ Content URL: %4</source>
         <translation>تأثيرات التظليل</translation>
     </message>
     <message>
-        <source>Ambient occlusion, bloom and colour grading on the 3D scene.</source>
-        <translation>الإطباق المحيطي والتوهّج وتدريج الألوان على مشهد 3D.</translation>
+        <source>Experimental. Ambient occlusion, bloom and colour grading on the 3D scene.</source>
+        <translation>تجريبي. الإطباق المحيطي والتوهّج وتدريج الألوان على مشهد 3D.</translation>
     </message>
     <message>
         <source>Shader quality</source>

@@ -71,7 +71,10 @@ sed -n 's/.*shotNames:.* : \[\(.*\)\]$/\1/p' app/qml/Main.qml | tr -d '" ' | tr 
   while IFS= read -r state; do printf 'state %s\nwait "[unnamed]" --gone --timeout 0\n' "$state"; done > "$work/states"
 [ "$(wc -l < "$work/states")" -gt 100 ] || fail "no states found in Main.qml" "$work/states"
 ctl script "$work/states" > "$work/states.out" || fail "a state has an element screen readers cannot name" "$work/states.out"
-if grep "^! qml-warning" "$work"/*.out; then fail "QML warnings" /dev/null; fi
+# Each warning with the step it came after, then what the app itself printed.
+if awk '/^> /{step=$0} /^! qml-warning/{print step ": " $0; found=1} END{exit !found}' "$work/flows.out" "$work/states.out" >&2; then
+  fail "QML warnings" "${running#*files in }/output.log"
+fi
 
 "$bin" mcp > "$work/mcp.out" <<'END'
 {"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}

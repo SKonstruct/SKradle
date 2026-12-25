@@ -2614,8 +2614,8 @@ Content URL: %4</source>
         <translation>シェーダー効果</translation>
     </message>
     <message>
-        <source>Ambient occlusion, bloom and colour grading on the 3D scene.</source>
-        <translation>3Dシーンにアンビエントオクルージョン、ブルーム、カラーグレーディングを適用します。</translation>
+        <source>Experimental. Ambient occlusion, bloom and colour grading on the 3D scene.</source>
+        <translation>実験的機能。3Dシーンにアンビエントオクルージョン、ブルーム、カラーグレーディングを適用します。</translation>
     </message>
     <message>
         <source>Shader quality</source>

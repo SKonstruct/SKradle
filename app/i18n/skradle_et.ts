@@ -2634,8 +2634,8 @@ Content URL: %4</source>
         <translation>Varjutusefektid</translation>
     </message>
     <message>
-        <source>Ambient occlusion, bloom and colour grading on the 3D scene.</source>
-        <translation>Ümbrusvarjutus, kuma ja värvikorrektsioon 3D-stseenis.</translation>
+        <source>Experimental. Ambient occlusion, bloom and colour grading on the 3D scene.</source>
+        <translation>Katseline. Ümbrusvarjutus, kuma ja värvikorrektsioon 3D-stseenis.</translation>
     </message>
     <message>
         <source>Shader quality</source>

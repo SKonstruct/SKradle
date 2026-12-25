@@ -2660,8 +2660,8 @@ URL контента: %4</translation>
         <translation>Шейдерные эффекты</translation>
     </message>
     <message>
-        <source>Ambient occlusion, bloom and colour grading on the 3D scene.</source>
-        <translation>Фоновое затенение, свечение и цветокоррекция 3D-сцены.</translation>
+        <source>Experimental. Ambient occlusion, bloom and colour grading on the 3D scene.</source>
+        <translation>Экспериментально. Фоновое затенение, свечение и цветокоррекция 3D-сцены.</translation>
     </message>
     <message>
         <source>Shader quality</source>

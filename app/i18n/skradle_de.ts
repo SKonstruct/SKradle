@@ -2637,8 +2637,8 @@ Content-URL: %4</translation>
         <translation>Shader-Effekte</translation>
     </message>
     <message>
-        <source>Ambient occlusion, bloom and colour grading on the 3D scene.</source>
-        <translation>Umgebungsverdeckung, Bloom und Farbkorrektur für die 3D-Szene.</translation>
+        <source>Experimental. Ambient occlusion, bloom and colour grading on the 3D scene.</source>
+        <translation>Experimentell. Umgebungsverdeckung, Bloom und Farbkorrektur für die 3D-Szene.</translation>
     </message>
     <message>
         <source>Shader quality</source>
