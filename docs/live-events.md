@@ -27,6 +27,6 @@ total, refuses redirects and sends no cookies or credentials.
 
 The answer can be rewritten by anyone on the network path, so it is only used as text and links: control characters
 are removed, lengths are capped (title 120, description 600, address 512 characters, 8 events), and links and images
-are kept only when they are plain `https://` addresses. Learn more opens the link in the system browser. Banners are
+are kept only when they are plain `https://` addresses. The button on the picture (*Read the event post*) opens the link in the system browser. Banners are
 fetched over HTTPS only, at most 1 MiB, PNG or JPEG only (checked by their header, at most 4096 px a side and 8
 megapixels), cached under a file name derived from the address, and drawn by Qt only after that check.

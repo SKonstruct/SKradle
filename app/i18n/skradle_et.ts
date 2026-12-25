@@ -253,6 +253,17 @@
     </message>
 </context>
 <context>
+    <name>EventStrip</name>
+    <message>
+        <source>Live events</source>
+        <translation>Käimasolevad sündmused</translation>
+    </message>
+    <message>
+        <source>No end date</source>
+        <translation>Lõppkuupäeva pole</translation>
+    </message>
+</context>
+<context>
     <name>GameNotFound</name>
     <message>
         <source>Game not found</source>
@@ -285,21 +296,6 @@
 </context>
 <context>
     <name>HomePage</name>
-    <message>
-        <source>Official server</source>
-        <translation>Ametlik server</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n mod(s) on</source>
-        <translation>
-            <numerusform>%n mod sees</numerusform>
-            <numerusform>%n modi sees</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>Java %1</source>
-        <translation>Java %1</translation>
-    </message>
     <message>
         <source>%1d %2h</source>
         <translation>%1 p %2 t</translation>
@@ -337,89 +333,6 @@
         <translation>Lõppenud</translation>
     </message>
     <message>
-        <source>Ready to play</source>
-        <translation>Mängimiseks valmis</translation>
-    </message>
-    <message>
-        <source>Could not start the game</source>
-        <translation>Mängu ei saanud käivitada</translation>
-    </message>
-    <message>
-        <source>Updating game files</source>
-        <translation>Mängufailide uuendamine</translation>
-    </message>
-    <message>
-        <source>Starting Steam</source>
-        <translation>Steami käivitamine</translation>
-    </message>
-    <message>
-        <source>Applying your mods</source>
-        <translation>Modide rakendamine</translation>
-    </message>
-    <message>
-        <source>Choosing the server</source>
-        <translation>Serveri valimine</translation>
-    </message>
-    <message>
-        <source>Starting the game</source>
-        <translation>Mängu käivitamine</translation>
-    </message>
-    <message>
-        <source>Getting ready</source>
-        <translation>Ettevalmistamine</translation>
-    </message>
-    <message>
-        <source>Game is running</source>
-        <translation>Mäng töötab</translation>
-    </message>
-    <message>
-        <source>Downloading and verifying game files…</source>
-        <translation>Mängufailide allalaadimine ja kontrollimine…</translation>
-    </message>
-    <message>
-        <source>Starting Steam and waiting for it to sign in…</source>
-        <translation>Steami käivitamine ja sisselogimise ootamine…</translation>
-    </message>
-    <message numerus="yes">
-        <source>Putting your %n enabled mod(s) into the game. This is skipped when nothing changed.</source>
-        <translation>
-            <numerusform>Sinu %n lubatud mod lisatakse mängu. See jäetakse vahele, kui midagi pole muutunud.</numerusform>
-            <numerusform>Sinu %n lubatud modi lisatakse mängu. See jäetakse vahele, kui midagi pole muutunud.</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>Pointing the game at %1…</source>
-        <translation>Mängu suunamine serverisse %1…</translation>
-    </message>
-    <message>
-        <source>Starting Spiral Knights on %1 with Java %2. The window opens in a moment.</source>
-        <translation>Spiral Knightsi käivitamine serveris %1 (Java %2). Aken avaneb hetke pärast.</translation>
-    </message>
-    <message>
-        <source>Checking Java and the game&apos;s files…</source>
-        <translation>Java ja mängufailide kontrollimine…</translation>
-    </message>
-    <message>
-        <source>The launcher stays open in the background.</source>
-        <translation>Käiviti jääb taustal avatuks.</translation>
-    </message>
-    <message>
-        <source>Open Java settings</source>
-        <translation>Ava Java seaded</translation>
-    </message>
-    <message>
-        <source>Alt client</source>
-        <translation>Alt-klient</translation>
-    </message>
-    <message>
-        <source>Start another client (alt mode)</source>
-        <translation>Käivita veel üks klient (alt-režiim)</translation>
-    </message>
-    <message>
-        <source>Start another client (alt mode). It uses little memory, so your main game keeps its speed. Holding Alt or Shift while pressing Launch does the same.</source>
-        <translation>Käivita veel üks klient (alt-režiim). See kasutab vähe mälu, nii et sinu põhimäng püsib kiire. Sama teeb ka klahvi Alt või Shift all hoidmine nupule Käivita vajutamisel.</translation>
-    </message>
-    <message>
         <source>Steam did not open. Use the download page instead.</source>
         <translation>Steam ei avanenud. Kasuta selle asemel allalaadimislehte.</translation>
     </message>
@@ -444,20 +357,12 @@
         <translation>Hooldus on kavandatud ajaks %1.</translation>
     </message>
     <message>
-        <source>Live events</source>
-        <translation>Käimasolevad sündmused</translation>
-    </message>
-    <message>
         <source>Offline. Showing the events saved on %1.</source>
         <translation>Ühenduseta. Kuvatakse kuupäeval %1 salvestatud sündmused.</translation>
     </message>
     <message>
         <source>Offline. Showing saved events.</source>
         <translation>Ühenduseta. Kuvatakse salvestatud sündmused.</translation>
-    </message>
-    <message>
-        <source>%1, opens the article</source>
-        <translation>%1, avab artikli</translation>
     </message>
     <message>
         <source>Spiral Knights news</source>
@@ -579,6 +484,154 @@
     </message>
 </context>
 <context>
+    <name>LaunchCard</name>
+    <message>
+        <source>Official server</source>
+        <translation>Ametlik server</translation>
+    </message>
+    <message>
+        <source>Ready to play</source>
+        <translation>Mängimiseks valmis</translation>
+    </message>
+    <message>
+        <source>Could not start the game</source>
+        <translation>Mängu ei saanud käivitada</translation>
+    </message>
+    <message>
+        <source>Game is running</source>
+        <translation>Mäng töötab</translation>
+    </message>
+    <message>
+        <source>Updating game files</source>
+        <translation>Mängufailide uuendamine</translation>
+    </message>
+    <message>
+        <source>Starting Steam</source>
+        <translation>Steami käivitamine</translation>
+    </message>
+    <message>
+        <source>Applying your mods</source>
+        <translation>Modide rakendamine</translation>
+    </message>
+    <message>
+        <source>Choosing the server</source>
+        <translation>Serveri valimine</translation>
+    </message>
+    <message>
+        <source>Starting the game</source>
+        <translation>Mängu käivitamine</translation>
+    </message>
+    <message>
+        <source>Getting ready</source>
+        <translation>Ettevalmistamine</translation>
+    </message>
+    <message>
+        <source>The launcher stays open in the background.</source>
+        <translation>Käiviti jääb taustal avatuks.</translation>
+    </message>
+    <message>
+        <source>Downloading and verifying game files…</source>
+        <translation>Mängufailide allalaadimine ja kontrollimine…</translation>
+    </message>
+    <message>
+        <source>Waiting for it to sign in…</source>
+        <translation>Sisselogimise ootel…</translation>
+    </message>
+    <message numerus="yes">
+        <source>Putting %n mod(s) into the game…</source>
+        <translation>
+            <numerusform>%n mod lisatakse mängu…</numerusform>
+            <numerusform>%n modi lisatakse mängu…</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Pointing the game at %1…</source>
+        <translation>Mängu suunamine serverisse %1…</translation>
+    </message>
+    <message>
+        <source>The window opens in a moment…</source>
+        <translation>Aken avaneb hetke pärast…</translation>
+    </message>
+    <message>
+        <source>Checking Java and the game&apos;s files…</source>
+        <translation>Java ja mängufailide kontrollimine…</translation>
+    </message>
+    <message>
+        <source>Last 24 hours</source>
+        <translation>Viimased 24 tundi</translation>
+    </message>
+    <message>
+        <source>players online now</source>
+        <translation>mängijat praegu võrgus</translation>
+    </message>
+    <message>
+        <source>Last 24 hours, busiest %1 at %2</source>
+        <translation>Viimased 24 tundi, tipp %1 kell %2</translation>
+    </message>
+    <message>
+        <source>Read the event post</source>
+        <translation>Loe sündmuse postitust</translation>
+    </message>
+    <message>
+        <source>%1, opens the article</source>
+        <translation>%1, avab artikli</translation>
+    </message>
+    <message>
+        <source>Working</source>
+        <translation>Töötlemine</translation>
+    </message>
+    <message>
+        <source>Steam is ready</source>
+        <translation>Steam on valmis</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n mod(s) in place</source>
+        <translation>
+            <numerusform>%n mod paigas</numerusform>
+            <numerusform>%n modi paigas</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1 chosen</source>
+        <translation>%1 valitud</translation>
+    </message>
+    <message>
+        <source>Servers</source>
+        <translation>Serverid</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n mod(s) on</source>
+        <translation>
+            <numerusform>%n mod sees</numerusform>
+            <numerusform>%n modi sees</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Mods</source>
+        <translation>Modid</translation>
+    </message>
+    <message>
+        <source>Java %1</source>
+        <translation>Java %1</translation>
+    </message>
+    <message>
+        <source>Open Java settings</source>
+        <translation>Ava Java seaded</translation>
+    </message>
+    <message>
+        <source>Alt client</source>
+        <translation>Alt-klient</translation>
+    </message>
+    <message>
+        <source>Start another client (alt mode)</source>
+        <translation>Käivita veel üks klient (alt-režiim)</translation>
+    </message>
+    <message>
+        <source>Start another client (alt mode). It uses little memory, so your main game keeps its speed. Holding Alt or Shift while pressing Launch does the same.</source>
+        <translation>Käivita veel üks klient (alt-režiim). See kasutab vähe mälu, nii et sinu põhimäng püsib kiire. Sama teeb ka klahvi Alt või Shift all hoidmine nupule Käivita vajutamisel.</translation>
+    </message>
+</context>
+<context>
     <name>Main</name>
     <message>
         <source>Home</source>
@@ -630,17 +683,6 @@
     </message>
 </context>
 <context>
-    <name>ModFilters</name>
-    <message>
-        <source>Show by status</source>
-        <translation>Kuva oleku järgi</translation>
-    </message>
-    <message>
-        <source>Show by type</source>
-        <translation>Kuva tüübi järgi</translation>
-    </message>
-</context>
-<context>
     <name>ModRow</name>
     <message>
         <source>1 mod</source>
@@ -651,17 +693,17 @@
         <translation>%1 modi</translation>
     </message>
     <message numerus="yes">
-        <source>Overridden by %1 on %n file(s)</source>
+        <source>%1 wins on %n file(s)</source>
         <translation>
-            <numerusform>%1 kirjutab selle üle %n failis</numerusform>
-            <numerusform>%1 kirjutab selle üle %n failis</numerusform>
+            <numerusform>%1 jääb peale %n failis</numerusform>
+            <numerusform>%1 jääb peale %n failis</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <source>Overrides %1 on %n file(s)</source>
+        <source>Wins over %1 on %n file(s)</source>
         <translation>
-            <numerusform>Kirjutab %1 üle %n failis</numerusform>
-            <numerusform>Kirjutab %1 üle %n failis</numerusform>
+            <numerusform>Jääb %1 suhtes peale %n failis</numerusform>
+            <numerusform>Jääb %1 suhtes peale %n failis</numerusform>
         </translation>
     </message>
     <message>
@@ -706,18 +748,6 @@
     <message>
         <source>All</source>
         <translation>Kõik</translation>
-    </message>
-    <message>
-        <source>Enabled</source>
-        <translation>Lubatud</translation>
-    </message>
-    <message>
-        <source>Disabled</source>
-        <translation>Keelatud</translation>
-    </message>
-    <message>
-        <source>Warnings</source>
-        <translation>Hoiatused</translation>
     </message>
     <message>
         <source>All types</source>
@@ -825,14 +855,6 @@
         <translation>Lisa modisid või paigalda SirDanki modipakk.</translation>
     </message>
     <message>
-        <source>Showing %1 of %2 mods</source>
-        <translation>Kuvatakse %1 / %2 modist</translation>
-    </message>
-    <message>
-        <source>%1 of %2 enabled</source>
-        <translation>%1 / %2 lubatud</translation>
-    </message>
-    <message>
         <source>Open folder</source>
         <translation>Ava kaust</translation>
     </message>
@@ -917,14 +939,6 @@
         <translation>Eelseadistus: %1</translation>
     </message>
     <message>
-        <source>Presets</source>
-        <translation>Eelseadistused</translation>
-    </message>
-    <message>
-        <source>Keyboard shortcuts</source>
-        <translation>Kiirklahvid</translation>
-    </message>
-    <message>
         <source>Clear the search and filters to change the order.</source>
         <translation>Järjestuse muutmiseks tühjenda otsing ja filtrid.</translation>
     </message>
@@ -947,6 +961,45 @@
     <message>
         <source>Show all mods</source>
         <translation>Kuva kõik modid</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>Sees</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Väljas</translation>
+    </message>
+    <message>
+        <source>%1 of %2 shown</source>
+        <translation>Näha %1 / %2</translation>
+    </message>
+    <message>
+        <source>%1 of %2 on</source>
+        <translation>%1 / %2 sees</translation>
+    </message>
+    <message>
+        <source>Show by status</source>
+        <translation>Kuva oleku järgi</translation>
+    </message>
+    <message>
+        <source>Show by type</source>
+        <translation>Kuva tüübi järgi</translation>
+    </message>
+    <message>
+        <source>Presets and help</source>
+        <translation>Eelseadistused ja abi</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n mod(s) need a look</source>
+        <translation>
+            <numerusform>%n mod vajab ülevaatamist</numerusform>
+            <numerusform>%n modi vajab ülevaatamist</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation>Näita</translation>
     </message>
     <message>
         <source>No mods yet</source>
@@ -1037,6 +1090,14 @@
         <translation>Tühjenda valik</translation>
     </message>
     <message>
+        <source>Order</source>
+        <translation>Järjekord</translation>
+    </message>
+    <message>
+        <source>Automatic order is on, so SKradle sorts the mods for you. Turn it off in Settings to sort them yourself.</source>
+        <translation>Automaatne järjekord on sees, seega järjestab SKradle modid ise. Lülita see seadetes välja, et neid ise järjestada.</translation>
+    </message>
+    <message>
         <source>Choose mod files</source>
         <translation>Vali modifailid</translation>
     </message>
@@ -1059,6 +1120,10 @@
     <message>
         <source>Delete preset…</source>
         <translation>Kustuta eelseadistus…</translation>
+    </message>
+    <message>
+        <source>Keyboard shortcuts and order</source>
+        <translation>Kiirklahvid ja järjekord</translation>
     </message>
     <message>
         <source>Delete preset “%1”?</source>
@@ -1271,6 +1336,13 @@
     </message>
 </context>
 <context>
+    <name>PlayerStats</name>
+    <message>
+        <source>About %1</source>
+        <translation>Umbes %1</translation>
+    </message>
+</context>
+<context>
     <name>PlayersPanel</name>
     <message>
         <source>Trending up over the last hour.</source>
@@ -1285,6 +1357,30 @@
         <translation>Umbes %1</translation>
     </message>
     <message>
+        <source>Busiest %1 at %2.</source>
+        <translation>Tipp %1 kell %2.</translation>
+    </message>
+    <message>
+        <source>Most days it peaks around %1.</source>
+        <translation>Enamikul päevadel on tipp umbes kell %1.</translation>
+    </message>
+    <message>
+        <source>Busiest %1 on %2.</source>
+        <translation>Tipp %1 (%2).</translation>
+    </message>
+    <message>
+        <source>The usual weekly peak is %1.</source>
+        <translation>Tavaline nädalatipp: %1.</translation>
+    </message>
+    <message>
+        <source>The highest recorded is %1.</source>
+        <translation>Kõrgeim registreeritud: %1.</translation>
+    </message>
+    <message>
+        <source>Players over time</source>
+        <translation>Mängijad ajas</translation>
+    </message>
+    <message>
         <source>players online now</source>
         <translation>mängijat praegu võrgus</translation>
     </message>
@@ -1293,8 +1389,8 @@
         <translation>Mängijate arv pole praegu saadaval.</translation>
     </message>
     <message>
-        <source>Steam counts only some of the players, so each Steam count is multiplied by %1 to include players of the standalone client.</source>
-        <translation>Steam loeb ainult osa mängijatest, seega korrutatakse iga Steami näit arvuga %1, et arvestada ka eraldiseisva kliendi mängijaid.</translation>
+        <source>About these numbers</source>
+        <translation>Nende arvude kohta</translation>
     </message>
     <message>
         <source>Live</source>
@@ -1315,10 +1411,6 @@
     <message>
         <source>Each Steam count is multiplied by %1 to include players of the standalone client, so the figures are close to, not exactly, the real numbers. SKradle records a point every few minutes while it is open, so the charts fill in over time. Times are in your time zone.</source>
         <translation>Iga Steami näitaja korrutatakse %1-ga, et arvestada ka eraldiseisva kliendi mängijaid, seega on arvud tegelikele lähedased, mitte täpsed. SKradle salvestab avatud olekus punkti iga paari minuti järel, seega täituvad graafikud ajapikku. Kellaajad on sinu ajavööndis.</translation>
-    </message>
-    <message>
-        <source>24-hour peak</source>
-        <translation>24 tunni tipp</translation>
     </message>
     <message>
         <source>Highest recorded</source>
@@ -1343,6 +1435,22 @@
     <message>
         <source>Last 24 hours</source>
         <translation>Viimased 24 tundi</translation>
+    </message>
+    <message>
+        <source>Chart range</source>
+        <translation>Diagrammi vahemik</translation>
+    </message>
+    <message>
+        <source>24 hours</source>
+        <translation>24 tundi</translation>
+    </message>
+    <message>
+        <source>7 days</source>
+        <translation>7 päeva</translation>
+    </message>
+    <message>
+        <source>30 days</source>
+        <translation>30 päeva</translation>
     </message>
     <message>
         <source>Last 7 days</source>
@@ -1390,17 +1498,6 @@
     <message>
         <source>Rename</source>
         <translation>Nimeta ümber</translation>
-    </message>
-</context>
-<context>
-    <name>ProgressRing</name>
-    <message>
-        <source>%1 percent</source>
-        <translation>%1 protsenti</translation>
-    </message>
-    <message>
-        <source>Working</source>
-        <translation>Töötlemine</translation>
     </message>
 </context>
 <context>
@@ -2034,12 +2131,20 @@ Content URL: %4</source>
         <translation>Ametlik server pole kättesaadav. Kontrolli internetiühendust. Sinu enda võrgus olevad serverid võivad siiski töötada.</translation>
     </message>
     <message>
+        <source>%1 players</source>
+        <translation>%1 mängijat</translation>
+    </message>
+    <message>
         <source>%1 will be used when you launch</source>
         <translation>Käivitamisel kasutatakse serverit %1</translation>
     </message>
     <message>
         <source>Address copied</source>
         <translation>Aadress kopeeritud</translation>
+    </message>
+    <message>
+        <source>The line shows distance: the shorter it is, the faster the game answers. All servers share one scale, 0 to 200 ms.</source>
+        <translation>Joon näitab kaugust: mida lühem see on, seda kiiremini mäng vastab. Kõigil serveritel on sama skaala, 0 kuni 200 ms.</translation>
     </message>
     <message>
         <source>Delete this server?</source>
@@ -2297,6 +2402,18 @@ Content URL: %4</source>
         <translation>Lülitab libisemis- ja hajumisanimatsioonid välja.</translation>
     </message>
     <message>
+        <source>Show the Servers page</source>
+        <translation>Näita serverite lehte</translation>
+    </message>
+    <message>
+        <source>Play on private servers or run your own. While this is off, the game uses the official server.</source>
+        <translation>Mängi privaatserverites või pea oma serverit. Kui see on väljas, kasutab mäng ametlikku serverit.</translation>
+    </message>
+    <message>
+        <source>Can&apos;t be hidden while your server is running or busy. Stop it on the Servers page first.</source>
+        <translation>Lehte ei saa peita, kui sinu server töötab või on hõivatud. Peata see enne serverite lehel.</translation>
+    </message>
+    <message>
         <source>Hide the launcher while the game runs</source>
         <translation>Peida käivitaja mängu töötamise ajal</translation>
     </message>
@@ -2457,14 +2574,6 @@ Content URL: %4</source>
         <translation>Serial</translation>
     </message>
     <message>
-        <source>Disable explicit garbage collection</source>
-        <translation>Keela otsene prügikorje</translation>
-    </message>
-    <message>
-        <source>Ignores the game&apos;s own requests to collect garbage, which avoids some stop-the-world pauses.</source>
-        <translation>Eirab mängu enda prügikorje päringuid, mis väldib mõningaid kogu programmi peatavaid pause.</translation>
-    </message>
-    <message>
         <source>Extra Java arguments</source>
         <translation>Lisaargumendid Javale</translation>
     </message>
@@ -2525,8 +2634,32 @@ Content URL: %4</source>
         <translation>Varjutusefektid</translation>
     </message>
     <message>
-        <source>Experimental. Ambient occlusion, bloom and colour grading on the 3D scene.</source>
-        <translation>Katseline. Ümbrusvarjutus, kuma ja värvikorrektsioon 3D-stseenis.</translation>
+        <source>Ambient occlusion, bloom and colour grading on the 3D scene.</source>
+        <translation>Ümbrusvarjutus, kuma ja värvikorrektsioon 3D-stseenis.</translation>
+    </message>
+    <message>
+        <source>Shader quality</source>
+        <translation>Varjundite kvaliteet</translation>
+    </message>
+    <message>
+        <source>Higher levels look better and need a faster graphics card.</source>
+        <translation>Kõrgemad tasemed näevad paremad välja ja vajavad kiiremat graafikakaarti.</translation>
+    </message>
+    <message>
+        <source>Low</source>
+        <translation>Madal</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <translation>Keskmine</translation>
+    </message>
+    <message>
+        <source>High</source>
+        <translation>Kõrge</translation>
+    </message>
+    <message>
+        <source>Ultra</source>
+        <translation>Ultra</translation>
     </message>
     <message>
         <source>Experimental. Draws extra frames to reach the frame cap, by default the screen&apos;s own refresh rate.</source>
@@ -2729,10 +2862,6 @@ Content URL: %4</source>
     <message>
         <source>%1: not enough data yet</source>
         <translation>%1: andmeid pole veel piisavalt</translation>
-    </message>
-    <message>
-        <source>Busiest: %1 (%2)</source>
-        <translation>Kõige aktiivsem: %1 (%2)</translation>
     </message>
     <message numerus="yes">
         <source>%n players</source>

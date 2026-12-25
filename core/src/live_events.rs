@@ -531,15 +531,23 @@ pub fn download_image(url: &str) -> Option<Vec<u8>> {
     client.get_bytes(url, MAX_IMAGE_BYTES).ok()
 }
 
-/// Removes cached banners that none of `keep` refers to, so the folder cannot grow.
+/// The colours of a cached banner, computed once (see [`crate::palette`]).
+pub fn banner_palette(banner: &Path, decode: &dyn Fn(&[u8]) -> Vec<u8>) -> Option<crate::palette::Palette> {
+    crate::palette::cached(banner, MAX_IMAGE_BYTES, decode)
+}
+
+/// Removes cached banners that none of `keep` refers to, and their colours, so the folder cannot grow.
 pub fn prune_images(dir: &Path, keep: &[PathBuf]) {
     let Ok(entries) = std::fs::read_dir(dir) else {
         return;
     };
     for entry in entries.flatten() {
         let path = entry.path();
-        let ours = path.extension().is_some_and(|e| CACHE_EXTENSIONS.iter().any(|x| e == *x));
-        if ours && !keep.contains(&path) {
+        let banner = path.extension().is_some_and(|e| CACHE_EXTENSIONS.iter().any(|x| e == *x));
+        let colors = path.extension().is_some_and(|e| e == crate::palette::CACHE_EXTENSION);
+        let kept =
+            keep.iter().any(|k| if colors { k.with_extension("") == path.with_extension("") } else { *k == path });
+        if (banner || colors) && !kept {
             let _ = std::fs::remove_file(path);
         }
     }
@@ -856,8 +864,14 @@ mod tests {
         let old = dir.path().join(format!("{}.img", &sha256_hex("https://cdn.example.org/old.png".as_bytes())[..32]));
         std::fs::write(&old, png(10, 10)).unwrap();
         assert_eq!(cached_image(dir.path(), "https://cdn.example.org/old.png", &|_| None).unwrap(), old);
+        // The colours kept beside a banner stay and go with it.
+        let colors = |banner: &Path| banner.with_extension(crate::palette::CACHE_EXTENSION);
+        banner_palette(&old, &|_| vec![1, 2, 3]).unwrap();
+        banner_palette(&path, &|_| vec![1, 2, 3]).unwrap();
         prune_images(dir.path(), std::slice::from_ref(&path));
         assert!(!old.exists() && path.exists());
+        assert!(!colors(&old).exists() && colors(&path).exists());
+        std::fs::remove_file(colors(&path)).unwrap();
         assert_eq!(cached_image(dir.path(), url, &fetch).unwrap(), path);
         assert_eq!(calls.get(), 1);
 

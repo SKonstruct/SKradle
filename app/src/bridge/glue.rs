@@ -5,6 +5,8 @@ pub mod ffi {
     unsafe extern "C++" {
         include!("cxx-qt-lib/qstring.h");
         type QString = cxx_qt_lib::QString;
+        include!("cxx-qt-lib/qbytearray.h");
+        type QByteArray = cxx_qt_lib::QByteArray;
         include!("cxx-qt-lib/qqmlapplicationengine.h");
         type QQmlApplicationEngine = cxx_qt_lib::QQmlApplicationEngine;
 
@@ -21,6 +23,8 @@ pub mod ffi {
         fn has_window() -> bool;
         #[namespace = "skradle"]
         fn grab_window(path: &QString) -> bool;
+        #[namespace = "skradle"]
+        fn picture_pixels(data: &QByteArray, side: i32) -> QByteArray;
         #[namespace = "skradle"]
         fn quit_app(code: i32);
         #[namespace = "skradle"]
@@ -51,6 +55,11 @@ pub mod ffi {
 pub use ffi::{
     has_window, init_app, init_webview, prepare_control, quit_app, register_engine, webview_backend_available,
 };
+
+/// The PNG or JPEG in `data` made small, as packed RGB; empty when it cannot be read.
+pub fn picture_pixels(data: &[u8]) -> Vec<u8> {
+    ffi::picture_pixels(&cxx_qt_lib::QByteArray::from(data), 96).as_slice().to_vec()
+}
 
 /// Installs the translator for `language`; returns the catalogue in use (empty for the English source text).
 pub fn set_language(language: &str) -> String {

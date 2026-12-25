@@ -96,9 +96,9 @@ result back with cxx-qt's `CxxQtThread::queue`.
 | Singleton | Properties | Methods |
 | --- | --- | --- |
 | `AppEnv` | `selftest control sample pseudo reduceMotion scheme styleName version qtVersion webViewAvailable initialPage initialCollapsed initialWidth initialHeight shotDir shotPrefix` (constant) | `report(text) localPath(url) grab(path) finishSelftest(ok, text)` |
-| `Settings` | `theme reduceMotion language memoryMb javaPath extraJvmArgs minimizeWhilePlaying collector disableExplicitGc fileCleaning filePurging discordPresence crashReports autoUpdate graphicsEnabled renderScale sharpening antiAliasing sharpHud showFps frameGenMode targetFps loadWarning` (read/write, validated, saved in the background) | |
+| `Settings` | `theme reduceMotion language memoryMb javaPath extraJvmArgs minimizeWhilePlaying collector fileCleaning filePurging discordPresence crashReports autoUpdate graphicsEnabled renderScale sharpening antiAliasing sharpHud showFps frameGenMode targetFps loadWarning` (read/write, validated, saved in the background) | |
 | `GameModel` | `state` (`searching` `ready` `notfound`) `installPaths installKinds selectedPath selectedKind gameVersion detectedMemoryMb error` | `refresh() select(path) addCustomFolder(url) forgetCustom() force(state)` |
-| `LaunchModel` | `state` (`ready` `updating` `launching` `running` `error`) `step` (`checking` `downloading`) `message progress determinate` | `start(path) stop() cancel() dismiss() force(state, progress)` |
+| `LaunchModel` | `state` (`ready` `updating` `launching` `running` `error`) `step` (`preparing` `steam` `mods` `server` `starting` `checking` `downloading`) `message progress determinate` | `start(path) stop() cancel() dismiss() force(state, progress)` |
 | `UpdateModel` | `state` (`idle checking uptodate none noinstaller available downloading ready installing error`) `version progress message failedDuring reason automatic` | `check() checkAutomatically() download() install() skip()` |
 | `HomeFeed` | `newsJson newsState newsFetchedAt playersState players playersJson eventsJson eventsState eventsFetchedAt` | `refreshNews() refreshPlayers() refreshEvents() countdown(startsAt, endsAt) force(state) forceEvents(state) forcePlayers(state)` |
 | `ReleaseNotes` | `json` (constant: the parsed changelog) | |
@@ -123,11 +123,11 @@ the two numbers never appear together. The news shows the 3 newest items.
 
 **Live events** (`core::live_events`, `HomeFeed.eventsJson`): read from a third-party feed that is cleartext and
 optional, see `docs/live-events.md`. The Official server's events that have not ended (upcoming ones stay) are shown;
-the default event only when nothing else is left. Each shows its title and description, a countdown chip ("Ends in
+the default event only when nothing else is left. The launch card (`LaunchCard.qml`) shows the chosen one's picture (HTTPS PNG
+or JPEG only) with a **Read the event post** button (HTTPS only), and all of them, taking turns, in a strip with the time left ("Ends in
 2d 5h", "Ends today, 5h 12m left", "Starts in ...", "Ended"; `live_events::countdown` gives numbers, `HomePage.qml`
-words them, refreshed every minute), a rounded banner (`EventBanner.qml`, HTTPS PNG or JPEG only) and a **Learn more**
-button (HTTPS only). The last good answer is cached in `live-events.json` and banners in `event-images/` in the config
-folder; a failed request shows the cache with an offline note, and no events at all hides the card. Plain HTTP is
+words them, refreshed every minute). The last good answer is cached in `live-events.json` and banners, each with its colours (`.colors`), in `event-images/` in the config
+folder; a failed request shows the cache with an offline note, and with no events at all the card shows the last 24 hours of players. Plain HTTP is
 allowed for this one host only (`Client::get_text_insecure_for_events` in `core/src/net.rs`); the app works the same
 when the feed is unreachable. Self-test and screenshot runs use fixture events relative to now.
 
@@ -161,7 +161,7 @@ as described below and a direct launch as the game itself: "launching" until it 
 non-zero exit within 20 s is a failed start and carries the end of the game's output. A private server is refused while
 the game needs an update. Planner warnings and mod notes go to standard error for now (no UI for them yet).
 
-Where the inputs come from: the selected server from `servers.json` in the config folder (none is Official; written by the Servers page, `servers.rs`), the player's mods from `<data dir>/SKradle/mods` (no folder, no mods), the
+Where the inputs come from: the selected server from `servers.json` in the config folder (none is Official, and so is any choice while the Servers page is hidden, `showServers` in `settings.json`; written by the Servers page, `servers.rs`), the player's mods from `<data dir>/SKradle/mods` (no folder, no mods), the
 graphics agent from `<data dir>/SKradle/skgfx/skgfx-agent.jar` (no file, no graphics enhancements; the Graphics page
 values become `-Dskgfx.*` arguments through `skradle_core::graphics`; the anti-aliasing choice has no agent property
 and is not used; with the graphics enhancements on, `skradle_core::agent` downloads the newest `skgfx` GitHub release's `skgfx-agent.jar` (checked against GitHub's SHA-256 digest of the asset) and keeps it current, and leaves a jar placed by hand alone; the Java that can load it is downloaded from Adoptium into `<data dir>/SKradle/runtimes` after the player agrees, `skradle_core::javadl`), and "an update is pending" from the game's
@@ -171,7 +171,7 @@ What the game's updater (`getdown-pro.jar`, read in the installed game's classes
 
 * Progress goes only to the updater's own window. Standard output and error are redirected into `launcher.log` in the
   game folder, and that log has phase messages only ("Application requires update.", "Downloading resource ...",
-  "Running ..."), no byte counts or percentages. So **the progress ring is indeterminate**; the log only tells
+  "Running ..."), no byte counts or percentages. So **the launch shows no percentage**; the log only tells
   "checking" from "downloading" and "starting the game".
 * After it starts the game the updater exits (about a second later; only Windows 98/ME keeps it alive). The game
   keeps running as an orphan, so the process SKradle starts is only the updater. On Unix it is started in its own
@@ -245,9 +245,9 @@ text shows English); the loader is also exercised through the pseudo mode.
 
 Real: every page. The Servers page (saved list, selection, probes, the hosted server), Home (Steam news and player
 count), Mods, game discovery and the custom folder, Java choice and the launch state machine, every Settings option
-(memory, collector, explicit GC, file cleaning and purging, reset game files, graphics values, Discord switch, editors,
+(memory, collector, file cleaning and purging, reset game files, graphics values, Discord switch, editors,
 update check, crash reports, theme, motion, language). Self-test and screenshot runs use compiled-in fixtures.
 
-Notes: memory, collector, explicit GC and extra arguments reach the game on a direct launch; a launch that first runs the
+Notes: memory, collector and extra arguments reach the game on a direct launch; a launch that first runs the
 game's updater only passes the memory limit (through `extra.txt`). Anti-aliasing has no agent property and is not offered.
 Discord presence uses the application id in `core::presence::DISCORD_APPLICATION_ID` and stays opt-in (the Settings switch, off by default); it does nothing while that constant is empty. Reset game files uses `core::reset`.

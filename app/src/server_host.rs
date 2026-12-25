@@ -881,8 +881,12 @@ impl ServerHost for FixtureHost {
     fn refresh(&self) {}
     fn install(&self, _: bool) {}
     fn update_engine(&self) {}
-    fn start(&self) {}
-    fn stop(&self) {}
+    fn start(&self) {
+        self.force("running");
+    }
+    fn stop(&self) {
+        self.force("stopped");
+    }
     fn restart(&self) {}
     fn backup(&self) {}
     fn restore(&self, _: &str) {}

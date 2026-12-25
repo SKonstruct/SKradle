@@ -230,6 +230,18 @@ void announce(const QString &text) {
     QAccessible::updateAccessibility(&event);
 }
 
+QByteArray picture_pixels(const QByteArray &data, int side) {
+    const QImage picture = QImage::fromData(data)
+                               .scaled(side, side, Qt::KeepAspectRatio, Qt::SmoothTransformation)
+                               .convertToFormat(QImage::Format_RGB888);
+    QByteArray pixels;
+    // Row by row: QImage pads its rows to four bytes.
+    for (int y = 0; y < picture.height(); ++y) {
+        pixels.append(reinterpret_cast<const char *>(picture.constScanLine(y)), qsizetype(picture.width()) * 3);
+    }
+    return pixels;
+}
+
 void copy_text(const QString &text) {
     if (QClipboard *clipboard = QGuiApplication::clipboard()) clipboard->setText(text);
 }
@@ -292,7 +304,11 @@ QString set_language(const QString &language) {
     } else {
         QLocale::setDefault(QLocale::system());
     }
-    if (g_engine) g_engine->retranslate();
+    if (g_engine) {
+        // retranslate() only updates bindings with translated text; the layout direction depends on Qt.uiLanguage.
+        g_engine->setUiLanguage(QLocale().name());
+        g_engine->retranslate();
+    }
     return used;
 }
 

@@ -239,23 +239,19 @@ link (a link at the target is replaced, never followed); a file where a folder i
 The Mods page (`ModsPage.qml`, bridge `ModsModel`, logic in `app/src/mods_host.rs`) manages the folder
 `<data dir>/SKradle/mods` (`SKRADLE_MODS_DIR` overrides it for tests); apply still happens at launch.
 
-- **List:** one row per mod. Each fact appears once: the title (`mod.json` name, else the file name without its
-  extension), `v<version> · by <author>`, one line of description, then a small line with the file name (only when
-  it is not just the title plus its extension), the size and, for a modpack, how many mods it holds. The type tags sit
-  in their own column and the switch (`.skradle-mods.json`, `list::set_enabled`) on the right. A title wraps to a
-  second line before it is cut. Problems follow in amber (or red when the file cannot be used at all).
-- **Picture:** the mod's checked picture (see "Mod pictures") as a square tile flush to the row's left, top and bottom edges (clipped by the card's rounded
-  corners), else the generic mod glyph in the same tile. A checked picture is copied to `<cache dir>/SKradle/mod-icons/<hash>.png|jpg` (`SKRADLE_ICON_CACHE`
+- **List:** one card, a 60 px row per mod: picture, title (`mod.json` name, else the file name without its extension) with
+  version and author, one quiet line, the types in words and the switch (`.skradle-mods.json`, `list::set_enabled`). The line is
+  the first of: a problem (amber, or red when the file cannot be used), who wins a file two mods change, the
+  description, the size. The rest is in the row's tooltip.
+- **Picture:** the mod's checked picture (see "Mod pictures") as a 44 px tile, grey while the mod is off, else the title's first
+  letter. A checked picture is copied to `<cache dir>/SKradle/mod-icons/<hash>.png|jpg` (`SKRADLE_ICON_CACHE`
   overrides the folder), named by its content so it never goes stale; unused ones older than 30 days are removed.
   Rounded corners use a shader, so the software renderer shows the picture square.
-- **Filters:** three at once, and a mod must pass all of them. One status (All, Enabled, Disabled, Warnings; the
-  last only appears when some mod has a warning), one type (the tags below; click the chosen one again for any type)
-  and the search. The status filter is a sliding segmented control (one pill glides to the choice; Left/Right, Home/End; instant under
-  reduced motion). The numbers on the segments count what the chip would list given the other two filters, so a number
-  always matches the list. The subtitle says how many of how many are shown.
+- **Filters:** search, status (All, On, Off) and type, and a mod must pass all of them. The numbers on the segments count what
+  each would list given the other two, so a number always matches the list. The subtitle says how many are shown.
 - **Warnings:** a mod has a warning when it cannot be read, a class mod is built for another game version than the
   install, or the scan noted something (a modpack part that was skipped, protected files left out, files all under
-  `rsrc/`, an unreadable `mod.json`). The reasons are written on the row.
+  `rsrc/`, an unreadable `mod.json`). A banner above the list says how many need a look; its *Show* lists only them.
 - **Code:** the Code tag is amber, and a mod whose code is not allowed yet says so on its second line. It is not a warning.
 - **Tags** come from the scan only (`mods::tags`): modpack, code (class mod), textures (images), audio, text (locale
   changes), game files (other loose files). An unreadable mod has no type; it is a warning. The type chips list only
@@ -266,7 +262,7 @@ The Mods page (`ModsPage.qml`, bridge `ModsModel`, logic in `app/src/mods_host.r
   overwrite. Refusals are listed per file with the reason, plus one summary toast.
 - **Selection and keys:** click, Ctrl/Cmd+click, Shift+click; Ctrl/Cmd+A, Esc; Up/Down, Shift+Up/Down, Home/End;
   Space switches the selected (else focused) mods, Delete removes after a confirmation. The list is one tab stop.
-- **Presets:** a picker next to the search field (shown once a preset exists) switches to a preset; the ⋯ menu saves what is on now as a preset and, while one of the player's is current, renames or deletes it. See "Presets" above.
+- **Presets:** a picker next to the search field (shown once a preset exists) switches to a preset; the ⋯ menu (which also has the keyboard shortcuts) saves what is on now as a preset and, while one of the player's is current, renames or deletes it. See "Presets" above.
 - **Remove** deletes the file and its switch entry. A file the modpack sync wrote returns at the next sync while the pack still lists it.
 - **SirDank's Modpack:** `sync::status` (one listing request) decides "install", "update (N files)" or "up to date"; the button
   runs `sync::sync_cancellable` on a worker thread with file n of total, then shows the report (downloaded, current,

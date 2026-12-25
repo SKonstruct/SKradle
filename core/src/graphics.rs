@@ -9,6 +9,9 @@
 
 use std::path::Path;
 
+/// The agent's `skgfx.fx.quality` levels, cheapest first.
+pub const SHADER_QUALITIES: [&str; 4] = ["low", "medium", "high", "ultra"];
+
 /// The Graphics page's values, in the page's own units.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct GraphicsSettings {
@@ -20,6 +23,8 @@ pub struct GraphicsSettings {
     pub sharp_hud: bool,
     /// Post-processing of the 3D scene (ambient occlusion, bloom, colour grading): the agent's `skgfx.fx` switch.
     pub shader_effects: bool,
+    /// How much the shader effects do: an index into [`SHADER_QUALITIES`].
+    pub shader_quality: u32,
     /// Show the agent's FPS counter (it is on by default in the agent, so only "off" is sent).
     pub show_fps: bool,
     /// Frame generation (experimental, adaptive mode).
@@ -50,6 +55,8 @@ pub fn agent_args(agent_jar: &Path, settings: &GraphicsSettings) -> Vec<String> 
     }
     if settings.shader_effects {
         args.push("-Dskgfx.fx=true".to_owned());
+        let quality = SHADER_QUALITIES[(settings.shader_quality as usize).min(SHADER_QUALITIES.len() - 1)];
+        args.push(format!("-Dskgfx.fx.quality={quality}"));
     }
     if !settings.show_fps {
         args.push("-Dskgfx.counter=false".to_owned());
@@ -72,6 +79,7 @@ mod tests {
             sharpening_percent: 0,
             sharp_hud: false,
             shader_effects: false,
+            shader_quality: 2,
             show_fps: true,
             frame_generation: false,
             target_fps: 120,
@@ -99,6 +107,7 @@ mod tests {
             sharpening_percent: 40,
             sharp_hud: true,
             shader_effects: true,
+            shader_quality: 3,
             show_fps: false,
             frame_generation: true,
             target_fps: 144,
@@ -110,6 +119,7 @@ mod tests {
             "-Dskgfx.sharpen=0.4",
             "-Dskgfx.hudsplit=true",
             "-Dskgfx.fx=true",
+            "-Dskgfx.fx.quality=ultra",
             "-Dskgfx.counter=false",
             "-Dskgfx.fg=true",
             "-Dskgfx.fg.target=144",
@@ -125,6 +135,7 @@ mod tests {
             sharpening_percent: 900,
             sharp_hud: false,
             shader_effects: false,
+            shader_quality: 2,
             show_fps: true,
             frame_generation: true,
             target_fps: 99_999,
@@ -133,6 +144,8 @@ mod tests {
         assert!(args.contains(&"-Dskgfx.scale=4".to_owned()));
         assert!(args.contains(&"-Dskgfx.sharpen=1".to_owned()));
         assert!(args.contains(&"-Dskgfx.fg.target=1000".to_owned()));
+        let shaders = GraphicsSettings { shader_effects: true, shader_quality: 9, ..plain() };
+        assert!(agent_args(Path::new("a.jar"), &shaders).contains(&"-Dskgfx.fx.quality=ultra".to_owned()));
         let tiny = GraphicsSettings { render_scale_percent: 1, ..plain() };
         assert!(agent_args(Path::new("a.jar"), &tiny).contains(&"-Dskgfx.scale=0.25".to_owned()));
     }

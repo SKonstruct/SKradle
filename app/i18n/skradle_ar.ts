@@ -253,6 +253,17 @@
     </message>
 </context>
 <context>
+    <name>EventStrip</name>
+    <message>
+        <source>Live events</source>
+        <translation>الفعاليات المباشرة</translation>
+    </message>
+    <message>
+        <source>No end date</source>
+        <translation>بلا تاريخ انتهاء</translation>
+    </message>
+</context>
+<context>
     <name>GameNotFound</name>
     <message>
         <source>Game not found</source>
@@ -285,25 +296,6 @@
 </context>
 <context>
     <name>HomePage</name>
-    <message>
-        <source>Official server</source>
-        <translation>الخادم الرسمي</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n mod(s) on</source>
-        <translation>
-            <numerusform>لا تعديلات مفعّلة (%n)</numerusform>
-            <numerusform>تعديل واحد (%n) مفعّل</numerusform>
-            <numerusform>تعديلان (%n) مفعّلان</numerusform>
-            <numerusform>%n تعديلات مفعّلة</numerusform>
-            <numerusform>%n تعديلًا مفعّلًا</numerusform>
-            <numerusform>%n تعديل مفعّل</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>Java %1</source>
-        <translation>Java %1</translation>
-    </message>
     <message>
         <source>%1d %2h</source>
         <translation>%1ي %2س</translation>
@@ -341,93 +333,6 @@
         <translation>انتهى</translation>
     </message>
     <message>
-        <source>Ready to play</source>
-        <translation>جاهز للعب</translation>
-    </message>
-    <message>
-        <source>Could not start the game</source>
-        <translation>تعذر بدء تشغيل اللعبة</translation>
-    </message>
-    <message>
-        <source>Updating game files</source>
-        <translation>جارٍ تحديث ملفات اللعبة</translation>
-    </message>
-    <message>
-        <source>Starting Steam</source>
-        <translation>جارٍ تشغيل Steam</translation>
-    </message>
-    <message>
-        <source>Applying your mods</source>
-        <translation>جارٍ تطبيق تعديلاتك</translation>
-    </message>
-    <message>
-        <source>Choosing the server</source>
-        <translation>جارٍ اختيار الخادم</translation>
-    </message>
-    <message>
-        <source>Starting the game</source>
-        <translation>جارٍ تشغيل اللعبة</translation>
-    </message>
-    <message>
-        <source>Getting ready</source>
-        <translation>جارٍ التحضير</translation>
-    </message>
-    <message>
-        <source>Game is running</source>
-        <translation>اللعبة قيد التشغيل</translation>
-    </message>
-    <message>
-        <source>Downloading and verifying game files…</source>
-        <translation>جارٍ تنزيل ملفات اللعبة والتحقق منها…</translation>
-    </message>
-    <message>
-        <source>Starting Steam and waiting for it to sign in…</source>
-        <translation>جارٍ تشغيل Steam وانتظار تسجيل الدخول…</translation>
-    </message>
-    <message numerus="yes">
-        <source>Putting your %n enabled mod(s) into the game. This is skipped when nothing changed.</source>
-        <translation>
-            <numerusform>لا توجد تعديلات مفعّلة (%n) لوضعها في اللعبة. يتم تخطّي هذه الخطوة عند عدم وجود تغييرات.</numerusform>
-            <numerusform>جارٍ وضع تعديلك المفعّل الواحد (%n) في اللعبة. يتم تخطّي هذه الخطوة عند عدم وجود تغييرات.</numerusform>
-            <numerusform>جارٍ وضع تعديلَيك المفعّلَين (%n) في اللعبة. يتم تخطّي هذه الخطوة عند عدم وجود تغييرات.</numerusform>
-            <numerusform>جارٍ وضع %n تعديلات مفعّلة لديك في اللعبة. يتم تخطّي هذه الخطوة عند عدم وجود تغييرات.</numerusform>
-            <numerusform>جارٍ وضع %n تعديلًا مفعّلًا لديك في اللعبة. يتم تخطّي هذه الخطوة عند عدم وجود تغييرات.</numerusform>
-            <numerusform>جارٍ وضع %n تعديل مفعّل لديك في اللعبة. يتم تخطّي هذه الخطوة عند عدم وجود تغييرات.</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>Pointing the game at %1…</source>
-        <translation>جارٍ توجيه اللعبة إلى %1…</translation>
-    </message>
-    <message>
-        <source>Starting Spiral Knights on %1 with Java %2. The window opens in a moment.</source>
-        <translation>جارٍ تشغيل Spiral Knights على %1 باستخدام Java %2. ستفتح النافذة خلال لحظات.</translation>
-    </message>
-    <message>
-        <source>Checking Java and the game&apos;s files…</source>
-        <translation>جارٍ التحقق من Java وملفات اللعبة…</translation>
-    </message>
-    <message>
-        <source>The launcher stays open in the background.</source>
-        <translation>يبقى المشغل مفتوحًا في الخلفية.</translation>
-    </message>
-    <message>
-        <source>Open Java settings</source>
-        <translation>فتح إعدادات Java</translation>
-    </message>
-    <message>
-        <source>Alt client</source>
-        <translation>عميل بديل</translation>
-    </message>
-    <message>
-        <source>Start another client (alt mode)</source>
-        <translation>تشغيل عميل آخر (الوضع البديل)</translation>
-    </message>
-    <message>
-        <source>Start another client (alt mode). It uses little memory, so your main game keeps its speed. Holding Alt or Shift while pressing Launch does the same.</source>
-        <translation>تشغيل عميل آخر (الوضع البديل). يستهلك ذاكرة قليلة لتحافظ لعبتك الأساسية على سرعتها. الضغط باستمرار على Alt أو Shift أثناء النقر على «تشغيل» يؤدي نفس الغرض.</translation>
-    </message>
-    <message>
         <source>Steam did not open. Use the download page instead.</source>
         <translation>لم يفتح Steam. استخدم صفحة التنزيل بدلاً من ذلك.</translation>
     </message>
@@ -452,20 +357,12 @@
         <translation>من المقرر إجراء الصيانة في %1.</translation>
     </message>
     <message>
-        <source>Live events</source>
-        <translation>الفعاليات المباشرة</translation>
-    </message>
-    <message>
         <source>Offline. Showing the events saved on %1.</source>
         <translation>غير متصل. يتم عرض الفعاليات المحفوظة في %1.</translation>
     </message>
     <message>
         <source>Offline. Showing saved events.</source>
         <translation>غير متصل. يتم عرض الفعاليات المحفوظة.</translation>
-    </message>
-    <message>
-        <source>%1, opens the article</source>
-        <translation>%1، يفتح المقال</translation>
     </message>
     <message>
         <source>Spiral Knights news</source>
@@ -587,6 +484,166 @@
     </message>
 </context>
 <context>
+    <name>LaunchCard</name>
+    <message>
+        <source>Official server</source>
+        <translation>الخادم الرسمي</translation>
+    </message>
+    <message>
+        <source>Ready to play</source>
+        <translation>جاهز للعب</translation>
+    </message>
+    <message>
+        <source>Could not start the game</source>
+        <translation>تعذر بدء تشغيل اللعبة</translation>
+    </message>
+    <message>
+        <source>Game is running</source>
+        <translation>اللعبة قيد التشغيل</translation>
+    </message>
+    <message>
+        <source>Updating game files</source>
+        <translation>جارٍ تحديث ملفات اللعبة</translation>
+    </message>
+    <message>
+        <source>Starting Steam</source>
+        <translation>جارٍ تشغيل Steam</translation>
+    </message>
+    <message>
+        <source>Applying your mods</source>
+        <translation>جارٍ تطبيق تعديلاتك</translation>
+    </message>
+    <message>
+        <source>Choosing the server</source>
+        <translation>جارٍ اختيار الخادم</translation>
+    </message>
+    <message>
+        <source>Starting the game</source>
+        <translation>جارٍ تشغيل اللعبة</translation>
+    </message>
+    <message>
+        <source>Getting ready</source>
+        <translation>جارٍ التحضير</translation>
+    </message>
+    <message>
+        <source>The launcher stays open in the background.</source>
+        <translation>يبقى المشغل مفتوحًا في الخلفية.</translation>
+    </message>
+    <message>
+        <source>Downloading and verifying game files…</source>
+        <translation>جارٍ تنزيل ملفات اللعبة والتحقق منها…</translation>
+    </message>
+    <message>
+        <source>Waiting for it to sign in…</source>
+        <translation>في انتظار تسجيل الدخول…</translation>
+    </message>
+    <message numerus="yes">
+        <source>Putting %n mod(s) into the game…</source>
+        <translation>
+            <numerusform>لا تعديلات (%n) لوضعها في اللعبة…</numerusform>
+            <numerusform>جارٍ وضع تعديل واحد (%n) في اللعبة…</numerusform>
+            <numerusform>جارٍ وضع تعديلين (%n) في اللعبة…</numerusform>
+            <numerusform>جارٍ وضع %n تعديلات في اللعبة…</numerusform>
+            <numerusform>جارٍ وضع %n تعديلًا في اللعبة…</numerusform>
+            <numerusform>جارٍ وضع %n تعديل في اللعبة…</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Pointing the game at %1…</source>
+        <translation>جارٍ توجيه اللعبة إلى %1…</translation>
+    </message>
+    <message>
+        <source>The window opens in a moment…</source>
+        <translation>ستفتح النافذة بعد لحظات…</translation>
+    </message>
+    <message>
+        <source>Checking Java and the game&apos;s files…</source>
+        <translation>جارٍ التحقق من Java وملفات اللعبة…</translation>
+    </message>
+    <message>
+        <source>Last 24 hours</source>
+        <translation>آخر 24 ساعة</translation>
+    </message>
+    <message>
+        <source>players online now</source>
+        <translation>لاعب متصل الآن</translation>
+    </message>
+    <message>
+        <source>Last 24 hours, busiest %1 at %2</source>
+        <translation>آخر 24 ساعة، الذروة %1 عند %2</translation>
+    </message>
+    <message>
+        <source>Read the event post</source>
+        <translation>قراءة منشور الحدث</translation>
+    </message>
+    <message>
+        <source>%1, opens the article</source>
+        <translation>%1، يفتح المقال</translation>
+    </message>
+    <message>
+        <source>Working</source>
+        <translation>جارٍ العمل</translation>
+    </message>
+    <message>
+        <source>Steam is ready</source>
+        <translation>Steam جاهز</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n mod(s) in place</source>
+        <translation>
+            <numerusform>لا تعديلات (%n) في مكانها</numerusform>
+            <numerusform>تعديل واحد (%n) في مكانه</numerusform>
+            <numerusform>تعديلان (%n) في مكانهما</numerusform>
+            <numerusform>%n تعديلات في مكانها</numerusform>
+            <numerusform>%n تعديلًا في مكانها</numerusform>
+            <numerusform>%n تعديل في مكانها</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1 chosen</source>
+        <translation>تم اختيار %1</translation>
+    </message>
+    <message>
+        <source>Servers</source>
+        <translation>الخوادم</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n mod(s) on</source>
+        <translation>
+            <numerusform>لا تعديلات مفعّلة (%n)</numerusform>
+            <numerusform>تعديل واحد (%n) مفعّل</numerusform>
+            <numerusform>تعديلان (%n) مفعّلان</numerusform>
+            <numerusform>%n تعديلات مفعّلة</numerusform>
+            <numerusform>%n تعديلًا مفعّلًا</numerusform>
+            <numerusform>%n تعديل مفعّل</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Mods</source>
+        <translation>التعديلات</translation>
+    </message>
+    <message>
+        <source>Java %1</source>
+        <translation>Java %1</translation>
+    </message>
+    <message>
+        <source>Open Java settings</source>
+        <translation>فتح إعدادات Java</translation>
+    </message>
+    <message>
+        <source>Alt client</source>
+        <translation>عميل بديل</translation>
+    </message>
+    <message>
+        <source>Start another client (alt mode)</source>
+        <translation>تشغيل عميل آخر (الوضع البديل)</translation>
+    </message>
+    <message>
+        <source>Start another client (alt mode). It uses little memory, so your main game keeps its speed. Holding Alt or Shift while pressing Launch does the same.</source>
+        <translation>تشغيل عميل آخر (الوضع البديل). يستهلك ذاكرة قليلة لتحافظ لعبتك الأساسية على سرعتها. الضغط باستمرار على Alt أو Shift أثناء النقر على «تشغيل» يؤدي نفس الغرض.</translation>
+    </message>
+</context>
+<context>
     <name>Main</name>
     <message>
         <source>Home</source>
@@ -638,17 +695,6 @@
     </message>
 </context>
 <context>
-    <name>ModFilters</name>
-    <message>
-        <source>Show by status</source>
-        <translation>عرض حسب الحالة</translation>
-    </message>
-    <message>
-        <source>Show by type</source>
-        <translation>عرض حسب النوع</translation>
-    </message>
-</context>
-<context>
     <name>ModRow</name>
     <message>
         <source>1 mod</source>
@@ -659,25 +705,25 @@
         <translation>%1 من التعديلات</translation>
     </message>
     <message numerus="yes">
-        <source>Overridden by %1 on %n file(s)</source>
+        <source>%1 wins on %n file(s)</source>
         <translation>
-            <numerusform>تجاوزه %1 في %n ملف</numerusform>
-            <numerusform>تجاوزه %1 في ملف واحد (%n)</numerusform>
-            <numerusform>تجاوزه %1 في ملفين (%n)</numerusform>
-            <numerusform>تجاوزه %1 في %n ملفات</numerusform>
-            <numerusform>تجاوزه %1 في %n ملفًا</numerusform>
-            <numerusform>تجاوزه %1 في %n ملف</numerusform>
+            <numerusform>لا أولوية لـ %1 في أي ملف (%n)</numerusform>
+            <numerusform>الأولوية لـ %1 في ملف واحد (%n)</numerusform>
+            <numerusform>الأولوية لـ %1 في ملفين (%n)</numerusform>
+            <numerusform>الأولوية لـ %1 في %n ملفات</numerusform>
+            <numerusform>الأولوية لـ %1 في %n ملفًا</numerusform>
+            <numerusform>الأولوية لـ %1 في %n ملف</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <source>Overrides %1 on %n file(s)</source>
+        <source>Wins over %1 on %n file(s)</source>
         <translation>
-            <numerusform>يتجاوز %1 في %n ملف</numerusform>
-            <numerusform>يتجاوز %1 في ملف واحد (%n)</numerusform>
-            <numerusform>يتجاوز %1 في ملفين (%n)</numerusform>
-            <numerusform>يتجاوز %1 في %n ملفات</numerusform>
-            <numerusform>يتجاوز %1 في %n ملفًا</numerusform>
-            <numerusform>يتجاوز %1 في %n ملف</numerusform>
+            <numerusform>لا أولوية له على %1 في أي ملف (%n)</numerusform>
+            <numerusform>له الأولوية على %1 في ملف واحد (%n)</numerusform>
+            <numerusform>له الأولوية على %1 في ملفين (%n)</numerusform>
+            <numerusform>له الأولوية على %1 في %n ملفات</numerusform>
+            <numerusform>له الأولوية على %1 في %n ملفًا</numerusform>
+            <numerusform>له الأولوية على %1 في %n ملف</numerusform>
         </translation>
     </message>
     <message>
@@ -722,18 +768,6 @@
     <message>
         <source>All</source>
         <translation>الكل</translation>
-    </message>
-    <message>
-        <source>Enabled</source>
-        <translation>المفعّلة</translation>
-    </message>
-    <message>
-        <source>Disabled</source>
-        <translation>المعطّلة</translation>
-    </message>
-    <message>
-        <source>Warnings</source>
-        <translation>التحذيرات</translation>
     </message>
     <message>
         <source>All types</source>
@@ -869,14 +903,6 @@
         <translation>أضف تعديلات، أو ثبّت حزمة تعديلات SirDank.</translation>
     </message>
     <message>
-        <source>Showing %1 of %2 mods</source>
-        <translation>عرض %1 من أصل %2 تعديل</translation>
-    </message>
-    <message>
-        <source>%1 of %2 enabled</source>
-        <translation>%1 من %2 مفعّل</translation>
-    </message>
-    <message>
         <source>Open folder</source>
         <translation>فتح المجلد</translation>
     </message>
@@ -977,14 +1003,6 @@
         <translation>الإعداد المسبق: %1</translation>
     </message>
     <message>
-        <source>Presets</source>
-        <translation>الإعدادات المسبقة</translation>
-    </message>
-    <message>
-        <source>Keyboard shortcuts</source>
-        <translation>اختصارات لوحة المفاتيح</translation>
-    </message>
-    <message>
         <source>Clear the search and filters to change the order.</source>
         <translation>امسح البحث وعوامل التصفية لتغيير الترتيب.</translation>
     </message>
@@ -1007,6 +1025,49 @@
     <message>
         <source>Show all mods</source>
         <translation>عرض كل التعديلات</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>مفعّل</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>معطّل</translation>
+    </message>
+    <message>
+        <source>%1 of %2 shown</source>
+        <translation>المعروض %1 من %2</translation>
+    </message>
+    <message>
+        <source>%1 of %2 on</source>
+        <translation>%1 من %2 مفعّل</translation>
+    </message>
+    <message>
+        <source>Show by status</source>
+        <translation>عرض حسب الحالة</translation>
+    </message>
+    <message>
+        <source>Show by type</source>
+        <translation>عرض حسب النوع</translation>
+    </message>
+    <message>
+        <source>Presets and help</source>
+        <translation>الإعدادات المسبقة والمساعدة</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n mod(s) need a look</source>
+        <translation>
+            <numerusform>لا تعديلات (%n) تحتاج إلى مراجعة</numerusform>
+            <numerusform>تعديل واحد (%n) يحتاج إلى مراجعة</numerusform>
+            <numerusform>تعديلان (%n) يحتاجان إلى مراجعة</numerusform>
+            <numerusform>%n تعديلات تحتاج إلى مراجعة</numerusform>
+            <numerusform>%n تعديلًا تحتاج إلى مراجعة</numerusform>
+            <numerusform>%n تعديل تحتاج إلى مراجعة</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation>عرض</translation>
     </message>
     <message>
         <source>No mods yet</source>
@@ -1097,6 +1158,14 @@
         <translation>مسح التحديد</translation>
     </message>
     <message>
+        <source>Order</source>
+        <translation>الترتيب</translation>
+    </message>
+    <message>
+        <source>Automatic order is on, so SKradle sorts the mods for you. Turn it off in Settings to sort them yourself.</source>
+        <translation>الترتيب التلقائي مفعّل، لذا يرتّب SKradle التعديلات نيابةً عنك. عطّله في الإعدادات لترتيبها بنفسك.</translation>
+    </message>
+    <message>
         <source>Choose mod files</source>
         <translation>اختر ملفات التعديلات</translation>
     </message>
@@ -1119,6 +1188,10 @@
     <message>
         <source>Delete preset…</source>
         <translation>حذف الإعداد المسبق…</translation>
+    </message>
+    <message>
+        <source>Keyboard shortcuts and order</source>
+        <translation>اختصارات لوحة المفاتيح والترتيب</translation>
     </message>
     <message>
         <source>Delete preset “%1”?</source>
@@ -1347,6 +1420,13 @@
     </message>
 </context>
 <context>
+    <name>PlayerStats</name>
+    <message>
+        <source>About %1</source>
+        <translation>نحو %1</translation>
+    </message>
+</context>
+<context>
     <name>PlayersPanel</name>
     <message>
         <source>Trending up over the last hour.</source>
@@ -1361,6 +1441,30 @@
         <translation>نحو %1</translation>
     </message>
     <message>
+        <source>Busiest %1 at %2.</source>
+        <translation>الذروة %1 عند %2.</translation>
+    </message>
+    <message>
+        <source>Most days it peaks around %1.</source>
+        <translation>تكون الذروة في معظم الأيام عند %1 تقريبًا.</translation>
+    </message>
+    <message>
+        <source>Busiest %1 on %2.</source>
+        <translation>الذروة %1 في %2.</translation>
+    </message>
+    <message>
+        <source>The usual weekly peak is %1.</source>
+        <translation>الذروة الأسبوعية المعتادة: %1.</translation>
+    </message>
+    <message>
+        <source>The highest recorded is %1.</source>
+        <translation>أعلى قيمة مسجّلة: %1.</translation>
+    </message>
+    <message>
+        <source>Players over time</source>
+        <translation>اللاعبون عبر الوقت</translation>
+    </message>
+    <message>
         <source>players online now</source>
         <translation>لاعب متصل الآن</translation>
     </message>
@@ -1369,8 +1473,8 @@
         <translation>عدد اللاعبين غير متاح حاليًا.</translation>
     </message>
     <message>
-        <source>Steam counts only some of the players, so each Steam count is multiplied by %1 to include players of the standalone client.</source>
-        <translation>يحسب Steam بعض اللاعبين فقط، لذلك يُضرب عدد Steam في %1 ليشمل لاعبي العميل المستقل.</translation>
+        <source>About these numbers</source>
+        <translation>حول هذه الأرقام</translation>
     </message>
     <message>
         <source>Live</source>
@@ -1391,10 +1495,6 @@
     <message>
         <source>Each Steam count is multiplied by %1 to include players of the standalone client, so the figures are close to, not exactly, the real numbers. SKradle records a point every few minutes while it is open, so the charts fill in over time. Times are in your time zone.</source>
         <translation>يُضرب كل عدد من Steam في %1 لتضمين لاعبي العميل المستقل، لذا فالأرقام قريبة من الأعداد الحقيقية وليست مطابقة لها تمامًا. يسجّل SKradle نقطة كل بضع دقائق أثناء فتحه، فتكتمل الرسوم البيانية مع الوقت. الأوقات حسب منطقتك الزمنية.</translation>
-    </message>
-    <message>
-        <source>24-hour peak</source>
-        <translation>ذروة 24 ساعة</translation>
     </message>
     <message>
         <source>Highest recorded</source>
@@ -1419,6 +1519,22 @@
     <message>
         <source>Last 24 hours</source>
         <translation>آخر 24 ساعة</translation>
+    </message>
+    <message>
+        <source>Chart range</source>
+        <translation>نطاق المخطط</translation>
+    </message>
+    <message>
+        <source>24 hours</source>
+        <translation>24 ساعة</translation>
+    </message>
+    <message>
+        <source>7 days</source>
+        <translation>7 أيام</translation>
+    </message>
+    <message>
+        <source>30 days</source>
+        <translation>30 يومًا</translation>
     </message>
     <message>
         <source>Last 7 days</source>
@@ -1466,17 +1582,6 @@
     <message>
         <source>Rename</source>
         <translation>إعادة تسمية</translation>
-    </message>
-</context>
-<context>
-    <name>ProgressRing</name>
-    <message>
-        <source>%1 percent</source>
-        <translation>%1 بالمئة</translation>
-    </message>
-    <message>
-        <source>Working</source>
-        <translation>جارٍ العمل</translation>
     </message>
 </context>
 <context>
@@ -2121,12 +2226,20 @@ Content URL: %4</source>
         <translation>يتعذر الوصول إلى الخادم الرسمي. تحقق من اتصالك بالإنترنت. قد تظل الخوادم على شبكتك الخاصة تعمل.</translation>
     </message>
     <message>
+        <source>%1 players</source>
+        <translation>%1 لاعب</translation>
+    </message>
+    <message>
         <source>%1 will be used when you launch</source>
         <translation>سيُستخدم %1 عند التشغيل</translation>
     </message>
     <message>
         <source>Address copied</source>
         <translation>تم نسخ العنوان</translation>
+    </message>
+    <message>
+        <source>The line shows distance: the shorter it is, the faster the game answers. All servers share one scale, 0 to 200 ms.</source>
+        <translation>يوضّح الخط المسافة: كلما كان أقصر، استجابت اللعبة أسرع. تشترك كل الخوادم في مقياس واحد، من 0 إلى 200 ملّي ثانية.</translation>
     </message>
     <message>
         <source>Delete this server?</source>
@@ -2384,6 +2497,18 @@ Content URL: %4</source>
         <translation>يوقف حركات الانزلاق والتلاشي.</translation>
     </message>
     <message>
+        <source>Show the Servers page</source>
+        <translation>إظهار صفحة الخوادم</translation>
+    </message>
+    <message>
+        <source>Play on private servers or run your own. While this is off, the game uses the official server.</source>
+        <translation>العب على خوادم خاصة أو شغّل خادمك. عند إيقاف هذا الخيار تستخدم اللعبة الخادم الرسمي.</translation>
+    </message>
+    <message>
+        <source>Can&apos;t be hidden while your server is running or busy. Stop it on the Servers page first.</source>
+        <translation>لا يمكن إخفاؤها أثناء تشغيل خادمك أو انشغاله. أوقفه أولًا من صفحة الخوادم.</translation>
+    </message>
+    <message>
         <source>Hide the launcher while the game runs</source>
         <translation>إخفاء المشغّل أثناء تشغيل اللعبة</translation>
     </message>
@@ -2544,14 +2669,6 @@ Content URL: %4</source>
         <translation>تسلسلي</translation>
     </message>
     <message>
-        <source>Disable explicit garbage collection</source>
-        <translation>تعطيل جمع المهملات الصريح</translation>
-    </message>
-    <message>
-        <source>Ignores the game&apos;s own requests to collect garbage, which avoids some stop-the-world pauses.</source>
-        <translation>يتجاهل طلبات اللعبة نفسها لجمع المهملات، مما يتجنب بعض التوقفات الكاملة للتنفيذ.</translation>
-    </message>
-    <message>
         <source>Extra Java arguments</source>
         <translation>وسائط Java إضافية</translation>
     </message>
@@ -2612,8 +2729,32 @@ Content URL: %4</source>
         <translation>تأثيرات التظليل</translation>
     </message>
     <message>
-        <source>Experimental. Ambient occlusion, bloom and colour grading on the 3D scene.</source>
-        <translation>تجريبي. الإطباق المحيطي والتوهّج وتدريج الألوان على مشهد 3D.</translation>
+        <source>Ambient occlusion, bloom and colour grading on the 3D scene.</source>
+        <translation>الإطباق المحيطي والتوهّج وتدريج الألوان على مشهد 3D.</translation>
+    </message>
+    <message>
+        <source>Shader quality</source>
+        <translation>جودة التظليل</translation>
+    </message>
+    <message>
+        <source>Higher levels look better and need a faster graphics card.</source>
+        <translation>المستويات الأعلى أجمل وتحتاج إلى بطاقة رسومات أسرع.</translation>
+    </message>
+    <message>
+        <source>Low</source>
+        <translation>منخفضة</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <translation>متوسطة</translation>
+    </message>
+    <message>
+        <source>High</source>
+        <translation>عالية</translation>
+    </message>
+    <message>
+        <source>Ultra</source>
+        <translation>فائقة</translation>
     </message>
     <message>
         <source>Experimental. Draws extra frames to reach the frame cap, by default the screen&apos;s own refresh rate.</source>
@@ -2816,10 +2957,6 @@ Content URL: %4</source>
     <message>
         <source>%1: not enough data yet</source>
         <translation>%1: لا تتوفر بيانات كافية بعد</translation>
-    </message>
-    <message>
-        <source>Busiest: %1 (%2)</source>
-        <translation>الأكثر ازدحامًا: %1 (%2)</translation>
     </message>
     <message numerus="yes">
         <source>%n players</source>

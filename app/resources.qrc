@@ -2,7 +2,13 @@
   <qresource prefix="/qt/qml/com/skradle/app">
     <file alias="web/WebPane.qml">qml-web/WebPane.qml</file>
     <file alias="brand/logo.svg">../assets/brand/logo.svg</file>
+    <file alias="brand/logo-cap.svg">../assets/brand/logo-cap.svg</file>
+    <file alias="brand/logo-bar.svg">../assets/brand/logo-bar.svg</file>
+    <file alias="brand/logo-thread.svg">../assets/brand/logo-thread.svg</file>
+    <file alias="brand/logo-tip.svg">../assets/brand/logo-tip.svg</file>
     <file alias="brand/Unbounded-Medium.ttf">../assets/brand/Unbounded-Medium.ttf</file>
+    <file alias="shaders/eventart.frag.qsb">../assets/shaders/eventart.frag.qsb</file>
+    <file alias="shaders/eventwave.frag.qsb">../assets/shaders/eventwave.frag.qsb</file>
     <file alias="icons/skradle-16.png">../assets/icons/skradle-16.png</file>
     <file alias="icons/skradle-24.png">../assets/icons/skradle-24.png</file>
     <file alias="icons/skradle-32.png">../assets/icons/skradle-32.png</file>

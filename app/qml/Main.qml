@@ -13,11 +13,8 @@ ApplicationWindow {
     title: "SKradle"
     color: Theme.bg
     // Right-to-left languages (Arabic) mirror the layouts; the children follow.
-    // (Qt.uiLanguage is read so the binding is evaluated again when the language changes.)
-    LayoutMirroring.enabled: {
-        Qt.uiLanguage;
-        return Qt.locale().textDirection === Qt.RightToLeft;
-    }
+    // (Qt.uiLanguage is part of the expression so that it is evaluated again when the language changes.)
+    LayoutMirroring.enabled: Qt.uiLanguage.length >= 0 && Qt.locale().textDirection === Qt.RightToLeft
     LayoutMirroring.childrenInherit: true
 
     // Palette: native styles ignore these (verified); Fusion/Basic follow them. The highlight stays the system one.
@@ -38,6 +35,9 @@ ApplicationWindow {
         // Control mode with sample data starts from the same state as the screenshots.
         if (AppEnv.sample)
             setupShot("home-ready");
+        if (AppEnv.selftest)
+            Data.serversOverride = 1;
+        leaveHidden();
     }
 
     property int current: AppEnv.initialPage
@@ -65,8 +65,16 @@ ApplicationWindow {
             icon: "graphics"
         }
     ]
+    // The index of the Servers page, which is optional: indices stay the same while it is hidden.
+    readonly property int serversPage: 1
+    readonly property bool serversShown: Data.serversShown
+    onServersShownChanged: leaveHidden()
+    function leaveHidden() {
+        if (!serversShown && current === serversPage)
+            go(0);
+    }
     function go(i) {
-        if (i === current || i < 0 || i >= navItems.length)
+        if (i === current || i < 0 || i >= navItems.length || (i === serversPage && !serversShown))
             return;
         dir = i > current ? 1 : -1;
         current = i;
@@ -126,6 +134,7 @@ ApplicationWindow {
         z: 2
         height: parent.height
         items: win.navItems
+        hidden: win.serversShown ? [] : [win.serversPage]
         current: win.current
         collapsed: win.collapsed
         onActivated: i => win.go(i)
@@ -364,7 +373,7 @@ ApplicationWindow {
     }
 
     // Screenshot driver: skradle --shots <dir> [--prefix name].
-    readonly property var shotNames: AppEnv.shotPrefix === "live" ? ["live-home", "live-mods"] : ["home-ready", "home-updating", "home-launching", "home-running", "home-error", "home-firstrun", "home-collapsed", "home-scrolled", "home-offline", "home-nonews", "home-noevents", "home-events-offline", "home-players-down", "home-notice", "home-players", "home-players-service", "home-players-hover", "home-notes", "home-notes-all", "home-notes-min", "servers", "servers-dialog", "mods", "mods-search", "mods-drop", "settings-general", "settings-game", "settings-files", "settings-graphics", "settings-graphics-running", "settings-integrations", "tools", "tools-community", "tools-clips", "tools-web", "settings-about", "settings-reset", "toast-error", "toast-info", "focus", "focus-controls", "servers-menu", "settings-combo", "servers-myserver", "mods-selected", "mods-focus", "mods-tag", "mods-empty", "mods-nogame", "mods-confirm", "mods-code", "mods-issues", "mods-pack-update", "mods-pack-syncing", "mods-pack-report", "mods-pack-error", "mods-help", "mods-preset-save", "mods-preset-menu", "mods-enabled", "mods-disabled", "mods-warning", "mods-combo", "mods-long", "mods-nomatch", "mods-scroll1", "mods-scroll2", "srv-notinstalled", "srv-offline", "srv-install", "srv-busy", "srv-nojava", "srv-stopped", "srv-starting", "srv-running", "srv-running-lan", "srv-failed", "srv-manage", "srv-portbusy", "srv-backup", "srv-console", "srv-add", "srv-add-errors", "srv-edit", "srv-info", "srv-delete", "srv-selected-menu"]
+    readonly property var shotNames: AppEnv.shotPrefix === "live" ? ["live-home", "live-mods"] : ["home-ready", "home-updating", "home-launching", "home-launch-steam", "home-launch-mods", "home-launch-server", "home-launch-starting", "home-running", "home-error", "home-firstrun", "home-collapsed", "home-scrolled", "home-offline", "home-nonews", "home-noevents", "home-events-offline", "home-event-change", "home-players-down", "home-notice", "home-players", "home-players-service", "home-players-hover", "home-notes", "home-notes-all", "home-notes-min", "servers", "servers-dialog", "servers-locked", "mods", "mods-search", "mods-drop", "settings-general", "settings-game", "settings-files", "settings-graphics", "settings-graphics-running", "settings-integrations", "tools", "tools-community", "tools-clips", "tools-web", "settings-about", "settings-reset", "toast-error", "toast-info", "focus", "focus-controls", "servers-menu", "settings-combo", "servers-myserver", "mods-selected", "mods-focus", "mods-tag", "mods-empty", "mods-nogame", "mods-confirm", "mods-code", "mods-issues", "mods-pack-update", "mods-pack-syncing", "mods-pack-report", "mods-pack-error", "mods-help", "mods-preset-save", "mods-preset-menu", "mods-enabled", "mods-disabled", "mods-warning", "mods-combo", "mods-long", "mods-nomatch", "mods-scroll1", "mods-scroll2", "srv-notinstalled", "srv-offline", "srv-install", "srv-busy", "srv-nojava", "srv-stopped", "srv-starting", "srv-running", "srv-running-lan", "srv-failed", "srv-manage", "srv-portbusy", "srv-backup", "srv-console", "srv-add", "srv-add-errors", "srv-edit", "srv-info", "srv-delete", "srv-selected-menu"]
     property int shotIndex: 0
     property int shotsFailed: 0
     function nextShot() {
@@ -408,6 +417,8 @@ ApplicationWindow {
     }
 
     function setupShot(name) {
+        // The Servers page shows in its own states; the other screenshots look like a fresh install.
+        Data.serversOverride = name.startsWith("srv-") || name.startsWith("servers") || name === "focus" ? 1 : AppEnv.shotDir !== "" ? 0 : -1;
         // Shots never depend on this machine: pretend a game was found and nothing is running.
         GameModel.force("ready");
         win.collapsed = false;
@@ -451,7 +462,15 @@ ApplicationWindow {
             });
             return;
         }
+        const home = pageItem(0);
+        if (home)
+            home.shotEvent(-1, 1);
         switch (name) {
+        case "home-event-change":
+            go(0);
+            // Half-way from the second event's picture to the third's.
+            Qt.callLater(() => home.shotEvent(2, 0.5));
+            break;
         case "live-home":
         case "home-ready":
             go(0);
@@ -463,6 +482,19 @@ ApplicationWindow {
         case "home-launching":
             go(0);
             LaunchModel.force("launching", 0);
+            break;
+        case "home-launch-steam":
+        case "home-launch-mods":
+        case "home-launch-server":
+        case "home-launch-starting":
+            go(0);
+            // Through the steps before it too, as a launch does: the finished ones are ticked off.
+            LaunchModel.force("launching", 0);
+            for (const step of ["steam", "mods", "server", "starting"]) {
+                LaunchModel.force("launching-" + step, 0);
+                if (name === "home-launch-" + step)
+                    break;
+            }
             break;
         case "home-running":
             go(0);
@@ -490,6 +522,11 @@ ApplicationWindow {
             break;
         case "servers":
             go(1);
+            break;
+        case "servers-locked":
+            // Settings while the hosted server runs: the page cannot be hidden.
+            go(4);
+            ServerHost.force("running");
             break;
         case "servers-dialog":
             go(1);
@@ -720,7 +757,7 @@ ApplicationWindow {
             break;
         case "focus":
             go(1);
-            Qt.callLater(() => side.focusItem(1));
+            Qt.callLater(() => side.focusItem(1, 1));
             break;
         }
     }

@@ -69,7 +69,8 @@ pub enum LaunchKind {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Step {
-    /// Remove the graphics module's lines from `extra.txt`, so a stale agent line cannot stop the game's own runtime.
+    /// Remove the graphics module's lines from `extra.txt`, so a stale agent line cannot stop the game's own runtime,
+    /// and the flag that stops the game's own garbage collections.
     CleanExtraTxt {
         game_root: PathBuf,
     },
@@ -318,8 +319,10 @@ impl Effects for RealEffects {
     type Handle = Child;
 
     fn clean_extra_txt(&mut self, game_root: &Path) -> Result<(), String> {
-        extra_txt::update_file(&game_root.join("extra.txt"), &[], extra_txt::is_skgfx_line)
-            .map_err(|e| format!("could not clean extra.txt: {e}"))
+        extra_txt::update_file(&game_root.join("extra.txt"), &[], |line| {
+            extra_txt::is_skgfx_line(line) || extra_txt::is_explicit_gc_line(line)
+        })
+        .map_err(|e| format!("could not clean extra.txt: {e}"))
     }
 
     fn apply_mods(&mut self, game_root: &Path, mods_dir: &Path, options: ApplyOptions) -> Result<Vec<String>, String> {

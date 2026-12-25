@@ -3,9 +3,9 @@ import com.skradle.app
 import QtQuick.Controls
 import QtQuick.Layouts
 
-// One row of the server list. The whole row chooses the server (one action). The choice is shown once: a 3 px
-// accent bar on the left edge and a ticked circle. Status is shown once, in one right-aligned column: the ping
-// when the server answers, a word only when it does not.
+// One row of the server list card, 68 px. The whole row chooses the server (one action); the page draws the choice, because
+// it slides between rows. Status is shown once, in one right-aligned column: the ping as a distance on a scale all rows
+// share, a word only when the server does not answer.
 AbstractButton {
     id: root
     required property string sid
@@ -16,6 +16,10 @@ AbstractButton {
     // "" (not probed yet), "checking", "up" or "down"
     property string probeState: ""
     property int ping: 0
+    property string players          // "166 players", for the official server
+    // The card's corners the row touches.
+    property bool first: false
+    property bool last: false
     signal select
     signal edit
     signal remove
@@ -24,18 +28,18 @@ AbstractButton {
 
     hoverEnabled: true
     focusPolicy: Qt.StrongFocus
-    padding: Theme.padCompact
-    leftPadding: Theme.s5
-    property int radius: Theme.rMd
+    padding: Theme.s2
+    leftPadding: mirrored ? Theme.s3 : Theme.s5
+    rightPadding: mirrored ? Theme.s5 : Theme.s3
+    implicitHeight: Math.max(68, implicitContentHeight + topPadding + bottomPadding)
     readonly property bool editable: kind === "saved"
     // The hosted server that is not running cannot answer: say that instead of "unreachable".
     readonly property string live: kind === "local" && ServerHost.state !== "running" ? "stopped" : probeState
-    readonly property color statusColor: live === "up" ? Theme.ok : live === "down" ? Theme.danger : Theme.textTertiary
     // The ping when it answers; a word only for the states that need one.
     readonly property string statusText: live === "up" ? qsTr("%1 ms").arg(ping) : live === "down" ? qsTr("Unreachable") : live === "stopped" ? qsTr("Not running") : live === "checking" ? qsTr("Checking\u2026") : "\u2014"
 
     Accessible.role: Accessible.RadioButton
-    Accessible.name: name + ", " + address + ", " + (live === "up" ? qsTr("reachable, %1 milliseconds").arg(ping) : statusText)
+    Accessible.name: name + ", " + address + ", " + (players !== "" ? players + ", " : "") + (live === "up" ? qsTr("reachable, %1 milliseconds").arg(ping) : statusText)
     // Not `Accessible.checked`: the button resets that to its own `checked`.
     checkable: true
     autoExclusive: true
@@ -51,52 +55,43 @@ AbstractButton {
         cursorShape: Qt.PointingHandCursor
     }
 
-    background: Item {
-        Card {
-            anchors.fill: parent
-            raised: root.hovered && !root.selected
-            fill: root.hovered ? Theme.cardHover : Theme.card
-            radius: root.radius
-            // The chosen row's cue.
-            Rectangle {
-                visible: root.selected
-                x: 0
-                y: Theme.s3
-                width: 3
-                height: parent.height - 2 * Theme.s3
-                radius: Theme.rXs
-                color: Theme.accent
+    background: Rectangle {
+        readonly property int corner: Theme.rMd - 1
+        color: root.hovered && !root.selected ? Theme.stateHover : "transparent"
+        topLeftRadius: root.first ? corner : 0
+        topRightRadius: topLeftRadius
+        bottomLeftRadius: root.last ? corner : 0
+        bottomRightRadius: bottomLeftRadius
+        Behavior on color {
+            ColorAnimation {
+                duration: Motion.fast
             }
         }
+        Rectangle {
+            visible: !root.first
+            width: parent.width
+            height: 1
+            color: Theme.border
+        }
         FocusRing {
-            grow: 3
+            active: root.visualFocus
+            grow: -2
+            radius: Theme.rSm
         }
     }
 
     contentItem: RowLayout {
         spacing: Theme.s4
 
-        // Choice circle: ticked when this is the server the game will use.
-        Item {
+        // The empty choice circle; the page's ticked one slides over it.
+        Rectangle {
             Layout.preferredWidth: 22
             Layout.preferredHeight: 22
             Layout.alignment: Qt.AlignVCenter
-            Accessible.ignored: true
-            Rectangle {
-                anchors.fill: parent
-                radius: width / 2
-                color: root.selected ? Theme.accent : "transparent"
-                border.width: root.selected ? 0 : 2
-                border.color: Theme.fieldBorder
-                Icon {
-                    anchors.centerIn: parent
-                    name: "check"
-                    size: 14
-                    stroke: 2.6
-                    color: Theme.accentText
-                    visible: root.selected
-                }
-            }
+            radius: width / 2
+            color: "transparent"
+            border.width: 2
+            border.color: Theme.fieldBorder
         }
 
         ColumnLayout {
@@ -108,6 +103,7 @@ AbstractButton {
                 spacing: Theme.gapInline
                 Txt {
                     id: nameTxt
+                    font.pixelSize: Theme.fsBody + 2
                     Layout.fillWidth: true
                     Layout.maximumWidth: nameMetrics.advanceWidth + 2
                     text: root.name
@@ -130,6 +126,7 @@ AbstractButton {
                 id: addrTxt
                 Layout.fillWidth: true
                 text: root.address
+                horizontalAlignment: Text.AlignLeft
                 kind: "caption"
                 mono: true
                 numeric: true
@@ -154,28 +151,45 @@ AbstractButton {
             }
         }
 
-        // Status: a dot and one value, right aligned so the numbers line up from row to row.
-        RowLayout {
-            Layout.preferredWidth: 112
-            Layout.alignment: Qt.AlignVCenter
-            spacing: Theme.gapInline
+        Txt {
+            visible: text !== ""
+            text: root.players
+            color: Theme.textSecondary
+            numeric: true
+            wrapMode: Text.NoWrap
             Accessible.ignored: true
-            Item {
-                Layout.fillWidth: true
+        }
+        Item {
+            Layout.preferredWidth: root.width < 720 ? 168 : 232
+            Layout.fillHeight: true
+            Accessible.ignored: true
+            PingLine {
+                visible: root.live === "up"
+                anchors.left: parent.left
+                anchors.right: statusTxt.left
+                anchors.rightMargin: Theme.s3
+                anchors.verticalCenter: parent.verticalCenter
+                ping: root.ping
             }
-            StatusDot {
-                color: root.statusColor
-                pulse: root.live === "up"
-                Layout.alignment: Qt.AlignVCenter
+            Icon {
+                visible: root.live === "down"
+                anchors.right: statusTxt.left
+                anchors.rightMargin: Theme.s2
+                anchors.verticalCenter: parent.verticalCenter
+                name: "warning"
+                size: 16
+                color: Theme.danger
             }
             Txt {
+                id: statusTxt
+                anchors.right: parent.right
+                height: parent.height
+                width: root.live === "up" ? Math.max(implicitWidth, 56) : implicitWidth
                 text: root.statusText
                 numeric: true
-                kind: "caption"
                 color: root.live === "up" ? Theme.text : root.live === "down" ? Theme.danger : Theme.textSecondary
                 wrapMode: Text.NoWrap
                 horizontalAlignment: Text.AlignRight
-                Layout.preferredWidth: 80
             }
         }
 

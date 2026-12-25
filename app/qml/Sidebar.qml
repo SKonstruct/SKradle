@@ -13,6 +13,7 @@ Rectangle {
     readonly property int targetWidth: collapsed ? collapsedWidth : expandedWidth
     property var items: []            // [{ label, icon }]
     property var itemRefs: []
+    property var hidden: []           // indices of items left out
     signal activated(int index)
     signal toggleCollapsed
 
@@ -98,6 +99,12 @@ Rectangle {
         pillTop = top;
         pillBottom = bottom;
     }
+    function snapPill() {
+        const ready = pillReady;
+        pillReady = false;
+        syncPill();
+        pillReady = ready;
+    }
     onCurrentChanged: syncPill()
     Component.onCompleted: {
         syncPill();
@@ -141,19 +148,26 @@ Rectangle {
                 Layout.fillWidth: true
                 text: modelData.label
                 glyph: modelData.icon
+                visible: !root.hidden.includes(index)
                 selected: root.current === index
                 collapsed: root.collapsed
+                // The rows below an item that appears or goes move at once, and the pill with them.
+                onYChanged: if (selected)
+                    root.snapPill()
                 onClicked: root.activated(index)
-                Keys.onUpPressed: root.focusItem(index - 1)
-                Keys.onDownPressed: root.focusItem(index + 1)
+                Keys.onUpPressed: root.focusItem(index - 1, -1)
+                Keys.onDownPressed: root.focusItem(index + 1, 1)
                 Keys.onReturnPressed: root.activated(index)
             }
         }
     }
 
-    function focusItem(i) {
+    // Focuses item `i`, or the next one shown in the direction of `step`.
+    function focusItem(i, step) {
         const n = items.length;
-        const idx = (i + n) % n;
+        let idx = (i + n) % n;
+        while (hidden.includes(idx))
+            idx = (idx + step + n) % n;
         const it = rep.itemAt(idx);
         if (it) {
             it.forceActiveFocus(Qt.TabFocusReason);

@@ -2,7 +2,7 @@
 
 All notable changes to SKradle. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions
 follow [Semantic Versioning](https://semver.org/). Nothing is released yet, so everything is under Unreleased (the first release is described by Added alone) and the
-number in `Cargo.toml` (`0.1.0`) is a placeholder. Entries say what a player or a tester would notice; the commit
+number in `Cargo.toml` (`1.0.0`) is the one the first release will have. Entries say what a player or a tester would notice; the commit
 history has the rest.
 
 ## [Unreleased]
@@ -11,7 +11,11 @@ history has the rest.
 
 - **New app icon**: a pink glyph with a darker-pink outline on black, on every OS (the app mark in the window, the macOS, Windows and Linux icons and the installer images).
 - **Titles in the SKonstruct typeface** (Unbounded), as on the website.
-- **Launch card backdrop**: all current event pictures drift right to left in a seamless loop, blurred and blended into each other and into the card (only while the window is active, and not at all under reduced motion).
+- **Home, redrawn**: the current event is on stage on the launch card, over slow waves of its own picture's colours, with all events below it. They take turns every 8 seconds, as in SKapsule: a wave carries the next picture in while the colours flow into its own. Pointing at an event holds it, choosing one starts its time anew, and with reduced motion they stay until you choose. The server, the mods and the Java the next launch uses are links to their pages. Without events the card shows the last 24 hours of players. Everything fits the window without scrolling.
+- **Launch sequence**: while the game starts, the logo comes forward, comes apart and winds, and each finished step (Steam, mods, server) is ticked off. Still under reduced motion.
+- **Servers, redrawn**: one list with a highlight that slides to the server you choose, and the ping drawn as a distance on one scale.
+- **Servers page, optional**: it is hidden until you turn on Settings > General > Show the Servers page. While it is hidden the game uses the official server; the server you chose is kept for when the page is back. The page cannot be hidden while your own server is running or busy.
+- **Mods, redrawn**: a denser list with search, preset and filters in one row, a plain sentence for who wins a shared file, and one banner for the mods that need a look.
 - **Players on Home, one number**: the live count comes from the Knight Launcher service (the one Knight Launcher shows), with its trend and peaks, and the Steam-based estimate ("About N", Live/Preview) is only shown when the service cannot be reached. The two counts no longer appear side by side.
 - **Automation**: `skradle ctl` and `skradle mcp` drive a separate, off-screen SKradle by commands, for testing. The one you play with cannot be controlled.
 - **Tools**: a warning when Discord Clips is running, which can make the game's editors lag.
@@ -23,25 +27,23 @@ history has the rest.
 - **Players on Home**: the players-online history (figures and the 24-hour, 7-day and 30-day charts) is shown on Home itself instead of in a dialog.
 - **Single instance**: starting SKradle while it is already open brings the open window to the front instead of
   starting a second launcher. Screen readers now hear the Home status and toasts.
-- **Home and mods look**: Home's players strip shows the numbers large with a "Live"/"Preview" caption, the launch card
-  has a soft blurred backdrop from the event banners, and mods without a picture show their first letter. Graphics
-  options stay hidden until graphics enhancements are on.
-- **Polish**: Home's blocks fade in one after another the first time it opens, the launch ring settles when the game
-  starts, banners and mod pictures fade in when loaded, news shows quiet placeholders while loading, and dialogs blur the
-  window behind them. The Settings tabs' underline slides to the current tab. The fades, the settle and the slide are off under reduced motion.
+- **Letter tiles**: mods without a picture show their first letter. Graphics options stay hidden until graphics enhancements are on.
+- **Polish**: Home's blocks fade in one after another the first time it opens, banners
+  and mod pictures fade in when loaded, news shows quiet placeholders while loading, and dialogs blur the
+  window behind them. The Settings tabs' underline slides to the current tab. The fades and the slide are off under reduced motion.
 - **Graphics agent download**: with Settings > Graphics > Enable graphics enhancements on, SKradle downloads the newest
   `skgfx` release's agent jar (verified against GitHub's SHA-256 of the file) and keeps it up to date by itself, silently;
   until a release exists the page says so. A jar placed by hand (`scripts/agent.sh`) is never replaced. Reset buttons
   next to Render scale, Sharpening and Frame cap; the defaults are 100 %, 0 %, the FPS counter on, frame generation off
   and a frame cap of the screen's own refresh rate.
-- **Shader effects** (experimental, off by default): ambient occlusion, bloom and colour grading on the 3D scene, from the
-  graphics agent.
+- **Shader effects** (off by default): ambient occlusion, soft shadows, lamp light, bloom and colour grading on
+  the 3D scene, from the graphics agent. **Shader quality** (Low, Medium, High, Ultra; Ultra by default) sets how much of it is drawn.
 - **Java for the graphics enhancements**: when none that can load the agent (Java 24 or newer with `java.instrument`) is
   found, SKradle asks, then downloads a Temurin 25 runtime (about 50 MB, from Eclipse Adoptium, checked against its
   SHA-256) into its own folder and uses it for the game. Nothing else on the computer is changed.
 - **Game editors** are no longer looked up when the Tools page opens: they are brought up to date, with the page showing
   it, when you open one.
-- **Launcher app** (Qt Quick, one look on every OS) with five pages: **Home**, **Servers**, **Mods**, **Tools** and **Settings**;
+- **Launcher app** (Qt Quick, one look on every OS) with five pages: **Home**, **Servers** (optional), **Mods**, **Tools** and **Settings**;
   light and dark theme; reduced-motion setting; English with a translation catalogue and a pseudo-language for layout
   testing; the launch, mod and folder error sentences are translatable too.
 - **Home**: the launch card (update, launching and running states); the three latest Spiral Knights news items; an
@@ -56,8 +58,8 @@ history has the rest.
   cleaning or purging switch, or a game update), writes the server choice and starts the game directly on a suitable
   Java, and Home says which of these it is doing; a Steam copy is
   signed in through Steam (SKradle starts Steam and waits for it if needed).
-- **Settings**: the game install to use, Java, memory (RAM), garbage collector and explicit-GC behaviour (recommended
-  values by default: 4096 MB, G1, explicit GC disabled), extra JVM arguments; file cleaning, file purging and *Reset game files*; the graphics enhancements (render scale, sharpening,
+- **Settings**: the game install to use, Java, memory (RAM), garbage collector (recommended
+  values by default: 4096 MB, G1), extra JVM arguments; file cleaning, file purging and *Reset game files*; the graphics enhancements (render scale, sharpening,
   sharp HUD, frame generation, frame cap, FPS counter) passed to the game as the skgfx agent, which needs Java 24 or
   newer; Discord Rich Presence (off by default); appearance,
   language, reduced motion, hiding the launcher while playing, update check, crash reports; version and links.
@@ -119,6 +121,8 @@ history has the rest.
 
 ### Fixed
 
+- **Graphics memory piling up**: the game can free an old area's graphics memory again. The "Disable explicit garbage
+  collection" option stopped that; it is gone, and the same flag in the game folder's `extra.txt` (from Knight Launcher) is removed.
 - **Memory and Java settings** are no longer overridden by a `_JAVA_OPTIONS` variable another program left behind.
 - **Alt client**: a closed one no longer lingers as a dead process, and two quick clicks no longer prepare the game folder at once.
 - **Cancel** while a launch is preparing now stops before the next change to the game folder, and an alt client waits for the main launch to finish preparing.
@@ -126,6 +130,7 @@ history has the rest.
 - **Linux**: tiling and Wayland compositors no longer leave the game window blank.
 - **A crash while mods were being applied** is now rolled back at the next launch even if that launch applies no mods.
 - **Screen readers** are told when an update is ready to install, read headings, the launch status and server console lines that were silent, and no longer call the selected option or server "off".
+- **Arabic**: choosing it while SKradle is open now turns the pages right to left at once, not only after a restart.
 - **Mods page**: files added to or removed from the mods folder show up when you open the page.
 - **A rare freeze**: a crash inside the log writer is no longer able to hang the launcher.
 - **Event banners**: a picture that changes behind the same address is fetched again after 30 days (the old one stays

@@ -11,6 +11,12 @@ pub fn is_skgfx_line(line: &str) -> bool {
     line.starts_with("-Dskgfx.") || (line.starts_with("-javaagent:") && line.contains("skgfx-agent"))
 }
 
+/// `-XX:+DisableExplicitGC`, which Knight Launcher writes. The game asks for a collection at each area change to free the
+/// old area's graphics memory; with this flag that memory piles up.
+pub fn is_explicit_gc_line(line: &str) -> bool {
+    line.trim() == "-XX:+DisableExplicitGC"
+}
+
 /// Replaces every line `owns` claims with `managed` (appended at the end) and keeps all other lines in order.
 /// Calling it again with the same input gives the same text. The file's line ending style is kept.
 pub fn apply(existing: &str, managed: &[String], owns: impl Fn(&str) -> bool) -> String {

@@ -23,6 +23,7 @@ use std::ffi::OsString;
 use std::io;
 use std::path::{Path, PathBuf};
 
+use crate::extra_txt::is_explicit_gc_line;
 use crate::game::{GameInstall, Os};
 use crate::getdown::CommandSpec;
 use crate::getdown_launch::{extra_jvm_args, process_arg, AppLaunch, ConfigError, LaunchConfig, Target};
@@ -62,9 +63,6 @@ impl GarbageCollector {
     }
 }
 
-/// The flag that ignores `System.gc()` calls.
-pub const DISABLE_EXPLICIT_GC: &str = "-XX:+DisableExplicitGC";
-
 /// True for JVM flags that select a collector (`-XX:+UseG1GC`, `-XX:+UseZGC`, ...). The JVM refuses to start with two
 /// of them ("Conflicting collector combinations"), so a chosen collector replaces any the game already names.
 pub fn is_collector_flag(arg: &str) -> bool {
@@ -81,8 +79,6 @@ pub struct DirectOptions {
     /// Replaces every collector flag of `getdown.txt` and `extra.txt` with this one, unless the player's own `jvm_args`
     /// name a collector (those win and are never doubled).
     pub collector: GarbageCollector,
-    /// Adds `-XX:+DisableExplicitGC` once.
-    pub disable_explicit_gc: bool,
     /// Drops `extra.txt` lines for which this returns true (the alt client drops the graphics agent's).
     pub skip_extra_line: Option<fn(&str) -> bool>,
     /// Added after everything else, so they win over earlier flags.
@@ -102,7 +98,6 @@ impl Default for DirectOptions {
             main_class: None,
             memory: None,
             collector: GarbageCollector::Default,
-            disable_explicit_gc: false,
             skip_extra_line: None,
             jvm_args: Vec::new(),
             system_props: Vec::new(),
@@ -218,10 +213,7 @@ pub fn command_with_env(
             jvm.push(flag.to_owned());
         }
     }
-    if options.disable_explicit_gc {
-        jvm.retain(|arg| arg != DISABLE_EXPLICIT_GC);
-        jvm.push(DISABLE_EXPLICIT_GC.to_owned());
-    }
+    jvm.retain(|arg| !is_explicit_gc_line(arg));
     args.extend(jvm.into_iter().map(OsString::from));
     args.extend(options.jvm_args.iter().map(OsString::from));
 
@@ -379,21 +371,14 @@ code/lwjgl-natives-linux.jar:code/commons-logging.jar"
     }
 
     #[test]
-    fn disabling_explicit_gc_adds_the_flag_exactly_once() {
-        let options = DirectOptions { disable_explicit_gc: true, ..DirectOptions::default() };
-        let args = build(
-            Some(
-                "-XX:+DisableExplicitGC
-",
-            ),
-            &options,
-            Os::Linux,
-        );
-        assert_eq!(count(&args, |a| a == DISABLE_EXPLICIT_GC), 1);
-        let args = build(None, &options, Os::Linux);
-        assert_eq!(count(&args, |a| a == DISABLE_EXPLICIT_GC), 1);
-        let off = build(None, &DirectOptions::default(), Os::Linux);
-        assert_eq!(count(&off, |a| a == DISABLE_EXPLICIT_GC), 0);
+    fn the_flag_that_stops_the_games_own_collections_is_dropped_unless_the_player_adds_it() {
+        let flag = "-XX:+DisableExplicitGC";
+        let extra = Some("-XX:+DisableExplicitGC\n-Dkeep=1\n");
+        let args = build(extra, &DirectOptions::default(), Os::Linux);
+        assert_eq!(count(&args, |a| a == flag), 0, "{args:?}");
+        assert!(args.contains(&"-Dkeep=1".to_owned()));
+        let own = DirectOptions { jvm_args: vec![flag.into()], ..DirectOptions::default() };
+        assert_eq!(count(&build(extra, &own, Os::Linux), |a| a == flag), 1);
     }
 
     #[test]

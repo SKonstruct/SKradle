@@ -265,6 +265,9 @@ Item {
                     id: tabsFlow
                     width: parent.width
                     spacing: Theme.s2
+                    // The underline slides only from a place the tabs have really been laid out in.
+                    onPositioningComplete: if (width > 0 && !underline.ready)
+                        Qt.callLater(() => underline.ready = true)
                     Repeater {
                         id: tabsRep
                         model: page.sectionNames
@@ -280,10 +283,7 @@ Item {
                 // One underline that slides to the current tab (and down a row when the tabs wrap).
                 Rectangle {
                     id: underline
-                    readonly property Item tab: {
-                        tabsRep.count;
-                        return tabsRep.itemAt(page.currentSection);
-                    }
+                    readonly property Item tab: tabsRep.count > 0 ? tabsRep.itemAt(page.currentSection) : null
                     property bool ready: false
                     visible: tab !== null
                     x: tab ? tab.x + Theme.s3 : 0
@@ -292,7 +292,6 @@ Item {
                     height: 2
                     radius: 1
                     color: Theme.accentFg
-                    Component.onCompleted: ready = true
                     Behavior on x {
                         enabled: underline.ready
                         NumberAnimation {
@@ -405,6 +404,23 @@ Item {
                             checked: Settings.reduceMotion
                             onToggled: Settings.reduceMotion = checked
                             Accessible.name: qsTr("Reduce motion")
+                        }
+                    }
+                    Sep {}
+                    SettingRow {
+                        id: serversRow
+                        // The hosted server's controls are on that page. The host is only looked at (and made) while it shows.
+                        readonly property bool hosting: Data.serversShown && ["starting", "running", "stopping", "busy"].includes(ServerHost.state)
+                        label: qsTr("Show the Servers page")
+                        hint: hosting ? qsTr("Can't be hidden while your server is running or busy. Stop it on the Servers page first.") : qsTr("Play on private servers or run your own. While this is off, the game uses the official server.")
+                        Item {
+                            Layout.fillWidth: true
+                        }
+                        SSwitch {
+                            enabled: !serversRow.hosting
+                            checked: Data.serversShown
+                            onToggled: Settings.showServers = checked
+                            Accessible.name: qsTr("Show the Servers page")
                         }
                     }
                     Sep {}
@@ -646,19 +662,6 @@ Item {
                     }
                     Sep {}
                     SettingRow {
-                        label: qsTr("Disable explicit garbage collection")
-                        hint: qsTr("Ignores the game's own requests to collect garbage, which avoids some stop-the-world pauses.")
-                        Item {
-                            Layout.fillWidth: true
-                        }
-                        SSwitch {
-                            checked: Settings.disableExplicitGc
-                            onToggled: Settings.disableExplicitGc = checked
-                            Accessible.name: qsTr("Disable explicit garbage collection")
-                        }
-                    }
-                    Sep {}
-                    SettingRow {
                         label: qsTr("Extra Java arguments")
                         hint: qsTr("Added last, so they win over the options above. Separate with spaces; quote values that contain spaces.")
                         STextField {
@@ -879,7 +882,7 @@ Item {
                         Sep {}
                         SettingRow {
                             label: qsTr("Shader effects")
-                            hint: qsTr("Experimental. Ambient occlusion, bloom and colour grading on the 3D scene.")
+                            hint: qsTr("Ambient occlusion, bloom and colour grading on the 3D scene.")
                             Item {
                                 Layout.fillWidth: true
                             }
@@ -887,6 +890,19 @@ Item {
                                 checked: Settings.shaderEffects
                                 onToggled: Settings.shaderEffects = checked
                                 Accessible.name: qsTr("Shader effects")
+                            }
+                        }
+                        Sep {}
+                        SettingRow {
+                            label: qsTr("Shader quality")
+                            hint: qsTr("Higher levels look better and need a faster graphics card.")
+                            ValueCombo {
+                                enabled: Settings.shaderEffects
+                                values: ["0", "1", "2", "3"]
+                                model: [qsTr("Low"), qsTr("Medium"), qsTr("High"), qsTr("Ultra")]
+                                current: String(Settings.shaderQuality)
+                                onChosen: v => Settings.shaderQuality = Number(v)
+                                Accessible.name: qsTr("Shader quality")
                             }
                         }
                         Sep {}

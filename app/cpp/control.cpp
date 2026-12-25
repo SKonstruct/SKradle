@@ -592,7 +592,13 @@ QJsonValue answer(const QJsonObject &request) {
     if (command == QLatin1String("choose")) return choose(request), QJsonValue();
     if (command == QLatin1String("get")) return get(request);
     if (command == QLatin1String("grab")) return grab(request);
-    if (command == QLatin1String("go")) return call_window("go", request.value("page").toInt()), QJsonValue();
+    if (command == QLatin1String("go")) {
+        const int page = request.value("page").toInt();
+        call_window("go", page);
+        if (window()->property("current").toInt() != page)
+            fail(QStringLiteral("that page is hidden (Settings > General shows it)"));
+        return QJsonValue();
+    }
     if (command == QLatin1String("state")) {
         if (!g_sample) fail(QStringLiteral("named states need sample data (start with --sample)"));
         return call_window("setupShot", request.value("name").toString()), QJsonValue();

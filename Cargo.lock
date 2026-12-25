@@ -966,7 +966,7 @@ checksum = "3a219298ac11a56ea9a6d2120044824d6f01aeb034955e7af7bc16858527deea"
 
 [[package]]
 name = "skradle-app"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "base64",
  "cxx",
@@ -983,7 +983,7 @@ dependencies = [
 
 [[package]]
 name = "skradle-core"
-version = "0.1.0"
+version = "1.0.0"
 dependencies = [
  "base64",
  "ed25519-dalek",

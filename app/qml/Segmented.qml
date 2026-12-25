@@ -46,11 +46,8 @@ FocusScope {
     }
 
     // The pill's two edges, followed separately so the leading one can move first.
-    readonly property var seg: {
-        row.implicitWidth;
-        rep.count;
-        return rep.itemAt(currentIndex);
-    }
+    property int made: 0
+    readonly property var seg: made > 0 ? rep.itemAt(currentIndex) : null
     readonly property real targetL: seg ? row.x + seg.x : 0
     readonly property real targetR: seg ? row.x + seg.x + seg.width : 0
     property real pillL: 0
@@ -114,6 +111,9 @@ FocusScope {
         Repeater {
             id: rep
             model: root.model
+            // `itemAt` is no binding: look again whenever a segment comes or goes.
+            onItemAdded: root.made++
+            onItemRemoved: root.made++
             AbstractButton {
                 id: segBtn
                 required property int index

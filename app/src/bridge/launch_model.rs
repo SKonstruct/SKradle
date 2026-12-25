@@ -51,7 +51,7 @@ pub mod qobject {
         #[qinvokable]
         fn dismiss(self: Pin<&mut LaunchModel>);
 
-        /// Screenshots only: shows a state without running anything.
+        /// Screenshots only: shows a state ("launching-mods": at that step) without running anything.
         #[qinvokable]
         fn force(self: Pin<&mut LaunchModel>, state: &QString, progress: f64);
     }
@@ -242,7 +242,17 @@ impl qobject::LaunchModel {
     }
 
     pub fn force(mut self: Pin<&mut Self>, state: &QString, progress: f64) {
-        let phase = match state.to_string().as_str() {
+        // "launching-mods": a launch at that step.
+        let state = state.to_string();
+        let (state, step) = state.split_once('-').unwrap_or((state.as_str(), ""));
+        let step = match step {
+            "steam" => Step::Steam,
+            "mods" => Step::Mods,
+            "server" => Step::Server,
+            "starting" => Step::Starting,
+            _ => Step::Preparing,
+        };
+        let phase = match state {
             "updating" => Phase::Updating,
             "launching" => Phase::Launching,
             "running" => Phase::Running,
@@ -257,12 +267,8 @@ impl qobject::LaunchModel {
             String::new()
         };
         let known = (phase == Phase::Updating && progress > 0.0).then_some(progress.min(1.0));
-        self.as_mut().rust_mut().status = Status {
-            phase,
-            step: if known.is_some() { Step::Downloading } else { Step::Preparing },
-            progress: known,
-            message,
-        };
+        self.as_mut().rust_mut().status =
+            Status { phase, step: if known.is_some() { Step::Downloading } else { step }, progress: known, message };
         self.show();
     }
 }

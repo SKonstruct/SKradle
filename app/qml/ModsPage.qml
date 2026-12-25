@@ -19,7 +19,8 @@ Item {
     readonly property alias scroller: scaffold.scroller
     readonly property bool gameOk: GameModel.state === "ready"
     readonly property string cmd: ModsText.cmdKey
-    readonly property int tagsCol: width < 760 ? 132 : 148
+    readonly property int tagsCol: width < 760 ? 132 : 220
+    readonly property bool wide: scaffold.width >= 1060 - 224
 
     readonly property var all: {
         if (shotEmpty)
@@ -54,6 +55,64 @@ Item {
         return needle.length === 0 || m.search.indexOf(needle) >= 0;
     }
     readonly property var shown: all.filter(m => passStatus(m, activeStatus) && passTag(m, activeTag) && passText(m))
+    // The rows are kept by file, so a changed mod updates its row in place (and its switch and picture can animate)
+    // instead of the whole list being built again.
+    readonly property var byFile: {
+        const out = {};
+        for (const m of all)
+            out[m.file] = m;
+        return out;
+    }
+    // What a row that is on its way out shows for a moment.
+    readonly property var gone: ({
+            file: "",
+            name: "",
+            version: "",
+            author: "",
+            description: "",
+            image: "",
+            container: "",
+            parts: 0,
+            size: 0,
+            file_note: "",
+            tags: [],
+            warnings: [],
+            conflicts: [],
+            enabled: false,
+            warning: false,
+            incompatible: false,
+            needs_ok: false,
+            error: null,
+            error_detail: ""
+        })
+    ListModel {
+        id: rowModel
+    }
+    function syncRows() {
+        const want = {};
+        for (const m of shown)
+            want[m.file] = true;
+        for (let i = rowModel.count - 1; i >= 0; --i)
+            if (!want[rowModel.get(i).file])
+                rowModel.remove(i);
+        for (let i = 0; i < shown.length; ++i) {
+            const file = shown[i].file;
+            if (i < rowModel.count && rowModel.get(i).file === file)
+                continue;
+            let at = -1;
+            for (let j = i + 1; j < rowModel.count; ++j)
+                if (rowModel.get(j).file === file) {
+                    at = j;
+                    break;
+                }
+            if (at < 0)
+                rowModel.insert(i, {
+                    file: file
+                });
+            else
+                rowModel.move(at, i, 1);
+        }
+    }
     // Chip counts say what the chip would show given the other two filters, so a count always matches the list.
     function statusCount(st) {
         return all.filter(m => passStatus(m, st) && passTag(m, activeTag) && passText(m)).length;
@@ -69,7 +128,8 @@ Item {
             ModsModel.moveMod(shown[index].file, to);
     }
     readonly property bool filtering: activeStatus !== "all" || activeTag !== "" || needle.length > 0
-    // What the two filters offer: the status segments (Warnings only when there are some) and the types.
+    // What the two filters offer: the status segments and the types. The mods with a problem are not a segment: the
+    // banner above the list shows them.
     readonly property var statusModel: {
         const m = [
             {
@@ -79,21 +139,15 @@ Item {
             },
             {
                 id: "enabled",
-                label: qsTr("Enabled"),
+                label: qsTr("On"),
                 badge: String(statusCount("enabled"))
             },
             {
                 id: "disabled",
-                label: qsTr("Disabled"),
+                label: qsTr("Off"),
                 badge: String(statusCount("disabled"))
             }
         ];
-        if (warnCount > 0)
-            m.push({
-                id: "warning",
-                label: qsTr("Warnings"),
-                badge: String(statusCount("warning"))
-            });
         return m;
     }
     readonly property var typeModel: {
@@ -141,7 +195,7 @@ Item {
     }
     function resetShot() {
         nameDlg.close();
-        presetMenu.close();
+        moreMenu.close();
         dropForced = false;
         shotEmpty = false;
         setSearch("");
@@ -231,7 +285,7 @@ Item {
             nameDlg.start("save", "", page.ownPresets);
             break;
         case "preset-menu":
-            presetMenu.popup(presetMenuBtn, presetMenuBtn.width - presetMenu.width, presetMenuBtn.height + Theme.s1);
+            moreMenu.popup(moreBtn, moreBtn.width - moreMenu.width, moreBtn.height + Theme.s1);
             break;
         case "pack-update":
             ModsModel.forcePack("update");
@@ -271,6 +325,7 @@ Item {
 
     // Keep the selection and the focused row valid whenever the list or the filter changes.
     onShownChanged: {
+        syncRows();
         const keep = {};
         for (const m of shown)
             if (sel[m.file] === true)
@@ -464,20 +519,27 @@ Item {
         id: scaffold
         anchors.fill: parent
         title: qsTr("Mods")
-        subtitle: !page.gameOk ? qsTr("Mods are applied when the game starts.") : page.all.length === 0 ? qsTr("Add mods, or install SirDank\u2019s Modpack.") : page.filtering ? qsTr("Showing %1 of %2 mods").arg(page.shown.length).arg(page.all.length) : qsTr("%1 of %2 enabled").arg(page.enabledCount).arg(page.all.length)
+        subtitle: !page.gameOk ? qsTr("Mods are applied when the game starts.") : page.all.length === 0 ? qsTr("Add mods, or install SirDank\u2019s Modpack.") : page.filtering ? qsTr("%1 of %2 shown").arg(page.shown.length).arg(page.all.length) : qsTr("%1 of %2 on").arg(page.enabledCount).arg(page.all.length)
         actions: [
+            SButton {
+                visible: page.all.length > 0 && page.wide
+                variant: "ghost"
+                glyph: "folder"
+                text: qsTr("Open folder")
+                Accessible.name: qsTr("Open the mods folder")
+                onClicked: page.openFolder()
+            },
+            IconButton {
+                visible: page.all.length > 0 && !page.wide
+                glyph: "folder"
+                tip: qsTr("Open the mods folder")
+                onClicked: page.openFolder()
+            },
             PackButton {
                 id: packBtn
                 visible: page.gameOk || page.all.length > 0
                 usable: page.gameOk
                 onCheckRequested: ModsModel.checkPack()
-            },
-            SButton {
-                visible: page.all.length > 0
-                glyph: "folder"
-                text: qsTr("Open folder")
-                Accessible.name: qsTr("Open the mods folder")
-                onClicked: page.openFolder()
             },
             SButton {
                 visible: page.all.length > 0
@@ -491,7 +553,7 @@ Item {
 
         ColumnLayout {
             Layout.fillWidth: true
-            spacing: Theme.s3
+            spacing: Theme.s4
 
             // No game, but there are mods to look at.
             Banner {
@@ -550,20 +612,27 @@ Item {
                 onDismissed: page.issues = []
             }
 
-            // Search, or the bulk bar in its place (the list never moves).
+            // Search and filters in one row (two in a narrow window). With mods selected the bulk bar takes the search
+            // row's place, so the list never moves.
             Item {
+                id: toolbar
                 Layout.fillWidth: true
                 visible: page.all.length > 0
-                implicitHeight: Theme.hMd
-                RowLayout {
-                    anchors.fill: parent
-                    visible: page.selectedFiles.length === 0
-                    spacing: Theme.s2
+                implicitHeight: tools.implicitHeight
+                readonly property bool selecting: page.selectedFiles.length > 0
+                GridLayout {
+                    id: tools
+                    width: parent.width
+                    columns: page.wide ? 2 : 1
+                    columnSpacing: Theme.s2
+                    rowSpacing: Theme.s2
                     STextField {
                         id: search
                         glyph: "search"
                         Layout.fillWidth: true
-                        Layout.maximumWidth: 360
+                        visible: !toolbar.selecting || page.wide
+                        opacity: toolbar.selecting ? 0 : 1
+                        enabled: !toolbar.selecting
                         placeholderText: qsTr("Search mods")
                         label: qsTr("Search mods")
                         onTextChanged: page.query = text
@@ -575,35 +644,60 @@ Item {
                         }
                     }
                     Item {
-                        Layout.fillWidth: true
+                        visible: toolbar.selecting && !page.wide
+                        implicitHeight: Theme.hMd
                     }
-                    SComboBox {
-                        id: presetBox
-                        visible: page.presetNames.length > 0
-                        enabled: page.gameOk && !page.busy
-                        model: page.presetNames
-                        currentIndex: page.presetNames.indexOf(ModsModel.preset)
-                        displayText: ModsModel.preset !== "" ? ModsModel.preset : qsTr("Custom")
-                        Accessible.name: qsTr("Preset: %1").arg(displayText)
-                        onActivated: index => page.switchPreset(page.presetNames[index])
-                    }
-                    IconButton {
-                        id: presetMenuBtn
-                        enabled: page.gameOk && !page.busy
-                        glyph: "more"
-                        tip: qsTr("Presets")
-                        onClicked: presetMenu.popup(presetMenuBtn, presetMenuBtn.width - presetMenu.width, presetMenuBtn.height + Theme.s1)
-                    }
-                    IconButton {
-                        id: helpBtn
-                        glyph: "question"
-                        tip: qsTr("Keyboard shortcuts")
-                        onClicked: help.opened ? help.close() : help.open()
+                    RowLayout {
+                        opacity: toolbar.selecting && page.wide ? 0 : 1
+                        enabled: opacity > 0
+                        spacing: Theme.s2
+                        SComboBox {
+                            id: presetBox
+                            quiet: true
+                            visible: page.presetNames.length > 0
+                            enabled: page.gameOk && !page.busy
+                            Layout.preferredWidth: 168
+                            model: page.presetNames
+                            currentIndex: page.presetNames.indexOf(ModsModel.preset)
+                            displayText: qsTr("Preset: %1").arg(ModsModel.preset !== "" ? ModsModel.preset : qsTr("Custom"))
+                            Accessible.name: displayText
+                            onActivated: index => page.switchPreset(page.presetNames[index])
+                        }
+                        Segmented {
+                            Layout.preferredHeight: Theme.hMd
+                            label: qsTr("Show by status")
+                            model: page.statusModel
+                            currentId: page.activeStatus
+                            onPicked: id => page.status = id
+                        }
+                        SComboBox {
+                            quiet: true
+                            visible: page.typeModel.length > 1
+                            Layout.preferredWidth: 136
+                            Layout.fillWidth: !page.wide
+                            Layout.maximumWidth: 200
+                            model: page.typeModel.map(t => t.label)
+                            currentIndex: Math.max(0, page.typeModel.findIndex(t => t.id === page.activeTag))
+                            Accessible.name: qsTr("Show by type")
+                            Accessible.description: displayText
+                            onActivated: i => page.tag = page.typeModel[i].id
+                        }
+                        Item {
+                            Layout.fillWidth: true
+                            visible: !page.wide
+                        }
+                        IconButton {
+                            id: moreBtn
+                            glyph: "more"
+                            tip: qsTr("Presets and help")
+                            onClicked: moreMenu.popup(moreBtn, moreBtn.width - moreMenu.width, moreBtn.height + Theme.s1)
+                        }
                     }
                 }
                 SelectionBar {
-                    anchors.fill: parent
-                    visible: page.selectedFiles.length > 0
+                    width: parent.width
+                    height: Theme.hMd
+                    visible: toolbar.selecting
                     count: page.selectedFiles.length
                     canAct: page.gameOk && !page.busy
                     onEnable: page.setEnabled(page.selectedFiles, true)
@@ -613,24 +707,18 @@ Item {
                 }
             }
 
-            ModFilters {
-                Layout.fillWidth: true
-                Layout.topMargin: Theme.gapSection - Theme.s3   // the page's section spacing above the filter row
-                visible: page.all.length > 0
-                statusModel: page.statusModel
-                typeModel: page.typeModel
-                status: page.activeStatus
-                tag: page.activeTag
-                onStatusPicked: id => page.status = id
-                onTagPicked: id => page.tag = id
-            }
-
-            Txt {
-                Layout.fillWidth: true
-                visible: page.all.length > 1 && !ModsModel.autoSort
-                kind: "caption"
-                color: Theme.textSecondary
-                text: page.filtering ? qsTr("Clear the search and filters to change the order.") : qsTr("Drag the handle (or press Alt with the arrow keys) to change the order. A mod lower in the list wins when two change the same file.")
+            // The mods with a problem: which, and a way to see only them and back.
+            Banner {
+                visible: page.warnCount > 0
+                kind: "warn"
+                text: qsTr("%n mod(s) need a look", "", page.warnCount) + (page.warnCount === 1 ? ": " + page.all.find(m => m.warning).name : "")
+                actionText: page.activeStatus === "warning" ? qsTr("Show all mods") : qsTr("Show")
+                onAction: {
+                    const only = page.activeStatus !== "warning";
+                    page.clearFilters();
+                    if (only)
+                        page.status = "warning";
+                }
             }
 
             // The rows: one tab stop, arrow keys inside.
@@ -695,27 +783,30 @@ Item {
                     }
                 }
 
+                Card {
+                    anchors.fill: parent
+                }
                 Column {
                     id: rowCol
                     width: parent.width
-                    spacing: Theme.s2
                     Repeater {
                         id: rows
-                        model: page.shown
+                        model: rowModel
                         delegate: ModRow {
-                            required property var modelData
+                            required property string file
                             required property int index
                             width: rowCol.width
-                            item: modelData
+                            item: page.byFile[file] ?? page.gone
+                            first: index === 0
+                            last: index === rowModel.count - 1
                             tagsWidth: page.tagsCol
-                            selected: page.sel[modelData.file] === true
+                            selected: page.sel[file] === true
                             canToggle: page.gameOk && !page.busy
                             reorderable: page.canReorder
-                            rowStep: height + rowCol.spacing
                             onMoveRequested: steps => page.moveMod(index, steps)
                             showFocus: rowsScope.activeFocus && page.keyboardNav && page.cur === index
                             onClicked: mods => page.clickRow(index, mods)
-                            onToggled: on => page.setEnabled([modelData.file], on)
+                            onToggled: on => page.setEnabled([file], on)
                         }
                     }
                 }
@@ -776,12 +867,12 @@ Item {
         forceActive: page.dropForced
     }
 
-    // Keyboard help, opened by the "?" button.
+    // Keyboard and order help, opened from the "..." menu.
     Popup {
         id: help
-        parent: helpBtn
-        x: helpBtn.width - width
-        y: helpBtn.height + Theme.s1
+        parent: moreBtn
+        x: moreBtn.width - width
+        y: moreBtn.height + Theme.s1
         width: 320
         padding: Theme.s4
         modal: false
@@ -818,6 +909,20 @@ Item {
                     }
                 }
             }
+            Divider {}
+            Txt {
+                Layout.fillWidth: true
+                text: qsTr("Order")
+                kind: "heading"
+                Accessible.role: Accessible.Heading
+                Accessible.name: text
+            }
+            Txt {
+                Layout.fillWidth: true
+                paragraph: true
+                color: Theme.textSecondary
+                text: ModsModel.autoSort ? qsTr("Automatic order is on, so SKradle sorts the mods for you. Turn it off in Settings to sort them yourself.") : page.filtering ? qsTr("Clear the search and filters to change the order.") : qsTr("Drag the handle (or press Alt with the arrow keys) to change the order. A mod lower in the list wins when two change the same file.")
+            }
         }
     }
 
@@ -830,27 +935,33 @@ Item {
     }
 
     SMenu {
-        id: presetMenu
+        id: moreMenu
         width: 240
+        readonly property bool usable: page.gameOk && !page.busy
         SMenuItem {
             text: qsTr("Save as preset\u2026")
+            enabled: moreMenu.usable
             onTriggered: nameDlg.start("save", page.ownPresetCurrent ? ModsModel.preset : "", page.ownPresets)
         }
         SMenuItem {
             text: qsTr("Rename preset\u2026")
+            enabled: moreMenu.usable
             visible: page.ownPresetCurrent
             height: visible ? implicitHeight : 0
             onTriggered: nameDlg.start("rename", ModsModel.preset, page.ownPresets)
         }
-        SMenuSeparator {
-            visible: page.ownPresetCurrent
-        }
         SMenuItem {
             danger: true
+            enabled: moreMenu.usable
             text: qsTr("Delete preset\u2026")
             visible: page.ownPresetCurrent
             height: visible ? implicitHeight : 0
-            onTriggered: deletePresetDlg.openFrom(presetMenuBtn)
+            onTriggered: deletePresetDlg.openFrom(moreBtn)
+        }
+        SMenuSeparator {}
+        SMenuItem {
+            text: qsTr("Keyboard shortcuts and order")
+            onTriggered: help.open()
         }
     }
     PresetNameDialog {

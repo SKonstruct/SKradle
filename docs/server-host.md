@@ -196,7 +196,7 @@ for a VPN), the port, the key and the content URL. It says plainly when the serv
 
 ## In the app
 
-The Servers page (`app/qml/ServersPage.qml`) has the **control strip** "Your server" above the list. Code:
+The Servers page (`app/qml/ServersPage.qml`, hidden until Settings > General > Show the Servers page is on; it cannot be hidden while the server runs or is busy) has the **control strip** "Your server" above the list. Code:
 `app/src/server_host.rs` (trait `ServerHost`, `RealHost` on top of `core::serverhost`), bridge `ServerHost` in
 `app/src/bridge/server_host_model.rs`.
 

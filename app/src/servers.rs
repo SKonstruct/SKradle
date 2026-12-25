@@ -60,6 +60,16 @@ pub fn selected_server_from(config_dir: &Path) -> Option<Server> {
     ServerList::load(&config_dir.join(FILE)).selected_server().cloned()
 }
 
+/// The server a launch uses: Official while the Servers page is hidden, so that nobody plays on a server the window
+/// does not show. The stored selection stays and counts again once the page is back.
+pub fn launch_server(config_dir: &Path, page_shown: bool) -> Option<Server> {
+    if page_shown {
+        selected_server_from(config_dir)
+    } else {
+        None
+    }
+}
+
 /// `host:port`, with an IPv6 host in brackets.
 pub fn address_text(host: &str, port: u16) -> String {
     if host.contains(':') && !host.starts_with('[') {

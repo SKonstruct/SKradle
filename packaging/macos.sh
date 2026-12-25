@@ -14,6 +14,8 @@ arch=${4:-macos}
 root=$(cd "$(dirname "$0")/.." && pwd)
 
 work=$(mktemp -d)
+# A leftover SKradle.app shows up as a second copy in macOS's app lists.
+trap 'rm -rf "${work:?}"' EXIT
 app="$work/SKradle.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$binary" "$app/Contents/MacOS/skradle"
@@ -21,7 +23,7 @@ cp "$root/assets/icons/skradle.icns" "$app/Contents/Resources/skradle.icns"
 # macOS 26 draws the layered icon (its ground follows the theme) from the compiled Icon Composer document. Older systems
 # read the .icns inside it; without Xcode 26's actool the flat icon above stays.
 icon_name_key=""
-icon_out=$(mktemp -d)
+icon_out="$work/icon"; mkdir "$icon_out"
 if xcrun actool "$root/assets/brand/skonstruct.icon" --compile "$icon_out" --platform macosx --minimum-deployment-target 13.0 \
     --app-icon skonstruct --output-partial-info-plist "$icon_out/info.plist" >/dev/null 2>&1 \
     && [ -f "$icon_out/Assets.car" ] && [ -f "$icon_out/skonstruct.icns" ]; then

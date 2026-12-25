@@ -5,6 +5,7 @@ import QtQuick.Templates as T
 // Field + our own popup list (no OS popup): chevron, pink-tint highlight, check on the current row.
 T.ComboBox {
     id: control
+    property bool quiet: false       // in a toolbar: a flat fill with a hairline instead of a field's outline
     implicitWidth: Math.max(implicitBackgroundWidth + leftInset + rightInset, implicitContentWidth + leftPadding + rightPadding)
     implicitHeight: Math.max(implicitBackgroundHeight + topInset + bottomInset, implicitContentHeight + topPadding + bottomPadding)
     leftPadding: Theme.s3
@@ -58,9 +59,9 @@ T.ComboBox {
         implicitWidth: 160
         implicitHeight: Theme.hMd
         radius: Theme.rSm
-        color: control.down ? Theme.pressTint : Theme.field
+        color: control.down ? Theme.pressTint : control.quiet ? (control.hovered ? Theme.cardHover : Theme.card) : Theme.field
         border.width: control.visualFocus || control.popup.visible ? 2 : 1
-        border.color: control.visualFocus || control.popup.visible ? Theme.accentFg : (control.hovered ? Theme.textSecondary : Theme.fieldBorder)
+        border.color: control.visualFocus || control.popup.visible ? Theme.accentFg : control.quiet ? Theme.border : (control.hovered ? Theme.textSecondary : Theme.fieldBorder)
         Behavior on border.color {
             ColorAnimation {
                 duration: Motion.fast

@@ -11,6 +11,8 @@
   - `skradle.ico`: Windows, 16 to 256 px.
   - `skradle-<size>.png`: Linux (freedesktop `hicolor` sizes), also used by the window and tray.
   - `skradle-macos-1024.png`: the macOS artwork at full size.
+- `shaders/`: the launch card's two fragment shaders and their compiled `.qsb` files (`scripts/shaders.sh`; written for
+  SKradle).
 - `tools/`: the icons on the Open buttons of the Tools page (64 px). `sk-ah.png`, `kozmas.png` and `gatemap.png` are the
   sites' own favicons (Gate map viewer: SirDank's). `spiralview.png`, `hammer.png` and `silverweave.png` are the app icons
   of [spiralview](https://github.com/lucasluqui/spiralview) (BSD-2-Clause, lucasluqui), the editors SKradle downloads.

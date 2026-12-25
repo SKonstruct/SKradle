@@ -256,7 +256,6 @@ Card {
                 visible: root.idle
                 text: root.st === "failed" ? qsTr("Start again") : qsTr("Start")
                 glyph: "play"
-                highlighted: true
                 enabled: !root.needsJava
                 onClicked: ServerHost.start()
             }

@@ -1,6 +1,7 @@
 // The few Qt calls cxx-qt-lib does not wrap: the window icon, the translators and the QML engine's retranslate.
 #pragma once
 
+#include <QtCore/QByteArray>
 #include <QtCore/QString>
 #include <QtQml/QQmlApplicationEngine>
 
@@ -26,6 +27,10 @@ bool has_window();
 
 // Saves a screenshot of the first window to `path` (PNG). Returns false when there is no window or saving failed.
 bool grab_window(const QString &path);
+
+// The picture in `data` (PNG or JPEG) scaled into `side` x `side`, as packed 8-bit RGB; empty when it cannot be read.
+// Safe on any thread.
+QByteArray picture_pixels(const QByteArray &data, int side);
 
 // Ends the event loop; `exec()` returns `code`. The self-test uses this instead of `exit()` so that the QML engine
 // and its web view are destroyed in order (calling `exit()` with them alive crashes in Qt's static destructors).

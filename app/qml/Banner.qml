@@ -37,8 +37,9 @@ Rectangle {
             visible: false
         }
         Icon {
-            Layout.alignment: Qt.AlignTop
-            Layout.topMargin: Math.max(0, (probe.implicitHeight - 16) / 2)
+            readonly property bool oneLine: root.title.length === 0 && body.lineCount < 2
+            Layout.alignment: oneLine ? Qt.AlignVCenter : Qt.AlignTop
+            Layout.topMargin: oneLine ? 0 : Math.max(0, (probe.implicitHeight - 16) / 2)
             name: root.kind === "success" ? "check" : root.kind === "warn" ? "warning" : root.kind === "danger" ? "error" : "info"
             size: 16
             color: root.tone
@@ -55,6 +56,7 @@ Rectangle {
                 font.weight: Font.DemiBold
             }
             Txt {
+                id: body
                 Layout.fillWidth: true
                 text: root.text
                 paragraph: true

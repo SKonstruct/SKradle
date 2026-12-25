@@ -19,30 +19,44 @@ samples="${running#*files in }/samples"
 cat > "$work/flows" <<END
 click button:Launch
 go mods
-wait "9 of 13 enabled"
+wait "9 of 13 on"
 click "checkbox:Enable Damage Numbers"
 wait "Turn on 1 mod"
 click Cancel
 wait "Turn on 1 mod" --gone
-wait "9 of 13 enabled"
+wait "9 of 13 on"
 click "checkbox:Enable Damage Numbers"
 click "Allow and turn on"
-wait "10 of 13 enabled"
+wait "10 of 13 on"
 type hud --into "Search mods"
-wait "Showing 1 of 13"
+wait "1 of 13 shown"
 type "" --into "Search mods" --replace
 drop "$samples/Fanfare.zip"
-wait "11 of 14 enabled"
+wait "11 of 14 on"
 click "Add mods"
 wait "Choose mod files"
 choose "$samples/Fanfare.zip"
-wait "12 of 15 enabled"
+wait "12 of 15 on"
+key Ctrl+2
+wait --get Window.current --equals 2
+go settings
+click "checkbox:Show the Servers page"
 go servers
 click "radiobutton:Friends only"
 click "More actions for Friends only"
 wait "Copy address"
 key Escape
 wait "Copy address" --gone
+click "button:Start"
+wait --get ServerHost.state --equals running
+go settings
+wait "Can't be hidden"
+go servers
+click "button:Stop"
+wait --get ServerHost.state --equals stopped
+go settings
+wait "Can't be hidden" --gone
+go servers
 key Ctrl+5
 wait --get Window.current --equals 4
 go home

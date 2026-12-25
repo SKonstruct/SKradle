@@ -253,6 +253,17 @@
     </message>
 </context>
 <context>
+    <name>EventStrip</name>
+    <message>
+        <source>Live events</source>
+        <translation>Текущие события</translation>
+    </message>
+    <message>
+        <source>No end date</source>
+        <translation>Без даты окончания</translation>
+    </message>
+</context>
+<context>
     <name>GameNotFound</name>
     <message>
         <source>Game not found</source>
@@ -286,22 +297,6 @@
 <context>
     <name>HomePage</name>
     <message>
-        <source>Official server</source>
-        <translation>Официальный сервер</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n mod(s) on</source>
-        <translation>
-            <numerusform>%n активный мод</numerusform>
-            <numerusform>%n активных мода</numerusform>
-            <numerusform>%n активных модов</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>Java %1</source>
-        <translation>Java %1</translation>
-    </message>
-    <message>
         <source>%1d %2h</source>
         <translation>%1d %2h</translation>
     </message>
@@ -331,95 +326,11 @@
     </message>
     <message>
         <source>Ends today, %1 left</source>
-        <translation>Заканчивается сегодня, осталось %1</translation>
+        <translation>Последний день, ещё %1</translation>
     </message>
     <message>
         <source>Ended</source>
         <translation>Завершено</translation>
-    </message>
-    <message>
-        <source>Ready to play</source>
-        <translation>Готово к игре</translation>
-    </message>
-    <message>
-        <source>Could not start the game</source>
-        <translation>Не удалось запустить игру</translation>
-    </message>
-    <message>
-        <source>Updating game files</source>
-        <translation>Обновление файлов игры</translation>
-    </message>
-    <message>
-        <source>Starting Steam</source>
-        <translation>Запуск Steam</translation>
-    </message>
-    <message>
-        <source>Applying your mods</source>
-        <translation>Применение ваших модов</translation>
-    </message>
-    <message>
-        <source>Choosing the server</source>
-        <translation>Выбор сервера</translation>
-    </message>
-    <message>
-        <source>Starting the game</source>
-        <translation>Запуск игры</translation>
-    </message>
-    <message>
-        <source>Getting ready</source>
-        <translation>Подготовка</translation>
-    </message>
-    <message>
-        <source>Game is running</source>
-        <translation>Игра запущена</translation>
-    </message>
-    <message>
-        <source>Downloading and verifying game files…</source>
-        <translation>Загрузка и проверка файлов игры…</translation>
-    </message>
-    <message>
-        <source>Starting Steam and waiting for it to sign in…</source>
-        <translation>Запуск Steam и ожидание входа…</translation>
-    </message>
-    <message numerus="yes">
-        <source>Putting your %n enabled mod(s) into the game. This is skipped when nothing changed.</source>
-        <translation>
-            <numerusform>В игру добавляется ваш %n включенный мод. Этот шаг пропускается, если ничего не изменилось.</numerusform>
-            <numerusform>В игру добавляются ваши %n включенных мода. Этот шаг пропускается, если ничего не изменилось.</numerusform>
-            <numerusform>В игру добавляются ваши %n включенных модов. Этот шаг пропускается, если ничего не изменилось.</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>Pointing the game at %1…</source>
-        <translation>Перенаправление игры на %1…</translation>
-    </message>
-    <message>
-        <source>Starting Spiral Knights on %1 with Java %2. The window opens in a moment.</source>
-        <translation>Запуск Spiral Knights на %1 с Java %2. Окно скоро откроется.</translation>
-    </message>
-    <message>
-        <source>Checking Java and the game&apos;s files…</source>
-        <translation>Проверка Java и файлов игры…</translation>
-    </message>
-    <message>
-        <source>The launcher stays open in the background.</source>
-        <translation>Лаунчер остается открытым в фоновом режиме.</translation>
-    </message>
-    <message>
-        <source>Open Java settings</source>
-        <translation>Открыть настройки Java</translation>
-    </message>
-    <message>
-        <source>Alt client</source>
-        <translation>Альт-клиент</translation>
-    </message>
-    <message>
-        <source>Start another client (alt mode)</source>
-        <translation>Запустить еще один клиент (альт-режим)</translation>
-    </message>
-    <message>
-        <source>Start another client (alt mode). It uses little memory, so your main game keeps its speed. Holding Alt or Shift while pressing Launch does the same.</source>
-        <translation>Запустите еще один клиент (альт-режим). Он потребляет мало памяти, поэтому ваша основная игра сохранит скорость. Удержание Alt или Shift при нажатии «Запуск» делает то же самое.</translation>
     </message>
     <message>
         <source>Steam did not open. Use the download page instead.</source>
@@ -446,20 +357,12 @@
         <translation>Техобслуживание запланировано на %1.</translation>
     </message>
     <message>
-        <source>Live events</source>
-        <translation>Текущие события</translation>
-    </message>
-    <message>
         <source>Offline. Showing the events saved on %1.</source>
         <translation>Не в сети. Показаны события, сохраненные %1.</translation>
     </message>
     <message>
         <source>Offline. Showing saved events.</source>
         <translation>Не в сети. Показаны сохраненные события.</translation>
-    </message>
-    <message>
-        <source>%1, opens the article</source>
-        <translation>%1, открывает статью</translation>
     </message>
     <message>
         <source>Spiral Knights news</source>
@@ -581,6 +484,157 @@
     </message>
 </context>
 <context>
+    <name>LaunchCard</name>
+    <message>
+        <source>Official server</source>
+        <translation>Официальный сервер</translation>
+    </message>
+    <message>
+        <source>Ready to play</source>
+        <translation>Готово к игре</translation>
+    </message>
+    <message>
+        <source>Could not start the game</source>
+        <translation>Не удалось запустить игру</translation>
+    </message>
+    <message>
+        <source>Game is running</source>
+        <translation>Игра запущена</translation>
+    </message>
+    <message>
+        <source>Updating game files</source>
+        <translation>Обновление файлов игры</translation>
+    </message>
+    <message>
+        <source>Starting Steam</source>
+        <translation>Запуск Steam</translation>
+    </message>
+    <message>
+        <source>Applying your mods</source>
+        <translation>Применение ваших модов</translation>
+    </message>
+    <message>
+        <source>Choosing the server</source>
+        <translation>Выбор сервера</translation>
+    </message>
+    <message>
+        <source>Starting the game</source>
+        <translation>Запуск игры</translation>
+    </message>
+    <message>
+        <source>Getting ready</source>
+        <translation>Подготовка</translation>
+    </message>
+    <message>
+        <source>The launcher stays open in the background.</source>
+        <translation>Лаунчер остается открытым в фоновом режиме.</translation>
+    </message>
+    <message>
+        <source>Downloading and verifying game files…</source>
+        <translation>Загрузка и проверка файлов игры…</translation>
+    </message>
+    <message>
+        <source>Waiting for it to sign in…</source>
+        <translation>Ожидание входа в аккаунт…</translation>
+    </message>
+    <message numerus="yes">
+        <source>Putting %n mod(s) into the game…</source>
+        <translation>
+            <numerusform>Добавление %n мода в игру…</numerusform>
+            <numerusform>Добавление %n модов в игру…</numerusform>
+            <numerusform>Добавление %n модов в игру…</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Pointing the game at %1…</source>
+        <translation>Перенаправление игры на %1…</translation>
+    </message>
+    <message>
+        <source>The window opens in a moment…</source>
+        <translation>Окно сейчас откроется…</translation>
+    </message>
+    <message>
+        <source>Checking Java and the game&apos;s files…</source>
+        <translation>Проверка Java и файлов игры…</translation>
+    </message>
+    <message>
+        <source>Last 24 hours</source>
+        <translation>Последние 24 часа</translation>
+    </message>
+    <message>
+        <source>players online now</source>
+        <translation>игроков онлайн сейчас</translation>
+    </message>
+    <message>
+        <source>Last 24 hours, busiest %1 at %2</source>
+        <translation>Последние 24 часа, пик %1 в %2</translation>
+    </message>
+    <message>
+        <source>Read the event post</source>
+        <translation>Читать о событии</translation>
+    </message>
+    <message>
+        <source>%1, opens the article</source>
+        <translation>%1, открывает статью</translation>
+    </message>
+    <message>
+        <source>Working</source>
+        <translation>Выполняется</translation>
+    </message>
+    <message>
+        <source>Steam is ready</source>
+        <translation>Steam готов</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n mod(s) in place</source>
+        <translation>
+            <numerusform>%n мод на месте</numerusform>
+            <numerusform>%n мода на месте</numerusform>
+            <numerusform>%n модов на месте</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1 chosen</source>
+        <translation>Выбран %1</translation>
+    </message>
+    <message>
+        <source>Servers</source>
+        <translation>Серверы</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n mod(s) on</source>
+        <translation>
+            <numerusform>%n активный мод</numerusform>
+            <numerusform>%n активных мода</numerusform>
+            <numerusform>%n активных модов</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Mods</source>
+        <translation>Моды</translation>
+    </message>
+    <message>
+        <source>Java %1</source>
+        <translation>Java %1</translation>
+    </message>
+    <message>
+        <source>Open Java settings</source>
+        <translation>Открыть настройки Java</translation>
+    </message>
+    <message>
+        <source>Alt client</source>
+        <translation>Альт-клиент</translation>
+    </message>
+    <message>
+        <source>Start another client (alt mode)</source>
+        <translation>Запустить еще один клиент (альт-режим)</translation>
+    </message>
+    <message>
+        <source>Start another client (alt mode). It uses little memory, so your main game keeps its speed. Holding Alt or Shift while pressing Launch does the same.</source>
+        <translation>Запустите еще один клиент (альт-режим). Он потребляет мало памяти, поэтому ваша основная игра сохранит скорость. Удержание Alt или Shift при нажатии «Запуск» делает то же самое.</translation>
+    </message>
+</context>
+<context>
     <name>Main</name>
     <message>
         <source>Home</source>
@@ -632,17 +686,6 @@
     </message>
 </context>
 <context>
-    <name>ModFilters</name>
-    <message>
-        <source>Show by status</source>
-        <translation>Показать по статусу</translation>
-    </message>
-    <message>
-        <source>Show by type</source>
-        <translation>Показать по типу</translation>
-    </message>
-</context>
-<context>
     <name>ModRow</name>
     <message>
         <source>1 mod</source>
@@ -653,19 +696,19 @@
         <translation>%1 модов</translation>
     </message>
     <message numerus="yes">
-        <source>Overridden by %1 on %n file(s)</source>
+        <source>%1 wins on %n file(s)</source>
         <translation>
-            <numerusform>Переопределен %1 в %n файле</numerusform>
-            <numerusform>Переопределен %1 в %n файлах</numerusform>
-            <numerusform>Переопределен %1 в %n файлах</numerusform>
+            <numerusform>%1 имеет приоритет в %n файле</numerusform>
+            <numerusform>%1 имеет приоритет в %n файлах</numerusform>
+            <numerusform>%1 имеет приоритет в %n файлах</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <source>Overrides %1 on %n file(s)</source>
+        <source>Wins over %1 on %n file(s)</source>
         <translation>
-            <numerusform>Переопределяет %1 в %n файле</numerusform>
-            <numerusform>Переопределяет %1 в %n файлах</numerusform>
-            <numerusform>Переопределяет %1 в %n файлах</numerusform>
+            <numerusform>Приоритетнее %1 в %n файле</numerusform>
+            <numerusform>Приоритетнее %1 в %n файлах</numerusform>
+            <numerusform>Приоритетнее %1 в %n файлах</numerusform>
         </translation>
     </message>
     <message>
@@ -710,18 +753,6 @@
     <message>
         <source>All</source>
         <translation>Все</translation>
-    </message>
-    <message>
-        <source>Enabled</source>
-        <translation>Включённые</translation>
-    </message>
-    <message>
-        <source>Disabled</source>
-        <translation>Отключённые</translation>
-    </message>
-    <message>
-        <source>Warnings</source>
-        <translation>Предупреждения</translation>
     </message>
     <message>
         <source>All types</source>
@@ -836,14 +867,6 @@
         <translation>Добавьте моды или установите SirDank’s Modpack.</translation>
     </message>
     <message>
-        <source>Showing %1 of %2 mods</source>
-        <translation>Показано %1 из %2 модов</translation>
-    </message>
-    <message>
-        <source>%1 of %2 enabled</source>
-        <translation>%1 из %2 включено</translation>
-    </message>
-    <message>
         <source>Open folder</source>
         <translation>Открыть папку</translation>
     </message>
@@ -932,14 +955,6 @@
         <translation>Набор: %1</translation>
     </message>
     <message>
-        <source>Presets</source>
-        <translation>Наборы</translation>
-    </message>
-    <message>
-        <source>Keyboard shortcuts</source>
-        <translation>Сочетания клавиш</translation>
-    </message>
-    <message>
         <source>Clear the search and filters to change the order.</source>
         <translation>Очистите поиск и фильтры, чтобы изменить порядок.</translation>
     </message>
@@ -962,6 +977,46 @@
     <message>
         <source>Show all mods</source>
         <translation>Показать все моды</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>Вкл.</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Выкл.</translation>
+    </message>
+    <message>
+        <source>%1 of %2 shown</source>
+        <translation>Показано %1 из %2</translation>
+    </message>
+    <message>
+        <source>%1 of %2 on</source>
+        <translation>Включено %1 из %2</translation>
+    </message>
+    <message>
+        <source>Show by status</source>
+        <translation>Показать по статусу</translation>
+    </message>
+    <message>
+        <source>Show by type</source>
+        <translation>Показать по типу</translation>
+    </message>
+    <message>
+        <source>Presets and help</source>
+        <translation>Наборы и справка</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n mod(s) need a look</source>
+        <translation>
+            <numerusform>%n мод требует внимания</numerusform>
+            <numerusform>%n мода требуют внимания</numerusform>
+            <numerusform>%n модов требуют внимания</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation>Показать</translation>
     </message>
     <message>
         <source>No mods yet</source>
@@ -1052,6 +1107,14 @@
         <translation>Снять выбор</translation>
     </message>
     <message>
+        <source>Order</source>
+        <translation>Порядок</translation>
+    </message>
+    <message>
+        <source>Automatic order is on, so SKradle sorts the mods for you. Turn it off in Settings to sort them yourself.</source>
+        <translation>Автоматический порядок включён, поэтому SKradle сам сортирует моды. Отключите его в настройках, чтобы сортировать их вручную.</translation>
+    </message>
+    <message>
         <source>Choose mod files</source>
         <translation>Выберите файлы модов</translation>
     </message>
@@ -1074,6 +1137,10 @@
     <message>
         <source>Delete preset…</source>
         <translation>Удалить набор…</translation>
+    </message>
+    <message>
+        <source>Keyboard shortcuts and order</source>
+        <translation>Сочетания клавиш и порядок</translation>
     </message>
     <message>
         <source>Delete preset “%1”?</source>
@@ -1290,6 +1357,13 @@
     </message>
 </context>
 <context>
+    <name>PlayerStats</name>
+    <message>
+        <source>About %1</source>
+        <translation>Около %1</translation>
+    </message>
+</context>
+<context>
     <name>PlayersPanel</name>
     <message>
         <source>Trending up over the last hour.</source>
@@ -1304,6 +1378,30 @@
         <translation>Около %1</translation>
     </message>
     <message>
+        <source>Busiest %1 at %2.</source>
+        <translation>Пик %1 в %2.</translation>
+    </message>
+    <message>
+        <source>Most days it peaks around %1.</source>
+        <translation>Обычно пик бывает около %1.</translation>
+    </message>
+    <message>
+        <source>Busiest %1 on %2.</source>
+        <translation>Пик %1 (%2).</translation>
+    </message>
+    <message>
+        <source>The usual weekly peak is %1.</source>
+        <translation>Обычный недельный пик: %1.</translation>
+    </message>
+    <message>
+        <source>The highest recorded is %1.</source>
+        <translation>Зафиксированный максимум: %1.</translation>
+    </message>
+    <message>
+        <source>Players over time</source>
+        <translation>Игроки по времени</translation>
+    </message>
+    <message>
         <source>players online now</source>
         <translation>игроков онлайн сейчас</translation>
     </message>
@@ -1312,8 +1410,8 @@
         <translation>Количество игроков сейчас недоступно.</translation>
     </message>
     <message>
-        <source>Steam counts only some of the players, so each Steam count is multiplied by %1 to include players of the standalone client.</source>
-        <translation>Steam учитывает только часть игроков, поэтому каждое значение из Steam умножается на %1, чтобы учесть игроков отдельного клиента.</translation>
+        <source>About these numbers</source>
+        <translation>Об этих числах</translation>
     </message>
     <message>
         <source>Live</source>
@@ -1334,10 +1432,6 @@
     <message>
         <source>Each Steam count is multiplied by %1 to include players of the standalone client, so the figures are close to, not exactly, the real numbers. SKradle records a point every few minutes while it is open, so the charts fill in over time. Times are in your time zone.</source>
         <translation>Каждое значение из Steam умножается на %1 для учета игроков отдельного клиента, поэтому показатели близки к реальным числам, хотя и не абсолютно точны. Пока SKradle открыт, он записывает точку каждые несколько минут, поэтому графики заполняются со временем. Время указано в вашем часовом поясе.</translation>
-    </message>
-    <message>
-        <source>24-hour peak</source>
-        <translation>Пик за 24 часа</translation>
     </message>
     <message>
         <source>Highest recorded</source>
@@ -1362,6 +1456,22 @@
     <message>
         <source>Last 24 hours</source>
         <translation>Последние 24 часа</translation>
+    </message>
+    <message>
+        <source>Chart range</source>
+        <translation>Период графика</translation>
+    </message>
+    <message>
+        <source>24 hours</source>
+        <translation>24 часа</translation>
+    </message>
+    <message>
+        <source>7 days</source>
+        <translation>7 дней</translation>
+    </message>
+    <message>
+        <source>30 days</source>
+        <translation>30 дней</translation>
     </message>
     <message>
         <source>Last 7 days</source>
@@ -1409,17 +1519,6 @@
     <message>
         <source>Rename</source>
         <translation>Переименовать</translation>
-    </message>
-</context>
-<context>
-    <name>ProgressRing</name>
-    <message>
-        <source>%1 percent</source>
-        <translation>%1 процентов</translation>
-    </message>
-    <message>
-        <source>Working</source>
-        <translation>Выполняется</translation>
     </message>
 </context>
 <context>
@@ -2058,12 +2157,20 @@ URL контента: %4</translation>
         <translation>Не удалось связаться с официальным сервером. Проверьте подключение к интернету. Серверы в вашей сети всё ещё могут работать.</translation>
     </message>
     <message>
+        <source>%1 players</source>
+        <translation>Игроков: %1</translation>
+    </message>
+    <message>
         <source>%1 will be used when you launch</source>
         <translation>%1 будет использоваться при запуске</translation>
     </message>
     <message>
         <source>Address copied</source>
         <translation>Адрес скопирован</translation>
+    </message>
+    <message>
+        <source>The line shows distance: the shorter it is, the faster the game answers. All servers share one scale, 0 to 200 ms.</source>
+        <translation>Линия показывает расстояние: чем она короче, тем быстрее отвечает игра. Шкала у всех серверов общая, от 0 до 200 мс.</translation>
     </message>
     <message>
         <source>Delete this server?</source>
@@ -2321,6 +2428,18 @@ URL контента: %4</translation>
         <translation>Отключает анимации сдвига и затухания.</translation>
     </message>
     <message>
+        <source>Show the Servers page</source>
+        <translation>Показывать страницу «Серверы»</translation>
+    </message>
+    <message>
+        <source>Play on private servers or run your own. While this is off, the game uses the official server.</source>
+        <translation>Играйте на частных серверах или запустите свой. Пока это выключено, игра использует официальный сервер.</translation>
+    </message>
+    <message>
+        <source>Can&apos;t be hidden while your server is running or busy. Stop it on the Servers page first.</source>
+        <translation>Нельзя скрыть, пока ваш сервер работает или занят. Сначала остановите его на странице «Серверы».</translation>
+    </message>
+    <message>
         <source>Hide the launcher while the game runs</source>
         <translation>Скрывать лаунчер во время игры</translation>
     </message>
@@ -2481,14 +2600,6 @@ URL контента: %4</translation>
         <translation>Последовательный</translation>
     </message>
     <message>
-        <source>Disable explicit garbage collection</source>
-        <translation>Отключить явную сборку мусора</translation>
-    </message>
-    <message>
-        <source>Ignores the game&apos;s own requests to collect garbage, which avoids some stop-the-world pauses.</source>
-        <translation>Игнорирует собственные запросы игры на сборку мусора, что позволяет избежать некоторых пауз «stop-the-world».</translation>
-    </message>
-    <message>
         <source>Extra Java arguments</source>
         <translation>Дополнительные аргументы Java</translation>
     </message>
@@ -2549,8 +2660,32 @@ URL контента: %4</translation>
         <translation>Шейдерные эффекты</translation>
     </message>
     <message>
-        <source>Experimental. Ambient occlusion, bloom and colour grading on the 3D scene.</source>
-        <translation>Экспериментально. Фоновое затенение, свечение и цветокоррекция 3D-сцены.</translation>
+        <source>Ambient occlusion, bloom and colour grading on the 3D scene.</source>
+        <translation>Фоновое затенение, свечение и цветокоррекция 3D-сцены.</translation>
+    </message>
+    <message>
+        <source>Shader quality</source>
+        <translation>Качество шейдеров</translation>
+    </message>
+    <message>
+        <source>Higher levels look better and need a faster graphics card.</source>
+        <translation>Чем выше уровень, тем лучше картинка и тем быстрее нужна видеокарта.</translation>
+    </message>
+    <message>
+        <source>Low</source>
+        <translation>Низкое</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <translation>Среднее</translation>
+    </message>
+    <message>
+        <source>High</source>
+        <translation>Высокое</translation>
+    </message>
+    <message>
+        <source>Ultra</source>
+        <translation>Ультра</translation>
     </message>
     <message>
         <source>Experimental. Draws extra frames to reach the frame cap, by default the screen&apos;s own refresh rate.</source>
@@ -2753,10 +2888,6 @@ URL контента: %4</translation>
     <message>
         <source>%1: not enough data yet</source>
         <translation>%1: пока недостаточно данных</translation>
-    </message>
-    <message>
-        <source>Busiest: %1 (%2)</source>
-        <translation>Пик: %1 (%2)</translation>
     </message>
     <message numerus="yes">
         <source>%n players</source>

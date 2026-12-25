@@ -107,10 +107,10 @@ pub struct Settings {
     /// An icon in the system tray (menu bar on macOS) with "Open" and "Quit"; with it the launcher can hide completely
     /// while the game runs instead of sitting minimised.
     pub tray_icon: bool,
+    /// The Servers page is in the window. While it is off, every launch uses the Official server.
+    pub show_servers: bool,
     /// The garbage collector flag written for the game (`Default` writes none).
     pub collector: Collector,
-    /// `-XX:+DisableExplicitGC`: ignore `System.gc()` calls, which avoid some stop-the-world pauses.
-    pub disable_explicit_gc: bool,
     /// Apply mods against the game's original files, so removing a mod restores the original.
     pub file_cleaning: bool,
     /// Remove files earlier mod applications added to the game folder (only those the launcher recorded).
@@ -134,6 +134,8 @@ pub struct Settings {
     pub sharp_hud: bool,
     /// Post-processing of the 3D scene (ambient occlusion, bloom, colour grading). Off by default.
     pub shader_effects: bool,
+    /// Low, medium, high or ultra (the default): an index into `SHADER_QUALITIES`.
+    pub shader_quality: u32,
     pub show_fps: bool,
     pub frame_gen_mode: u32,
     pub target_fps: u32,
@@ -155,8 +157,8 @@ impl Default for Settings {
             memory_mb: Some(RECOMMENDED_MEMORY_MB),
             minimize_while_playing: true,
             tray_icon: true,
+            show_servers: false,
             collector: Collector::G1,
-            disable_explicit_gc: true,
             file_cleaning: true,
             file_purging: true,
             discord_presence: false,
@@ -169,6 +171,7 @@ impl Default for Settings {
             anti_aliasing: 1,
             sharp_hud: true,
             shader_effects: false,
+            shader_quality: 3,
             show_fps: true,
             frame_gen_mode: 0,
             target_fps: SCREEN_FPS,
@@ -189,8 +192,8 @@ const KNOWN_KEYS: &[&str] = &[
     "memoryMb",
     "minimizeWhilePlaying",
     "trayIcon",
+    "showServers",
     "collector",
-    "disableExplicitGc",
     "fileCleaning",
     "filePurging",
     "discordPresence",
@@ -204,6 +207,7 @@ const KNOWN_KEYS: &[&str] = &[
     "antiAliasing",
     "sharpHud",
     "shaderEffects",
+    "shaderQuality",
     "showFps",
     "frameGenMode",
     "targetFps",
@@ -236,8 +240,8 @@ impl Settings {
             },
             minimize_while_playing: get(map, "minimizeWhilePlaying").unwrap_or(d.minimize_while_playing),
             tray_icon: get(map, "trayIcon").unwrap_or(d.tray_icon),
+            show_servers: get(map, "showServers").unwrap_or(d.show_servers),
             collector: get::<String>(map, "collector").and_then(|c| Collector::parse(&c)).unwrap_or(d.collector),
-            disable_explicit_gc: get(map, "disableExplicitGc").unwrap_or(d.disable_explicit_gc),
             file_cleaning: get(map, "fileCleaning").unwrap_or(d.file_cleaning),
             file_purging: get(map, "filePurging").unwrap_or(d.file_purging),
             discord_presence: get(map, "discordPresence").unwrap_or(d.discord_presence),
@@ -251,6 +255,7 @@ impl Settings {
             anti_aliasing: get(map, "antiAliasing").unwrap_or(d.anti_aliasing),
             sharp_hud: get(map, "sharpHud").unwrap_or(d.sharp_hud),
             shader_effects: get(map, "shaderEffects").unwrap_or(d.shader_effects),
+            shader_quality: get(map, "shaderQuality").unwrap_or(d.shader_quality),
             show_fps: get(map, "showFps").unwrap_or(d.show_fps),
             frame_gen_mode: get(map, "frameGenMode").unwrap_or(d.frame_gen_mode),
             target_fps: get(map, "targetFps").unwrap_or(d.target_fps),
@@ -270,6 +275,7 @@ impl Settings {
         self.render_scale = self.render_scale.clamp(50, 200);
         self.sharpening = self.sharpening.min(100);
         self.anti_aliasing = self.anti_aliasing.min(2);
+        self.shader_quality = self.shader_quality.min(3);
         self.frame_gen_mode = self.frame_gen_mode.min(1);
         if self.target_fps != SCREEN_FPS {
             self.target_fps = self.target_fps.clamp(FPS_MIN, FPS_MAX);
@@ -295,8 +301,8 @@ impl Settings {
         put("memoryMb", self.memory_mb.into());
         put("minimizeWhilePlaying", Value::from(self.minimize_while_playing));
         put("trayIcon", Value::from(self.tray_icon));
+        put("showServers", Value::from(self.show_servers));
         put("collector", Value::from(self.collector.as_str()));
-        put("disableExplicitGc", Value::from(self.disable_explicit_gc));
         put("fileCleaning", Value::from(self.file_cleaning));
         put("filePurging", Value::from(self.file_purging));
         put("discordPresence", Value::from(self.discord_presence));
@@ -310,6 +316,7 @@ impl Settings {
         put("antiAliasing", Value::from(self.anti_aliasing));
         put("sharpHud", Value::from(self.sharp_hud));
         put("shaderEffects", Value::from(self.shader_effects));
+        put("shaderQuality", Value::from(self.shader_quality));
         put("showFps", Value::from(self.show_fps));
         put("frameGenMode", Value::from(self.frame_gen_mode));
         put("targetFps", Value::from(self.target_fps));
@@ -556,16 +563,15 @@ mod tests {
         let d = Settings::default();
         assert_eq!(d.collector, Collector::G1);
         assert_eq!(d.memory_mb, Some(4096));
-        assert!(d.disable_explicit_gc && !d.discord_presence);
+        assert!(!d.discord_presence);
         // A settings file from before these options existed gets the recommended values, not "unset".
         let old = Settings::from_map(&Map::new());
-        assert_eq!((old.memory_mb, old.collector, old.disable_explicit_gc), (Some(4096), Collector::G1, true));
+        assert_eq!((old.memory_mb, old.collector), (Some(4096), Collector::G1));
         assert!(d.file_cleaning && d.file_purging);
         let dir = temp();
         let path = dir.path().join("settings.json");
         let s = Settings {
             collector: Collector::Zgc,
-            disable_explicit_gc: true,
             file_cleaning: false,
             file_purging: false,
             discord_presence: true,
@@ -574,7 +580,7 @@ mod tests {
         save(&path, &s).unwrap();
         assert_eq!(load(&path).0, s);
         let text = std::fs::read_to_string(&path).unwrap();
-        for key in ["collector", "disableExplicitGc", "fileCleaning", "filePurging", "discordPresence"] {
+        for key in ["collector", "fileCleaning", "filePurging", "discordPresence"] {
             assert!(text.contains(key), "{key} missing from {text}");
         }
         let mut map = Map::new();
@@ -594,6 +600,18 @@ mod tests {
         assert!(Settings::from_map(&map).auto_update);
         map.insert("autoUpdate".into(), Value::from(false));
         assert!(!Settings::from_map(&map).auto_update);
+    }
+
+    #[test]
+    fn the_servers_page_is_hidden_until_it_is_turned_on() {
+        assert!(!Settings::from_map(&Map::new()).show_servers);
+        let mut map = Map::new();
+        map.insert("showServers".into(), Value::from("yes"));
+        assert!(!Settings::from_map(&map).show_servers);
+        map.insert("showServers".into(), Value::from(true));
+        let s = Settings::from_map(&map);
+        assert!(s.show_servers && s.extra.is_empty());
+        assert_eq!(s.to_map()["showServers"], Value::from(true));
     }
 
     #[test]
@@ -686,13 +704,13 @@ mod tests {
 
     #[test]
     fn values_are_clamped() {
-        let map =
-            json!({"memoryMb": 99999999, "renderScale": 5, "targetFps": 9000, "sharpening": 400, "theme": "neon"});
+        let map = json!({"memoryMb": 99999999, "renderScale": 5, "targetFps": 9000, "sharpening": 400, "shaderQuality": 9, "theme": "neon"});
         let s = Settings::from_map(map.as_object().unwrap());
         assert_eq!(s.memory_mb, Some(MEMORY_MAX));
         assert_eq!(s.render_scale, 50);
         assert_eq!(s.target_fps, FPS_MAX);
         assert_eq!(s.sharpening, 100);
+        assert_eq!(s.shader_quality, 3);
         assert_eq!(s.theme, Theme::System);
         let low = Settings::from_map(json!({"memoryMb": 1}).as_object().unwrap());
         assert_eq!(low.memory_mb, Some(MEMORY_MIN));
@@ -704,6 +722,7 @@ mod tests {
         assert_eq!((d.render_scale, d.sharpening), (100, 0));
         assert!(d.show_fps, "the FPS counter is on by default");
         assert!(!d.shader_effects, "shader effects are off by default");
+        assert_eq!(d.shader_quality, 3, "and ultra once they are on");
         let s = Settings::from_map(json!({"shaderEffects": true}).as_object().unwrap());
         assert!(s.shader_effects);
         assert_eq!(d.frame_gen_mode, 0, "frame generation is off by default");

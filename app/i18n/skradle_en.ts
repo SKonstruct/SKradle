@@ -253,6 +253,17 @@
     </message>
 </context>
 <context>
+    <name>EventStrip</name>
+    <message>
+        <source>Live events</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No end date</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>GameNotFound</name>
     <message>
         <source>Game not found</source>
@@ -326,54 +337,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Ready to play</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Could not start the game</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Updating game files</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Starting Steam</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Applying your mods</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Choosing the server</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Starting the game</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Getting ready</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Game is running</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Alt client</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Start another client (alt mode)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Start another client (alt mode). It uses little memory, so your main game keeps its speed. Holding Alt or Shift while pressing Launch does the same.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Scheduled maintenance</source>
         <translation type="unfinished"></translation>
     </message>
@@ -414,61 +377,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Official server</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n mod(s) on</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>Java %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Downloading and verifying game files…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Starting Steam and waiting for it to sign in…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message numerus="yes">
-        <source>Putting your %n enabled mod(s) into the game. This is skipped when nothing changed.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>Pointing the game at %1…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Starting Spiral Knights on %1 with Java %2. The window opens in a moment.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Checking Java and the game&apos;s files…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>The launcher stays open in the background.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Open Java settings</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Steam did not open. Use the download page instead.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Live events</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -501,10 +410,6 @@
     </message>
     <message>
         <source>The news needs an internet connection, and none is saved yet.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>%1, opens the article</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -579,6 +484,154 @@
     </message>
 </context>
 <context>
+    <name>LaunchCard</name>
+    <message>
+        <source>Official server</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ready to play</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not start the game</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Game is running</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Updating game files</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Starting Steam</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Applying your mods</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choosing the server</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Starting the game</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Getting ready</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The launcher stays open in the background.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Downloading and verifying game files…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Waiting for it to sign in…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Putting %n mod(s) into the game…</source>
+        <translation>
+            <numerusform>Putting %n mod into the game…</numerusform>
+            <numerusform>Putting %n mods into the game…</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Pointing the game at %1…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The window opens in a moment…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Checking Java and the game&apos;s files…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Last 24 hours</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>players online now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Last 24 hours, busiest %1 at %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Read the event post</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, opens the article</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Working</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Steam is ready</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n mod(s) in place</source>
+        <translation>
+            <numerusform>%n mod in place</numerusform>
+            <numerusform>%n mods in place</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1 chosen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Servers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n mod(s) on</source>
+        <translation>
+            <numerusform>%n mod on</numerusform>
+            <numerusform>%n mods on</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Mods</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Java %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open Java settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Alt client</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start another client (alt mode)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start another client (alt mode). It uses little memory, so your main game keeps its speed. Holding Alt or Shift while pressing Launch does the same.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>Main</name>
     <message>
         <source>Home</source>
@@ -630,17 +683,6 @@
     </message>
 </context>
 <context>
-    <name>ModFilters</name>
-    <message>
-        <source>Show by status</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Show by type</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
     <name>ModRow</name>
     <message>
         <source>Built for another game version, so it is skipped at launch</source>
@@ -649,20 +691,6 @@
     <message>
         <source>(+%1 more)</source>
         <translation type="unfinished"></translation>
-    </message>
-    <message numerus="yes">
-        <source>Overridden by %1 on %n file(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
-        <source>Overrides %1 on %n file(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-        </translation>
     </message>
     <message>
         <source>Runs its own code, so it stays off until you allow it</source>
@@ -687,6 +715,20 @@
     <message>
         <source>%1 mods</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%1 wins on %n file(s)</source>
+        <translation>
+            <numerusform>%1 wins on %n file</numerusform>
+            <numerusform>%1 wins on %n files</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>Wins over %1 on %n file(s)</source>
+        <translation>
+            <numerusform>Wins over %1 on %n file</numerusform>
+            <numerusform>Wins over %1 on %n files</numerusform>
+        </translation>
     </message>
     <message>
         <source>Drag to change the order of %1</source>
@@ -725,9 +767,9 @@
     </message>
     <message numerus="yes">
         <source>%n mod(s) added</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n mod added</numerusform>
+            <numerusform>%n mods added</numerusform>
         </translation>
     </message>
     <message>
@@ -736,44 +778,44 @@
     </message>
     <message numerus="yes">
         <source>, %n not added</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>, %n not added</numerusform>
+            <numerusform>, %n not added</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source> (%n file(s) refused)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform> (%n file refused)</numerusform>
+            <numerusform> (%n files refused)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n mod(s) enabled</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n mod enabled</numerusform>
+            <numerusform>%n mods enabled</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n mod(s) disabled</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n mod disabled</numerusform>
+            <numerusform>%n mods disabled</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n mod(s) removed</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n mod removed</numerusform>
+            <numerusform>%n mods removed</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>, %n failed</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>, %n failed</numerusform>
+            <numerusform>, %n failed</numerusform>
         </translation>
     </message>
     <message>
@@ -786,14 +828,6 @@
     </message>
     <message>
         <source>Add mods, or install SirDank’s Modpack.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Showing %1 of %2 mods</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>%1 of %2 enabled</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -810,18 +844,6 @@
     </message>
     <message>
         <source>Spiral Knights was not found, so mods are switched off here. Set up the game on the Home page first.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Enabled</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Disabled</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Warnings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -858,30 +880,30 @@
     </message>
     <message numerus="yes">
         <source>%n downloaded</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n downloaded</numerusform>
+            <numerusform>%n downloaded</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n already current</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n already current</numerusform>
+            <numerusform>%n already current</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n removed</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n removed</numerusform>
+            <numerusform>%n removed</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n failed</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n failed</numerusform>
+            <numerusform>%n failed</numerusform>
         </translation>
     </message>
     <message>
@@ -901,10 +923,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Presets</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Clear the search and filters to change the order.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -914,6 +932,45 @@
     </message>
     <message>
         <source>Show all mods</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 of %2 shown</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 of %2 on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show by status</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show by type</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Presets and help</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n mod(s) need a look</source>
+        <translation>
+            <numerusform>%n mod needs a look</numerusform>
+            <numerusform>%n mods need a look</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Show</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -997,6 +1054,14 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Order</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Automatic order is on, so SKradle sorts the mods for you. Turn it off in Settings to sort them yourself.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Choose mod files</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1021,6 +1086,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Keyboard shortcuts and order</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Delete preset “%1”?</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1030,9 +1099,9 @@
     </message>
     <message numerus="yes">
         <source>Turn on %n mod(s) with code?</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Turn on %n mod with code?</numerusform>
+            <numerusform>Turn on %n mods with code?</numerusform>
         </translation>
     </message>
     <message>
@@ -1049,9 +1118,9 @@
     </message>
     <message numerus="yes">
         <source>Remove %n mod(s)?</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Remove %n mod?</numerusform>
+            <numerusform>Remove %n mods?</numerusform>
         </translation>
     </message>
     <message>
@@ -1084,10 +1153,6 @@
     </message>
     <message>
         <source>Done</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Keyboard shortcuts</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1213,16 +1278,16 @@
     </message>
     <message numerus="yes">
         <source>Not installed. %n mod(s) to download.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Not installed. %n mod to download.</numerusform>
+            <numerusform>Not installed. %n mods to download.</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>Update available. %n file(s) changed.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Update available. %n file changed.</numerusform>
+            <numerusform>Update available. %n files changed.</numerusform>
         </translation>
     </message>
     <message>
@@ -1271,6 +1336,13 @@
     </message>
 </context>
 <context>
+    <name>PlayerStats</name>
+    <message>
+        <source>About %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>PlayersPanel</name>
     <message>
         <source>Trending up over the last hour.</source>
@@ -1285,6 +1357,30 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Busiest %1 at %2.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Most days it peaks around %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Busiest %1 on %2.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The usual weekly peak is %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The highest recorded is %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Players over time</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>players online now</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1293,7 +1389,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Steam counts only some of the players, so each Steam count is multiplied by %1 to include players of the standalone client.</source>
+        <source>About these numbers</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1314,10 +1410,6 @@
     </message>
     <message>
         <source>Each Steam count is multiplied by %1 to include players of the standalone client, so the figures are close to, not exactly, the real numbers. SKradle records a point every few minutes while it is open, so the charts fill in over time. Times are in your time zone.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>24-hour peak</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1342,6 +1434,22 @@
     </message>
     <message>
         <source>Last 24 hours</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chart range</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>24 hours</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>7 days</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>30 days</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1393,17 +1501,6 @@
     </message>
 </context>
 <context>
-    <name>ProgressRing</name>
-    <message>
-        <source>%1 percent</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Working</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
     <name>ReleaseNotesDialog</name>
     <message>
         <source>Release notes</source>
@@ -1437,16 +1534,16 @@
     <name>SelectionBar</name>
     <message numerus="yes">
         <source>%n mod(s) selected</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n mod selected</numerusform>
+            <numerusform>%n mods selected</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n selected</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n selected</numerusform>
+            <numerusform>%n selected</numerusform>
         </translation>
     </message>
     <message>
@@ -2030,11 +2127,19 @@ Content URL: %4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>%1 players</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>%1 will be used when you launch</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Address copied</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The line shows distance: the shorter it is, the faster the game answers. All servers share one scale, 0 to 200 ms.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2253,6 +2358,18 @@ Content URL: %4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Show the Servers page</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Play on private servers or run your own. While this is off, the game uses the official server.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Can&apos;t be hidden while your server is running or busy. Stop it on the Servers page first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Hide the launcher while the game runs</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2353,7 +2470,31 @@ Content URL: %4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Experimental. Ambient occlusion, bloom and colour grading on the 3D scene.</source>
+        <source>Ambient occlusion, bloom and colour grading on the 3D scene.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shader quality</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Higher levels look better and need a faster graphics card.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Low</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>High</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ultra</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2470,14 +2611,6 @@ Content URL: %4</source>
     </message>
     <message>
         <source>Serial</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Disable explicit garbage collection</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Ignores the game&apos;s own requests to collect garbage, which avoids some stop-the-world pauses.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2730,15 +2863,11 @@ Content URL: %4</source>
         <source>%1: not enough data yet</source>
         <translation type="unfinished"></translation>
     </message>
-    <message>
-        <source>Busiest: %1 (%2)</source>
-        <translation type="unfinished"></translation>
-    </message>
     <message numerus="yes">
         <source>%n players</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n player</numerusform>
+            <numerusform>%n players</numerusform>
         </translation>
     </message>
     <message>

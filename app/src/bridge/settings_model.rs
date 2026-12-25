@@ -24,9 +24,9 @@ pub mod qobject {
         #[qproperty(QString, extra_jvm_args, cxx_name = "extraJvmArgs")]
         #[qproperty(bool, minimize_while_playing, cxx_name = "minimizeWhilePlaying")]
         #[qproperty(bool, tray_icon, cxx_name = "trayIcon")]
+        #[qproperty(bool, show_servers, cxx_name = "showServers")]
         /// "default", "g1", "zgc", "parallel" or "serial".
         #[qproperty(QString, collector)]
-        #[qproperty(bool, disable_explicit_gc, cxx_name = "disableExplicitGc")]
         #[qproperty(bool, file_cleaning, cxx_name = "fileCleaning")]
         #[qproperty(bool, file_purging, cxx_name = "filePurging")]
         #[qproperty(bool, discord_presence, cxx_name = "discordPresence")]
@@ -39,6 +39,7 @@ pub mod qobject {
         #[qproperty(i32, anti_aliasing, cxx_name = "antiAliasing")]
         #[qproperty(bool, sharp_hud, cxx_name = "sharpHud")]
         #[qproperty(bool, shader_effects, cxx_name = "shaderEffects")]
+        #[qproperty(i32, shader_quality, cxx_name = "shaderQuality")]
         #[qproperty(bool, show_fps, cxx_name = "showFps")]
         #[qproperty(i32, frame_gen_mode, cxx_name = "frameGenMode")]
         #[qproperty(i32, target_fps, cxx_name = "targetFps")]
@@ -67,8 +68,8 @@ pub struct SettingsRust {
     extra_jvm_args: QString,
     minimize_while_playing: bool,
     tray_icon: bool,
+    show_servers: bool,
     collector: QString,
-    disable_explicit_gc: bool,
     file_cleaning: bool,
     file_purging: bool,
     discord_presence: bool,
@@ -80,6 +81,7 @@ pub struct SettingsRust {
     anti_aliasing: i32,
     sharp_hud: bool,
     shader_effects: bool,
+    shader_quality: i32,
     show_fps: bool,
     frame_gen_mode: i32,
     target_fps: i32,
@@ -102,8 +104,8 @@ impl Default for SettingsRust {
             extra_jvm_args: QString::default(),
             minimize_while_playing: d.minimize_while_playing,
             tray_icon: d.tray_icon,
+            show_servers: d.show_servers,
             collector: QString::from(d.collector.as_str()),
-            disable_explicit_gc: d.disable_explicit_gc,
             file_cleaning: d.file_cleaning,
             file_purging: d.file_purging,
             discord_presence: d.discord_presence,
@@ -115,6 +117,7 @@ impl Default for SettingsRust {
             anti_aliasing: d.anti_aliasing as i32,
             sharp_hud: d.sharp_hud,
             shader_effects: d.shader_effects,
+            shader_quality: d.shader_quality as i32,
             show_fps: d.show_fps,
             frame_gen_mode: d.frame_gen_mode as i32,
             target_fps: d.target_fps as i32,
@@ -153,8 +156,8 @@ impl qobject::Settings {
         self.as_mut().set_extra_jvm_args(QString::from(s.extra_jvm_args.as_str()));
         self.as_mut().set_minimize_while_playing(s.minimize_while_playing);
         self.as_mut().set_tray_icon(s.tray_icon);
+        self.as_mut().set_show_servers(s.show_servers);
         self.as_mut().set_collector(QString::from(s.collector.as_str()));
-        self.as_mut().set_disable_explicit_gc(s.disable_explicit_gc);
         self.as_mut().set_file_cleaning(s.file_cleaning);
         self.as_mut().set_file_purging(s.file_purging);
         self.as_mut().set_discord_presence(s.discord_presence);
@@ -166,6 +169,7 @@ impl qobject::Settings {
         self.as_mut().set_anti_aliasing(s.anti_aliasing as i32);
         self.as_mut().set_sharp_hud(s.sharp_hud);
         self.as_mut().set_shader_effects(s.shader_effects);
+        self.as_mut().set_shader_quality(s.shader_quality as i32);
         self.as_mut().set_show_fps(s.show_fps);
         self.as_mut().set_frame_gen_mode(s.frame_gen_mode as i32);
         self.as_mut().set_target_fps(s.target_fps as i32);
@@ -185,8 +189,8 @@ impl qobject::Settings {
         let extra_jvm_args = self.extra_jvm_args().to_string();
         let minimize_while_playing = *self.minimize_while_playing();
         let tray_icon = *self.tray_icon();
+        let show_servers = *self.show_servers();
         let collector = Collector::parse(&self.collector().to_string());
-        let disable_explicit_gc = *self.disable_explicit_gc();
         let file_cleaning = *self.file_cleaning();
         let file_purging = *self.file_purging();
         let discord_presence = *self.discord_presence();
@@ -198,6 +202,7 @@ impl qobject::Settings {
         let anti_aliasing = unsigned(*self.anti_aliasing());
         let sharp_hud = *self.sharp_hud();
         let shader_effects = *self.shader_effects();
+        let shader_quality = unsigned(*self.shader_quality());
         let show_fps = *self.show_fps();
         let frame_gen_mode = unsigned(*self.frame_gen_mode());
         let target_fps = unsigned(*self.target_fps());
@@ -214,10 +219,10 @@ impl qobject::Settings {
             s.extra_jvm_args = extra_jvm_args;
             s.minimize_while_playing = minimize_while_playing;
             s.tray_icon = tray_icon;
+            s.show_servers = show_servers;
             if let Some(collector) = collector {
                 s.collector = collector;
             }
-            s.disable_explicit_gc = disable_explicit_gc;
             s.file_cleaning = file_cleaning;
             s.file_purging = file_purging;
             s.discord_presence = discord_presence;
@@ -229,6 +234,7 @@ impl qobject::Settings {
             s.anti_aliasing = anti_aliasing;
             s.sharp_hud = sharp_hud;
             s.shader_effects = shader_effects;
+            s.shader_quality = shader_quality;
             s.show_fps = show_fps;
             s.frame_gen_mode = frame_gen_mode;
             s.target_fps = target_fps;
@@ -268,8 +274,8 @@ impl Initialize for qobject::Settings {
         self.as_mut().on_extra_jvm_args_changed(|q| q.push()).release();
         self.as_mut().on_minimize_while_playing_changed(|q| q.push()).release();
         self.as_mut().on_tray_icon_changed(|q| q.push()).release();
+        self.as_mut().on_show_servers_changed(|q| q.push()).release();
         self.as_mut().on_collector_changed(|q| q.push()).release();
-        self.as_mut().on_disable_explicit_gc_changed(|q| q.push()).release();
         self.as_mut().on_file_cleaning_changed(|q| q.push()).release();
         self.as_mut().on_file_purging_changed(|q| q.push()).release();
         self.as_mut().on_discord_presence_changed(|q| q.push()).release();
@@ -281,6 +287,7 @@ impl Initialize for qobject::Settings {
         self.as_mut().on_anti_aliasing_changed(|q| q.push()).release();
         self.as_mut().on_sharp_hud_changed(|q| q.push()).release();
         self.as_mut().on_shader_effects_changed(|q| q.push()).release();
+        self.as_mut().on_shader_quality_changed(|q| q.push()).release();
         self.as_mut().on_show_fps_changed(|q| q.push()).release();
         self.as_mut().on_frame_gen_mode_changed(|q| q.push()).release();
         self.as_mut().on_target_fps_changed(|q| q.push()).release();

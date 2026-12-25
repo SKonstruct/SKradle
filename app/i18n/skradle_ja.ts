@@ -245,11 +245,22 @@
     <name>DropZone</name>
     <message>
         <source>Release to add mods</source>
-        <translation>ドロップしてMODを追加</translation>
+        <translation>ドロップしてModを追加</translation>
     </message>
     <message>
         <source>Accepts .zip, .jar and .modpack files. Each one is checked before it is copied in.</source>
         <translation>.zip、.jar、.modpackファイルに対応しています。各ファイルはコピー前にチェックされます。</translation>
+    </message>
+</context>
+<context>
+    <name>EventStrip</name>
+    <message>
+        <source>Live events</source>
+        <translation>開催中のイベント</translation>
+    </message>
+    <message>
+        <source>No end date</source>
+        <translation>終了日なし</translation>
     </message>
 </context>
 <context>
@@ -285,20 +296,6 @@
 </context>
 <context>
     <name>HomePage</name>
-    <message>
-        <source>Official server</source>
-        <translation>公式サーバー</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n mod(s) on</source>
-        <translation>
-            <numerusform>%n個のMODが有効</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>Java %1</source>
-        <translation>Java %1</translation>
-    </message>
     <message>
         <source>%1d %2h</source>
         <translation>%1日%2時間</translation>
@@ -336,88 +333,6 @@
         <translation>終了済み</translation>
     </message>
     <message>
-        <source>Ready to play</source>
-        <translation>プレイ準備完了</translation>
-    </message>
-    <message>
-        <source>Could not start the game</source>
-        <translation>ゲームを起動できませんでした</translation>
-    </message>
-    <message>
-        <source>Updating game files</source>
-        <translation>ゲームファイルを更新中</translation>
-    </message>
-    <message>
-        <source>Starting Steam</source>
-        <translation>Steamを起動中</translation>
-    </message>
-    <message>
-        <source>Applying your mods</source>
-        <translation>MODを適用中</translation>
-    </message>
-    <message>
-        <source>Choosing the server</source>
-        <translation>サーバーを選択中</translation>
-    </message>
-    <message>
-        <source>Starting the game</source>
-        <translation>ゲームを起動中</translation>
-    </message>
-    <message>
-        <source>Getting ready</source>
-        <translation>準備中</translation>
-    </message>
-    <message>
-        <source>Game is running</source>
-        <translation>ゲームを実行中</translation>
-    </message>
-    <message>
-        <source>Downloading and verifying game files…</source>
-        <translation>ゲームファイルをダウンロードして検証中…</translation>
-    </message>
-    <message>
-        <source>Starting Steam and waiting for it to sign in…</source>
-        <translation>Steamを起動してサインインを待機中…</translation>
-    </message>
-    <message numerus="yes">
-        <source>Putting your %n enabled mod(s) into the game. This is skipped when nothing changed.</source>
-        <translation>
-            <numerusform>有効な%n個のMODをゲームに適用しています。変更がない場合はスキップされます。</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>Pointing the game at %1…</source>
-        <translation>ゲームの接続先を%1に設定中…</translation>
-    </message>
-    <message>
-        <source>Starting Spiral Knights on %1 with Java %2. The window opens in a moment.</source>
-        <translation>%1でJava %2を使用してSpiral Knightsを起動しています。まもなくウィンドウが開きます。</translation>
-    </message>
-    <message>
-        <source>Checking Java and the game&apos;s files…</source>
-        <translation>Javaとゲームファイルを確認中…</translation>
-    </message>
-    <message>
-        <source>The launcher stays open in the background.</source>
-        <translation>ランチャーはバックグラウンドで開いたままになります。</translation>
-    </message>
-    <message>
-        <source>Open Java settings</source>
-        <translation>Java設定を開く</translation>
-    </message>
-    <message>
-        <source>Alt client</source>
-        <translation>サブクライアント</translation>
-    </message>
-    <message>
-        <source>Start another client (alt mode)</source>
-        <translation>別クライアントを起動（サブモード）</translation>
-    </message>
-    <message>
-        <source>Start another client (alt mode). It uses little memory, so your main game keeps its speed. Holding Alt or Shift while pressing Launch does the same.</source>
-        <translation>別クライアントを起動します（サブモード）。メモリ使用量が少ないため、メインのゲームの動作速度を保てます。AltまたはShiftキーを押しながら「起動」を押しても同じ動作になります。</translation>
-    </message>
-    <message>
         <source>Steam did not open. Use the download page instead.</source>
         <translation>Steamが開きませんでした。代わりにダウンロードページをご利用ください。</translation>
     </message>
@@ -442,20 +357,12 @@
         <translation>%1にメンテナンスが予定されています。</translation>
     </message>
     <message>
-        <source>Live events</source>
-        <translation>開催中のイベント</translation>
-    </message>
-    <message>
         <source>Offline. Showing the events saved on %1.</source>
         <translation>オフラインです。%1に保存されたイベントを表示しています。</translation>
     </message>
     <message>
         <source>Offline. Showing saved events.</source>
         <translation>オフラインです。保存済みのイベントを表示しています。</translation>
-    </message>
-    <message>
-        <source>%1, opens the article</source>
-        <translation>%1、記事を開く</translation>
     </message>
     <message>
         <source>Spiral Knights news</source>
@@ -577,6 +484,151 @@
     </message>
 </context>
 <context>
+    <name>LaunchCard</name>
+    <message>
+        <source>Official server</source>
+        <translation>公式サーバー</translation>
+    </message>
+    <message>
+        <source>Ready to play</source>
+        <translation>プレイ準備完了</translation>
+    </message>
+    <message>
+        <source>Could not start the game</source>
+        <translation>ゲームを起動できませんでした</translation>
+    </message>
+    <message>
+        <source>Game is running</source>
+        <translation>ゲームを実行中</translation>
+    </message>
+    <message>
+        <source>Updating game files</source>
+        <translation>ゲームファイルを更新中</translation>
+    </message>
+    <message>
+        <source>Starting Steam</source>
+        <translation>Steamを起動中</translation>
+    </message>
+    <message>
+        <source>Applying your mods</source>
+        <translation>Modを適用中</translation>
+    </message>
+    <message>
+        <source>Choosing the server</source>
+        <translation>サーバーを選択中</translation>
+    </message>
+    <message>
+        <source>Starting the game</source>
+        <translation>ゲームを起動中</translation>
+    </message>
+    <message>
+        <source>Getting ready</source>
+        <translation>準備中</translation>
+    </message>
+    <message>
+        <source>The launcher stays open in the background.</source>
+        <translation>ランチャーはバックグラウンドで開いたままになります。</translation>
+    </message>
+    <message>
+        <source>Downloading and verifying game files…</source>
+        <translation>ゲームファイルをダウンロードして検証中…</translation>
+    </message>
+    <message>
+        <source>Waiting for it to sign in…</source>
+        <translation>サインインを待っています…</translation>
+    </message>
+    <message numerus="yes">
+        <source>Putting %n mod(s) into the game…</source>
+        <translation>
+            <numerusform>%n個のModをゲームに適用しています…</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Pointing the game at %1…</source>
+        <translation>ゲームの接続先を%1に設定中…</translation>
+    </message>
+    <message>
+        <source>The window opens in a moment…</source>
+        <translation>まもなくウィンドウが開きます…</translation>
+    </message>
+    <message>
+        <source>Checking Java and the game&apos;s files…</source>
+        <translation>Javaとゲームファイルを確認中…</translation>
+    </message>
+    <message>
+        <source>Last 24 hours</source>
+        <translation>過去24時間</translation>
+    </message>
+    <message>
+        <source>players online now</source>
+        <translation>現在オンライン中</translation>
+    </message>
+    <message>
+        <source>Last 24 hours, busiest %1 at %2</source>
+        <translation>過去24時間、最多は%2の%1人</translation>
+    </message>
+    <message>
+        <source>Read the event post</source>
+        <translation>イベントの記事を読む</translation>
+    </message>
+    <message>
+        <source>%1, opens the article</source>
+        <translation>%1、記事を開く</translation>
+    </message>
+    <message>
+        <source>Working</source>
+        <translation>処理中</translation>
+    </message>
+    <message>
+        <source>Steam is ready</source>
+        <translation>Steamの準備完了</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n mod(s) in place</source>
+        <translation>
+            <numerusform>%n個のModを適用済み</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1 chosen</source>
+        <translation>%1を選択済み</translation>
+    </message>
+    <message>
+        <source>Servers</source>
+        <translation>サーバー</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n mod(s) on</source>
+        <translation>
+            <numerusform>%n個のModが有効</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Mods</source>
+        <translation>Mod</translation>
+    </message>
+    <message>
+        <source>Java %1</source>
+        <translation>Java %1</translation>
+    </message>
+    <message>
+        <source>Open Java settings</source>
+        <translation>Java設定を開く</translation>
+    </message>
+    <message>
+        <source>Alt client</source>
+        <translation>サブクライアント</translation>
+    </message>
+    <message>
+        <source>Start another client (alt mode)</source>
+        <translation>別クライアントを起動（サブモード）</translation>
+    </message>
+    <message>
+        <source>Start another client (alt mode). It uses little memory, so your main game keeps its speed. Holding Alt or Shift while pressing Launch does the same.</source>
+        <translation>別クライアントを起動します（サブモード）。メモリ使用量が少ないため、メインのゲームの動作速度を保てます。AltまたはShiftキーを押しながら「起動」を押しても同じ動作になります。</translation>
+    </message>
+</context>
+<context>
     <name>Main</name>
     <message>
         <source>Home</source>
@@ -588,7 +640,7 @@
     </message>
     <message>
         <source>Mods</source>
-        <translation>MOD</translation>
+        <translation>Mod</translation>
     </message>
     <message>
         <source>Tools</source>
@@ -628,36 +680,25 @@
     </message>
 </context>
 <context>
-    <name>ModFilters</name>
-    <message>
-        <source>Show by status</source>
-        <translation>ステータス別に表示</translation>
-    </message>
-    <message>
-        <source>Show by type</source>
-        <translation>種類別に表示</translation>
-    </message>
-</context>
-<context>
     <name>ModRow</name>
     <message>
         <source>1 mod</source>
-        <translation>1個のMOD</translation>
+        <translation>1個のMod</translation>
     </message>
     <message>
         <source>%1 mods</source>
-        <translation>%1個のMOD</translation>
+        <translation>%1個のMod</translation>
     </message>
     <message numerus="yes">
-        <source>Overridden by %1 on %n file(s)</source>
+        <source>%1 wins on %n file(s)</source>
         <translation>
-            <numerusform>%n個のファイルが%1によって上書きされています</numerusform>
+            <numerusform>%n個のファイルで%1が優先されます</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <source>Overrides %1 on %n file(s)</source>
+        <source>Wins over %1 on %n file(s)</source>
         <translation>
-            <numerusform>%n個のファイルで%1を上書きしています</numerusform>
+            <numerusform>%n個のファイルで%1より優先されます</numerusform>
         </translation>
     </message>
     <message>
@@ -690,7 +731,7 @@
     </message>
     <message>
         <source>Drag to change the order. A mod lower in the list wins when two change the same file.</source>
-        <translation>ドラッグして順番を変更します。同じファイルを変更するMODが2つある場合、リストの下にあるものが優先されます。</translation>
+        <translation>ドラッグして順番を変更します。同じファイルを変更するModが2つある場合、リストの下にあるものが優先されます。</translation>
     </message>
     <message>
         <source>Enable %1</source>
@@ -702,18 +743,6 @@
     <message>
         <source>All</source>
         <translation>すべて</translation>
-    </message>
-    <message>
-        <source>Enabled</source>
-        <translation>有効</translation>
-    </message>
-    <message>
-        <source>Disabled</source>
-        <translation>無効</translation>
-    </message>
-    <message>
-        <source>Warnings</source>
-        <translation>警告</translation>
     </message>
     <message>
         <source>All types</source>
@@ -729,7 +758,7 @@
     </message>
     <message>
         <source>Could not open the mods folder.</source>
-        <translation>MODフォルダーを開けませんでした。</translation>
+        <translation>Modフォルダーを開けませんでした。</translation>
     </message>
     <message>
         <source>added as %1 because that name was taken</source>
@@ -742,7 +771,7 @@
     <message numerus="yes">
         <source>%n mod(s) added</source>
         <translation>
-            <numerusform>%n個のMODを追加しました</numerusform>
+            <numerusform>%n個のModを追加しました</numerusform>
         </translation>
     </message>
     <message>
@@ -764,13 +793,13 @@
     <message numerus="yes">
         <source>%n mod(s) enabled</source>
         <translation>
-            <numerusform>%n個のMODを有効にしました</numerusform>
+            <numerusform>%n個のModを有効にしました</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <source>%n mod(s) disabled</source>
         <translation>
-            <numerusform>%n個のMODを無効にしました</numerusform>
+            <numerusform>%n個のModを無効にしました</numerusform>
         </translation>
     </message>
     <message>
@@ -792,7 +821,7 @@
     <message numerus="yes">
         <source>%n mod(s) removed</source>
         <translation>
-            <numerusform>%n個のMODを削除しました</numerusform>
+            <numerusform>%n個のModを削除しました</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -812,14 +841,6 @@
     <message>
         <source>Add mods, or install SirDank’s Modpack.</source>
         <translation>Modを追加するか、SirDankのModパックをインストールしてください。</translation>
-    </message>
-    <message>
-        <source>Showing %1 of %2 mods</source>
-        <translation>%2個中%1個のModを表示中</translation>
-    </message>
-    <message>
-        <source>%1 of %2 enabled</source>
-        <translation>%2個中%1個が有効</translation>
     </message>
     <message>
         <source>Open folder</source>
@@ -902,14 +923,6 @@
         <translation>プリセット: %1</translation>
     </message>
     <message>
-        <source>Presets</source>
-        <translation>プリセット</translation>
-    </message>
-    <message>
-        <source>Keyboard shortcuts</source>
-        <translation>キーボードショートカット</translation>
-    </message>
-    <message>
         <source>Clear the search and filters to change the order.</source>
         <translation>順番を変更するには、検索とフィルターをクリアしてください。</translation>
     </message>
@@ -932,6 +945,44 @@
     <message>
         <source>Show all mods</source>
         <translation>すべてのModを表示</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>オン</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>オフ</translation>
+    </message>
+    <message>
+        <source>%1 of %2 shown</source>
+        <translation>%2個中%1個を表示</translation>
+    </message>
+    <message>
+        <source>%1 of %2 on</source>
+        <translation>%2個中%1個がオン</translation>
+    </message>
+    <message>
+        <source>Show by status</source>
+        <translation>ステータス別に表示</translation>
+    </message>
+    <message>
+        <source>Show by type</source>
+        <translation>種類別に表示</translation>
+    </message>
+    <message>
+        <source>Presets and help</source>
+        <translation>プリセットとヘルプ</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n mod(s) need a look</source>
+        <translation>
+            <numerusform>%n個のModを確認してください</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation>表示</translation>
     </message>
     <message>
         <source>No mods yet</source>
@@ -1022,6 +1073,14 @@
         <translation>選択をクリア</translation>
     </message>
     <message>
+        <source>Order</source>
+        <translation>順序</translation>
+    </message>
+    <message>
+        <source>Automatic order is on, so SKradle sorts the mods for you. Turn it off in Settings to sort them yourself.</source>
+        <translation>自動並べ替えがオンのため、SKradleがModを並べ替えます。自分で並べ替えるには、設定でオフにしてください。</translation>
+    </message>
+    <message>
         <source>Choose mod files</source>
         <translation>Modファイルを選択</translation>
     </message>
@@ -1046,6 +1105,10 @@
         <translation>プリセットを削除…</translation>
     </message>
     <message>
+        <source>Keyboard shortcuts and order</source>
+        <translation>キーボードショートカットと順序</translation>
+    </message>
+    <message>
         <source>Delete preset “%1”?</source>
         <translation>プリセット「%1」を削除しますか？</translation>
     </message>
@@ -1056,7 +1119,7 @@
     <message numerus="yes">
         <source>Turn on %n mod(s) with code?</source>
         <translation>
-            <numerusform>コードを含む%n個のMODをオンにしますか？</numerusform>
+            <numerusform>コードを含む%n個のModをオンにしますか？</numerusform>
         </translation>
     </message>
     <message>
@@ -1065,7 +1128,7 @@
     </message>
     <message>
         <source>A mod with code runs as a program: it can read your files and accounts and use the internet, just like you can. Only allow it when you trust who made it and where you got it.</source>
-        <translation>コードを含むMODはプログラムとして動作します。あなたと同じように、ファイルやアカウントを読み取ったり、インターネットを使ったりできます。作者と入手元を信頼できる場合にのみ許可してください。</translation>
+        <translation>コードを含むModはプログラムとして動作します。あなたと同じように、ファイルやアカウントを読み取ったり、インターネットを使ったりできます。作者と入手元を信頼できる場合にのみ許可してください。</translation>
     </message>
     <message>
         <source>Allow and turn on</source>
@@ -1074,7 +1137,7 @@
     <message numerus="yes">
         <source>Remove %n mod(s)?</source>
         <translation>
-            <numerusform>%n個のMODを削除しますか？</numerusform>
+            <numerusform>%n個のModを削除しますか？</numerusform>
         </translation>
     </message>
     <message>
@@ -1197,7 +1260,7 @@
     <message numerus="yes">
         <source>Not installed. %n mod(s) to download.</source>
         <translation>
-            <numerusform>未インストールです。%n個のMODがダウンロード対象です。</numerusform>
+            <numerusform>未インストールです。%n個のModがダウンロード対象です。</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -1252,6 +1315,13 @@
     </message>
 </context>
 <context>
+    <name>PlayerStats</name>
+    <message>
+        <source>About %1</source>
+        <translation>約%1人</translation>
+    </message>
+</context>
+<context>
     <name>PlayersPanel</name>
     <message>
         <source>Trending up over the last hour.</source>
@@ -1266,6 +1336,30 @@
         <translation>約%1人</translation>
     </message>
     <message>
+        <source>Busiest %1 at %2.</source>
+        <translation>最多は%2の%1人。</translation>
+    </message>
+    <message>
+        <source>Most days it peaks around %1.</source>
+        <translation>ほとんどの日は%1ごろがピークです。</translation>
+    </message>
+    <message>
+        <source>Busiest %1 on %2.</source>
+        <translation>最多は%2の%1人。</translation>
+    </message>
+    <message>
+        <source>The usual weekly peak is %1.</source>
+        <translation>通常の週間ピークは%1です。</translation>
+    </message>
+    <message>
+        <source>The highest recorded is %1.</source>
+        <translation>過去最高は%1人です。</translation>
+    </message>
+    <message>
+        <source>Players over time</source>
+        <translation>プレイヤー数の推移</translation>
+    </message>
+    <message>
         <source>players online now</source>
         <translation>現在オンライン中</translation>
     </message>
@@ -1274,8 +1368,8 @@
         <translation>プレイヤー数は現在取得できません。</translation>
     </message>
     <message>
-        <source>Steam counts only some of the players, so each Steam count is multiplied by %1 to include players of the standalone client.</source>
-        <translation>Steamでは一部のプレイヤーのみが集計されるため、スタンドアロン版クライアントのプレイヤーを含めるようSteamの集計数に%1を掛けています。</translation>
+        <source>About these numbers</source>
+        <translation>これらの数値について</translation>
     </message>
     <message>
         <source>Live</source>
@@ -1296,10 +1390,6 @@
     <message>
         <source>Each Steam count is multiplied by %1 to include players of the standalone client, so the figures are close to, not exactly, the real numbers. SKradle records a point every few minutes while it is open, so the charts fill in over time. Times are in your time zone.</source>
         <translation>スタンドアロン版クライアントのプレイヤーを含めるためSteamの数値に%1を掛けており、実際の人数に近い推定値となっています。SKradleが開いている間は数分ごとに記録されるため、時間の経過とともにグラフが埋まっていきます。時刻はお使いのタイムゾーンで表示されます。</translation>
-    </message>
-    <message>
-        <source>24-hour peak</source>
-        <translation>24時間のピーク</translation>
     </message>
     <message>
         <source>Highest recorded</source>
@@ -1324,6 +1414,22 @@
     <message>
         <source>Last 24 hours</source>
         <translation>過去24時間</translation>
+    </message>
+    <message>
+        <source>Chart range</source>
+        <translation>グラフの期間</translation>
+    </message>
+    <message>
+        <source>24 hours</source>
+        <translation>24時間</translation>
+    </message>
+    <message>
+        <source>7 days</source>
+        <translation>7日間</translation>
+    </message>
+    <message>
+        <source>30 days</source>
+        <translation>30日間</translation>
     </message>
     <message>
         <source>Last 7 days</source>
@@ -1374,17 +1480,6 @@
     </message>
 </context>
 <context>
-    <name>ProgressRing</name>
-    <message>
-        <source>%1 percent</source>
-        <translation>%1パーセント</translation>
-    </message>
-    <message>
-        <source>Working</source>
-        <translation>処理中</translation>
-    </message>
-</context>
-<context>
     <name>ReleaseNotesDialog</name>
     <message>
         <source>Release notes</source>
@@ -1419,7 +1514,7 @@
     <message numerus="yes">
         <source>%n mod(s) selected</source>
         <translation>
-            <numerusform>%n個のMODが選択されています</numerusform>
+            <numerusform>%n個のModが選択されています</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -2016,12 +2111,20 @@ Content URL: %4</source>
         <translation>公式サーバーに接続できません。インターネット接続を確認してください。同じネットワーク上のサーバーは引き続き利用できる場合があります。</translation>
     </message>
     <message>
+        <source>%1 players</source>
+        <translation>%1人のプレイヤー</translation>
+    </message>
+    <message>
         <source>%1 will be used when you launch</source>
         <translation>起動時に%1が使用されます</translation>
     </message>
     <message>
         <source>Address copied</source>
         <translation>アドレスをコピーしました</translation>
+    </message>
+    <message>
+        <source>The line shows distance: the shorter it is, the faster the game answers. All servers share one scale, 0 to 200 ms.</source>
+        <translation>線は距離を表し、短いほどゲームの応答が速くなります。すべてのサーバーで共通の目盛り（0～200ミリ秒）です。</translation>
     </message>
     <message>
         <source>Delete this server?</source>
@@ -2279,6 +2382,18 @@ Content URL: %4</source>
         <translation>スライドやフェードのアニメーションを無効にします。</translation>
     </message>
     <message>
+        <source>Show the Servers page</source>
+        <translation>サーバーページを表示</translation>
+    </message>
+    <message>
+        <source>Play on private servers or run your own. While this is off, the game uses the official server.</source>
+        <translation>プライベートサーバーで遊んだり、自分のサーバーを動かしたりできます。オフの間、ゲームは公式サーバーを使います。</translation>
+    </message>
+    <message>
+        <source>Can&apos;t be hidden while your server is running or busy. Stop it on the Servers page first.</source>
+        <translation>自分のサーバーが実行中または処理中の間は非表示にできません。先にサーバーページで停止してください。</translation>
+    </message>
+    <message>
         <source>Hide the launcher while the game runs</source>
         <translation>ゲームの実行中はランチャーを隠す</translation>
     </message>
@@ -2439,14 +2554,6 @@ Content URL: %4</source>
         <translation>Serial</translation>
     </message>
     <message>
-        <source>Disable explicit garbage collection</source>
-        <translation>明示的なガベージコレクションを無効にする</translation>
-    </message>
-    <message>
-        <source>Ignores the game&apos;s own requests to collect garbage, which avoids some stop-the-world pauses.</source>
-        <translation>ゲームからのガベージコレクション要求を無視し、一部のストップ・ザ・ワールド停止を回避します。</translation>
-    </message>
-    <message>
         <source>Extra Java arguments</source>
         <translation>追加のJava引数</translation>
     </message>
@@ -2507,8 +2614,32 @@ Content URL: %4</source>
         <translation>シェーダー効果</translation>
     </message>
     <message>
-        <source>Experimental. Ambient occlusion, bloom and colour grading on the 3D scene.</source>
-        <translation>実験的機能。3Dシーンにアンビエントオクルージョン、ブルーム、カラーグレーディングを適用します。</translation>
+        <source>Ambient occlusion, bloom and colour grading on the 3D scene.</source>
+        <translation>3Dシーンにアンビエントオクルージョン、ブルーム、カラーグレーディングを適用します。</translation>
+    </message>
+    <message>
+        <source>Shader quality</source>
+        <translation>シェーダー品質</translation>
+    </message>
+    <message>
+        <source>Higher levels look better and need a faster graphics card.</source>
+        <translation>高いほど見た目が良くなり、より高速なグラフィックカードが必要です。</translation>
+    </message>
+    <message>
+        <source>Low</source>
+        <translation>低</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <translation>中</translation>
+    </message>
+    <message>
+        <source>High</source>
+        <translation>高</translation>
+    </message>
+    <message>
+        <source>Ultra</source>
+        <translation>最高</translation>
     </message>
     <message>
         <source>Experimental. Draws extra frames to reach the frame cap, by default the screen&apos;s own refresh rate.</source>
@@ -2711,10 +2842,6 @@ Content URL: %4</source>
     <message>
         <source>%1: not enough data yet</source>
         <translation>%1：データがまだ不足しています</translation>
-    </message>
-    <message>
-        <source>Busiest: %1 (%2)</source>
-        <translation>最多：%1（%2）</translation>
     </message>
     <message numerus="yes">
         <source>%n players</source>

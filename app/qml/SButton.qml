@@ -62,47 +62,53 @@ T.Button {
             }
         }
     }
-    contentItem: Row {
-        height: control.availableHeight
-        spacing: control.spacing
-        layoutDirection: Qt.LeftToRight
-        Icon {
-            id: spin
-            visible: control.busy || (control.glyph.length > 0 && !control.hasPicture)
-            name: control.busy ? "refresh" : control.glyph
-            size: control.iconPx
-            color: control.fg
-            anchors.verticalCenter: parent.verticalCenter
-            // essential progress feedback: still turns under reduced motion
-            RotationAnimator on rotation {
-                from: 0
-                to: 360
-                duration: Motion.spin
-                loops: Animation.Infinite
-                running: control.busy && control.visible
-            }
-            onVisibleChanged: if (!control.busy)
-                rotation = 0
-        }
-        Image {
-            visible: control.hasPicture
-            source: control.iconSource
-            width: control.iconPx + 4
-            height: width
-            sourceSize: Qt.size(width * 2, height * 2)
-            fillMode: Image.PreserveAspectFit
-            smooth: true
-            mipmap: true
-            opacity: control.enabled ? 1 : 0.4
-            anchors.verticalCenter: parent.verticalCenter
-        }
-        Text {
-            text: control.text
-            font: control.font
-            color: control.fg
-            elide: Text.ElideRight
+    contentItem: Item {
+        implicitWidth: line.implicitWidth
+        implicitHeight: line.implicitHeight
+        Row {
+            id: line
+            anchors.horizontalCenter: parent.horizontalCenter
             height: parent.height
-            verticalAlignment: Text.AlignVCenter
+            spacing: control.spacing
+            layoutDirection: Qt.LeftToRight
+            Icon {
+                id: spin
+                visible: control.busy || (control.glyph.length > 0 && !control.hasPicture)
+                name: control.busy ? "refresh" : control.glyph
+                size: control.iconPx
+                color: control.fg
+                anchors.verticalCenter: parent.verticalCenter
+                // essential progress feedback: still turns under reduced motion
+                RotationAnimator on rotation {
+                    from: 0
+                    to: 360
+                    duration: Motion.spin
+                    loops: Animation.Infinite
+                    running: control.busy && control.visible
+                }
+                onVisibleChanged: if (!control.busy)
+                    rotation = 0
+            }
+            Image {
+                visible: control.hasPicture
+                source: control.iconSource
+                width: control.iconPx + 4
+                height: width
+                sourceSize: Qt.size(width * 2, height * 2)
+                fillMode: Image.PreserveAspectFit
+                smooth: true
+                mipmap: true
+                opacity: control.enabled ? 1 : 0.4
+                anchors.verticalCenter: parent.verticalCenter
+            }
+            Text {
+                text: control.text
+                font: control.font
+                color: control.fg
+                elide: Text.ElideRight
+                height: parent.height
+                verticalAlignment: Text.AlignVCenter
+            }
         }
     }
     MouseArea {

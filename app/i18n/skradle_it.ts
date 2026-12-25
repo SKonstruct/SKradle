@@ -253,6 +253,17 @@
     </message>
 </context>
 <context>
+    <name>EventStrip</name>
+    <message>
+        <source>Live events</source>
+        <translation>Eventi dal vivo</translation>
+    </message>
+    <message>
+        <source>No end date</source>
+        <translation>Nessuna data di fine</translation>
+    </message>
+</context>
+<context>
     <name>GameNotFound</name>
     <message>
         <source>Game not found</source>
@@ -285,21 +296,6 @@
 </context>
 <context>
     <name>HomePage</name>
-    <message>
-        <source>Official server</source>
-        <translation>Server ufficiale</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n mod(s) on</source>
-        <translation>
-            <numerusform>%n mod attiva</numerusform>
-            <numerusform>%n mod attive</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>Java %1</source>
-        <translation>Java %1</translation>
-    </message>
     <message>
         <source>%1d %2h</source>
         <translation>%1d %2h</translation>
@@ -337,89 +333,6 @@
         <translation>Terminato</translation>
     </message>
     <message>
-        <source>Ready to play</source>
-        <translation>Pronto per giocare</translation>
-    </message>
-    <message>
-        <source>Could not start the game</source>
-        <translation>Impossibile avviare il gioco</translation>
-    </message>
-    <message>
-        <source>Updating game files</source>
-        <translation>Aggiornamento dei file di gioco</translation>
-    </message>
-    <message>
-        <source>Starting Steam</source>
-        <translation>Avvio di Steam</translation>
-    </message>
-    <message>
-        <source>Applying your mods</source>
-        <translation>Applicazione delle tue mod</translation>
-    </message>
-    <message>
-        <source>Choosing the server</source>
-        <translation>Selezione del server</translation>
-    </message>
-    <message>
-        <source>Starting the game</source>
-        <translation>Avvio del gioco</translation>
-    </message>
-    <message>
-        <source>Getting ready</source>
-        <translation>Preparazione in corso</translation>
-    </message>
-    <message>
-        <source>Game is running</source>
-        <translation>Il gioco è in esecuzione</translation>
-    </message>
-    <message>
-        <source>Downloading and verifying game files…</source>
-        <translation>Download e verifica dei file di gioco…</translation>
-    </message>
-    <message>
-        <source>Starting Steam and waiting for it to sign in…</source>
-        <translation>Avvio di Steam e attesa dell&apos;accesso…</translation>
-    </message>
-    <message numerus="yes">
-        <source>Putting your %n enabled mod(s) into the game. This is skipped when nothing changed.</source>
-        <translation>
-            <numerusform>Inserimento nel gioco della tua %n mod abilitata. Questo passaggio viene saltato se non è cambiato nulla.</numerusform>
-            <numerusform>Inserimento nel gioco delle tue %n mod abilitate. Questo passaggio viene saltato se non è cambiato nulla.</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>Pointing the game at %1…</source>
-        <translation>Indirizzamento del gioco verso %1…</translation>
-    </message>
-    <message>
-        <source>Starting Spiral Knights on %1 with Java %2. The window opens in a moment.</source>
-        <translation>Avvio di Spiral Knights su %1 con Java %2. La finestra si aprirà tra un momento.</translation>
-    </message>
-    <message>
-        <source>Checking Java and the game&apos;s files…</source>
-        <translation>Verifica di Java e dei file di gioco…</translation>
-    </message>
-    <message>
-        <source>The launcher stays open in the background.</source>
-        <translation>Il launcher rimane aperto in background.</translation>
-    </message>
-    <message>
-        <source>Open Java settings</source>
-        <translation>Apri impostazioni Java</translation>
-    </message>
-    <message>
-        <source>Alt client</source>
-        <translation>Client alt</translation>
-    </message>
-    <message>
-        <source>Start another client (alt mode)</source>
-        <translation>Avvia un altro client (modalità alt)</translation>
-    </message>
-    <message>
-        <source>Start another client (alt mode). It uses little memory, so your main game keeps its speed. Holding Alt or Shift while pressing Launch does the same.</source>
-        <translation>Avvia un altro client (modalità alt). Utilizza poca memoria, così il gioco principale mantiene la sua velocità. Tenere premuto Alt o Shift mentre si preme Avvia ha lo stesso effetto.</translation>
-    </message>
-    <message>
         <source>Steam did not open. Use the download page instead.</source>
         <translation>Steam non si è aperto. Usa invece la pagina di download.</translation>
     </message>
@@ -444,20 +357,12 @@
         <translation>La manutenzione è programmata per %1.</translation>
     </message>
     <message>
-        <source>Live events</source>
-        <translation>Eventi dal vivo</translation>
-    </message>
-    <message>
         <source>Offline. Showing the events saved on %1.</source>
         <translation>Non in linea. Visualizzazione degli eventi salvati il %1.</translation>
     </message>
     <message>
         <source>Offline. Showing saved events.</source>
         <translation>Non in linea. Visualizzazione degli eventi salvati.</translation>
-    </message>
-    <message>
-        <source>%1, opens the article</source>
-        <translation>%1, apre l&apos;articolo</translation>
     </message>
     <message>
         <source>Spiral Knights news</source>
@@ -579,6 +484,154 @@
     </message>
 </context>
 <context>
+    <name>LaunchCard</name>
+    <message>
+        <source>Official server</source>
+        <translation>Server ufficiale</translation>
+    </message>
+    <message>
+        <source>Ready to play</source>
+        <translation>Pronto per giocare</translation>
+    </message>
+    <message>
+        <source>Could not start the game</source>
+        <translation>Impossibile avviare il gioco</translation>
+    </message>
+    <message>
+        <source>Game is running</source>
+        <translation>Il gioco è in esecuzione</translation>
+    </message>
+    <message>
+        <source>Updating game files</source>
+        <translation>Aggiornamento dei file di gioco</translation>
+    </message>
+    <message>
+        <source>Starting Steam</source>
+        <translation>Avvio di Steam</translation>
+    </message>
+    <message>
+        <source>Applying your mods</source>
+        <translation>Applicazione delle tue mod</translation>
+    </message>
+    <message>
+        <source>Choosing the server</source>
+        <translation>Selezione del server</translation>
+    </message>
+    <message>
+        <source>Starting the game</source>
+        <translation>Avvio del gioco</translation>
+    </message>
+    <message>
+        <source>Getting ready</source>
+        <translation>Preparazione in corso</translation>
+    </message>
+    <message>
+        <source>The launcher stays open in the background.</source>
+        <translation>Il launcher rimane aperto in background.</translation>
+    </message>
+    <message>
+        <source>Downloading and verifying game files…</source>
+        <translation>Download e verifica dei file di gioco…</translation>
+    </message>
+    <message>
+        <source>Waiting for it to sign in…</source>
+        <translation>In attesa dell’accesso…</translation>
+    </message>
+    <message numerus="yes">
+        <source>Putting %n mod(s) into the game…</source>
+        <translation>
+            <numerusform>Inserimento di %n mod nel gioco…</numerusform>
+            <numerusform>Inserimento di %n mod nel gioco…</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Pointing the game at %1…</source>
+        <translation>Indirizzamento del gioco verso %1…</translation>
+    </message>
+    <message>
+        <source>The window opens in a moment…</source>
+        <translation>La finestra si aprirà tra un momento…</translation>
+    </message>
+    <message>
+        <source>Checking Java and the game&apos;s files…</source>
+        <translation>Verifica di Java e dei file di gioco…</translation>
+    </message>
+    <message>
+        <source>Last 24 hours</source>
+        <translation>Ultime 24 ore</translation>
+    </message>
+    <message>
+        <source>players online now</source>
+        <translation>giocatori online ora</translation>
+    </message>
+    <message>
+        <source>Last 24 hours, busiest %1 at %2</source>
+        <translation>Ultime 24 ore, picco di %1 alle %2</translation>
+    </message>
+    <message>
+        <source>Read the event post</source>
+        <translation>Leggi l’articolo dell’evento</translation>
+    </message>
+    <message>
+        <source>%1, opens the article</source>
+        <translation>%1, apre l&apos;articolo</translation>
+    </message>
+    <message>
+        <source>Working</source>
+        <translation>In corso</translation>
+    </message>
+    <message>
+        <source>Steam is ready</source>
+        <translation>Steam è pronto</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n mod(s) in place</source>
+        <translation>
+            <numerusform>%n mod al suo posto</numerusform>
+            <numerusform>%n mod al loro posto</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1 chosen</source>
+        <translation>%1 selezionato</translation>
+    </message>
+    <message>
+        <source>Servers</source>
+        <translation>Server</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n mod(s) on</source>
+        <translation>
+            <numerusform>%n mod attiva</numerusform>
+            <numerusform>%n mod attive</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Mods</source>
+        <translation>Mod</translation>
+    </message>
+    <message>
+        <source>Java %1</source>
+        <translation>Java %1</translation>
+    </message>
+    <message>
+        <source>Open Java settings</source>
+        <translation>Apri impostazioni Java</translation>
+    </message>
+    <message>
+        <source>Alt client</source>
+        <translation>Client alt</translation>
+    </message>
+    <message>
+        <source>Start another client (alt mode)</source>
+        <translation>Avvia un altro client (modalità alt)</translation>
+    </message>
+    <message>
+        <source>Start another client (alt mode). It uses little memory, so your main game keeps its speed. Holding Alt or Shift while pressing Launch does the same.</source>
+        <translation>Avvia un altro client (modalità alt). Utilizza poca memoria, così il gioco principale mantiene la sua velocità. Tenere premuto Alt o Shift mentre si preme Avvia ha lo stesso effetto.</translation>
+    </message>
+</context>
+<context>
     <name>Main</name>
     <message>
         <source>Home</source>
@@ -630,17 +683,6 @@
     </message>
 </context>
 <context>
-    <name>ModFilters</name>
-    <message>
-        <source>Show by status</source>
-        <translation>Mostra per stato</translation>
-    </message>
-    <message>
-        <source>Show by type</source>
-        <translation>Mostra per tipo</translation>
-    </message>
-</context>
-<context>
     <name>ModRow</name>
     <message>
         <source>1 mod</source>
@@ -651,17 +693,17 @@
         <translation>%1 mod</translation>
     </message>
     <message numerus="yes">
-        <source>Overridden by %1 on %n file(s)</source>
+        <source>%1 wins on %n file(s)</source>
         <translation>
-            <numerusform>Sovrascritta da %1 su %n file</numerusform>
-            <numerusform>Sovrascritta da %1 su %n file</numerusform>
+            <numerusform>%1 prevale su %n file</numerusform>
+            <numerusform>%1 prevale su %n file</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <source>Overrides %1 on %n file(s)</source>
+        <source>Wins over %1 on %n file(s)</source>
         <translation>
-            <numerusform>Sovrascrive %1 su %n file</numerusform>
-            <numerusform>Sovrascrive %1 su %n file</numerusform>
+            <numerusform>Prevale su %1 in %n file</numerusform>
+            <numerusform>Prevale su %1 in %n file</numerusform>
         </translation>
     </message>
     <message>
@@ -706,18 +748,6 @@
     <message>
         <source>All</source>
         <translation>Tutte</translation>
-    </message>
-    <message>
-        <source>Enabled</source>
-        <translation>Attivate</translation>
-    </message>
-    <message>
-        <source>Disabled</source>
-        <translation>Disattivate</translation>
-    </message>
-    <message>
-        <source>Warnings</source>
-        <translation>Avvisi</translation>
     </message>
     <message>
         <source>All types</source>
@@ -825,14 +855,6 @@
         <translation>Aggiungi mod o installa SirDank’s Modpack.</translation>
     </message>
     <message>
-        <source>Showing %1 of %2 mods</source>
-        <translation>Visualizzazione di %1 su %2 mod</translation>
-    </message>
-    <message>
-        <source>%1 of %2 enabled</source>
-        <translation>%1 su %2 attivate</translation>
-    </message>
-    <message>
         <source>Open folder</source>
         <translation>Apri cartella</translation>
     </message>
@@ -917,14 +939,6 @@
         <translation>Preset: %1</translation>
     </message>
     <message>
-        <source>Presets</source>
-        <translation>Preset</translation>
-    </message>
-    <message>
-        <source>Keyboard shortcuts</source>
-        <translation>Scorciatoie da tastiera</translation>
-    </message>
-    <message>
         <source>Clear the search and filters to change the order.</source>
         <translation>Cancella la ricerca e i filtri per modificare l&apos;ordine.</translation>
     </message>
@@ -947,6 +961,45 @@
     <message>
         <source>Show all mods</source>
         <translation>Mostra tutte le mod</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>Attive</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Disattivate</translation>
+    </message>
+    <message>
+        <source>%1 of %2 shown</source>
+        <translation>%1 su %2 visibili</translation>
+    </message>
+    <message>
+        <source>%1 of %2 on</source>
+        <translation>%1 su %2 attive</translation>
+    </message>
+    <message>
+        <source>Show by status</source>
+        <translation>Mostra per stato</translation>
+    </message>
+    <message>
+        <source>Show by type</source>
+        <translation>Mostra per tipo</translation>
+    </message>
+    <message>
+        <source>Presets and help</source>
+        <translation>Preset e aiuto</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n mod(s) need a look</source>
+        <translation>
+            <numerusform>%n mod da controllare</numerusform>
+            <numerusform>%n mod da controllare</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation>Mostra</translation>
     </message>
     <message>
         <source>No mods yet</source>
@@ -1037,6 +1090,14 @@
         <translation>Annulla la selezione</translation>
     </message>
     <message>
+        <source>Order</source>
+        <translation>Ordine</translation>
+    </message>
+    <message>
+        <source>Automatic order is on, so SKradle sorts the mods for you. Turn it off in Settings to sort them yourself.</source>
+        <translation>L’ordine automatico è attivo, quindi SKradle ordina le mod da sé. Disattivalo nelle impostazioni per ordinarle a mano.</translation>
+    </message>
+    <message>
         <source>Choose mod files</source>
         <translation>Scegli i file delle mod</translation>
     </message>
@@ -1059,6 +1120,10 @@
     <message>
         <source>Delete preset…</source>
         <translation>Elimina preset…</translation>
+    </message>
+    <message>
+        <source>Keyboard shortcuts and order</source>
+        <translation>Scorciatoie da tastiera e ordine</translation>
     </message>
     <message>
         <source>Delete preset “%1”?</source>
@@ -1271,6 +1336,13 @@
     </message>
 </context>
 <context>
+    <name>PlayerStats</name>
+    <message>
+        <source>About %1</source>
+        <translation>Circa %1</translation>
+    </message>
+</context>
+<context>
     <name>PlayersPanel</name>
     <message>
         <source>Trending up over the last hour.</source>
@@ -1285,6 +1357,30 @@
         <translation>Circa %1</translation>
     </message>
     <message>
+        <source>Busiest %1 at %2.</source>
+        <translation>Picco di %1 alle %2.</translation>
+    </message>
+    <message>
+        <source>Most days it peaks around %1.</source>
+        <translation>Quasi ogni giorno il picco è verso le %1.</translation>
+    </message>
+    <message>
+        <source>Busiest %1 on %2.</source>
+        <translation>Picco di %1 (%2).</translation>
+    </message>
+    <message>
+        <source>The usual weekly peak is %1.</source>
+        <translation>Picco settimanale abituale: %1.</translation>
+    </message>
+    <message>
+        <source>The highest recorded is %1.</source>
+        <translation>Il massimo registrato è %1.</translation>
+    </message>
+    <message>
+        <source>Players over time</source>
+        <translation>Giocatori nel tempo</translation>
+    </message>
+    <message>
         <source>players online now</source>
         <translation>giocatori online ora</translation>
     </message>
@@ -1293,8 +1389,8 @@
         <translation>Il conteggio dei giocatori non è disponibile al momento.</translation>
     </message>
     <message>
-        <source>Steam counts only some of the players, so each Steam count is multiplied by %1 to include players of the standalone client.</source>
-        <translation>Steam conta solo una parte dei giocatori, quindi ogni conteggio di Steam viene moltiplicato per %1 per includere i giocatori del client indipendente.</translation>
+        <source>About these numbers</source>
+        <translation>Informazioni su questi numeri</translation>
     </message>
     <message>
         <source>Live</source>
@@ -1315,10 +1411,6 @@
     <message>
         <source>Each Steam count is multiplied by %1 to include players of the standalone client, so the figures are close to, not exactly, the real numbers. SKradle records a point every few minutes while it is open, so the charts fill in over time. Times are in your time zone.</source>
         <translation>Ciascun conteggio di Steam viene moltiplicato per %1 per includere i giocatori del client indipendente, quindi le cifre sono vicine ai numeri reali, ma non esatte. SKradle registra un punto ogni pochi minuti mentre è aperto, quindi i grafici si completano nel tempo. Gli orari sono espressi nel tuo fuso orario.</translation>
-    </message>
-    <message>
-        <source>24-hour peak</source>
-        <translation>Picco nelle 24 ore</translation>
     </message>
     <message>
         <source>Highest recorded</source>
@@ -1343,6 +1435,22 @@
     <message>
         <source>Last 24 hours</source>
         <translation>Ultime 24 ore</translation>
+    </message>
+    <message>
+        <source>Chart range</source>
+        <translation>Periodo del grafico</translation>
+    </message>
+    <message>
+        <source>24 hours</source>
+        <translation>24 ore</translation>
+    </message>
+    <message>
+        <source>7 days</source>
+        <translation>7 giorni</translation>
+    </message>
+    <message>
+        <source>30 days</source>
+        <translation>30 giorni</translation>
     </message>
     <message>
         <source>Last 7 days</source>
@@ -1390,17 +1498,6 @@
     <message>
         <source>Rename</source>
         <translation>Rinomina</translation>
-    </message>
-</context>
-<context>
-    <name>ProgressRing</name>
-    <message>
-        <source>%1 percent</source>
-        <translation>%1 per cento</translation>
-    </message>
-    <message>
-        <source>Working</source>
-        <translation>In corso</translation>
     </message>
 </context>
 <context>
@@ -2037,12 +2134,20 @@ URL del contenuto: %4</translation>
         <translation>Impossibile raggiungere il server ufficiale. Verifica la tua connessione a Internet. I server sulla tua rete potrebbero comunque funzionare.</translation>
     </message>
     <message>
+        <source>%1 players</source>
+        <translation>%1 giocatori</translation>
+    </message>
+    <message>
         <source>%1 will be used when you launch</source>
         <translation>%1 verrà utilizzato all&apos;avvio</translation>
     </message>
     <message>
         <source>Address copied</source>
         <translation>Indirizzo copiato</translation>
+    </message>
+    <message>
+        <source>The line shows distance: the shorter it is, the faster the game answers. All servers share one scale, 0 to 200 ms.</source>
+        <translation>La linea mostra la distanza: più è corta, più il gioco risponde in fretta. Tutti i server usano la stessa scala, da 0 a 200 ms.</translation>
     </message>
     <message>
         <source>Delete this server?</source>
@@ -2300,6 +2405,18 @@ URL del contenuto: %4</translation>
         <translation>Disattiva le animazioni di scorrimento e dissolvenza.</translation>
     </message>
     <message>
+        <source>Show the Servers page</source>
+        <translation>Mostra la pagina Server</translation>
+    </message>
+    <message>
+        <source>Play on private servers or run your own. While this is off, the game uses the official server.</source>
+        <translation>Gioca su server privati o avvia il tuo. Finché è disattivato, il gioco usa il server ufficiale.</translation>
+    </message>
+    <message>
+        <source>Can&apos;t be hidden while your server is running or busy. Stop it on the Servers page first.</source>
+        <translation>Non si può nascondere mentre il tuo server è in funzione o occupato. Fermalo prima dalla pagina Server.</translation>
+    </message>
+    <message>
         <source>Hide the launcher while the game runs</source>
         <translation>Nascondi il launcher durante l&apos;esecuzione del gioco</translation>
     </message>
@@ -2460,14 +2577,6 @@ URL del contenuto: %4</translation>
         <translation>Seriale</translation>
     </message>
     <message>
-        <source>Disable explicit garbage collection</source>
-        <translation>Disabilita la garbage collection esplicita</translation>
-    </message>
-    <message>
-        <source>Ignores the game&apos;s own requests to collect garbage, which avoids some stop-the-world pauses.</source>
-        <translation>Ignora le richieste del gioco di eseguire la garbage collection, evitando alcune pause &quot;stop-the-world&quot;.</translation>
-    </message>
-    <message>
         <source>Extra Java arguments</source>
         <translation>Argomenti Java aggiuntivi</translation>
     </message>
@@ -2528,8 +2637,32 @@ URL del contenuto: %4</translation>
         <translation>Effetti shader</translation>
     </message>
     <message>
-        <source>Experimental. Ambient occlusion, bloom and colour grading on the 3D scene.</source>
-        <translation>Sperimentale. Occlusione ambientale, bloom e color grading sulla scena 3D.</translation>
+        <source>Ambient occlusion, bloom and colour grading on the 3D scene.</source>
+        <translation>Occlusione ambientale, bloom e color grading sulla scena 3D.</translation>
+    </message>
+    <message>
+        <source>Shader quality</source>
+        <translation>Qualità degli shader</translation>
+    </message>
+    <message>
+        <source>Higher levels look better and need a faster graphics card.</source>
+        <translation>I livelli più alti sono più belli e richiedono una scheda grafica più veloce.</translation>
+    </message>
+    <message>
+        <source>Low</source>
+        <translation>Bassa</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <translation>Media</translation>
+    </message>
+    <message>
+        <source>High</source>
+        <translation>Alta</translation>
+    </message>
+    <message>
+        <source>Ultra</source>
+        <translation>Ultra</translation>
     </message>
     <message>
         <source>Experimental. Draws extra frames to reach the frame cap, by default the screen&apos;s own refresh rate.</source>
@@ -2732,10 +2865,6 @@ URL del contenuto: %4</translation>
     <message>
         <source>%1: not enough data yet</source>
         <translation>%1: dati non ancora sufficienti</translation>
-    </message>
-    <message>
-        <source>Busiest: %1 (%2)</source>
-        <translation>Picco: %1 (%2)</translation>
     </message>
     <message numerus="yes">
         <source>%n players</source>

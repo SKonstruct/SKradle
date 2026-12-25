@@ -3,7 +3,7 @@
 For whoever writes a page. Everything lives in `app/qml`; tokens in `Theme.qml`. The rules in "Never" are checked in review.
 
 Direction: calm, exact, a little warm. Surfaces stay neutral; the world shows in the one accent (brand pink), which is also the logo glyph on its black tile.
-The launch card is the one rich moment; everything else is quiet chrome. The live status dot is the only looping decoration.
+The launch card is the one rich moment; everything else is quiet chrome. The live status dot and the launch card's waves are the only looping decorations.
 
 ## Tokens (`Theme`)
 
@@ -12,7 +12,7 @@ The launch card is the one rich moment; everything else is quiet chrome. The liv
 | Spacing (4 px grid) | `s0 s1 s2 s3 s4 s5 s6 s8 s10 s12 s16` = 0 4 8 12 16 20 24 32 40 48 64 |
 | Semantic gaps | `gapInline 8` (icon to label, button to button), `gapStack 12`, `gapCard 16`, `gapSection 24`, `padCard 20`, `padCompact 16`, `padDialog 24`, `rowV 12` |
 | Radii | `rXs 4` tags, bars; `rSm 8` buttons, fields, chips, menu items; `rMd 12` cards, banners, menus; `rLg 16` dialogs, hero; `rPill` switch, dot, count only. `rXl` is an old alias of `rLg` |
-| Heights | `hSm 28`, `hMd 36`, `hLg 44`, `hRow 56`, `hNav 40`, `hLaunch 64` |
+| Heights | `hSm 28`, `hMd 36`, `hLg 44`, `hRow 56`, `hNav 40`, `hLaunch 64`, `hStage 304` |
 | Type | `fsDisplay 26/27`, `fsTitle 20/21` (both in Unbounded, `titleFamily`, like the wordmark), `fsHeading 16/17`, `fsBody 13/14`, `fsCaption 12/13`, `fsMicro 11/12`, `fsMono` (macOS / elsewhere) |
 | Layout | `pageMax 960`, `readMeasure 560` (paragraphs: 60-75 characters) |
 | Surfaces | `bg sidebar card cardHover raised overlay track field` |
@@ -20,12 +20,13 @@ The launch card is the one rich moment; everything else is quiet chrome. The liv
 | Accent | `accent accentHover accentPressed accentFg accentText accentTint accentFocus` (`accentFg` for pink text and icons, `accent` for fills) |
 | Status | `ok warn danger amber(Text)` with `okTint warnTint dangerTint`; filled danger button `dangerFill*` |
 | State layers | `stateHover statePress stateSelected`, `disabledOpacity 0.45` (old names `hoverTint pressTint` still work) |
-| Lines | `border borderStrong fieldBorder` (field border is 3:1 on the card) |
-| Motion (`Motion`) | `instant 90 fast 130 base 200 slow 300 pageIn 260 pageOut 150 stagger 40`, `loop 1100`, `pulse 1900`, `toastInfo 4000`, `toastError 8000`. Durations are 0 under reduced motion, except `spin`, `loop`, `pulse` and the toast times |
+| Lines | `border borderStrong fieldBorder` (field border is 3:1 on the card), `rail` (the ping line's track) |
+| Art | `veilBase veil` (card colour over the waves: always, and at rest), `waveBrightest`, `textOnArt`, `glass glassHover` |
+| Motion (`Motion`) | `instant 90 fast 130 base 200 slow 300 morph 420 pageIn 260 pageOut 150 stagger 40`, `loop 1100`, `pulse 1900`, `wave 1100 waveRound 48000 dwell 8000`, `wind 1900 windTurn 1216 windStagger 110`, `toastInfo 4000`, `toastError 8000`. Durations are 0 under reduced motion, except `spin`, `loop`, `pulse` and the toast times |
 
 Motion is limited to: page and dialog transitions, hover and press, and one first-load cascade on Home (`Arrive`:
-opacity only, `stagger` apart, once). Pictures fade in when loaded, news shows `Skeleton` blocks while it loads, the launch
-ring settles when the game starts, and a modal dialog blurs the window under its scrim (a snapshot taken when it opens; a
+opacity only, `stagger` apart, once), a choice that slides (`Segmented`, the server list's highlight, the event strip's bar),
+and the launch sequence below. Pictures fade in when loaded, news shows `Skeleton` blocks while it loads, and a modal dialog blurs the window under its scrim (a snapshot taken when it opens; a
 native web view is not in it). Nothing animates on scroll.
 
 A hex colour, a pixel radius or an off-grid spacing literal in a component is a bug. Allowed exceptions: 1 px hairlines and 2 px nudges inside icons.
@@ -55,6 +56,32 @@ Elevation: `Card { elevation }` 0 flat, 1 card (light: one faint line, dark: non
 | Menus | `SMenu`, `SMenuItem`, `SMenuSeparator`, `SItemDelegate` | Our own popups, elevation 2 |
 | `StatusDot` | `color`, `pulse` | Live things only (game, server, Steam players), always paired with a word or the row's accessible name |
 
+| `Mark` | `gaps`, `winding` | The logo in four pieces (`assets/brand/logo-{cap,bar,thread,tip}.svg`, same view box as `logo.svg`). Launch card only |
+| `LaunchCard`, `EventArt`, `EventWave`, `EventStrip`, `FactLink` | `events`, `eventsState`, `timeText`, `compact`, `shown` | See "Launch card" |
+| `GlassButton` | `glyph`, `tip`, `behind` | An icon button on a picture: frosted glass that blurs `behind`. Only there; everywhere else `IconButton` |
+| `PlayersPanel`, `TimeChart` | `overTime`; `points`, `span`, `labels`, `stage` | One count, one chart with a range, one sentence. Sources and peaks are behind the info button. The numbers come from the `PlayerStats` singleton |
+| `PingLine` | `ping`, `full` | A ping as a distance, one scale (0 to 200 ms) for all rows |
+
+## Launch card
+
+- **At rest** the chosen event's picture stands at the right, melting into slow waves of its own colours; state, facts (server while its page is shown, mods,
+  Java: links to their pages) and Launch at the left; the events below choose the picture. An event without a picture
+  shows its text there. No events: the last 24 hours of players, and the card below becomes "Players over time".
+- **Colours**: six per picture, picked to differ from each other, each over the same area of the waves whatever its share of
+  the picture (`core::palette`; computed once, kept beside the cached picture). An event without a picture has a plain card.
+- **Turns**: the next event every 8 s (`Motion.dwell`), round and round; the accent bar fills meanwhile. Pointing at the
+  picture or the events, or keyboard focus there, holds; choosing starts the time anew. Never under reduced motion, during a
+  launch, or while Home or the window is not in front.
+- **The change** is one wave from the side the event comes from (`eventart.frag`), while the colours flow over
+  (`eventwave.frag`). The shaders are compiled by hand with `scripts/shaders.sh` and the `.qsb` files committed.
+- **Launching**: the picture leaves, the waves come forward, the logo moves to the middle in pieces that wind one after
+  another. That is the only progress sign, since the steps report no percentage. Finished steps are ticked at the top; the
+  steps come from `LaunchModel.step`, which can return to `preparing`, so the card remembers what it has seen. With no
+  mod on, the mods step is not mentioned.
+- **Failed**: the pieces stay apart and still. **Running**: the card is at rest with *Stop game*.
+- Reduced motion: still waves, no turns, no winding; the button shows an indeterminate bar. Software renderer: no waves, and
+  a fade instead of the shader.
+
 ## Vertical centring
 
 Centring never depends on font metrics (Windows fonts have very different ascent, descent and line gap). A label in a button, chip, tag,
@@ -66,7 +93,7 @@ Check a change by running the shots with another family (a temporary `QGuiApplic
 ## Layout
 
 - Window minimum 900x600; sidebar 224 (72 collapsed). Two columns only when each is at least 320 px wide.
-- Section spacing 24, card gap 16, card padding 20 (16 for rows and compact lists), list row 56 (mods 60), field 36, button 36.
+- Section spacing 24, card gap 16, card padding 20 (16 for rows and compact lists), list row 56 (mods 60, servers 68), field 36, button 36.
 - One primary action per region; page header actions right aligned, at most two.
 - A horizontal group of controls is a `Flow` or collapses into an overflow menu: nothing clips at 900x600.
 - Rows: leading tile or control, text block (two lines at most), trailing meta in a fixed right-aligned column, trailing action.
@@ -92,7 +119,7 @@ An ellipsis on a button only when it opens a dialog or picker. Shortcut hints go
 5. Colour alone for state; `textTertiary` for text that must be read.
 6. Raw engine or Rust error strings as the message.
 7. A bordered card inside a card.
-8. A looping animation except the live dot and real progress; animating the size or position of layout.
+8. A looping animation except the live dot, the launch card's waves and real progress (the winding logo included); animating the size or position of layout.
 9. A placeholder as the only label or accessible name.
 10. Chrome (drop zones, banners, hint sentences) pushing the main list below the fold at 1180x780.
 11. Fixed platform shortcut text.
@@ -110,14 +137,8 @@ real product content over decoration); its web-page rules (heroes, photography, 
 and where a principle collides with "Never" above, "Never" wins. Judged from the screenshots (sample data).
 
 Built: the Settings tab underline is one item that slides between tabs (and down a row when they wrap).
-Already there, so not proposals: the sidebar pill morphs between items, the launch card is the one rich moment (ring,
-state-morphing button), `Skeleton` for news, `EmptyState` pattern.
-
-Built (2026-12-15): players strip as numbers, launch-card backdrop (software renderer skips it), hidden dependent Graphics
-options, letter tiles for pictureless mods, Skeleton on the players strip, screen-reader announcements (Home status, toasts).
-
-Still proposed: **fill Home's composition.** Content ends about 70% down and leaves a dead lower third at 1180x780. Let events
-and news share the free height and scroll inside, and pin the footer to the bottom edge. Home is a scrolling `PageScaffold`,
-so this needs the content to be at least viewport height first.
+Built since: hidden dependent Graphics options, letter tiles for pictureless mods, screen-reader announcements (Home status,
+toasts), and (2026-12-25) Home as one composition that fits 1180x780 without scrolling, the launch sequence, Servers and Mods
+as single cards of rows. Settings and Tools keep their look.
 
 Verify each with `scripts/shots.sh` in light and dark, reduced motion on and off.

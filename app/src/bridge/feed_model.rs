@@ -34,9 +34,9 @@ pub mod qobject {
         /// "unknown" until the service answered or failed the first time, then "ok" or "unavailable". Home shows the
         /// service's live count when "ok" and falls back to the Steam estimate only when "unavailable".
         #[qproperty(QString, history_state, cxx_name = "historyState", READ, WRITE, NOTIFY)]
-        /// The live events as a JSON array of `{title, description, image, link, startsAt, endsAt}` (Unix seconds, 0
-        /// when none; `image` a file URL of the cached banner and `link` an https address, "" when none); "[]" when
-        /// there are none.
+        /// The live events as a JSON array of `{title, description, image, colors, link, startsAt, endsAt}` (Unix
+        /// seconds, 0 when none; `image` a file URL of the cached banner and `link` an https address, "" when none;
+        /// `colors` the banner's six colours as "#rrggbb", or empty); "[]" when there are none.
         #[qproperty(QString, events_json, cxx_name = "eventsJson", READ, WRITE, NOTIFY)]
         /// The Official server's notice and maintenance window as JSON `{title, text, startsAt, endsAt}` (Unix
         /// seconds, 0 for none), or "" when there is nothing to say.
@@ -110,6 +110,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use cxx_qt::{CxxQtThread, CxxQtType, Threading};
 use cxx_qt_lib::QString;
 use skradle_core::live_events::{self, Event, EventsApi, EventsError, EventsFeed, HttpEvents};
+use skradle_core::palette::{self, Palette};
 use skradle_core::player_history;
 use skradle_core::steam_api::{self, HttpSteam, MinInterval, NewsFeed, NewsItem, PlayerEstimate, SteamApi, SteamError};
 
@@ -140,6 +141,9 @@ impl SteamApi for FixtureSteam {
 /// A small real picture for the fixture events' banner.
 const FIXTURE_BANNER: &[u8] = include_bytes!("../../../core/tests/fixtures/event_banner.png");
 const FIXTURE_BANNER_URL: &str = "https://example.org/banner.png";
+/// A second one in other colours, so that changing from one picture to another can be seen.
+const FIXTURE_BANNER_2: &[u8] = include_bytes!("../../../core/tests/fixtures/event_banner_2.png");
+const FIXTURE_BANNER_2_URL: &str = "https://example.org/banner-2.png";
 
 /// Fixture events for the self-test and screenshot runs, relative to now so that their countdowns read the same
 /// every time ("Ends in 2d 5h", "Starts in 3d 2h", "Ends today").
@@ -166,7 +170,7 @@ fn fixture_events(now: i64) -> Vec<Event> {
         Event {
             title: "Bomber Weekend".into(),
             description: "Bomb-themed missions with extra rewards.".into(),
-            image_url: None,
+            image_url: Some(FIXTURE_BANNER_2_URL.into()),
             link: Some("https://example.org/events/bomber".into()),
             starts_at: Some(now + 3 * 86_400 + 2 * 3600 + 30),
             ends_at: Some(now + 5 * 86_400 + 30),
@@ -210,7 +214,11 @@ fn events_api() -> Arc<dyn EventsApi> {
 /// The banner of the fixtures, or the real download.
 fn download_banner(url: &str) -> Option<Vec<u8>> {
     if crate::options::get().is_test_run() && !crate::options::get().live_feeds() {
-        (url == FIXTURE_BANNER_URL).then(|| FIXTURE_BANNER.to_vec())
+        match url {
+            FIXTURE_BANNER_URL => Some(FIXTURE_BANNER.to_vec()),
+            FIXTURE_BANNER_2_URL => Some(FIXTURE_BANNER_2.to_vec()),
+            _ => None,
+        }
     } else {
         live_events::download_image(url)
     }
@@ -224,22 +232,29 @@ fn events_image_dir() -> std::path::PathBuf {
     settings::config_dir().join("event-images")
 }
 
-/// The cached banner file of each event. With `download`, banners that are not cached yet are fetched now; without it
+/// An event's picture on disk and the colours that stand for it (none when it cannot be decoded).
+struct Banner {
+    file: std::path::PathBuf,
+    colors: Option<Palette>,
+}
+
+/// The cached banner of each event. With `download`, banners that are not cached yet are fetched now; without it
 /// only files already on disk are used, so it never waits for the network.
-fn banner_files(feed: &EventsFeed, dir: &std::path::Path, download: bool) -> Vec<Option<std::path::PathBuf>> {
+fn banner_files(feed: &EventsFeed, dir: &std::path::Path, download: bool) -> Vec<Option<Banner>> {
     // Sample states call this beside the refresh thread: two writers of one file would make one of them fail.
     static ONE_AT_A_TIME: std::sync::Mutex<()> = std::sync::Mutex::new(());
     let _turn = ONE_AT_A_TIME.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     feed.events
         .iter()
         .map(|e| {
-            e.image_url.as_deref().and_then(|url| {
-                if download {
-                    live_events::cached_image(dir, url, &download_banner)
-                } else {
-                    live_events::cached_image(dir, url, &|_| None)
-                }
-            })
+            let url = e.image_url.as_deref()?;
+            let file = if download {
+                live_events::cached_image(dir, url, &download_banner)
+            } else {
+                live_events::cached_image(dir, url, &|_| None)
+            }?;
+            let colors = live_events::banner_palette(&file, &super::glue::picture_pixels);
+            Some(Banner { file, colors })
         })
         .collect()
 }
@@ -253,7 +268,6 @@ pub fn events_state(feed: &EventsFeed) -> &'static str {
     }
 }
 
-/// The events as the JSON the page reads; `images` holds one file URL (or "") per event.
 fn notice_to_json(notice: Option<&live_events::Notice>) -> String {
     let Some(n) = notice else {
         return String::new();
@@ -267,15 +281,18 @@ fn notice_to_json(notice: Option<&live_events::Notice>) -> String {
     .to_string()
 }
 
-fn events_to_json(events: &[Event], images: &[String]) -> String {
+/// The events as the JSON the page reads; `banners` holds one entry per event.
+fn events_to_json(events: &[Event], banners: &[Option<Banner>]) -> String {
     let list: Vec<serde_json::Value> = events
         .iter()
         .enumerate()
         .map(|(i, e)| {
+            let banner = banners.get(i).and_then(Option::as_ref);
             serde_json::json!({
                 "title": e.title,
                 "description": e.description,
-                "image": images.get(i).cloned().unwrap_or_default(),
+                "image": banner.map(|b| crate::mods_host::file_url(&b.file)).unwrap_or_default(),
+                "colors": banner.and_then(|b| b.colors).map_or_else(Vec::new, |c| c.map(palette::hex).to_vec()),
                 "link": e.link.clone().unwrap_or_default(),
                 "startsAt": e.starts_at.unwrap_or(0),
                 "endsAt": e.ends_at.unwrap_or(0),
@@ -390,20 +407,18 @@ impl qobject::HomeFeed {
 
     /// Shows the events with their banners, then removes the banners no event refers to any more (not when offline:
     /// the list may be a stale one).
-    fn show_events_and_prune(mut self: Pin<&mut Self>, feed: &EventsFeed, banners: &[Option<std::path::PathBuf>]) {
+    fn show_events_and_prune(mut self: Pin<&mut Self>, feed: &EventsFeed, banners: &[Option<Banner>]) {
         self.as_mut().show_events(feed, banners);
         if feed.offline {
             return;
         }
-        let keep: Vec<_> = banners.iter().flatten().cloned().collect();
+        let keep: Vec<_> = banners.iter().flatten().map(|b| b.file.clone()).collect();
         // Queued: the page drops the old cards on the next turn of the event loop and may still be loading their files.
         let _ = self.qt_thread().queue(move |_| live_events::prune_images(&events_image_dir(), &keep));
     }
 
-    fn show_events(mut self: Pin<&mut Self>, feed: &EventsFeed, banners: &[Option<std::path::PathBuf>]) {
-        let images: Vec<String> =
-            banners.iter().map(|p| p.as_deref().map(crate::mods_host::file_url).unwrap_or_default()).collect();
-        let json = events_to_json(&feed.events, &images);
+    fn show_events(mut self: Pin<&mut Self>, feed: &EventsFeed, banners: &[Option<Banner>]) {
+        let json = events_to_json(&feed.events, banners);
         // Unchanged lists are not set again: the page would rebuild its cards and the banners would blink.
         if self.events_json().to_string() != json {
             self.as_mut().set_events_json(QString::from(json.as_str()));
@@ -674,17 +689,21 @@ mod tests {
             countdown(events[0].starts_at, events[0].ends_at, now),
             Countdown::EndsToday { hours: 5, minutes: 12, .. }
         ));
-        let images = vec![String::new(), "file:///x.img".to_owned(), String::new()];
+        let colors = Some([[1, 2, 255]; palette::COLORS]);
+        let images = [None, Some(Banner { file: "/x.img".into(), colors }), None];
         let json: serde_json::Value = serde_json::from_str(&events_to_json(&events, &images)).unwrap();
         assert_eq!(json[0]["link"], "");
         assert_eq!(json[0]["startsAt"], 0);
-        assert_eq!(json[1]["image"], "file:///x.img");
+        assert_eq!(json[0]["colors"], serde_json::json!([]));
+        assert!(json[1]["image"].as_str().unwrap().ends_with("/x.img"));
+        assert_eq!(json[1]["colors"], serde_json::json!(vec!["#0102ff"; 6]));
         assert_eq!(json[2]["link"], "https://example.org/events/bomber");
     }
 
     #[test]
-    fn the_fixture_banner_is_a_picture_the_cache_accepts() {
+    fn the_fixture_banners_are_pictures_the_cache_accepts() {
         assert!(live_events::is_acceptable_image(FIXTURE_BANNER));
+        assert!(live_events::is_acceptable_image(FIXTURE_BANNER_2));
     }
 
     #[test]

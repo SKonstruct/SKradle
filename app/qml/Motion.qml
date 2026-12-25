@@ -22,6 +22,13 @@ QtObject {
     readonly property int spin: 1000           // indeterminate ring, essential: kept under reduced motion
     readonly property int pulse: 1900          // live status dot only (never under reduce)
     readonly property int loop: 1100           // indeterminate bars (real progress, kept under reduce)
+    readonly property int morph: 420 * k       // the launch card changing scene
+    readonly property int wave: 1100 * k       // one event's picture and colours giving way to the next
+    readonly property int waveRound: 48000     // the backdrop's waves travelling once around (never under reduce)
+    readonly property int dwell: 8000          // how long an event stays before the next one comes, as in SKapsule
+    readonly property int wind: 1900           // the mark's winding during a launch (never under reduce): one round
+    readonly property int windTurn: 1216       // of which a piece turns this long and then rests
+    readonly property int windStagger: 110     // step between its four pieces
     // How long a toast stays. NOT scaled by `k`: reduced motion shortens animations, never how long a message can be read.
     readonly property int toastInfo: 4000
     readonly property int toastError: 8000

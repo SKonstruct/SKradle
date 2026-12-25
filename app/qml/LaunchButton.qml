@@ -28,7 +28,8 @@ AbstractButton {
     }
 
     background: Item {
-        // Indeterminate bar inside the bottom edge (clipped, so the sliding segment never leaves the track).
+        // Under reduced motion the logo on the launch card stands still, so this bar is the sign of progress: inside the
+        // bottom edge, clipped, so the sliding segment never leaves the track.
         Item {
             z: 2
             x: Theme.s5
@@ -36,13 +37,7 @@ AbstractButton {
             width: parent.width - 2 * Theme.s5
             height: 3
             clip: true
-            opacity: root.phase === "launching" ? 1 : 0
-            visible: opacity > 0.01
-            Behavior on opacity {
-                NumberAnimation {
-                    duration: Motion.base
-                }
-            }
+            visible: Motion.reduce && root.phase === "launching"
             Rectangle {
                 anchors.fill: parent
                 radius: Theme.rXs / 2
@@ -56,7 +51,7 @@ AbstractButton {
                 color: Theme.accentText
                 SequentialAnimation on x {
                     loops: Animation.Infinite
-                    running: root.phase === "launching" && root.visible
+                    running: Motion.reduce && root.phase === "launching" && root.visible
                     NumberAnimation {
                         from: -seg.width
                         to: seg.parent.width

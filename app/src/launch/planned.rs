@@ -7,7 +7,7 @@
 //!
 //! Where things live (none of it is created by the launch itself):
 //! - the selected server: `servers.json` in the launcher's config folder, written by the Servers page (no file
-//!   means Official),
+//!   means Official, and so does a hidden Servers page),
 //! - the player's mods: `<data dir>/SKradle/mods` (no folder means nothing to apply),
 //! - the graphics agent: `<data dir>/SKradle/skgfx/skgfx-agent.jar` (no file means graphics enhancements are off).
 //!   Downloaded and kept current by `skradle_core::agent` from the `skgfx` GitHub releases while the graphics switch is on.
@@ -59,7 +59,7 @@ impl Surroundings {
         let data = crate::settings::data_dir().map(|d| d.join("SKradle"));
         Self {
             arch: std::env::consts::ARCH.to_owned(),
-            server: crate::servers::selected_server_from(&settings::config_dir()),
+            server: crate::servers::launch_server(&settings::config_dir(), settings::global().get().show_servers),
             // The same folder the Mods page manages (it honours SKRADLE_MODS_DIR); no folder means nothing to apply.
             mods_dir: crate::mods_host::mods_dir().filter(|p| p.is_dir()),
             agent_jar: data.as_ref().map(|d| d.join("skgfx").join("skgfx-agent.jar")).filter(|p| p.is_file()),
@@ -122,13 +122,14 @@ fn graphics_settings(settings: &Settings) -> GraphicsSettings {
         sharpening_percent: settings.sharpening,
         sharp_hud: settings.sharp_hud,
         shader_effects: settings.shader_effects,
+        shader_quality: settings.shader_quality,
         show_fps: settings.show_fps,
         frame_generation: settings.frame_gen_mode == 1,
         target_fps: settings.target_fps,
     }
 }
 
-/// The JVM-related settings as the direct launch takes them: memory, collector, explicit GC and the player's own
+/// The JVM-related settings as the direct launch takes them: memory, collector and the player's own
 /// extra arguments (which come last and win).
 pub fn direct_options(settings: &Settings) -> DirectOptions {
     DirectOptions {
@@ -140,7 +141,6 @@ pub fn direct_options(settings: &Settings) -> DirectOptions {
             Collector::Parallel => GarbageCollector::Parallel,
             Collector::Serial => GarbageCollector::Serial,
         },
-        disable_explicit_gc: settings.disable_explicit_gc,
         jvm_args: split_args(&settings.extra_jvm_args),
         ..DirectOptions::default()
     }
@@ -675,7 +675,7 @@ mod tests {
         page::select(&book, &id).unwrap();
 
         // What a launch after a restart reads, then plans with.
-        let around = Surroundings { server: page::selected_server_from(&config), ..around() };
+        let around = Surroundings { server: page::launch_server(&config, true), ..around() };
         let mut fx = Recorder::default();
         prepare(&w.request, &w.machine, &around, &mut fx).unwrap();
         let sent = fx.connection.clone().flatten().expect("a server was passed on");
@@ -684,9 +684,16 @@ mod tests {
         assert_eq!(props["server_host"], "haven.example");
         assert_eq!(props["server_ports"], "9001");
 
+        // With the page hidden the game is pointed back at Official; the choice itself is kept.
+        let around = Surroundings { server: page::launch_server(&config, false), ..around };
+        let mut fx = Recorder::default();
+        prepare(&w.request, &w.machine, &around, &mut fx).unwrap();
+        assert_eq!(fx.connection, Some(None));
+        assert_eq!(page::launch_server(&config, true).map(|s| s.host), Some("haven.example".into()));
+
         // Choosing Official again gives the game Official's settings, nothing of the private server.
         page::select(&book, page::OFFICIAL_ID).unwrap();
-        let around = Surroundings { server: page::selected_server_from(&config), ..around };
+        let around = Surroundings { server: page::launch_server(&config, true), ..around };
         let mut fx = Recorder::default();
         prepare(&w.request, &w.machine, &around, &mut fx).unwrap();
         assert_eq!(fx.connection, Some(None));
@@ -809,10 +816,11 @@ mod tests {
         let mut w = world();
         w.request.settings.memory_mb = Some(6144);
         w.request.settings.collector = Collector::Zgc;
-        w.request.settings.disable_explicit_gc = true;
         w.request.settings.extra_jvm_args = "-Dplayer=1 -Xss4m".into();
-        // The game's own extra.txt names another collector and its own heap: both are replaced.
-        fs::write(w.request.install.path.join("extra.txt"), "-XX:+UseG1GC\n-Xmx2g\n-Dgame=1\n").unwrap();
+        // The game folder's extra.txt names another collector and its own heap (replaced) and stops the game's own
+        // collections (dropped).
+        fs::write(w.request.install.path.join("extra.txt"), "-XX:+UseG1GC\n-XX:+DisableExplicitGC\n-Xmx2g\n-Dgame=1\n")
+            .unwrap();
         let mut fx = Recorder::default();
         let (spec, kind) = prepare(&w.request, &w.machine, &around(), &mut fx).unwrap();
         assert_eq!(kind, LaunchKind::Direct);
@@ -820,24 +828,24 @@ mod tests {
         let at = |flag: &str| args.iter().position(|a| a == flag).unwrap_or_else(|| panic!("{flag} in {args:?}"));
         assert_eq!(args.iter().filter(|a| a.starts_with("-XX:+Use") && a.ends_with("GC")).count(), 1);
         assert!(!args.contains(&"-XX:+UseG1GC".to_owned()) && !args.contains(&"-Xmx2g".to_owned()));
-        // game flags, then memory, collector, explicit GC, then the player's arguments last, then the class.
+        // game flags, then memory, collector, then the player's arguments last, then the class.
         assert!(at("-Dgame=1") < at("-Xmx6144M"));
         assert!(at("-Xmx6144M") < at("-XX:+UseZGC"));
-        assert!(at("-XX:+UseZGC") < at("-XX:+DisableExplicitGC"));
-        assert!(at("-XX:+DisableExplicitGC") < at("-Dplayer=1"));
+        assert!(!args.contains(&"-XX:+DisableExplicitGC".to_owned()), "{args:?}");
+        assert!(at("-XX:+UseZGC") < at("-Dplayer=1"));
         assert_eq!(args[at("-Dplayer=1") + 1], "-Xss4m");
         assert!(at("-Xss4m") < at("com.threerings.projectx.client.ProjectXApp"));
     }
 
     #[test]
-    fn default_settings_use_the_recommended_memory_collector_and_explicit_gc() {
+    fn default_settings_use_the_recommended_memory_and_collector() {
         let w = world();
         let mut fx = Recorder::default();
         let (spec, _) = prepare(&w.request, &w.machine, &around(), &mut fx).unwrap();
         let args = arg_strings(&spec);
         let collectors: Vec<_> = args.iter().filter(|a| a.starts_with("-XX:+Use") && a.ends_with("GC")).collect();
         assert_eq!(collectors, ["-XX:+UseG1GC"], "{args:?}");
-        assert_eq!(args.iter().filter(|a| *a == "-XX:+DisableExplicitGC").count(), 1);
+        assert!(!args.contains(&"-XX:+DisableExplicitGC".to_owned()), "{args:?}");
         assert!(args.contains(&"-Xmx4096M".to_owned()), "{args:?}");
     }
 

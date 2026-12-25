@@ -173,10 +173,11 @@ launch's JVM arguments, mods or graphics agent.
 
 ## Player settings in the launch
 
-`app/src/launch/planned.rs` maps the settings to the plan: `direct_options` (memory, `GarbageCollector`, `DisableExplicitGC`,
+`app/src/launch/planned.rs` maps the settings to the plan: `direct_options` (memory, `GarbageCollector`,
 the player's extra arguments last) and `mod_options` (file cleaning and purging as `ApplyOptions`). A chosen collector
 replaces any `-XX:+Use*GC` flag of `getdown.txt` and `extra.txt` (two collectors stop the JVM); the player's own collector
-argument wins. These apply to the direct launch only. Both mod switches are documented in `docs/mods.md`.
+argument wins. `-XX:+DisableExplicitGC` (Knight Launcher writes it to `extra.txt`) is dropped on both paths, because the game
+collects at each area change to free graphics memory; the player can still add it as an extra argument. The rest apply to the direct launch only. Both mod switches are documented in `docs/mods.md`.
 
 ## Launcher updates
 

@@ -253,6 +253,17 @@
     </message>
 </context>
 <context>
+    <name>EventStrip</name>
+    <message>
+        <source>Live events</source>
+        <translation>即時活動</translation>
+    </message>
+    <message>
+        <source>No end date</source>
+        <translation>無結束日期</translation>
+    </message>
+</context>
+<context>
     <name>GameNotFound</name>
     <message>
         <source>Game not found</source>
@@ -285,20 +296,6 @@
 </context>
 <context>
     <name>HomePage</name>
-    <message>
-        <source>Official server</source>
-        <translation>官方伺服器</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n mod(s) on</source>
-        <translation>
-            <numerusform>已啟用%n個模組</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>Java %1</source>
-        <translation>Java %1</translation>
-    </message>
     <message>
         <source>%1d %2h</source>
         <translation>%1天%2小時</translation>
@@ -336,88 +333,6 @@
         <translation>已結束</translation>
     </message>
     <message>
-        <source>Ready to play</source>
-        <translation>準備就緒，可以遊玩</translation>
-    </message>
-    <message>
-        <source>Could not start the game</source>
-        <translation>無法啟動遊戲</translation>
-    </message>
-    <message>
-        <source>Updating game files</source>
-        <translation>正在更新遊戲檔案</translation>
-    </message>
-    <message>
-        <source>Starting Steam</source>
-        <translation>正在啟動Steam</translation>
-    </message>
-    <message>
-        <source>Applying your mods</source>
-        <translation>正在套用您的模組</translation>
-    </message>
-    <message>
-        <source>Choosing the server</source>
-        <translation>正在選擇伺服器</translation>
-    </message>
-    <message>
-        <source>Starting the game</source>
-        <translation>正在啟動遊戲</translation>
-    </message>
-    <message>
-        <source>Getting ready</source>
-        <translation>準備中</translation>
-    </message>
-    <message>
-        <source>Game is running</source>
-        <translation>遊戲執行中</translation>
-    </message>
-    <message>
-        <source>Downloading and verifying game files…</source>
-        <translation>正在下載並驗證遊戲檔案…</translation>
-    </message>
-    <message>
-        <source>Starting Steam and waiting for it to sign in…</source>
-        <translation>正在啟動Steam並等待登入…</translation>
-    </message>
-    <message numerus="yes">
-        <source>Putting your %n enabled mod(s) into the game. This is skipped when nothing changed.</source>
-        <translation>
-            <numerusform>正在將您已啟用的%n個模組套用至遊戲。若無任何變更則會略過此步驟。</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>Pointing the game at %1…</source>
-        <translation>正在將遊戲連線指向%1…</translation>
-    </message>
-    <message>
-        <source>Starting Spiral Knights on %1 with Java %2. The window opens in a moment.</source>
-        <translation>正在透過Java %2於%1啟動Spiral Knights。視窗即將開啟。</translation>
-    </message>
-    <message>
-        <source>Checking Java and the game&apos;s files…</source>
-        <translation>正在檢查Java與遊戲檔案…</translation>
-    </message>
-    <message>
-        <source>The launcher stays open in the background.</source>
-        <translation>啟動器會在背景保持開啟。</translation>
-    </message>
-    <message>
-        <source>Open Java settings</source>
-        <translation>開啟Java設定</translation>
-    </message>
-    <message>
-        <source>Alt client</source>
-        <translation>分身用戶端</translation>
-    </message>
-    <message>
-        <source>Start another client (alt mode)</source>
-        <translation>啟動另一個用戶端（分身模式）</translation>
-    </message>
-    <message>
-        <source>Start another client (alt mode). It uses little memory, so your main game keeps its speed. Holding Alt or Shift while pressing Launch does the same.</source>
-        <translation>啟動另一個用戶端（分身模式）。此模式只會佔用少量記憶體，讓您的主遊戲維持流暢。按住Alt或Shift鍵同時點擊「啟動」也有相同效果。</translation>
-    </message>
-    <message>
         <source>Steam did not open. Use the download page instead.</source>
         <translation>Steam未能開啟。請改用下載頁面。</translation>
     </message>
@@ -442,20 +357,12 @@
         <translation>預計於%1進行維護。</translation>
     </message>
     <message>
-        <source>Live events</source>
-        <translation>即時活動</translation>
-    </message>
-    <message>
         <source>Offline. Showing the events saved on %1.</source>
         <translation>目前離線。顯示於%1儲存的活動。</translation>
     </message>
     <message>
         <source>Offline. Showing saved events.</source>
         <translation>目前離線。顯示已儲存的活動。</translation>
-    </message>
-    <message>
-        <source>%1, opens the article</source>
-        <translation>%1，開啟文章</translation>
     </message>
     <message>
         <source>Spiral Knights news</source>
@@ -577,6 +484,151 @@
     </message>
 </context>
 <context>
+    <name>LaunchCard</name>
+    <message>
+        <source>Official server</source>
+        <translation>官方伺服器</translation>
+    </message>
+    <message>
+        <source>Ready to play</source>
+        <translation>準備就緒，可以遊玩</translation>
+    </message>
+    <message>
+        <source>Could not start the game</source>
+        <translation>無法啟動遊戲</translation>
+    </message>
+    <message>
+        <source>Game is running</source>
+        <translation>遊戲執行中</translation>
+    </message>
+    <message>
+        <source>Updating game files</source>
+        <translation>正在更新遊戲檔案</translation>
+    </message>
+    <message>
+        <source>Starting Steam</source>
+        <translation>正在啟動Steam</translation>
+    </message>
+    <message>
+        <source>Applying your mods</source>
+        <translation>正在套用您的模組</translation>
+    </message>
+    <message>
+        <source>Choosing the server</source>
+        <translation>正在選擇伺服器</translation>
+    </message>
+    <message>
+        <source>Starting the game</source>
+        <translation>正在啟動遊戲</translation>
+    </message>
+    <message>
+        <source>Getting ready</source>
+        <translation>準備中</translation>
+    </message>
+    <message>
+        <source>The launcher stays open in the background.</source>
+        <translation>啟動器會在背景保持開啟。</translation>
+    </message>
+    <message>
+        <source>Downloading and verifying game files…</source>
+        <translation>正在下載並驗證遊戲檔案…</translation>
+    </message>
+    <message>
+        <source>Waiting for it to sign in…</source>
+        <translation>正在等待登入…</translation>
+    </message>
+    <message numerus="yes">
+        <source>Putting %n mod(s) into the game…</source>
+        <translation>
+            <numerusform>正在將%n個模組放入遊戲…</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Pointing the game at %1…</source>
+        <translation>正在將遊戲連線指向%1…</translation>
+    </message>
+    <message>
+        <source>The window opens in a moment…</source>
+        <translation>視窗即將開啟…</translation>
+    </message>
+    <message>
+        <source>Checking Java and the game&apos;s files…</source>
+        <translation>正在檢查Java與遊戲檔案…</translation>
+    </message>
+    <message>
+        <source>Last 24 hours</source>
+        <translation>過去24小時</translation>
+    </message>
+    <message>
+        <source>players online now</source>
+        <translation>位玩家目前在線</translation>
+    </message>
+    <message>
+        <source>Last 24 hours, busiest %1 at %2</source>
+        <translation>過去24小時，%2最多，為%1人</translation>
+    </message>
+    <message>
+        <source>Read the event post</source>
+        <translation>閱讀活動公告</translation>
+    </message>
+    <message>
+        <source>%1, opens the article</source>
+        <translation>%1，開啟文章</translation>
+    </message>
+    <message>
+        <source>Working</source>
+        <translation>處理中</translation>
+    </message>
+    <message>
+        <source>Steam is ready</source>
+        <translation>Steam 已就緒</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n mod(s) in place</source>
+        <translation>
+            <numerusform>%n個模組已就位</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1 chosen</source>
+        <translation>已選擇%1</translation>
+    </message>
+    <message>
+        <source>Servers</source>
+        <translation>伺服器</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n mod(s) on</source>
+        <translation>
+            <numerusform>已啟用%n個模組</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Mods</source>
+        <translation>模組</translation>
+    </message>
+    <message>
+        <source>Java %1</source>
+        <translation>Java %1</translation>
+    </message>
+    <message>
+        <source>Open Java settings</source>
+        <translation>開啟Java設定</translation>
+    </message>
+    <message>
+        <source>Alt client</source>
+        <translation>分身用戶端</translation>
+    </message>
+    <message>
+        <source>Start another client (alt mode)</source>
+        <translation>啟動另一個用戶端（分身模式）</translation>
+    </message>
+    <message>
+        <source>Start another client (alt mode). It uses little memory, so your main game keeps its speed. Holding Alt or Shift while pressing Launch does the same.</source>
+        <translation>啟動另一個用戶端（分身模式）。此模式只會佔用少量記憶體，讓您的主遊戲維持流暢。按住Alt或Shift鍵同時點擊「啟動」也有相同效果。</translation>
+    </message>
+</context>
+<context>
     <name>Main</name>
     <message>
         <source>Home</source>
@@ -628,17 +680,6 @@
     </message>
 </context>
 <context>
-    <name>ModFilters</name>
-    <message>
-        <source>Show by status</source>
-        <translation>依狀態顯示</translation>
-    </message>
-    <message>
-        <source>Show by type</source>
-        <translation>依類型顯示</translation>
-    </message>
-</context>
-<context>
     <name>ModRow</name>
     <message>
         <source>1 mod</source>
@@ -649,15 +690,15 @@
         <translation>%1個模組</translation>
     </message>
     <message numerus="yes">
-        <source>Overridden by %1 on %n file(s)</source>
+        <source>%1 wins on %n file(s)</source>
         <translation>
-            <numerusform>有%n個檔案被%1覆蓋</numerusform>
+            <numerusform>%n個檔案以%1為準</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <source>Overrides %1 on %n file(s)</source>
+        <source>Wins over %1 on %n file(s)</source>
         <translation>
-            <numerusform>覆蓋%1的%n個檔案</numerusform>
+            <numerusform>%n個檔案優先於%1</numerusform>
         </translation>
     </message>
     <message>
@@ -702,18 +743,6 @@
     <message>
         <source>All</source>
         <translation>全部</translation>
-    </message>
-    <message>
-        <source>Enabled</source>
-        <translation>已啟用</translation>
-    </message>
-    <message>
-        <source>Disabled</source>
-        <translation>已停用</translation>
-    </message>
-    <message>
-        <source>Warnings</source>
-        <translation>警告</translation>
     </message>
     <message>
         <source>All types</source>
@@ -814,14 +843,6 @@
         <translation>新增模組，或安裝SirDank模組包。</translation>
     </message>
     <message>
-        <source>Showing %1 of %2 mods</source>
-        <translation>顯示%2個模組中的%1個</translation>
-    </message>
-    <message>
-        <source>%1 of %2 enabled</source>
-        <translation>已啟用%1／%2個</translation>
-    </message>
-    <message>
         <source>Open folder</source>
         <translation>開啟資料夾</translation>
     </message>
@@ -902,14 +923,6 @@
         <translation>預設：%1</translation>
     </message>
     <message>
-        <source>Presets</source>
-        <translation>預設</translation>
-    </message>
-    <message>
-        <source>Keyboard shortcuts</source>
-        <translation>鍵盤快速鍵</translation>
-    </message>
-    <message>
         <source>Clear the search and filters to change the order.</source>
         <translation>請先清除搜尋條件與篩選器以變更順序。</translation>
     </message>
@@ -932,6 +945,44 @@
     <message>
         <source>Show all mods</source>
         <translation>顯示所有模組</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>已啟用</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>已停用</translation>
+    </message>
+    <message>
+        <source>%1 of %2 shown</source>
+        <translation>顯示%1／%2</translation>
+    </message>
+    <message>
+        <source>%1 of %2 on</source>
+        <translation>已啟用%1／%2</translation>
+    </message>
+    <message>
+        <source>Show by status</source>
+        <translation>依狀態顯示</translation>
+    </message>
+    <message>
+        <source>Show by type</source>
+        <translation>依類型顯示</translation>
+    </message>
+    <message>
+        <source>Presets and help</source>
+        <translation>預設與說明</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n mod(s) need a look</source>
+        <translation>
+            <numerusform>%n個模組需要檢查</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Show</source>
+        <translation>顯示</translation>
     </message>
     <message>
         <source>No mods yet</source>
@@ -1022,6 +1073,14 @@
         <translation>清除選取</translation>
     </message>
     <message>
+        <source>Order</source>
+        <translation>順序</translation>
+    </message>
+    <message>
+        <source>Automatic order is on, so SKradle sorts the mods for you. Turn it off in Settings to sort them yourself.</source>
+        <translation>自動排序已開啟，SKradle 會為你排列模組。若要自行排列，請在設定中關閉。</translation>
+    </message>
+    <message>
         <source>Choose mod files</source>
         <translation>選取模組檔案</translation>
     </message>
@@ -1044,6 +1103,10 @@
     <message>
         <source>Delete preset…</source>
         <translation>刪除預設…</translation>
+    </message>
+    <message>
+        <source>Keyboard shortcuts and order</source>
+        <translation>鍵盤快速鍵與順序</translation>
     </message>
     <message>
         <source>Delete preset “%1”?</source>
@@ -1252,6 +1315,13 @@
     </message>
 </context>
 <context>
+    <name>PlayerStats</name>
+    <message>
+        <source>About %1</source>
+        <translation>約%1</translation>
+    </message>
+</context>
+<context>
     <name>PlayersPanel</name>
     <message>
         <source>Trending up over the last hour.</source>
@@ -1266,6 +1336,30 @@
         <translation>約%1</translation>
     </message>
     <message>
+        <source>Busiest %1 at %2.</source>
+        <translation>%2最多，為%1人。</translation>
+    </message>
+    <message>
+        <source>Most days it peaks around %1.</source>
+        <translation>通常在%1左右達到尖峰。</translation>
+    </message>
+    <message>
+        <source>Busiest %1 on %2.</source>
+        <translation>%2最多，為%1人。</translation>
+    </message>
+    <message>
+        <source>The usual weekly peak is %1.</source>
+        <translation>每週尖峰通常在%1。</translation>
+    </message>
+    <message>
+        <source>The highest recorded is %1.</source>
+        <translation>最高紀錄為%1人。</translation>
+    </message>
+    <message>
+        <source>Players over time</source>
+        <translation>玩家數量變化</translation>
+    </message>
+    <message>
         <source>players online now</source>
         <translation>位玩家目前在線</translation>
     </message>
@@ -1274,8 +1368,8 @@
         <translation>目前無法取得玩家人數。</translation>
     </message>
     <message>
-        <source>Steam counts only some of the players, so each Steam count is multiplied by %1 to include players of the standalone client.</source>
-        <translation>Steam僅統計部分玩家人數，因此系統會將Steam人數乘以%1，以納入獨立用戶端的玩家。</translation>
+        <source>About these numbers</source>
+        <translation>關於這些數字</translation>
     </message>
     <message>
         <source>Live</source>
@@ -1296,10 +1390,6 @@
     <message>
         <source>Each Steam count is multiplied by %1 to include players of the standalone client, so the figures are close to, not exactly, the real numbers. SKradle records a point every few minutes while it is open, so the charts fill in over time. Times are in your time zone.</source>
         <translation>每個Steam人數都會乘以%1以計入獨立用戶端的玩家，因此數值僅接近而非完全等於實際人數。SKradle在開啟期間會每隔幾分鐘記錄一個資料點，圖表會隨時間逐步補齊。時間顯示為您所在的時區。</translation>
-    </message>
-    <message>
-        <source>24-hour peak</source>
-        <translation>24小時尖峰</translation>
     </message>
     <message>
         <source>Highest recorded</source>
@@ -1324,6 +1414,22 @@
     <message>
         <source>Last 24 hours</source>
         <translation>過去24小時</translation>
+    </message>
+    <message>
+        <source>Chart range</source>
+        <translation>圖表範圍</translation>
+    </message>
+    <message>
+        <source>24 hours</source>
+        <translation>24小時</translation>
+    </message>
+    <message>
+        <source>7 days</source>
+        <translation>7天</translation>
+    </message>
+    <message>
+        <source>30 days</source>
+        <translation>30天</translation>
     </message>
     <message>
         <source>Last 7 days</source>
@@ -1371,17 +1477,6 @@
     <message>
         <source>Rename</source>
         <translation>重新命名</translation>
-    </message>
-</context>
-<context>
-    <name>ProgressRing</name>
-    <message>
-        <source>%1 percent</source>
-        <translation>%1%</translation>
-    </message>
-    <message>
-        <source>Working</source>
-        <translation>處理中</translation>
     </message>
 </context>
 <context>
@@ -2013,12 +2108,20 @@ Content URL: %4</source>
         <translation>無法連線至官方伺服器。請檢查您的網路連線。您自己網路上的伺服器仍可能正常運作。</translation>
     </message>
     <message>
+        <source>%1 players</source>
+        <translation>%1名玩家</translation>
+    </message>
+    <message>
         <source>%1 will be used when you launch</source>
         <translation>啟動時將使用%1</translation>
     </message>
     <message>
         <source>Address copied</source>
         <translation>已複製位址</translation>
+    </message>
+    <message>
+        <source>The line shows distance: the shorter it is, the faster the game answers. All servers share one scale, 0 to 200 ms.</source>
+        <translation>線條表示距離：越短，遊戲回應越快。所有伺服器使用同一刻度，0 到 200 毫秒。</translation>
     </message>
     <message>
         <source>Delete this server?</source>
@@ -2276,6 +2379,18 @@ Content URL: %4</source>
         <translation>關閉滑動與淡入淡出動畫。</translation>
     </message>
     <message>
+        <source>Show the Servers page</source>
+        <translation>顯示「伺服器」頁面</translation>
+    </message>
+    <message>
+        <source>Play on private servers or run your own. While this is off, the game uses the official server.</source>
+        <translation>在私人伺服器上遊玩，或執行自己的伺服器。關閉時，遊戲使用官方伺服器。</translation>
+    </message>
+    <message>
+        <source>Can&apos;t be hidden while your server is running or busy. Stop it on the Servers page first.</source>
+        <translation>您的伺服器正在執行或忙碌時無法隱藏。請先在「伺服器」頁面停止它。</translation>
+    </message>
+    <message>
         <source>Hide the launcher while the game runs</source>
         <translation>遊戲執行時隱藏啟動器</translation>
     </message>
@@ -2436,14 +2551,6 @@ Content URL: %4</source>
         <translation>Serial</translation>
     </message>
     <message>
-        <source>Disable explicit garbage collection</source>
-        <translation>停用明確垃圾回收</translation>
-    </message>
-    <message>
-        <source>Ignores the game&apos;s own requests to collect garbage, which avoids some stop-the-world pauses.</source>
-        <translation>忽略遊戲主動發出的垃圾回收請求，可避免部分全域暫停（Stop-the-World）卡頓。</translation>
-    </message>
-    <message>
         <source>Extra Java arguments</source>
         <translation>額外Java參數</translation>
     </message>
@@ -2504,8 +2611,32 @@ Content URL: %4</source>
         <translation>著色器效果</translation>
     </message>
     <message>
-        <source>Experimental. Ambient occlusion, bloom and colour grading on the 3D scene.</source>
-        <translation>實驗性功能。於3D場景套用環境光遮蔽、光暈與色彩分級。</translation>
+        <source>Ambient occlusion, bloom and colour grading on the 3D scene.</source>
+        <translation>於3D場景套用環境光遮蔽、光暈與色彩分級。</translation>
+    </message>
+    <message>
+        <source>Shader quality</source>
+        <translation>著色器品質</translation>
+    </message>
+    <message>
+        <source>Higher levels look better and need a faster graphics card.</source>
+        <translation>等級越高畫面越好，也需要更快的顯示卡。</translation>
+    </message>
+    <message>
+        <source>Low</source>
+        <translation>低</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <translation>中</translation>
+    </message>
+    <message>
+        <source>High</source>
+        <translation>高</translation>
+    </message>
+    <message>
+        <source>Ultra</source>
+        <translation>極高</translation>
     </message>
     <message>
         <source>Experimental. Draws extra frames to reach the frame cap, by default the screen&apos;s own refresh rate.</source>
@@ -2708,10 +2839,6 @@ Content URL: %4</source>
     <message>
         <source>%1: not enough data yet</source>
         <translation>%1：資料尚不足</translation>
-    </message>
-    <message>
-        <source>Busiest: %1 (%2)</source>
-        <translation>尖峰：%1（%2）</translation>
     </message>
     <message numerus="yes">
         <source>%n players</source>

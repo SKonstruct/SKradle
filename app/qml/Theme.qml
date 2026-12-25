@@ -44,6 +44,7 @@ QtObject {
     readonly property color overlay: dark ? "#262626" : "#FFFFFF"        // menus, popovers, dialogs
     readonly property color track: dark ? "#2E2E2E" : "#E3E3E0"
     readonly property color sliderRail: dark ? "#707070" : "#929292"      // >= 3:1 against card
+    readonly property color rail: dark ? "#4A4A4A" : "#C4C4C0"            // thin decorative line on card and raised
     readonly property color switchOff: dark ? "#808080" : "#858585"       // >= 3:1 on card and page
     readonly property color field: dark ? "#151515" : "#F7F7F5"
     readonly property color fieldBorder: dark ? Qt.rgba(1, 1, 1, 0.42) : Qt.rgba(0, 0, 0, 0.50)   // >= 3:1 vs card
@@ -57,6 +58,17 @@ QtObject {
     readonly property color tipText: "#F2F2F2"
     readonly property color tipBorder: dark ? Qt.rgba(1, 1, 1, 0.14) : Qt.rgba(0, 0, 0, 0.25)
     readonly property color ink: "#1A1A1A"                                // text on amber/yellow fills
+
+    // The launch card: how much card colour lies over the waves at rest (veil) and always (veilBase), the lightest a wave
+    // may get (OKLab L), and the quiet text on top (4.5:1 even without the veil, on the worst colours).
+    readonly property real veil: dark ? 0.15 : 0.30
+    readonly property real waveBrightest: dark ? 0.77 : 1.0
+    readonly property real veilBase: dark ? 0.64 : 0.74
+    readonly property color textOnArt: dark ? "#CFCFCF" : "#3D3D3D"
+
+    // How much of `raised` lies over the blurred picture in a glass button: the icon keeps 3:1 on any picture.
+    readonly property real glass: 0.60
+    readonly property real glassHover: 0.80
 
     // State layers compose over any surface.
     readonly property color stateHover: dark ? Qt.rgba(1, 1, 1, 0.06) : Qt.rgba(0, 0, 0, 0.055)
@@ -127,6 +139,7 @@ QtObject {
     readonly property int hRow: 56           // list and setting rows
     readonly property int hNav: 40
     readonly property int hLaunch: 64
+    readonly property int hStage: 304        // the launch card's stage
 
     readonly property int pageMax: 960
     readonly property int readMeasure: 560   // paragraph width: 60-75 characters

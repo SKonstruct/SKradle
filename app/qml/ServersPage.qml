@@ -1,6 +1,5 @@
 import QtQuick
 import com.skradle.app
-import QtQuick.Controls
 import QtQuick.Layouts
 
 Item {
@@ -11,82 +10,82 @@ Item {
     readonly property string hostTitle: panel.pageTitle
     readonly property int pageProgress: panel.pageProgress
     function openAdd() {
-        dlg.openAdd(lv);
+        dlg.openAdd(scaffold);
     }
     function closeAll() {
         page.showHost = false;
         dlg.close();
         infoDlg.close();
         deleteDlg.close();
-        if (lv.footerItem)
-            lv.footerItem.stripItem.closeDialogs();
-        const it = lv.itemAtIndex(0);
-        if (it)
-            it.card.closeMenu();
+        strip.closeDialogs();
+        for (let i = 0; i < cards.count; ++i)
+            cards.itemAt(i).closeMenu();
     }
     // Screenshots only: a named state of the page.
     function shot(name) {
         closeAll();
-        const strip = lv.footerItem ? lv.footerItem.stripItem : null;
         strip.manage = false;
-        lv.positionViewAtBeginning();
+        scaffold.scroller.contentY = 0;
         switch (name) {
         case "add":
-            dlg.openAdd(lv);
+            dlg.openAdd(scaffold);
             break;
         case "add-errors":
-            dlg.openDemo(lv);
+            dlg.openDemo(scaffold);
             break;
         case "edit":
-            dlg.openEdit("a", lv);
+            dlg.openEdit("a", scaffold);
             break;
         case "info":
-            infoDlg.show(rows.get(1), lv);
+            infoDlg.show(rows.get(1), scaffold);
             break;
         case "delete":
             deleteDlg.sid = "c";
             deleteDlg.name = rows.get(3).name;
-            deleteDlg.openFrom(lv);
+            deleteDlg.openFrom(scaffold);
             break;
         case "install":
             ServerHost.force("notinstalled");
-            lv.positionViewAtEnd();
+            toEnd();
             strip.demo("install");
             break;
         case "backup":
             ServerHost.force("stopped");
-            lv.positionViewAtEnd();
+            toEnd();
             strip.demo("backup");
             break;
         case "console":
             ServerHost.force("running");
-            lv.positionViewAtEnd();
+            toEnd();
             strip.demo("console");
             break;
         case "selected-menu":
             {
-                const it = lv.itemAtIndex(1);
+                const it = cards.itemAt(1);
                 if (it)
-                    it.card.openMenu();
+                    it.openMenu();
                 break;
             }
         case "manage":
             ServerHost.force("running");
-            lv.positionViewAtEnd();
+            toEnd();
             strip.manage = true;
             break;
         default:
             ServerHost.force(name);
-            lv.positionViewAtEnd();
+            toEnd();
             strip.manage = false;
         }
     }
     function openMenu() {
-        const it = lv.itemAtIndex(0);
+        const it = cards.itemAt(0);
         if (it)
-            it.card.openMenu();
+            it.openMenu();
     }
-    readonly property real cw: Math.min(Theme.pageMax, lv.width - 2 * Theme.s8)
+    function toEnd() {
+        const f = scaffold.scroller;
+        Qt.callLater(() => f.contentY = Math.max(0, f.contentHeight - f.height));
+    }
     readonly property bool active: visible && !!Window.window && Window.window.visible && !showHost
 
     // The probe results, by server id: {state: "checking" | "up" | "down", ms}.
@@ -148,7 +147,11 @@ Item {
                 if (rows.get(i)[k] !== item[k])
                     rows.setProperty(i, k, item[k]);
         }
+        chosen = cards.itemAt(list.findIndex(e => e.selected));
     }
+    // The chosen row, which the highlight and the tick follow. They slide from row to row, but not to the first one.
+    property Item chosen: null
+    property bool settled: false
     Component.onCompleted: syncRows()
     Connections {
         target: ServerBook
@@ -183,8 +186,10 @@ Item {
         triggeredOnStart: true
         onTriggered: ServerBook.probeAll()
     }
-    onActiveChanged: if (active)
-        ServerBook.reload()
+    onActiveChanged: if (active) {
+        ServerBook.reload();
+        PlayerStats.refresh();
+    }
 
     function toastError() {
         if (ServerBook.error !== "")
@@ -197,162 +202,158 @@ Item {
         }
     }
 
-    ListView {
-        id: lv
-        visible: !page.showHost
+    PageScaffold {
+        id: scaffold
         anchors.fill: parent
-        model: rows
-        clip: true
-        spacing: Theme.s2
-        boundsBehavior: Flickable.StopAtBounds
-        ScrollBar.vertical: SScrollBar {}
-        topMargin: 0
-        // Every row has the same height, so a refresh of one cannot move the others.
-        reuseItems: false
+        visible: !page.showHost
+        title: qsTr("Servers")
+        subtitle: qsTr("Choose the server the game connects to when you launch it.")
+        gap: Theme.s4
+        actions: [
+            SButton {
+                text: qsTr("Check again")
+                glyph: "refresh"
+                variant: "ghost"
+                onClicked: ServerBook.probeAll()
+                Accessible.name: qsTr("Check which servers can be reached again")
+            },
+            SButton {
+                id: addBtn
+                text: qsTr("Add server")
+                glyph: "plus"
+                onClicked: dlg.openAdd(addBtn)
+            }
+        ]
 
-        header: Item {
-            width: lv.width
-            height: head.implicitHeight + sectionHead.implicitHeight + Theme.s8 + Theme.s5 + Theme.s3
-            PageHeader {
-                id: head
-                x: (parent.width - page.cw) / 2
-                y: Theme.s8
-                width: page.cw
-                title: qsTr("Servers")
-                subtitle: qsTr("Choose the server the game connects to when you launch it.")
-                SButton {
-                    text: qsTr("Check again")
-                    glyph: "refresh"
-                    variant: "ghost"
-                    onClicked: ServerBook.probeAll()
-                    Accessible.name: qsTr("Check which servers can be reached again")
+        Banner {
+            visible: page.officialDown
+            kind: "warn"
+            text: qsTr("The official server can't be reached. Check your internet connection. Servers on your own network may still work.")
+            actionText: qsTr("Check again")
+            onAction: ServerBook.probeAll()
+        }
+
+        Card {
+            id: listCard
+            Layout.fillWidth: true
+            implicitHeight: cardCol.implicitHeight
+            Accessible.role: Accessible.List
+            Accessible.name: qsTr("Play on")
+
+            // The highlight's corners follow the card's while it is at the first or the last row.
+            Rectangle {
+                id: highlight
+                readonly property int corner: Theme.rMd - 1
+                visible: page.chosen !== null
+                x: 1
+                y: page.chosen ? page.chosen.y : 0
+                width: parent.width - 2
+                height: page.chosen ? page.chosen.height : 0
+                color: Theme.raised
+                topLeftRadius: Math.max(0, corner - y)
+                topRightRadius: topLeftRadius
+                bottomLeftRadius: Math.max(0, corner - (listCard.height - y - height))
+                bottomRightRadius: bottomLeftRadius
+                Behavior on y {
+                    enabled: page.settled
+                    NumberAnimation {
+                        duration: Motion.slow
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Motion.standard
+                    }
                 }
-                SButton {
-                    id: addBtn
-                    text: qsTr("Add server")
-                    glyph: "plus"
-                    onClicked: dlg.openAdd(addBtn)
+                Rectangle {
+                    anchors.left: parent.left
+                    y: Theme.s3
+                    width: 3
+                    height: parent.height - 2 * Theme.s3
+                    radius: Theme.rXs / 2
+                    color: Theme.accent
                 }
             }
-            ColumnLayout {
-                id: sectionHead
-                x: (parent.width - page.cw) / 2
-                y: head.y + head.implicitHeight + Theme.s5
-                width: page.cw
-                spacing: Theme.gapStack
-                Txt {
-                    Layout.fillWidth: true
-                    text: qsTr("Play on")
-                    kind: "heading"
-                    Accessible.role: Accessible.Heading
-                    Accessible.name: text
+
+            Column {
+                id: cardCol
+                width: parent.width
+                onPositioningComplete: if (width > 0 && !page.settled)
+                    Qt.callLater(() => page.settled = true)
+                add: Transition {
+                    NumberAnimation {
+                        property: "opacity"
+                        from: 0
+                        to: 1
+                        duration: Motion.slow
+                    }
                 }
-                Banner {
-                    visible: page.officialDown
-                    kind: "warn"
-                    text: qsTr("The official server can't be reached. Check your internet connection. Servers on your own network may still work.")
-                    actionText: qsTr("Check again")
-                    onAction: ServerBook.probeAll()
+                move: Transition {
+                    NumberAnimation {
+                        property: "y"
+                        duration: Motion.slow
+                        easing.type: Easing.BezierSpline
+                        easing.bezierCurve: Motion.standard
+                    }
+                }
+                Repeater {
+                    id: cards
+                    model: rows
+                    ServerCard {
+                        id: card
+                        required property int index
+                        width: cardCol.width
+                        first: index === 0
+                        last: index === rows.count - 1
+                        players: kind === "official" && PlayerStats.known ? qsTr("%1 players").arg(PlayerStats.count) : ""
+                        probeState: page.probes[sid] ? page.probes[sid].state : ""
+                        ping: page.probes[sid] ? page.probes[sid].ms : 0
+                        onSelect: {
+                            ServerBook.select(sid);
+                            Data.toast(qsTr("%1 will be used when you launch").arg(name));
+                        }
+                        onEdit: dlg.openEdit(sid, card.moreButton)
+                        onRemove: {
+                            deleteDlg.sid = sid;
+                            deleteDlg.name = name;
+                            deleteDlg.openFrom(card.moreButton);
+                        }
+                        onInfo: infoDlg.show(rows.get(index), card.moreButton)
+                        onCopyAddress: {
+                            clip.copy(address);
+                            Data.toast(qsTr("Address copied"));
+                        }
+                    }
+                }
+            }
+
+            Rectangle {
+                visible: page.chosen !== null
+                anchors.left: parent.left
+                anchors.leftMargin: Theme.s5
+                y: highlight.y + (highlight.height - height) / 2
+                width: 22
+                height: 22
+                radius: 11
+                color: Theme.accent
+                Icon {
+                    anchors.centerIn: parent
+                    name: "check"
+                    size: 14
+                    stroke: 2.6
+                    color: Theme.accentText
                 }
             }
         }
+        Txt {
+            Layout.fillWidth: true
+            Layout.topMargin: -Theme.s1
+            kind: "caption"
+            text: qsTr("The line shows distance: the shorter it is, the faster the game answers. All servers share one scale, 0 to 200 ms.")
+        }
+
         // The hosting summary comes after the list: choosing where to play is the first job.
-        footer: Item {
-            width: lv.width
-            property alias stripItem: strip
-            height: strip.implicitHeight + Theme.s6 + Theme.s10
-            ServerControlStrip {
-                id: strip
-                x: (parent.width - page.cw) / 2
-                y: Theme.s6
-                width: page.cw
-                onOpenWebUi: page.showHost = true
-            }
-        }
-
-        delegate: Item {
-            id: del
-            required property int index
-            required property string sid
-            required property string name
-            required property string address
-            required property string kind
-            required property bool selected
-            width: lv.width
-            height: card.implicitHeight
-            property alias card: card
-            ServerCard {
-                id: card
-                x: (parent.width - width) / 2
-                width: page.cw
-                sid: del.sid
-                name: del.name
-                address: del.address
-                kind: del.kind
-                selected: del.selected
-                probeState: page.probes[del.sid] ? page.probes[del.sid].state : ""
-                ping: page.probes[del.sid] ? page.probes[del.sid].ms : 0
-                onSelect: {
-                    ServerBook.select(del.sid);
-                    Data.toast(qsTr("%1 will be used when you launch").arg(del.name));
-                }
-                onEdit: dlg.openEdit(del.sid, card.moreButton)
-                onRemove: {
-                    deleteDlg.sid = del.sid;
-                    deleteDlg.name = del.name;
-                    deleteDlg.openFrom(card.moreButton);
-                }
-                onInfo: infoDlg.show(rows.get(del.index), card.moreButton)
-                onCopyAddress: {
-                    clip.copy(del.address);
-                    Data.toast(qsTr("Address copied"));
-                }
-            }
-        }
-
-        add: Transition {
-            ParallelAnimation {
-                NumberAnimation {
-                    property: "opacity"
-                    from: 0
-                    to: 1
-                    duration: Motion.slow
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Motion.decel
-                }
-                NumberAnimation {
-                    property: "scale"
-                    from: 0.97
-                    to: 1
-                    duration: Motion.slow
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Motion.decel
-                }
-            }
-        }
-        remove: Transition {
-            ParallelAnimation {
-                NumberAnimation {
-                    property: "opacity"
-                    to: 0
-                    duration: Motion.base
-                    easing.type: Easing.BezierSpline
-                    easing.bezierCurve: Motion.accel
-                }
-                NumberAnimation {
-                    property: "scale"
-                    to: 0.97
-                    duration: Motion.base
-                }
-            }
-        }
-        displaced: Transition {
-            NumberAnimation {
-                property: "y"
-                duration: Motion.slow
-                easing.type: Easing.BezierSpline
-                easing.bezierCurve: Motion.standard
-            }
+        ServerControlStrip {
+            id: strip
+            Layout.fillWidth: true
+            onOpenWebUi: page.showHost = true
         }
     }
 
@@ -365,18 +366,18 @@ Item {
 
     AddServerDialog {
         id: dlg
-        fallback: lv
+        fallback: scaffold
         onSaved: ServerBook.probeAll()
     }
     ServerInfoDialog {
         id: infoDlg
-        fallback: lv
+        fallback: scaffold
     }
     ConfirmDialog {
         id: deleteDlg
         property string sid: ""
         property string name: ""
-        fallback: lv
+        fallback: scaffold
         title: qsTr("Delete this server?")
         message: qsTr("\u201C%1\u201D is removed from your list. If it is the selected server, the game will use Official again.").arg(name)
         confirmText: qsTr("Delete")
