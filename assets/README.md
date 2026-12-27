@@ -2,7 +2,7 @@
 
 - `brand/`: the shared SK app icon (`icon-1024.png`, a full-bleed square: pink glyph on a black gradient), the vector glyph
   (`logo.svg`) and the layered macOS 26 icon (`skonstruct.icon`, an Icon Composer document that `packaging/macos.sh`
-  compiles with `actool`). Copied from SKonstruct/brand, as the Android and iOS apps do. `Unbounded-Medium.ttf` is the
+  compiles with `actool`). Copied from `brand/` in SKonstruct.github.io, as the Android and iOS apps do. `Unbounded-Medium.ttf` is the
   title font (medium weight of [Unbounded](https://github.com/googlefonts/unbounded), OFL-1.1).
 - `icons/`: the desktop icons made from `brand/icon-1024.png` by `packaging/render-icons.py`. Windows and Linux are
   static, so they use the black gradient ground.
