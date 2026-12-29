@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Builds the skgfx graphics agent from the sibling skgfx checkout and installs it where SKradle looks for it
+# Builds the skgfx graphics agent from the skgfx checkout in SKapsule and installs it where SKradle looks for it
 # (<data dir>/SKradle/skgfx/skgfx-agent.jar), so a change in skgfx can be tried in SKradle without a release.
 #   scripts/agent.sh [--force] [--dest DIR]
 #   --force     build again even if this skgfx state was built before
 #   --dest DIR  install into DIR instead of the data folder (the jar is DIR/skgfx-agent.jar)
-# SKGFX_DIR points at another skgfx checkout (default: ../skgfx next to SKradle). Needs JDK 24+ on JAVA_HOME or PATH.
+# SKGFX_DIR points at another skgfx checkout (default: ../SKapsule/external/skgfx). Needs JDK 24+ on JAVA_HOME or PATH.
 # Built jars are cached in target/skgfx-agent by skgfx's commit, plus a hash of the uncommitted changes under desktop/
 # when there are any, so an unchanged skgfx is never rebuilt and the five newest builds are kept. Tests are not run
 # here (skgfx's own CI does); run `./mvnw verify` in skgfx/desktop for that.
@@ -23,7 +23,7 @@ while [ $# -gt 0 ]; do
   shift
 done
 
-skgfx=${SKGFX_DIR:-$root/../skgfx}
+skgfx=${SKGFX_DIR:-$root/../SKapsule/external/skgfx}
 if [ ! -f "$skgfx/desktop/mvnw" ]; then
   echo "agent.sh: no skgfx checkout at $skgfx (set SKGFX_DIR)" >&2
   exit 1

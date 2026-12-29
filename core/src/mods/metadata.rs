@@ -7,8 +7,8 @@
 //!
 //! Layout (from the mods in use): `{"mod": {"name": ..., "description": ..., "author": ..., "version": ...,
 //! "compatibility": ..., "type": "class", "pxVersion": ..., "locale": {"<bundle>.properties": {"<key>": "<text>"}}}}`;
-//! the fields may also sit at the top level. Every field is optional. `type` is `class` for a class mod and anything
-//! else (or nothing) for a resource mod. `pxVersion` is the game version a class mod was built for. `locale` maps a
+//! the fields may also sit at the top level. Every field is optional. `type` is `class` for a class mod, `code` for a
+//! code mod and anything else (or nothing) for a resource mod. `pxVersion` is the game version a class mod was built for. `locale` maps a
 //! bundle name inside `rsrc/i18n/` of `code/projectx-config.jar` to the properties it overrides.
 
 use std::collections::BTreeMap;
@@ -43,6 +43,11 @@ pub struct ModInfo {
 impl ModInfo {
     pub fn is_class(&self) -> bool {
         self.mod_type.as_deref().is_some_and(|t| t.trim().eq_ignore_ascii_case("class"))
+    }
+
+    /// A code mod: run by skloader inside the game, never unpacked into it (see [`crate::codemods`]).
+    pub fn is_code(&self) -> bool {
+        self.mod_type.as_deref().is_some_and(|t| t.trim().eq_ignore_ascii_case("code"))
     }
 
     pub fn locale_changes(&self) -> usize {

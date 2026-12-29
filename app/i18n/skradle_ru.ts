@@ -767,6 +767,10 @@
         <translation>добавлен как Sharp HUD (2).zip</translation>
     </message>
     <message>
+        <source>Code mods are up to date</source>
+        <translation>Моды с кодом обновлены</translation>
+    </message>
+    <message>
         <source>Could not open the mods folder.</source>
         <translation>Не удалось открыть папку с модами.</translation>
     </message>
@@ -822,6 +826,18 @@
             <numerusform>%n модов отключено</numerusform>
         </translation>
     </message>
+    <message numerus="yes">
+        <source>%n code mod(s) installed</source>
+        <translation>
+            <numerusform>Установлен %n мод с кодом</numerusform>
+            <numerusform>Установлено %n мода с кодом</numerusform>
+            <numerusform>Установлено %n модов с кодом</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No code mods were installed</source>
+        <translation>Моды с кодом не установлены</translation>
+    </message>
     <message>
         <source>Preset switched</source>
         <translation>Набор переключён</translation>
@@ -873,6 +889,10 @@
     <message>
         <source>Open the mods folder</source>
         <translation>Открыть папку с модами</translation>
+    </message>
+    <message>
+        <source>Code mods (trial)…</source>
+        <translation>Моды с кодом (тест)…</translation>
     </message>
     <message>
         <source>Add mods…</source>
@@ -935,6 +955,62 @@
         <translation>Удалён %1 (исключён из SirDank’s Modpack)</translation>
     </message>
     <message>
+        <source>Code mods (trial)</source>
+        <translation>Моды с кодом (тест)</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n code mod(s) need your answer.</source>
+        <translation>
+            <numerusform>%n мод с кодом требует вашего ответа.</numerusform>
+            <numerusform>%n мода с кодом требуют вашего ответа.</numerusform>
+            <numerusform>%n модов с кодом требуют вашего ответа.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>An update is available.</source>
+        <translation>Доступно обновление.</translation>
+    </message>
+    <message>
+        <source>Installing…</source>
+        <translation>Установка…</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>Обновить</translation>
+    </message>
+    <message>
+        <source>Code mods need another Java</source>
+        <translation>Модам с кодом нужна другая версия Java</translation>
+    </message>
+    <message>
+        <source>The Java you chose in Settings cannot run them (they need Java 24 or newer with the java.instrument module), so the game starts without them. Choose another one, or clear the choice.</source>
+        <translation>Версия Java, выбранная в Настройках, не может их запустить (требуется Java 24 или новее с модулем java.instrument), поэтому игра запустится без них. Выберите другую или очистите выбор.</translation>
+    </message>
+    <message>
+        <source>Downloading Java… %1%</source>
+        <translation>Загрузка Java… %1%</translation>
+    </message>
+    <message>
+        <source>Installing Java…</source>
+        <translation>Установка Java…</translation>
+    </message>
+    <message>
+        <source>Could not download Java. Check your internet connection and try again.</source>
+        <translation>Не удалось загрузить Java. Проверьте подключение к интернету и повторите попытку.</translation>
+    </message>
+    <message>
+        <source>They need Java 24 or newer, and none was found, so the game starts without them. SKradle can download one for you.</source>
+        <translation>Им требуется Java 24 или новее, но она не найдена, поэтому игра запустится без них. SKradle может её загрузить.</translation>
+    </message>
+    <message>
+        <source>Open Settings</source>
+        <translation>Открыть Настройки</translation>
+    </message>
+    <message>
+        <source>Download Java</source>
+        <translation>Загрузить Java</translation>
+    </message>
+    <message>
         <source>Some files need attention</source>
         <translation>Некоторые файлы требуют внимания</translation>
     </message>
@@ -961,6 +1037,10 @@
     <message>
         <source>Drag the handle (or press Alt with the arrow keys) to change the order. A mod lower in the list wins when two change the same file.</source>
         <translation>Потяните за маркер (или нажмите Alt со стрелками), чтобы изменить порядок. Мод ниже в списке имеет приоритет, если два мода изменяют один и тот же файл.</translation>
+    </message>
+    <message>
+        <source>Code mods need Java 24 or newer, and none was found on this computer. SKradle can download one now: about 50 MB from Eclipse Adoptium (Temurin), kept in SKradle&apos;s own folder and used only for the game. Nothing else on this computer is changed.</source>
+        <translation>Модам с кодом требуется Java 24 или новее, но на этом компьютере она не найдена. SKradle может загрузить её прямо сейчас: около 50 MB с Eclipse Adoptium (Temurin), с сохранением в собственной папке SKradle и использованием только для игры. Ничего больше на этом компьютере изменено не будет.</translation>
     </message>
     <message>
         <source>Installed mods</source>
@@ -1171,6 +1251,30 @@
         <translation>Разрешить и включить</translation>
     </message>
     <message numerus="yes">
+        <source>Install %n code mod(s)?</source>
+        <translation>
+            <numerusform>Установить %n мод с кодом?</numerusform>
+            <numerusform>Установить %n мода с кодом?</numerusform>
+            <numerusform>Установить %n модов с кодом?</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>It wants to %1.</source>
+        <translation>Он хочет: %1.</translation>
+    </message>
+    <message>
+        <source>These mods run as programs inside the game. They were built from public source code, but nothing confines them: only allow them if you trust SKonstruct.</source>
+        <translation>Эти моды работают как программы внутри игры. Они собраны из открытого исходного кода, но ничем не ограничены: разрешайте их, только если доверяете SKonstruct.</translation>
+    </message>
+    <message>
+        <source>Allow and install</source>
+        <translation>Разрешить и установить</translation>
+    </message>
+    <message>
+        <source>Download Java?</source>
+        <translation>Загрузить Java?</translation>
+    </message>
+    <message numerus="yes">
         <source>Remove %n mod(s)?</source>
         <translation>
             <numerusform>Удалить %n мод?</numerusform>
@@ -1212,6 +1316,30 @@
     <message>
         <source>Problem</source>
         <translation>Проблема</translation>
+    </message>
+    <message>
+        <source>use the internet</source>
+        <translation>использовать интернет</translation>
+    </message>
+    <message>
+        <source>read and write files</source>
+        <translation>читать и записывать файлы</translation>
+    </message>
+    <message>
+        <source>start programs</source>
+        <translation>запускать программы</translation>
+    </message>
+    <message>
+        <source>run native code</source>
+        <translation>выполнять нативный код</translation>
+    </message>
+    <message>
+        <source>look into other code</source>
+        <translation>просматривать другой код</translation>
+    </message>
+    <message>
+        <source>use the game&apos;s own code</source>
+        <translation>использовать код самой игры</translation>
     </message>
     <message>
         <source>%1 MB</source>
@@ -3254,6 +3382,10 @@ URL контента: %4</translation>
         <translation>Не удалось подключиться к SirDank&apos;s Modpack. Проверьте подключение к интернету и попробуйте снова.</translation>
     </message>
     <message>
+        <source>Could not reach the code mods. Check your internet connection and try again.</source>
+        <translation>Не удалось подключиться к модам с кодом. Проверьте подключение к интернету и попробуйте снова.</translation>
+    </message>
+    <message>
         <source>Could not start the updater: %1</source>
         <translation>Не удалось запустить программу обновления: %1</translation>
     </message>
@@ -3364,6 +3496,14 @@ URL контента: %4</translation>
     <message>
         <source>The archive is password protected</source>
         <translation>Архив защищен паролем</translation>
+    </message>
+    <message>
+        <source>The code mods could not be read. Try again later.</source>
+        <translation>Не удалось прочитать моды с кодом. Попробуйте позже.</translation>
+    </message>
+    <message>
+        <source>The code mods need a newer SKradle.</source>
+        <translation>Для модов с кодом требуется более новая версия SKradle.</translation>
     </message>
     <message>
         <source>The download did not finish</source>

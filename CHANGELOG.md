@@ -19,7 +19,8 @@ history has the rest.
 - **Players on Home, one number**: the live count comes from the Knight Launcher service (the one Knight Launcher shows), with its trend and peaks, and the Steam-based estimate ("About N", Live/Preview) is only shown when the service cannot be reached. The two counts no longer appear side by side.
 - **Automation**: `skradle ctl` and `skradle mcp` drive a separate, off-screen SKradle by commands, for testing. The one you play with cannot be controlled.
 - **Tools**: a warning when Discord Clips is running, which can make the game's editors lag.
-- **Mods with code** are marked, and stay off until you allow them: they can do anything you can on your computer. SKradle asks once per file, and again if the file changes; SirDank's Modpack does not ask.
+- **Mods with code** are marked, and stay off until you allow them: they can do anything you can on your computer. SKradle asks once per file, and again if the file changes, also for mods that come with SirDank's Modpack.
+- **Code mods** (trial): small mods that run inside the game and survive its updates, from the `code-mods` project. Mods page, ⋯ menu: one question lists them all, and it asks again only for a new one or one that wants more than before. They need Java 24 or newer; the page offers to download it when none is found.
 - **Mod presets**: save which mods are on as a preset and switch between presets on the Mods page. SirDank's Modpack is a built-in preset that follows the pack after every sync.
 - **Sidebar links**: Discord and Buy me a coffee (brand icons, icon and label, icon only when the sidebar is collapsed) sit at the bottom of the sidebar; the coffee button left Home.
 - **README screenshots**: the Home and Mods images are real (`skradle --shots <dir> --prefix live` uses the live feeds and whatever `SKRADLE_MODS_DIR` holds).

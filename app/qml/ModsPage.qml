@@ -206,6 +206,8 @@ Item {
         issues = [];
         confirm.close();
         codeDlg.close();
+        offerDlg.close();
+        shotJava = false;
         keyboardNav = false;
         ModsModel.forcePack("");
         help.close();
@@ -267,6 +269,9 @@ Item {
         case "code":
             page.setEnabled(all.filter(m => m.needs_ok).map(m => m.file), true);
             break;
+        case "java":
+            shotJava = true;
+            break;
         case "issues":
             issues = [
                 {
@@ -312,10 +317,15 @@ Item {
         load();
         if (!AppEnv.selftest && !AppEnv.sample && AppEnv.shotDir === "" && gameOk)
             ModsModel.checkPack();
+        if (!AppEnv.selftest && !AppEnv.sample && AppEnv.shotDir === "" && gameOk && ModsModel.codeInstalled)
+            ModsModel.checkCodeMods();
+        GameTools.refresh(GameModel.selectedPath);
     }
     // The files may have changed while another page was shown. Sample data and screenshots keep their forced lists.
-    onVisibleChanged: if (visible && !AppEnv.sample && AppEnv.shotDir === "")
-        load()
+    onVisibleChanged: if (visible && !AppEnv.sample && AppEnv.shotDir === "") {
+        load();
+        GameTools.refresh(GameModel.selectedPath);
+    }
     Connections {
         target: GameModel
         function onGameVersionChanged() {
@@ -423,6 +433,57 @@ Item {
         codeAction = action;
         codeDlg.open();
     }
+    // Code mods that are on need a Java the game does not bring; without one the game starts without them.
+    property bool shotJava: false
+    readonly property bool javaKnown: GameTools.javaSource !== "" || GameTools.javaProblem !== ""
+    readonly property bool javaBusy: GraphicsAgent.javaState === "downloading" || GraphicsAgent.javaState === "installing"
+    // The player's own Java always wins, so downloading another would not help.
+    readonly property bool javaChosen: GameTools.javaSource === "custom" || GameTools.javaProblem === "invalid" || GameTools.javaProblem === "tooold"
+    readonly property bool codeNeedsJava: shotJava || (gameOk && javaKnown && !GameTools.agentJavaOk && (javaChosen || GraphicsAgent.javaState !== "ready") && all.some(m => m.runs_code && m.enabled))
+    Connections {
+        target: GraphicsAgent
+        function onJavaStateChanged() {
+            if (GraphicsAgent.javaState === "ready")
+                GameTools.refresh(GameModel.selectedPath);
+        }
+    }
+    // The code mods SKradle offers. `codeWanted`: the player asked for them, so the answer opens the question (or updates).
+    property bool codeWanted: false
+    readonly property var codeOffer: {
+        try {
+            return JSON.parse(ModsModel.codeOffer);
+        } catch (e) {
+            return {
+                changes: 0,
+                ask: []
+            };
+        }
+    }
+    function wantCodeMods() {
+        codeWanted = true;
+        ModsModel.checkCodeMods();
+    }
+    Connections {
+        target: ModsModel
+        function onCodeStateChanged() {
+            if (ModsModel.codeState !== "ready" || !page.codeWanted)
+                return;
+            page.codeWanted = false;
+            if (page.codeOffer.ask.length > 0)
+                offerDlg.open();
+            else if (page.codeOffer.changes > 0)
+                ModsModel.syncCodeMods("[]");
+            else
+                Data.toast(qsTr("Code mods are up to date"));
+        }
+        // Mods with code that came with the modpack wait for a yes like any other.
+        function onPackReportChanged() {
+            if (ModsModel.packReport === "")
+                return;
+            const got = JSON.parse(ModsModel.packReport).downloaded;
+            page.setEnabled(page.all.filter(m => m.needs_ok && got.indexOf(m.file) >= 0).map(m => m.file), true);
+        }
+    }
     function switchPreset(name) {
         const p = presetList.find(x => x.name === name);
         askCode(p ? p.needs_ok : [], allow => ModsModel.applyPreset(name, JSON.stringify(allow)));
@@ -490,6 +551,9 @@ Item {
             case "disable":
                 msg = qsTr("%n mod(s) disabled", "", r.ok);
                 break;
+            case "code-mods":
+                msg = r.ok > 0 ? qsTr("%n code mod(s) installed", "", r.ok) : qsTr("No code mods were installed");
+                break;
             case "preset":
                 msg = qsTr("Preset switched");
                 break;
@@ -534,6 +598,13 @@ Item {
                 glyph: "folder"
                 tip: qsTr("Open the mods folder")
                 onClicked: page.openFolder()
+            },
+            SButton {
+                visible: page.gameOk && page.all.length === 0
+                variant: "ghost"
+                text: qsTr("Code mods (trial)\u2026")
+                enabled: !page.busy
+                onClicked: page.wantCodeMods()
             },
             PackButton {
                 id: packBtn
@@ -600,6 +671,28 @@ Item {
                 }
                 dismissible: report !== null && !failed
                 onDismissed: ModsModel.dismissReport()
+            }
+
+            // The code mods: only when they are installed and something changed, or when the player just asked.
+            Banner {
+                readonly property bool failed: ModsModel.codeState === "error"
+                readonly property bool waiting: ModsModel.codeInstalled && ModsModel.codeState === "ready" && page.codeOffer.changes + page.codeOffer.ask.length > 0
+                visible: page.gameOk && (failed || waiting || ModsModel.codeState === "syncing")
+                kind: failed ? "warn" : "info"
+                title: qsTr("Code mods (trial)")
+                text: failed ? ModsModel.codeMessage : waiting ? (page.codeOffer.ask.length > 0 ? qsTr("%n code mod(s) need your answer.", "", page.codeOffer.ask.length) : qsTr("An update is available.")) : qsTr("Installing\u2026")
+                actionText: failed ? qsTr("Try again") : waiting ? (page.codeOffer.ask.length > 0 ? qsTr("Show") : qsTr("Update")) : ""
+                onAction: page.wantCodeMods()
+            }
+
+            // Code mods are on, but nothing here can run them.
+            Banner {
+                visible: page.codeNeedsJava
+                kind: page.javaBusy ? "info" : "warn"
+                title: qsTr("Code mods need another Java")
+                text: page.javaChosen ? qsTr("The Java you chose in Settings cannot run them (they need Java 24 or newer with the java.instrument module), so the game starts without them. Choose another one, or clear the choice.") : GraphicsAgent.javaState === "downloading" ? qsTr("Downloading Java\u2026 %1%").arg(Math.round(GraphicsAgent.javaProgress * 100)) : GraphicsAgent.javaState === "installing" ? qsTr("Installing Java\u2026") : GraphicsAgent.javaState === "error" ? qsTr("Could not download Java. Check your internet connection and try again.") : qsTr("They need Java 24 or newer, and none was found, so the game starts without them. SKradle can download one for you.")
+                actionText: page.javaChosen ? qsTr("Open Settings") : page.javaBusy ? "" : GraphicsAgent.javaState === "error" ? qsTr("Try again") : qsTr("Download Java")
+                onAction: page.javaChosen ? Data.navigateSection(4, 1) : javaDlg.open()
             }
 
             // What the last action did, when it needs a word.
@@ -960,6 +1053,11 @@ Item {
         }
         SMenuSeparator {}
         SMenuItem {
+            text: qsTr("Code mods (trial)\u2026")
+            enabled: moreMenu.usable
+            onTriggered: page.wantCodeMods()
+        }
+        SMenuItem {
             text: qsTr("Keyboard shortcuts and order")
             onTriggered: help.open()
         }
@@ -986,6 +1084,27 @@ Item {
             presetBox.currentIndex = Qt.binding(() => page.presetNames.indexOf(ModsModel.preset));
             rowsScope.forceActiveFocus();
         }
+    }
+    // One question for all of them, and again only for a new mod or one that wants more than before.
+    ConfirmDialog {
+        id: offerDlg
+        title: qsTr("Install %n code mod(s)?", "", page.codeOffer.ask.length)
+        message: page.codeOffer.ask.map(m => {
+            const lines = [m.name + " " + m.version + (m.author.length > 0 ? " \u00B7 " + qsTr("by %1").arg(m.author) : ""), m.description];
+            if (m.uses.length > 0)
+                lines.push(qsTr("It wants to %1.").arg(m.uses.map(u => ModsText.rightLabel(u)).join(", ")));
+            return lines.filter(l => l.length > 0).join("\n");
+        }).join("\n\n") + "\n\n" + qsTr("These mods run as programs inside the game. They were built from public source code, but nothing confines them: only allow them if you trust SKonstruct.")
+        confirmText: qsTr("Allow and install")
+        onConfirmed: ModsModel.syncCodeMods(JSON.stringify(page.codeOffer.ask.map(m => m.id)))
+        onClosed: rowsScope.forceActiveFocus()
+    }
+    ConfirmDialog {
+        id: javaDlg
+        title: qsTr("Download Java?")
+        message: qsTr("Code mods need Java 24 or newer, and none was found on this computer. SKradle can download one now: about 50 MB from Eclipse Adoptium (Temurin), kept in SKradle's own folder and used only for the game. Nothing else on this computer is changed.")
+        confirmText: qsTr("Download Java")
+        onConfirmed: GraphicsAgent.installJava()
     }
     ConfirmDialog {
         id: confirm

@@ -162,7 +162,7 @@ pub fn conflicts(mods: &[InstalledMod]) -> Vec<Conflict> {
         let (true, Ok(scanned)) = (installed.enabled, &installed.parsed) else {
             continue;
         };
-        for part in &scanned.parts {
+        for part in scanned.parts.iter().filter(|p| p.kind != Kind::Code) {
             for file in part.applicable_files() {
                 let list = writers.entry((part.kind == Kind::Class, file.path.as_str())).or_default();
                 if list.last() != Some(&i) {
@@ -296,6 +296,26 @@ pub fn allow_code(dir: &Path, file_names: &[String]) -> io::Result<()> {
         return Ok(());
     }
     write_state(dir, &state)
+}
+
+/// Allows files whose SHA-256 is known already (a download just checked against it), without reading them again.
+pub fn allow_checked(dir: &Path, files: &[(String, String)]) -> io::Result<()> {
+    if files.is_empty() {
+        return Ok(());
+    }
+    let mut state = read_state(dir)?;
+    state.code_allowed.extend(files.iter().filter(|(name, _)| is_mod_file_name(name)).cloned());
+    write_state(dir, &state)
+}
+
+/// The code mods that are on and allowed, in apply order, each with the SHA-256 that was allowed.
+pub fn code_mods(dir: &Path) -> io::Result<Vec<(String, String)>> {
+    let allowed = read_state(dir)?.code_allowed;
+    Ok(list(dir)?
+        .into_iter()
+        .filter(|m| m.enabled && m.parsed.as_ref().is_ok_and(Mod::runs_in_skloader))
+        .filter_map(|m| allowed.get(&m.file_name).cloned().map(|sha| (m.file_name, sha)))
+        .collect())
 }
 
 fn write_state(dir: &Path, state: &State) -> io::Result<()> {

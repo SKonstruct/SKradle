@@ -23,6 +23,24 @@ QtObject {
         }
         return id;
     }
+    // What a code mod reaches for beyond the mod API, as "It wants to ...".
+    function rightLabel(id) {
+        switch (id) {
+        case "network":
+            return qsTr("use the internet");
+        case "files":
+            return qsTr("read and write files");
+        case "process":
+            return qsTr("start programs");
+        case "native":
+            return qsTr("run native code");
+        case "reflection":
+            return qsTr("look into other code");
+        case "game":
+            return qsTr("use the game's own code");
+        }
+        return id;
+    }
     function sizeText(bytes) {
         if (bytes >= 1048576)
             return qsTr("%1 MB").arg((bytes / 1048576).toFixed(bytes >= 10485760 ? 0 : 1));

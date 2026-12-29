@@ -757,6 +757,10 @@
         <translation>已作为Sharp HUD (2).zip添加</translation>
     </message>
     <message>
+        <source>Code mods are up to date</source>
+        <translation>代码模组已是最新</translation>
+    </message>
+    <message>
         <source>Could not open the mods folder.</source>
         <translation>无法打开模组文件夹。</translation>
     </message>
@@ -801,6 +805,16 @@
         <translation>
             <numerusform>已禁用%n个模组</numerusform>
         </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n code mod(s) installed</source>
+        <translation>
+            <numerusform>已安装%n个代码模组</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No code mods were installed</source>
+        <translation>未安装任何代码模组</translation>
     </message>
     <message>
         <source>Preset switched</source>
@@ -849,6 +863,10 @@
     <message>
         <source>Open the mods folder</source>
         <translation>打开模组文件夹</translation>
+    </message>
+    <message>
+        <source>Code mods (trial)…</source>
+        <translation>代码模组（试用）…</translation>
     </message>
     <message>
         <source>Add mods…</source>
@@ -903,6 +921,60 @@
         <translation>已移除%1（SirDank的模组包已不再包含）</translation>
     </message>
     <message>
+        <source>Code mods (trial)</source>
+        <translation>代码模组（试用）</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n code mod(s) need your answer.</source>
+        <translation>
+            <numerusform>%n个代码模组需要您的确认。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>An update is available.</source>
+        <translation>有可用更新。</translation>
+    </message>
+    <message>
+        <source>Installing…</source>
+        <translation>正在安装……</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>更新</translation>
+    </message>
+    <message>
+        <source>Code mods need another Java</source>
+        <translation>代码模组需要其他Java</translation>
+    </message>
+    <message>
+        <source>The Java you chose in Settings cannot run them (they need Java 24 or newer with the java.instrument module), so the game starts without them. Choose another one, or clear the choice.</source>
+        <translation>您在设置中选择的Java无法运行它们（需要包含java.instrument模块的Java 24或更高版本），因此游戏将在不启用它们的情况下启动。请选择其他Java，或清除该选项。</translation>
+    </message>
+    <message>
+        <source>Downloading Java… %1%</source>
+        <translation>正在下载Java……%1%</translation>
+    </message>
+    <message>
+        <source>Installing Java…</source>
+        <translation>正在安装Java……</translation>
+    </message>
+    <message>
+        <source>Could not download Java. Check your internet connection and try again.</source>
+        <translation>无法下载Java。请检查网络连接并重试。</translation>
+    </message>
+    <message>
+        <source>They need Java 24 or newer, and none was found, so the game starts without them. SKradle can download one for you.</source>
+        <translation>它们需要Java 24或更高版本，但未找到，因此游戏将在不启用它们的情况下启动。SKradle可以为您下载。</translation>
+    </message>
+    <message>
+        <source>Open Settings</source>
+        <translation>打开设置</translation>
+    </message>
+    <message>
+        <source>Download Java</source>
+        <translation>下载Java</translation>
+    </message>
+    <message>
         <source>Some files need attention</source>
         <translation>部分文件需要注意</translation>
     </message>
@@ -929,6 +1001,10 @@
     <message>
         <source>Drag the handle (or press Alt with the arrow keys) to change the order. A mod lower in the list wins when two change the same file.</source>
         <translation>拖动手柄（或按Alt配合方向键）即可更改顺序。当两个模组修改同一文件时，列表中靠后的模组优先。</translation>
+    </message>
+    <message>
+        <source>Code mods need Java 24 or newer, and none was found on this computer. SKradle can download one now: about 50 MB from Eclipse Adoptium (Temurin), kept in SKradle&apos;s own folder and used only for the game. Nothing else on this computer is changed.</source>
+        <translation>代码模组需要Java 24或更高版本，但此电脑上未找到。SKradle现在即可下载：来自Eclipse Adoptium (Temurin)，大小约50 MB，保存在SKradle自己的文件夹中且仅用于游戏。不会更改此电脑上的任何其他内容。</translation>
     </message>
     <message>
         <source>Installed mods</source>
@@ -1135,6 +1211,28 @@
         <translation>允许并开启</translation>
     </message>
     <message numerus="yes">
+        <source>Install %n code mod(s)?</source>
+        <translation>
+            <numerusform>要安装%n个代码模组吗？</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>It wants to %1.</source>
+        <translation>它需要：%1。</translation>
+    </message>
+    <message>
+        <source>These mods run as programs inside the game. They were built from public source code, but nothing confines them: only allow them if you trust SKonstruct.</source>
+        <translation>这些模组会在游戏内作为程序运行。它们由公开源代码构建，但没有任何隔离限制：仅在信任SKonstruct时才允许。</translation>
+    </message>
+    <message>
+        <source>Allow and install</source>
+        <translation>允许并安装</translation>
+    </message>
+    <message>
+        <source>Download Java?</source>
+        <translation>下载Java？</translation>
+    </message>
+    <message numerus="yes">
         <source>Remove %n mod(s)?</source>
         <translation>
             <numerusform>要移除%n个模组吗？</numerusform>
@@ -1174,6 +1272,30 @@
     <message>
         <source>Problem</source>
         <translation>问题</translation>
+    </message>
+    <message>
+        <source>use the internet</source>
+        <translation>使用网络</translation>
+    </message>
+    <message>
+        <source>read and write files</source>
+        <translation>读写文件</translation>
+    </message>
+    <message>
+        <source>start programs</source>
+        <translation>启动程序</translation>
+    </message>
+    <message>
+        <source>run native code</source>
+        <translation>运行原生代码</translation>
+    </message>
+    <message>
+        <source>look into other code</source>
+        <translation>查看其他代码</translation>
+    </message>
+    <message>
+        <source>use the game&apos;s own code</source>
+        <translation>使用游戏自身的代码</translation>
     </message>
     <message>
         <source>%1 MB</source>
@@ -3203,6 +3325,10 @@ Content URL: %4</source>
         <translation>无法连接到SirDank&apos;s Modpack。请检查网络连接并重试。</translation>
     </message>
     <message>
+        <source>Could not reach the code mods. Check your internet connection and try again.</source>
+        <translation>无法连接到代码模组。请检查网络连接并重试。</translation>
+    </message>
+    <message>
         <source>Could not start the updater: %1</source>
         <translation>无法启动更新程序：%1</translation>
     </message>
@@ -3313,6 +3439,14 @@ Content URL: %4</source>
     <message>
         <source>The archive is password protected</source>
         <translation>压缩包受密码保护</translation>
+    </message>
+    <message>
+        <source>The code mods could not be read. Try again later.</source>
+        <translation>无法读取代码模组。请稍后再试。</translation>
+    </message>
+    <message>
+        <source>The code mods need a newer SKradle.</source>
+        <translation>代码模组需要更新版本的SKradle。</translation>
     </message>
     <message>
         <source>The download did not finish</source>

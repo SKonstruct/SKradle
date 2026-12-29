@@ -9,7 +9,8 @@
 //!    original and would discard the server settings), THEN start the client directly. The updater must not start
 //!    the game after mods are applied: it would see the changed files and put the originals back.
 //! 3. The graphics agent needs a Java that can load it, which the game's trimmed runtime is not; the direct launch
-//!    uses one that can, or goes on without the agent (with a warning) when there is none.
+//!    uses one that can, or goes on without the agent (with a warning) when there is none. Code mods (skloader) need
+//!    such a Java too. The mods that may run are copied into skloader's folder right before the game starts.
 //!
 //! [`plan`] only decides; [`execute`] runs the steps through an [`Effects`] implementation and stops at the first
 //! failure, so nothing launches on top of a half-applied state. [`RealEffects`] is the real implementation.
@@ -17,6 +18,7 @@
 use std::path::{Path, PathBuf};
 use std::process::Child;
 
+use crate::codemods::{self, Chosen};
 use crate::extra_txt;
 use crate::game::{GameInstall, Os};
 use crate::getdown::{update_and_launch, CommandSpec};
@@ -45,6 +47,8 @@ pub struct PlanInputs<'a> {
     /// The graphics agent's JVM arguments (`-javaagent:...` and the `-Dskgfx.*` settings); `None` when graphics
     /// enhancements are off.
     pub graphics_args: Option<&'a [String]>,
+    /// The code mods to run; `None` when none is on.
+    pub code_mods: Option<&'a CodeMods>,
     /// Official has a newer game than the installed one (`servers::update_pending`; an unreachable server is false).
     pub update_pending: bool,
     /// Memory and extra JVM arguments the player chose. On the updater path only `jvm_args` are used (for the
@@ -57,6 +61,17 @@ pub struct PlanInputs<'a> {
     /// The Steam client is running (`launch::steam::client_running`). Only looked at for a Steam install on
     /// Official, which signs in through that client.
     pub steam_running: bool,
+}
+
+/// The code mods of a launch (see [`crate::codemods`]).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CodeMods {
+    /// `skloader.jar`; `None` when it is not installed.
+    pub jar: Option<PathBuf>,
+    pub mods_dir: PathBuf,
+    pub chosen: Vec<Chosen>,
+    /// The folder skloader is given.
+    pub run_dir: PathBuf,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -83,6 +98,7 @@ pub enum Step {
         game_root: PathBuf,
         server: Option<Server>,
     },
+    StageCodeMods(CodeMods),
     Spawn {
         kind: LaunchKind,
         command: CommandSpec,
@@ -97,6 +113,12 @@ pub enum Warning {
     AgentSkippedForUpdate,
     /// Graphics enhancements are on but no Java that can load the agent is available.
     AgentRuntimeUnavailable,
+    /// Code mods were not started because the updater starts the game on its own runtime.
+    CodeModsSkippedForUpdate,
+    /// Code mods are on but no Java that can run skloader is available.
+    CodeModsRuntimeUnavailable,
+    /// Code mods are on but skloader is not installed.
+    SkloaderMissing,
     /// The game's files were incomplete, so the updater repairs them first.
     RepairingGameFiles(Vec<String>),
 }
@@ -112,6 +134,15 @@ impl std::fmt::Display for Warning {
             }
             Warning::AgentRuntimeUnavailable => {
                 write!(f, "Graphics enhancements need Java 24 or newer, which was not found; starting without them.")
+            }
+            Warning::CodeModsSkippedForUpdate => {
+                write!(f, "Code mods start on the next launch, after the game has updated.")
+            }
+            Warning::CodeModsRuntimeUnavailable => {
+                write!(f, "Code mods need Java 24 or newer, which was not found; starting without them.")
+            }
+            Warning::SkloaderMissing => {
+                write!(f, "Code mods are on, but skloader is not installed; starting without them.")
             }
             Warning::RepairingGameFiles(files) => {
                 write!(f, "Repairing the game first ({} files missing).", files.len())
@@ -201,6 +232,9 @@ pub fn plan(inputs: &PlanInputs<'_>) -> Result<Plan, Refusal> {
         if inputs.graphics_args.is_some() {
             warnings.push(Warning::AgentSkippedForUpdate);
         }
+        if inputs.code_mods.is_some() {
+            warnings.push(Warning::CodeModsSkippedForUpdate);
+        }
         let jvm_args = inputs.options.jvm_args.iter().map(std::ffi::OsString::from).collect::<Vec<_>>();
         let mut command = update_and_launch(inputs.install, &game_java.java_executable(inputs.os), &jvm_args);
         // The updater's child inherits these, which is how the game gets them on this path.
@@ -215,19 +249,30 @@ pub fn plan(inputs: &PlanInputs<'_>) -> Result<Plan, Refusal> {
     let mut options = inputs.options.clone();
     // The agent's lines are passed as arguments (below) or not at all; never through the game's own extra.txt.
     options.skip_extra_line = Some(extra_txt::is_skgfx_line);
-    let java = match inputs.graphics_args {
-        None => game_java,
-        Some(args) => match pick_for_graphics_agent(inputs.runtimes, minimum) {
-            Some(agent_java) => {
+    let agent_java = pick_for_graphics_agent(inputs.runtimes, minimum);
+    let mut java = game_java;
+    if let Some(args) = inputs.graphics_args {
+        match agent_java {
+            Some(found) => {
                 options.jvm_args.extend(args.iter().cloned());
-                agent_java
+                java = found;
             }
-            None => {
-                warnings.push(Warning::AgentRuntimeUnavailable);
-                game_java
+            None => warnings.push(Warning::AgentRuntimeUnavailable),
+        }
+    }
+    let mut staged = None;
+    if let Some(mods) = inputs.code_mods {
+        match (&mods.jar, agent_java) {
+            (None, _) => warnings.push(Warning::SkloaderMissing),
+            (_, None) => warnings.push(Warning::CodeModsRuntimeUnavailable),
+            (Some(jar), Some(found)) => {
+                // After the graphics agent: the order both were tested in.
+                options.jvm_args.extend(codemods::agent_args(jar, &mods.run_dir));
+                java = found;
+                staged = Some(mods.clone());
             }
-        },
-    };
+        }
+    }
     let mut command = direct::command(
         inputs.install,
         &java.java_executable(inputs.os),
@@ -249,6 +294,7 @@ pub fn plan(inputs: &PlanInputs<'_>) -> Result<Plan, Refusal> {
     }
     // After the mods: applying them rebuilds config.jar from the game's original.
     steps.push(Step::ApplyConnection { game_root, server: inputs.server.cloned() });
+    steps.extend(staged.map(Step::StageCodeMods));
     steps.push(Step::Spawn { kind: LaunchKind::Direct, command });
     Ok(Plan { steps, warnings })
 }
@@ -262,6 +308,8 @@ pub trait Effects {
     /// Returns notes (skipped mods, warnings) for the player.
     fn apply_mods(&mut self, game_root: &Path, mods_dir: &Path, options: ApplyOptions) -> Result<Vec<String>, String>;
     fn apply_connection(&mut self, game_root: &Path, server: Option<&Server>) -> Result<(), String>;
+    /// Puts exactly the chosen code mods into skloader's folder. Returns notes for the player.
+    fn stage_code_mods(&mut self, mods: &CodeMods) -> Result<Vec<String>, String>;
     fn spawn(&mut self, command: &CommandSpec) -> Result<Self::Handle, String>;
 }
 
@@ -302,6 +350,7 @@ pub fn execute<E: Effects>(plan: &Plan, effects: &mut E) -> Result<Launched<E::H
             Step::ApplyConnection { game_root, server } => {
                 effects.apply_connection(game_root, server.as_ref()).map_err(fail)?
             }
+            Step::StageCodeMods(mods) => notes.extend(effects.stage_code_mods(mods).map_err(fail)?),
             Step::Spawn { kind, command } => {
                 let handle = effects.spawn(command).map_err(fail)?;
                 return Ok(Launched { handle, kind: *kind, notes });
@@ -334,6 +383,11 @@ impl Effects for RealEffects {
 
     fn apply_connection(&mut self, game_root: &Path, server: Option<&Server>) -> Result<(), String> {
         servers::apply_connection(game_root, server).map(|_| ()).map_err(|e| e.to_string())
+    }
+
+    fn stage_code_mods(&mut self, mods: &CodeMods) -> Result<Vec<String>, String> {
+        codemods::stage(&mods.mods_dir, &mods.chosen, &mods.run_dir)
+            .map_err(|e| format!("could not prepare the code mods: {e}"))
     }
 
     fn spawn(&mut self, command: &CommandSpec) -> Result<Child, String> {
@@ -405,6 +459,7 @@ mod tests {
             server,
             mods_dir: mods,
             graphics_args: graphics,
+            code_mods: None,
             update_pending: pending,
             options: &f.options,
             mod_options: ApplyOptions::default(),
@@ -431,6 +486,7 @@ mod tests {
                 Step::CleanExtraTxt { .. } => "clean",
                 Step::ApplyMods { .. } => "mods",
                 Step::ApplyConnection { .. } => "connection",
+                Step::StageCodeMods(_) => "code mods",
                 Step::Spawn { kind: LaunchKind::Updater, .. } => "updater",
                 Step::Spawn { kind: LaunchKind::Direct, .. } => "direct",
             })
@@ -532,6 +588,53 @@ mod tests {
         assert!(!a.iter().any(|x| x.contains("skgfx")), "no agent and no stale skgfx lines at all");
     }
 
+    fn code_mods() -> CodeMods {
+        CodeMods {
+            jar: Some("/data/skloader.jar".into()),
+            mods_dir: "/data/mods".into(),
+            chosen: vec![("hello.zip".into(), "ab".repeat(32))],
+            run_dir: "/data/run".into(),
+        }
+    }
+
+    #[test]
+    fn code_mods_are_staged_last_and_run_on_a_java_that_can_load_them() {
+        let f = fixture();
+        let mods = code_mods();
+        let agent = vec!["-javaagent:/new/skgfx-agent.jar".to_owned()];
+        let folder = Path::new("/data/mods");
+        let with = PlanInputs { code_mods: Some(&mods), ..inputs(&f, None, Some(folder), Some(&agent), false) };
+        let p = plan(&with).unwrap();
+        assert!(p.warnings.is_empty());
+        assert!(matches!(
+            p.steps[..],
+            [Step::ApplyMods { .. }, Step::ApplyConnection { .. }, Step::StageCodeMods(_), Step::Spawn { .. }]
+        ));
+        let a = args(spawn_of(&p));
+        let at = |want: &str| a.iter().position(|x| x == want).unwrap_or_else(|| panic!("{want} is not in {a:?}"));
+        assert!(at("-javaagent:/new/skgfx-agent.jar") < at("-javaagent:/data/skloader.jar=/data/run"));
+
+        // Without graphics too the game's own trimmed Java cannot do it.
+        let p = plan(&PlanInputs { code_mods: Some(&mods), ..inputs(&f, None, None, None, false) }).unwrap();
+        assert!(spawn_of(&p).program.starts_with("/managed/jdk25"));
+    }
+
+    #[test]
+    fn code_mods_that_cannot_run_are_named_and_never_started() {
+        let mut f = fixture();
+        let mods = code_mods();
+        let check = |f: &Fixture, mods: &CodeMods, pending: bool, want: Warning| {
+            let p = plan(&PlanInputs { code_mods: Some(mods), ..inputs(f, None, None, None, pending) }).unwrap();
+            assert_eq!(p.warnings, [want]);
+            assert!(!args(spawn_of(&p)).iter().any(|x| x.contains("skloader")));
+            assert!(!p.steps.iter().any(|s| matches!(s, Step::StageCodeMods(_))));
+        };
+        check(&f, &mods, true, Warning::CodeModsSkippedForUpdate);
+        check(&f, &CodeMods { jar: None, ..mods.clone() }, false, Warning::SkloaderMissing);
+        f.runtimes.truncate(1);
+        check(&f, &mods, false, Warning::CodeModsRuntimeUnavailable);
+    }
+
     #[test]
     fn no_suitable_java_is_refused() {
         let mut f = fixture();
@@ -574,6 +677,9 @@ mod tests {
         }
         fn apply_connection(&mut self, _: &Path, _: Option<&Server>) -> Result<(), String> {
             self.step("connection")
+        }
+        fn stage_code_mods(&mut self, _: &CodeMods) -> Result<Vec<String>, String> {
+            self.step("code mods").map(|()| vec![])
         }
         fn spawn(&mut self, _: &CommandSpec) -> Result<u32, String> {
             self.step("spawn").map(|()| 42)

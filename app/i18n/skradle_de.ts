@@ -762,6 +762,10 @@
         <translation>als Sharp HUD (2).zip hinzugefügt</translation>
     </message>
     <message>
+        <source>Code mods are up to date</source>
+        <translation>Code-Mods sind aktuell</translation>
+    </message>
+    <message>
         <source>Could not open the mods folder.</source>
         <translation>Der Mods-Ordner konnte nicht geöffnet werden.</translation>
     </message>
@@ -812,6 +816,17 @@
             <numerusform>%n Mods deaktiviert</numerusform>
         </translation>
     </message>
+    <message numerus="yes">
+        <source>%n code mod(s) installed</source>
+        <translation>
+            <numerusform>%n Code-Mod installiert</numerusform>
+            <numerusform>%n Code-Mods installiert</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No code mods were installed</source>
+        <translation>Keine Code-Mods installiert</translation>
+    </message>
     <message>
         <source>Preset switched</source>
         <translation>Preset gewechselt</translation>
@@ -861,6 +876,10 @@
     <message>
         <source>Open the mods folder</source>
         <translation>Den Mods-Ordner öffnen</translation>
+    </message>
+    <message>
+        <source>Code mods (trial)…</source>
+        <translation>Code-Mods (Test)…</translation>
     </message>
     <message>
         <source>Add mods…</source>
@@ -919,6 +938,61 @@
         <translation>%1 entfernt (nicht mehr in SirDank’s Modpack enthalten)</translation>
     </message>
     <message>
+        <source>Code mods (trial)</source>
+        <translation>Code-Mods (Test)</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n code mod(s) need your answer.</source>
+        <translation>
+            <numerusform>%n Code-Mod wartet auf eine Antwort.</numerusform>
+            <numerusform>%n Code-Mods warten auf eine Antwort.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>An update is available.</source>
+        <translation>Ein Update ist verfügbar.</translation>
+    </message>
+    <message>
+        <source>Installing…</source>
+        <translation>Wird installiert…</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>Aktualisieren</translation>
+    </message>
+    <message>
+        <source>Code mods need another Java</source>
+        <translation>Code-Mods brauchen ein anderes Java</translation>
+    </message>
+    <message>
+        <source>The Java you chose in Settings cannot run them (they need Java 24 or newer with the java.instrument module), so the game starts without them. Choose another one, or clear the choice.</source>
+        <translation>Das in den Einstellungen ausgewählte Java kann sie nicht ausführen (sie erfordern Java 24 oder neuer mit dem Modul java.instrument), daher startet das Spiel ohne sie. Ein anderes auswählen oder die Auswahl löschen.</translation>
+    </message>
+    <message>
+        <source>Downloading Java… %1%</source>
+        <translation>Java wird heruntergeladen … %1 %</translation>
+    </message>
+    <message>
+        <source>Installing Java…</source>
+        <translation>Java wird installiert …</translation>
+    </message>
+    <message>
+        <source>Could not download Java. Check your internet connection and try again.</source>
+        <translation>Java konnte nicht heruntergeladen werden. Internetverbindung prüfen und erneut versuchen.</translation>
+    </message>
+    <message>
+        <source>They need Java 24 or newer, and none was found, so the game starts without them. SKradle can download one for you.</source>
+        <translation>Sie erfordern Java 24 oder neuer, das nicht gefunden wurde, daher startet das Spiel ohne sie. SKradle kann es herunterladen.</translation>
+    </message>
+    <message>
+        <source>Open Settings</source>
+        <translation>Einstellungen öffnen</translation>
+    </message>
+    <message>
+        <source>Download Java</source>
+        <translation>Java herunterladen</translation>
+    </message>
+    <message>
         <source>Some files need attention</source>
         <translation>Einige Dateien erfordern Aufmerksamkeit</translation>
     </message>
@@ -945,6 +1019,10 @@
     <message>
         <source>Drag the handle (or press Alt with the arrow keys) to change the order. A mod lower in the list wins when two change the same file.</source>
         <translation>Am Ziehgriff ziehen (oder Alt mit den Pfeiltasten drücken), um die Reihenfolge zu ändern. Wenn zwei Mods dieselbe Datei ändern, hat die Mod weiter unten in der Liste Vorrang.</translation>
+    </message>
+    <message>
+        <source>Code mods need Java 24 or newer, and none was found on this computer. SKradle can download one now: about 50 MB from Eclipse Adoptium (Temurin), kept in SKradle&apos;s own folder and used only for the game. Nothing else on this computer is changed.</source>
+        <translation>Code-Mods erfordern Java 24 oder neuer; auf diesem Computer wurde es nicht gefunden. SKradle kann es jetzt herunterladen: etwa 50 MB von Eclipse Adoptium (Temurin), im eigenen Ordner von SKradle abgelegt und nur für das Spiel genutzt. Sonst wird auf diesem Computer nichts geändert.</translation>
     </message>
     <message>
         <source>Installed mods</source>
@@ -1153,6 +1231,29 @@
         <translation>Erlauben und einschalten</translation>
     </message>
     <message numerus="yes">
+        <source>Install %n code mod(s)?</source>
+        <translation>
+            <numerusform>%n Code-Mod installieren?</numerusform>
+            <numerusform>%n Code-Mods installieren?</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>It wants to %1.</source>
+        <translation>Er möchte: %1.</translation>
+    </message>
+    <message>
+        <source>These mods run as programs inside the game. They were built from public source code, but nothing confines them: only allow them if you trust SKonstruct.</source>
+        <translation>Diese Mods laufen wie Programme im Spiel. Sie wurden aus öffentlichem Quellcode erstellt, werden aber nicht eingeschränkt: nur erlauben, wenn SKonstruct vertrauenswürdig ist.</translation>
+    </message>
+    <message>
+        <source>Allow and install</source>
+        <translation>Erlauben und installieren</translation>
+    </message>
+    <message>
+        <source>Download Java?</source>
+        <translation>Java herunterladen?</translation>
+    </message>
+    <message numerus="yes">
         <source>Remove %n mod(s)?</source>
         <translation>
             <numerusform>%n Mod entfernen?</numerusform>
@@ -1193,6 +1294,30 @@
     <message>
         <source>Problem</source>
         <translation>Problem</translation>
+    </message>
+    <message>
+        <source>use the internet</source>
+        <translation>das Internet nutzen</translation>
+    </message>
+    <message>
+        <source>read and write files</source>
+        <translation>Dateien lesen und schreiben</translation>
+    </message>
+    <message>
+        <source>start programs</source>
+        <translation>Programme starten</translation>
+    </message>
+    <message>
+        <source>run native code</source>
+        <translation>nativen Code ausführen</translation>
+    </message>
+    <message>
+        <source>look into other code</source>
+        <translation>anderen Code einsehen</translation>
+    </message>
+    <message>
+        <source>use the game&apos;s own code</source>
+        <translation>den eigenen Code des Spiels nutzen</translation>
     </message>
     <message>
         <source>%1 MB</source>
@@ -2414,7 +2539,7 @@ Content-URL: %4</translation>
     </message>
     <message>
         <source>Can&apos;t be hidden while your server is running or busy. Stop it on the Servers page first.</source>
-        <translation>Kann nicht ausgeblendet werden, solange dein Server läuft oder beschäftigt ist. Stoppe ihn zuerst auf der Seite „Server“.</translation>
+        <translation>Kann nicht ausgeblendet werden, solange der Server läuft oder beschäftigt ist. Zuerst auf der Seite „Server“ stoppen.</translation>
     </message>
     <message>
         <source>Hide the launcher while the game runs</source>
@@ -3230,6 +3355,10 @@ Content-URL: %4</translation>
         <translation>SirDank&apos;s Modpack konnte nicht erreicht werden. Internetverbindung prüfen und erneut versuchen.</translation>
     </message>
     <message>
+        <source>Could not reach the code mods. Check your internet connection and try again.</source>
+        <translation>Die Code-Mods konnten nicht erreicht werden. Internetverbindung prüfen und erneut versuchen.</translation>
+    </message>
+    <message>
         <source>Could not start the updater: %1</source>
         <translation>Der Updater konnte nicht gestartet werden: %1</translation>
     </message>
@@ -3340,6 +3469,14 @@ Content-URL: %4</translation>
     <message>
         <source>The archive is password protected</source>
         <translation>Das Archiv ist passwortgeschützt</translation>
+    </message>
+    <message>
+        <source>The code mods could not be read. Try again later.</source>
+        <translation>Die Code-Mods konnten nicht gelesen werden. Später erneut versuchen.</translation>
+    </message>
+    <message>
+        <source>The code mods need a newer SKradle.</source>
+        <translation>Die Code-Mods benötigen ein neueres SKradle.</translation>
     </message>
     <message>
         <source>The download did not finish</source>

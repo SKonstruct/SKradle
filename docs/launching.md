@@ -115,7 +115,13 @@ from the bytecode and never tried.
    `<data dir>/SKradle/skgfx/skgfx-agent.jar`. While the switch is on, Settings > Graphics downloads the newest
    `SKonstruct/skgfx` GitHub Release jar (checked at most every 30 minutes, kept only when its SHA-256 matches; a jar with
    no `skgfx-agent.json` record counts as hand-installed and is never replaced). `scripts/agent.sh` builds it from the
-   sibling `skgfx` checkout and installs it there instead.
+   `../SKapsule/external/skgfx` checkout and installs it there instead.
+
+4. **Code mods** (`docs/mods.md`) run through `<data dir>/SKradle/skloader/skloader.jar`, a second agent after the graphics
+   one, on the same kind of Java, also with graphics off. `Step::StageCodeMods` fills skloader's folder right before the
+   start; if that fails the game does not start, so nothing left over can run. The updater path, a missing jar and a
+   missing Java start the game without them, with a warning. An alt client never gets them. `scripts/skloader.sh` installs
+   a build from the sibling `skloader` checkout, which is then never replaced.
 
 `execute` stops at the first failing step: nothing after it runs and the game is not started on a half-applied state.
 `servers::update_pending` compares two `getdown.txt` versions; the launch feeds it the recorded version. Nothing recorded

@@ -92,9 +92,27 @@ can. SKradle does not sandbox it, so the player decides:
   was dropped into the folder or replaced by another file therefore never reaches the game unasked; removing the mod
   forgets the answer. The rule is in `list::list`, so apply, conflicts and presets all follow it.
 - The page asks when such a mod is added, switched on or part of a chosen preset. Cancel changes nothing.
-- **SirDank's Modpack does not ask:** a sync allows the code of the files it has just checked against the pack's published
-  hashes (the pack has no code mods as of 2026-12-23). Another file under a pack file's name still asks.
-- Only class mods count: a `.class` in a resource mod is a loose file in `rsrc/`, which is not on the game's class path.
+- SirDank's Modpack asks too: when a sync brought a mod with code, the page asks about it right after.
+- Code mods count as well. Those of the `code-mods` project ask once, see "Code mods".
+- Of the other two kinds only class mods count: a `.class` in a resource mod is a loose file in `rsrc/`, which is not on the game's class path.
+
+### Code mods
+
+A mod with `"type": "code"` is run inside the game by [skloader](https://github.com/SKonstruct/skloader) and changes no
+file of it (`Kind::Code`; `core/src/codemods.rs`). It keeps working across game updates, unlike a class mod. **Trial.**
+
+- **Source.** `github.com/SKonstruct/code-mods` publishes `index.json` and the zips as the rolling `index` release, read as
+  plain files (no GitHub API). It is separate from SirDank's Modpack on purpose: other launchers read that folder too.
+- **Installing.** Mods page, ⋯ > *Code mods (trial)*. One question lists the mods with what each wants beyond the mod API;
+  a sync then installs exactly the index the player was shown, plus skloader. It asks again only for a new mod, one that
+  wants more than before, or one whose file was changed or deleted here. `.codemods-synced` records what was agreed.
+- **In the folder** they are `<id>.zip` files with the usual switches, presets and permission, so a code mod from elsewhere
+  can be dropped in too. One inside a `.modpack` does not run, with a warning.
+- **At launch** the mods that are on are copied into `<data dir>/SKradle/skloader/run`, each only if it still has the
+  SHA-256 that was allowed. skloader runs everything it finds, so it is never given the mods folder. It keeps its cache
+  and the mods' settings there. See `docs/launching.md` for Java and the launch order.
+- **Java.** While a code mod is on and no Java 24 or newer is found, the page says that the game starts without it and
+  offers the same download as Settings > Graphics. A Java the player chose is never overruled: the page points to it.
 
 ### Presets
 

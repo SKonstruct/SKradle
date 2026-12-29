@@ -782,6 +782,10 @@
         <translation>تمت إضافته باسم Sharp HUD (2).zip</translation>
     </message>
     <message>
+        <source>Code mods are up to date</source>
+        <translation>تعديلات الكود محدَّثة</translation>
+    </message>
+    <message>
         <source>Could not open the mods folder.</source>
         <translation>تعذر فتح مجلد التعديلات.</translation>
     </message>
@@ -852,6 +856,21 @@
             <numerusform>تم تعطيل %n تعديل</numerusform>
         </translation>
     </message>
+    <message numerus="yes">
+        <source>%n code mod(s) installed</source>
+        <translation>
+            <numerusform>لم يتم تثبيت أي تعديل كود (%n)</numerusform>
+            <numerusform>تم تثبيت تعديل كود واحد (%n)</numerusform>
+            <numerusform>تم تثبيت تعديلَي كود (%n)</numerusform>
+            <numerusform>تم تثبيت %n تعديلات كود</numerusform>
+            <numerusform>تم تثبيت %n تعديل كود</numerusform>
+            <numerusform>تم تثبيت %n تعديل كود</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No code mods were installed</source>
+        <translation>لم يتم تثبيت أي تعديلات كود</translation>
+    </message>
     <message>
         <source>Preset switched</source>
         <translation>تم تبديل الإعداد المسبق</translation>
@@ -909,6 +928,10 @@
     <message>
         <source>Open the mods folder</source>
         <translation>افتح مجلد التعديلات</translation>
+    </message>
+    <message>
+        <source>Code mods (trial)…</source>
+        <translation>تعديلات الكود (تجريبي)…</translation>
     </message>
     <message>
         <source>Add mods…</source>
@@ -983,6 +1006,65 @@
         <translation>تمت إزالة %1 (أُزيل من حزمة تعديلات SirDank)</translation>
     </message>
     <message>
+        <source>Code mods (trial)</source>
+        <translation>تعديلات الكود (تجريبي)</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n code mod(s) need your answer.</source>
+        <translation>
+            <numerusform>لا توجد تعديلات كود تنتظر قرارك (%n).</numerusform>
+            <numerusform>تعديل كود واحد (%n) ينتظر قرارك.</numerusform>
+            <numerusform>تعديلا كود (%n) ينتظران قرارك.</numerusform>
+            <numerusform>%n تعديلات كود تنتظر قرارك.</numerusform>
+            <numerusform>%n تعديل كود ينتظر قرارك.</numerusform>
+            <numerusform>%n تعديل كود ينتظر قرارك.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>An update is available.</source>
+        <translation>يتوفر تحديث.</translation>
+    </message>
+    <message>
+        <source>Installing…</source>
+        <translation>جارٍ التثبيت…</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>تحديث</translation>
+    </message>
+    <message>
+        <source>Code mods need another Java</source>
+        <translation>تعديلات الكود تحتاج إلى إصدار Java آخر</translation>
+    </message>
+    <message>
+        <source>The Java you chose in Settings cannot run them (they need Java 24 or newer with the java.instrument module), so the game starts without them. Choose another one, or clear the choice.</source>
+        <translation>لا يستطيع إصدار Java الذي اخترته في الإعدادات تشغيلها (تتطلب Java 24 أو أحدث مع وحدة java.instrument)، لذا تبدأ اللعبة بدونها. اختر إصدارًا آخر، أو امسح الاختيار.</translation>
+    </message>
+    <message>
+        <source>Downloading Java… %1%</source>
+        <translation>جارٍ تنزيل Java… %1%</translation>
+    </message>
+    <message>
+        <source>Installing Java…</source>
+        <translation>جارٍ تثبيت Java…</translation>
+    </message>
+    <message>
+        <source>Could not download Java. Check your internet connection and try again.</source>
+        <translation>تعذّر تنزيل Java. تحقّق من اتصالك بالإنترنت وحاول مرة أخرى.</translation>
+    </message>
+    <message>
+        <source>They need Java 24 or newer, and none was found, so the game starts without them. SKradle can download one for you.</source>
+        <translation>تتطلب Java 24 أو أحدث، ولم يُعثر عليه، لذا تبدأ اللعبة بدونها. يمكن لـ SKradle تنزيله.</translation>
+    </message>
+    <message>
+        <source>Open Settings</source>
+        <translation>فتح الإعدادات</translation>
+    </message>
+    <message>
+        <source>Download Java</source>
+        <translation>تنزيل Java</translation>
+    </message>
+    <message>
         <source>Some files need attention</source>
         <translation>بعض الملفات تحتاج إلى انتباه</translation>
     </message>
@@ -1009,6 +1091,10 @@
     <message>
         <source>Drag the handle (or press Alt with the arrow keys) to change the order. A mod lower in the list wins when two change the same file.</source>
         <translation>اسحب المقبض (أو اضغط على Alt مع مفاتيح الأسهم) لتغيير الترتيب. يفوز التعديل الأدنى في القائمة عندما يغيّر تعديلان الملف نفسه.</translation>
+    </message>
+    <message>
+        <source>Code mods need Java 24 or newer, and none was found on this computer. SKradle can download one now: about 50 MB from Eclipse Adoptium (Temurin), kept in SKradle&apos;s own folder and used only for the game. Nothing else on this computer is changed.</source>
+        <translation>تتطلب تعديلات الكود Java 24 أو أحدث، ولم يُعثر عليه على هذا الكمبيوتر. يمكن لـ SKradle تنزيله الآن: نحو 50 MB من Eclipse Adoptium (Temurin)، يُحفظ في مجلد SKradle الخاص ويُستخدم للعبة فقط. لن يتغيّر أي شيء آخر على هذا الكمبيوتر.</translation>
     </message>
     <message>
         <source>Installed mods</source>
@@ -1225,6 +1311,33 @@
         <translation>السماح والتشغيل</translation>
     </message>
     <message numerus="yes">
+        <source>Install %n code mod(s)?</source>
+        <translation>
+            <numerusform>هل تريد تثبيت %n تعديل كود؟</numerusform>
+            <numerusform>هل تريد تثبيت تعديل كود واحد (%n)؟</numerusform>
+            <numerusform>هل تريد تثبيت تعديلَي كود (%n)؟</numerusform>
+            <numerusform>هل تريد تثبيت %n تعديلات كود؟</numerusform>
+            <numerusform>هل تريد تثبيت %n تعديل كود؟</numerusform>
+            <numerusform>هل تريد تثبيت %n تعديل كود؟</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>It wants to %1.</source>
+        <translation>يطلب ما يلي: %1.</translation>
+    </message>
+    <message>
+        <source>These mods run as programs inside the game. They were built from public source code, but nothing confines them: only allow them if you trust SKonstruct.</source>
+        <translation>تعمل هذه التعديلات كبرامج داخل اللعبة. لقد بُنيت من كود مصدري عام، لكن لا يوجد ما يقيّدها: لا تسمح بها إلا إذا كنت تثق بـ SKonstruct.</translation>
+    </message>
+    <message>
+        <source>Allow and install</source>
+        <translation>السماح والتثبيت</translation>
+    </message>
+    <message>
+        <source>Download Java?</source>
+        <translation>تنزيل Java؟</translation>
+    </message>
+    <message numerus="yes">
         <source>Remove %n mod(s)?</source>
         <translation>
             <numerusform>هل تريد إزالة %n تعديل؟</numerusform>
@@ -1269,6 +1382,30 @@
     <message>
         <source>Problem</source>
         <translation>مشكلة</translation>
+    </message>
+    <message>
+        <source>use the internet</source>
+        <translation>استخدام الإنترنت</translation>
+    </message>
+    <message>
+        <source>read and write files</source>
+        <translation>قراءة الملفات وكتابتها</translation>
+    </message>
+    <message>
+        <source>start programs</source>
+        <translation>تشغيل البرامج</translation>
+    </message>
+    <message>
+        <source>run native code</source>
+        <translation>تشغيل كود أصلي</translation>
+    </message>
+    <message>
+        <source>look into other code</source>
+        <translation>الاطّلاع على كود آخر</translation>
+    </message>
+    <message>
+        <source>use the game&apos;s own code</source>
+        <translation>استخدام كود اللعبة نفسه</translation>
     </message>
     <message>
         <source>%1 MB</source>
@@ -3326,6 +3463,10 @@ Content URL: %4</source>
         <translation>تعذّر الوصول إلى SirDank&apos;s Modpack. تحقق من اتصالك بالإنترنت وحاول مرة أخرى.</translation>
     </message>
     <message>
+        <source>Could not reach the code mods. Check your internet connection and try again.</source>
+        <translation>تعذّر الوصول إلى تعديلات الكود. تحقق من اتصالك بالإنترنت وحاول مرة أخرى.</translation>
+    </message>
+    <message>
         <source>Could not start the updater: %1</source>
         <translation>تعذّر تشغيل المحدّث: %1</translation>
     </message>
@@ -3436,6 +3577,14 @@ Content URL: %4</source>
     <message>
         <source>The archive is password protected</source>
         <translation>الأرشيف محمي بكلمة مرور</translation>
+    </message>
+    <message>
+        <source>The code mods could not be read. Try again later.</source>
+        <translation>تعذّرت قراءة تعديلات الكود. حاول مرة أخرى لاحقًا.</translation>
+    </message>
+    <message>
+        <source>The code mods need a newer SKradle.</source>
+        <translation>تحتاج تعديلات الكود إلى إصدار أحدث من SKradle.</translation>
     </message>
     <message>
         <source>The download did not finish</source>

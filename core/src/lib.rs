@@ -3,6 +3,7 @@
 pub mod agent;
 pub mod bounded;
 pub mod changelog;
+pub mod codemods;
 pub mod digest;
 pub mod editor_pack;
 pub mod editors;

@@ -4,7 +4,7 @@
 //! - `.zip` and `.jar`: one mod. The archive root is the game's `rsrc/` folder: `item/x/model.dat` replaces
 //!   `rsrc/item/x/model.dat`. A `mod.json` at the root (or, failing that, the first one in a folder) describes it.
 //!   Its `type` decides where the files go: a **resource** mod (the default) writes loose files into `rsrc/`, a
-//!   **class** mod merges its files into `code/config.jar`. Locale changes in `mod.json` are merged into
+//!   **class** mod merges its files into `code/config.jar`, a **code** mod changes no file (skloader runs it). Locale changes in `mod.json` are merged into
 //!   `code/projectx-config.jar` for both. `mod.json` and `mod.png` never reach the game.
 //! - `.modpack`: an archive of mods. Every `.zip` or `.jar` at its root is a mod of its own, read like the above; a
 //!   modpack inside a modpack is ignored.
@@ -61,6 +61,8 @@ pub enum Kind {
     Resource,
     /// Files merged into `code/config.jar`.
     Class,
+    /// Nothing is written into the game: skloader runs the whole file (see [`crate::codemods`]).
+    Code,
 }
 
 /// One file of a mod that will be written (or, if `protected`, left out).
@@ -216,18 +218,32 @@ fn read_info<R: io::Read + io::Seek>(archive: &mut Archive<R>, notes: &mut Vec<S
 fn scan_part<R: io::Read + io::Seek>(archive: &mut Archive<R>, fallback_name: &str, source: PartSource) -> Part {
     let mut warnings = Vec::new();
     let info = read_info(archive, &mut warnings);
-    let kind = if info.is_class() { Kind::Class } else { Kind::Resource };
+    let kind = if info.is_class() {
+        Kind::Class
+    } else if info.is_code() {
+        Kind::Code
+    } else {
+        Kind::Resource
+    };
     let files: Vec<PartFile> = archive
         .entries()
         .iter()
         .filter(|e| !e.is_dir && !is_metadata_file(&e.path) && info.icon.as_deref() != Some(&e.path))
-        .map(|e| PartFile { path: e.path.clone(), index: e.index, size: e.size, protected: is_protected(&e.path) })
+        .map(|e| PartFile {
+            path: e.path.clone(),
+            index: e.index,
+            size: e.size,
+            protected: kind != Kind::Code && is_protected(&e.path),
+        })
         .collect();
     if kind == Kind::Resource && !files.is_empty() && files.iter().all(|f| f.path.starts_with("rsrc/")) {
         warnings.push(
             "every file is under rsrc/, so it will be written to rsrc/rsrc/, which the game is not known to read"
                 .to_owned(),
         );
+    }
+    if kind == Kind::Code && matches!(source, PartSource::Inner { .. }) {
+        warnings.push("a code mod inside a modpack does not run; add its file by itself".to_owned());
     }
     let protected = files.iter().filter(|f| f.protected).count();
     if protected > 0 {
@@ -292,9 +308,14 @@ impl Mod {
         read_image_from(&mut archive, &self.info)
     }
 
-    /// True when the mod adds classes to the game: they run with everything the player's account can do.
+    /// True when the mod brings classes of its own: they run with everything the player's account can do.
     pub fn has_code(&self) -> bool {
-        self.parts.iter().any(|p| p.kind == Kind::Class)
+        self.parts.iter().any(|p| matches!(p.kind, Kind::Class | Kind::Code))
+    }
+
+    /// True for a code mod that skloader can run: a file of its own, not one inside a modpack.
+    pub fn runs_in_skloader(&self) -> bool {
+        self.container != Container::Modpack && self.parts.iter().any(|p| p.kind == Kind::Code)
     }
 
     /// A name to show.

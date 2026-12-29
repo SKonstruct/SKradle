@@ -8,7 +8,7 @@ use super::model::{Container, Kind, Mod, Part};
 pub enum Tag {
     /// A `.modpack`: several mods in one file.
     Modpack,
-    /// A class mod (merged into `code/config.jar`).
+    /// A class mod (merged into `code/config.jar`) or a code mod (run by skloader).
     Code,
     /// Image files (textures, icons, interface art).
     Textures,
@@ -54,7 +54,7 @@ fn part_tags(part: &Part, into: &mut Vec<Tag>) {
             into.push(t);
         }
     };
-    if part.kind == Kind::Class {
+    if matches!(part.kind, Kind::Class | Kind::Code) {
         add(Tag::Code);
     }
     if part.info.locale_changes() > 0 {

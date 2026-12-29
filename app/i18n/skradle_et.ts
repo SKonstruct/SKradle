@@ -762,6 +762,10 @@
         <translation>lisatud nimega Sharp HUD (2).zip</translation>
     </message>
     <message>
+        <source>Code mods are up to date</source>
+        <translation>Koodimodid on ajakohased</translation>
+    </message>
+    <message>
         <source>Could not open the mods folder.</source>
         <translation>Modide kausta ei saanud avada.</translation>
     </message>
@@ -812,6 +816,17 @@
             <numerusform>%n modi keelatud</numerusform>
         </translation>
     </message>
+    <message numerus="yes">
+        <source>%n code mod(s) installed</source>
+        <translation>
+            <numerusform>Paigaldatud %n koodimod</numerusform>
+            <numerusform>Paigaldatud %n koodimodi</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No code mods were installed</source>
+        <translation>Ühtegi koodimodi ei paigaldatud</translation>
+    </message>
     <message>
         <source>Preset switched</source>
         <translation>Eelseadistus vahetatud</translation>
@@ -861,6 +876,10 @@
     <message>
         <source>Open the mods folder</source>
         <translation>Ava modide kaust</translation>
+    </message>
+    <message>
+        <source>Code mods (trial)…</source>
+        <translation>Koodimodid (prooviversioon)…</translation>
     </message>
     <message>
         <source>Add mods…</source>
@@ -919,6 +938,61 @@
         <translation>%1 eemaldatud (eemaldati SirDanki modipakist)</translation>
     </message>
     <message>
+        <source>Code mods (trial)</source>
+        <translation>Koodimodid (prooviversioon)</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n code mod(s) need your answer.</source>
+        <translation>
+            <numerusform>%n koodimod ootab sinu vastust.</numerusform>
+            <numerusform>%n koodimodi ootavad sinu vastust.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>An update is available.</source>
+        <translation>Saadaval on uuendus.</translation>
+    </message>
+    <message>
+        <source>Installing…</source>
+        <translation>Paigaldamine…</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>Uuenda</translation>
+    </message>
+    <message>
+        <source>Code mods need another Java</source>
+        <translation>Koodimodid vajavad teist Javat</translation>
+    </message>
+    <message>
+        <source>The Java you chose in Settings cannot run them (they need Java 24 or newer with the java.instrument module), so the game starts without them. Choose another one, or clear the choice.</source>
+        <translation>Seadetes valitud Java ei saa neid käitada (vajalik on Java 24 või uuem koos mooduliga java.instrument), seega käivitub mäng ilma nendeta. Vali muu Java või tühjenda valik.</translation>
+    </message>
+    <message>
+        <source>Downloading Java… %1%</source>
+        <translation>Java allalaadimine… %1%</translation>
+    </message>
+    <message>
+        <source>Installing Java…</source>
+        <translation>Java paigaldamine…</translation>
+    </message>
+    <message>
+        <source>Could not download Java. Check your internet connection and try again.</source>
+        <translation>Javat ei õnnestunud alla laadida. Kontrolli internetiühendust ja proovi uuesti.</translation>
+    </message>
+    <message>
+        <source>They need Java 24 or newer, and none was found, so the game starts without them. SKradle can download one for you.</source>
+        <translation>Need vajavad versiooni Java 24 või uuemat, mida ei leitud, seega käivitub mäng ilma nendeta. SKradle saab selle alla laadida.</translation>
+    </message>
+    <message>
+        <source>Open Settings</source>
+        <translation>Ava seaded</translation>
+    </message>
+    <message>
+        <source>Download Java</source>
+        <translation>Laadi Java alla</translation>
+    </message>
+    <message>
         <source>Some files need attention</source>
         <translation>Mõned failid vajavad tähelepanu</translation>
     </message>
@@ -945,6 +1019,10 @@
     <message>
         <source>Drag the handle (or press Alt with the arrow keys) to change the order. A mod lower in the list wins when two change the same file.</source>
         <translation>Järjestuse muutmiseks lohista pidet (või vajuta Alt + nooleklahve). Kui kaks modi muudavad sama faili, jääb peale loendis allpool olev mod.</translation>
+    </message>
+    <message>
+        <source>Code mods need Java 24 or newer, and none was found on this computer. SKradle can download one now: about 50 MB from Eclipse Adoptium (Temurin), kept in SKradle&apos;s own folder and used only for the game. Nothing else on this computer is changed.</source>
+        <translation>Koodimodid vajavad versiooni Java 24 või uuemat, mida selles arvutis ei leitud. SKradle saab selle kohe alla laadida: umbes 50 MB allikast Eclipse Adoptium (Temurin), mida hoitakse SKradle enda kaustas ja kasutatakse ainult mängu jaoks. Midagi muud selles arvutis ei muudeta.</translation>
     </message>
     <message>
         <source>Installed mods</source>
@@ -1153,6 +1231,29 @@
         <translation>Luba ja lülita sisse</translation>
     </message>
     <message numerus="yes">
+        <source>Install %n code mod(s)?</source>
+        <translation>
+            <numerusform>Kas paigaldada %n koodimod?</numerusform>
+            <numerusform>Kas paigaldada %n koodimodi?</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>It wants to %1.</source>
+        <translation>See soovib %1.</translation>
+    </message>
+    <message>
+        <source>These mods run as programs inside the game. They were built from public source code, but nothing confines them: only allow them if you trust SKonstruct.</source>
+        <translation>Need modid töötavad mängu sees programmidena. Need on ehitatud avalikust lähtekoodist, kuid miski ei piira neid: luba neid ainult siis, kui usaldad SKonstructi.</translation>
+    </message>
+    <message>
+        <source>Allow and install</source>
+        <translation>Luba ja paigalda</translation>
+    </message>
+    <message>
+        <source>Download Java?</source>
+        <translation>Kas laadida Java alla?</translation>
+    </message>
+    <message numerus="yes">
         <source>Remove %n mod(s)?</source>
         <translation>
             <numerusform>Kas eemaldada %n mod?</numerusform>
@@ -1193,6 +1294,30 @@
     <message>
         <source>Problem</source>
         <translation>Probleem</translation>
+    </message>
+    <message>
+        <source>use the internet</source>
+        <translation>kasutada internetti</translation>
+    </message>
+    <message>
+        <source>read and write files</source>
+        <translation>lugeda ja kirjutada faile</translation>
+    </message>
+    <message>
+        <source>start programs</source>
+        <translation>käivitada programme</translation>
+    </message>
+    <message>
+        <source>run native code</source>
+        <translation>käivitada natiivkoodi</translation>
+    </message>
+    <message>
+        <source>look into other code</source>
+        <translation>vaadata muud koodi</translation>
+    </message>
+    <message>
+        <source>use the game&apos;s own code</source>
+        <translation>kasutada mängu enda koodi</translation>
     </message>
     <message>
         <source>%1 MB</source>
@@ -3227,6 +3352,10 @@ Content URL: %4</source>
         <translation>SirDanki Modpackiga ei saanud ühendust. Kontrolli internetiühendust ja proovi uuesti.</translation>
     </message>
     <message>
+        <source>Could not reach the code mods. Check your internet connection and try again.</source>
+        <translation>Koodimodidega ei saanud ühendust. Kontrolli internetiühendust ja proovi uuesti.</translation>
+    </message>
+    <message>
         <source>Could not start the updater: %1</source>
         <translation>Uuendajat ei saanud käivitada: %1</translation>
     </message>
@@ -3337,6 +3466,14 @@ Content URL: %4</source>
     <message>
         <source>The archive is password protected</source>
         <translation>Arhiiv on parooliga kaitstud</translation>
+    </message>
+    <message>
+        <source>The code mods could not be read. Try again later.</source>
+        <translation>Koodimode ei saanud lugeda. Proovi hiljem uuesti.</translation>
+    </message>
+    <message>
+        <source>The code mods need a newer SKradle.</source>
+        <translation>Koodimodid vajavad uuemat SKradle&apos;i versiooni.</translation>
     </message>
     <message>
         <source>The download did not finish</source>

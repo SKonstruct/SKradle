@@ -522,12 +522,6 @@ fn sync_inner(
         }
     }
 
-    // Checked against the pack's published hashes just now, so the player is not asked about code in them.
-    let current: Vec<String> = report.downloaded.iter().chain(&report.skipped).cloned().collect();
-    if let Err(e) = super::list::allow_code(mods_dir, &current) {
-        report.warnings.push(format!("the modpack's code mods could not be allowed: {e}"));
-    }
-
     if report.cancelled {
         // Stopped on request: keep every earlier claim, delete nothing.
         owned.extend(previous.iter().cloned());
@@ -1035,7 +1029,7 @@ mod tests {
     }
 
     #[test]
-    fn code_in_the_pack_is_allowed_by_the_sync_but_the_players_own_is_not() {
+    fn code_in_the_pack_waits_for_the_player_like_any_other() {
         let dir = tempfile::tempdir().unwrap();
         let code = |class: &[u8]| {
             crate::jar::testutil::simple_zip(&[("mod.json", br#"{"type":"class"}"#), ("a/B.class", class)])
@@ -1046,9 +1040,12 @@ mod tests {
         let needs_ok = || -> Vec<(String, bool)> {
             super::super::list::list(dir.path()).unwrap().into_iter().map(|m| (m.file_name, m.needs_ok)).collect()
         };
+        assert_eq!(needs_ok(), [("Own.jar".to_owned(), true), ("Pack.jar".to_owned(), true)]);
+        super::super::list::allow_code(dir.path(), &["Pack.jar".to_owned()]).unwrap();
         assert_eq!(needs_ok(), [("Own.jar".to_owned(), true), ("Pack.jar".to_owned(), false)]);
-        // Someone else's file under the pack's name is not the pack's.
-        fs::write(dir.path().join("Pack.jar"), &own).unwrap();
+        // The next version of the file asks again.
+        let newer = code(b"newer");
+        sync(dir.path(), &FakePack::with(&[("Pack.jar", &newer)]), &mut |_| {}).unwrap();
         assert!(needs_ok().iter().all(|(_, asks)| *asks));
     }
 }

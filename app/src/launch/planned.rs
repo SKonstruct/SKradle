@@ -11,15 +11,17 @@
 //! - the player's mods: `<data dir>/SKradle/mods` (no folder means nothing to apply),
 //! - the graphics agent: `<data dir>/SKradle/skgfx/skgfx-agent.jar` (no file means graphics enhancements are off).
 //!   Downloaded and kept current by `skradle_core::agent` from the `skgfx` GitHub releases while the graphics switch is on.
+//! - skloader, which runs the code mods: `<data dir>/SKradle/skloader` (`skradle_core::codemods`).
 
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
+use skradle_core::codemods;
 use skradle_core::game::{self, Env};
 use skradle_core::getdown::CommandSpec;
 use skradle_core::graphics::{agent_args, GraphicsSettings};
 use skradle_core::launch::direct::{DirectOptions, GarbageCollector, Inputs, Memory};
-use skradle_core::launch::plan::{self as core_plan, Effects, LaunchKind, PlanInputs, RealEffects};
+use skradle_core::launch::plan::{self as core_plan, CodeMods, Effects, LaunchKind, PlanInputs, RealEffects};
 use skradle_core::launch::steam::{self, ClientState, Waited, Waiter};
 use skradle_core::log;
 use skradle_core::mods::ApplyOptions;
@@ -43,6 +45,8 @@ pub struct Surroundings {
     pub server: Option<Server>,
     pub mods_dir: Option<PathBuf>,
     pub agent_jar: Option<PathBuf>,
+    /// skloader's folder; `None` leaves the code mods out.
+    pub skloader_dir: Option<PathBuf>,
     /// The newest game version an earlier background check recorded (`launch::pending`). A launch never asks the
     /// network; this is only what is already known locally.
     pub known_remote_version: Option<String>,
@@ -63,6 +67,7 @@ impl Surroundings {
             // The same folder the Mods page manages (it honours SKRADLE_MODS_DIR); no folder means nothing to apply.
             mods_dir: crate::mods_host::mods_dir().filter(|p| p.is_dir()),
             agent_jar: data.as_ref().map(|d| d.join("skgfx").join("skgfx-agent.jar")).filter(|p| p.is_file()),
+            skloader_dir: crate::mods_host::skloader_dir(),
             known_remote_version: data.as_deref().and_then(pending::read),
             steam_running: false,
             data_dir: data,
@@ -110,6 +115,11 @@ impl Effects for Deferred<'_> {
         self.inner.apply_connection(game_root, server)
     }
 
+    fn stage_code_mods(&mut self, mods: &CodeMods) -> Result<Vec<String>, String> {
+        self.check()?;
+        self.inner.stage_code_mods(mods)
+    }
+
     fn spawn(&mut self, command: &CommandSpec) -> Result<CommandSpec, String> {
         (self.report)(Step::Starting);
         Ok(command.clone())
@@ -155,6 +165,18 @@ pub fn mod_options(settings: &Settings) -> ApplyOptions {
     }
 }
 
+/// The code mods that are on and allowed. A folder that cannot be read means none (applying the other mods reports it).
+fn code_mods(around: &Surroundings) -> Option<CodeMods> {
+    let (mods_dir, dir) = (around.mods_dir.as_deref()?, around.skloader_dir.as_deref()?);
+    let chosen = codemods::chosen(mods_dir).ok().filter(|c| !c.is_empty())?;
+    Some(CodeMods {
+        jar: codemods::runtime_jar(dir),
+        mods_dir: mods_dir.to_owned(),
+        chosen,
+        run_dir: codemods::run_dir(dir),
+    })
+}
+
 /// Plans the launch and runs every step before the process. Returns the command to run and how to follow it.
 pub fn prepare(
     request: &Request,
@@ -186,17 +208,19 @@ pub fn prepare(
         .as_deref()
         .filter(|_| settings.graphics_enabled)
         .map(|jar| agent_args(jar, &graphics_settings(settings)));
+    let code_mods = code_mods(around);
     // Only what is known locally: Steam keeps its own install up to date, so it is never "pending".
     let update_pending = install.kind != Kind::Steam
         && pending::is_pending(&game_files.getdown_txt, around.known_remote_version.as_deref());
     log::info(
         "launch",
         format!(
-            "plan inputs: install kind {}, server {}, update known pending {update_pending}, mods folder {}, graphics agent {}",
+            "plan inputs: install kind {}, server {}, update known pending {update_pending}, mods folder {}, graphics agent {}, code mods {}",
             install.kind.as_str(),
             around.server.as_ref().map_or("official", |s| s.host.as_str()),
             around.mods_dir.is_some(),
             around.agent_jar.is_some(),
+            code_mods.as_ref().map_or(0, |c| c.chosen.len()),
         ),
     );
 
@@ -209,6 +233,7 @@ pub fn prepare(
         server: around.server.as_ref(),
         mods_dir: around.mods_dir.as_deref(),
         graphics_args: graphics.as_deref(),
+        code_mods: code_mods.as_ref(),
         update_pending,
         options: &options,
         mod_options: mod_options(settings),
@@ -309,7 +334,7 @@ pub(crate) static PREPARING: Mutex<()> = Mutex::new(());
 pub const ALT_MEMORY_MB: u32 = 512;
 
 /// Starts a second client next to the one that may already be running ("alt mode"), for another account: little
-/// memory, the serial collector, no graphics agent. It is not tracked (the launch card follows the main client); the
+/// memory, the serial collector, no graphics agent, no code mods (both clients would share their folder). It is not tracked (the launch card follows the main client); the
 /// player closes it themselves. Steam installs must already have Steam running, which a first client implies.
 pub fn start_alt(mut request: Request) -> Result<(), LaunchError> {
     let _preparing = PREPARING.lock().unwrap_or_else(|e| e.into_inner());
@@ -325,6 +350,7 @@ pub fn start_alt(mut request: Request) -> Result<(), LaunchError> {
     let machine = Machine::current();
     let mut around = Surroundings::detect();
     around.steam_running = true;
+    around.skloader_dir = None;
     let report = |_: Step| {};
     let mut effects = Deferred { inner: RealEffects, report: &report, cancelled: &|| false };
     let (spec, kind) = prepare(&request, &machine, &around, &mut effects)?;
@@ -489,6 +515,10 @@ mod tests {
             } else {
                 Ok(())
             }
+        }
+        fn stage_code_mods(&mut self, mods: &CodeMods) -> Result<Vec<String>, String> {
+            self.calls.push("code mods");
+            RealEffects.stage_code_mods(mods)
         }
         fn spawn(&mut self, command: &CommandSpec) -> Result<CommandSpec, String> {
             self.calls.push("spawn");
@@ -763,6 +793,33 @@ mod tests {
         let agent = format!("-javaagent:{}", jar.display());
         assert!(spec.args.contains(&agent.into()), "{:?}", spec.args);
         assert!(spec.args.contains(&"-Dskgfx.scale=1.5".into()));
+    }
+
+    #[test]
+    fn only_allowed_code_mods_reach_the_game_and_none_reach_an_alt_client() {
+        let w = world();
+        let (mods, dir) = (w.dir.path().join("mods"), w.dir.path().join("skloader"));
+        fs::create_dir_all(&mods).unwrap();
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("skloader.jar"), b"jar").unwrap();
+        let file = "hello.zip".to_owned();
+        let mut zip = skradle_core::jar::Jar::default();
+        zip.set("mod.json", br#"{"mod":{"type":"code","id":"hello"}}"#.to_vec()).unwrap();
+        fs::write(mods.join(&file), zip.to_bytes().unwrap()).unwrap();
+        let around = Surroundings { mods_dir: Some(mods.clone()), skloader_dir: Some(dir.clone()), ..around() };
+        let start = |around: &Surroundings| {
+            let mut fx = Recorder::default();
+            let (spec, _) = prepare(&w.request, &w.machine, around, &mut fx).unwrap();
+            let runs = arg_strings(&spec).iter().any(|a| a.contains("skloader.jar="));
+            assert_eq!(runs, fx.calls.contains(&"code mods"));
+            runs && dir.join("run").join(&file).is_file()
+        };
+        assert!(!start(&around), "not allowed yet");
+        skradle_core::mods::list::allow_code(&mods, std::slice::from_ref(&file)).unwrap();
+        assert!(start(&around));
+        assert!(!start(&Surroundings { skloader_dir: None, ..around.clone() }), "as the alt client asks for it");
+        skradle_core::mods::list::set_enabled(&mods, &file, false).unwrap();
+        assert!(!start(&around), "switched off");
     }
 
     #[test]

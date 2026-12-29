@@ -25,6 +25,12 @@ pub fn mods_dir() -> Option<PathBuf> {
     crate::settings::data_dir().map(|d| d.join("SKradle").join("mods"))
 }
 
+/// skloader's folder (`skradle_core::codemods`): next to `SKRADLE_MODS_DIR` when that is set (tests), else in the data
+/// folder.
+pub fn skloader_dir() -> Option<PathBuf> {
+    mods_dir().and_then(|d| d.parent().map(|p| p.join("skloader")))
+}
+
 /// `file:///...` for a local path, percent-encoded, with the drive letter form on Windows.
 pub fn file_url(path: &Path) -> String {
     let text = path.to_string_lossy().replace('\\', "/");
@@ -144,6 +150,8 @@ pub struct ItemView {
     pub enabled: bool,
     /// It has code the player has not allowed yet: switching it on asks first.
     pub needs_ok: bool,
+    /// A code mod: skloader runs it, which takes a Java that can load an agent.
+    pub runs_code: bool,
     /// Why it cannot be used; `None` for a mod that scanned.
     pub error: Option<String>,
     /// The engine's own text for `error`, for a tooltip; empty when there is no error.
@@ -274,6 +282,34 @@ pub fn plain_pack_error(raw: &str) -> String {
     }
 }
 
+/// Why the code mods could not be checked or installed.
+pub fn plain_code_mods_error(raw: &str) -> String {
+    let t = raw.to_lowercase();
+    if t.contains("newer format") {
+        tr("The code mods need a newer SKradle.")
+    } else if t.contains("index is not usable") || t.contains("checksum") {
+        tr("The code mods could not be read. Try again later.")
+    } else if t.contains("permission denied") || t.contains("access is denied") {
+        tr("SKradle is not allowed to write to the mods folder.")
+    } else {
+        tr("Could not reach the code mods. Check your internet connection and try again.")
+    }
+}
+
+/// What a sync of the code mods did, for the page.
+pub fn code_mods_outcome(report: &skradle_core::codemods::SyncReport) -> Outcome {
+    for (what, why) in &report.failed {
+        log_raw(what, why);
+    }
+    let plain = |why: &str| if why.contains("is in the way") { capitalised(why) } else { plain_pack_file(why) };
+    Outcome {
+        kind: "code-mods",
+        ok: report.installed.len(),
+        failed: report.failed.iter().map(|(what, why)| (what.clone(), plain(why))).collect(),
+        ..Outcome::default()
+    }
+}
+
 /// Why one modpack file failed.
 pub fn plain_pack_file(raw: &str) -> String {
     let t = raw.to_lowercase();
@@ -333,6 +369,7 @@ pub fn item_view(dir: &Path, m: &InstalledMod, game_version: Option<&str>, cache
         size,
         enabled: m.enabled,
         needs_ok: m.needs_ok,
+        runs_code: m.parsed.as_ref().is_ok_and(Mod::runs_in_skloader),
         error: None,
         error_detail: String::new(),
         warnings: Vec::new(),
@@ -575,7 +612,7 @@ pub fn build_listing(dir: &Path, game_version: Option<&str>) -> Listing {
 /// What an action did, for the page's toast and report.
 #[derive(Debug, Default, Serialize, PartialEq)]
 pub struct Outcome {
-    /// `add`, `enable`, `disable` or `remove`.
+    /// `add`, `enable`, `disable`, `remove`, `preset...` or `code-mods`.
     pub kind: &'static str,
     pub ok: usize,
     /// The names the added files have in the mods folder.
@@ -959,6 +996,20 @@ mod tests {
         assert!(l.items.iter().find(|i| i.file == "Damage Numbers.jar").unwrap().incompatible);
         let l = build_listing(dir.path(), None);
         assert!(!l.items.iter().find(|i| i.file == "Damage Numbers.jar").unwrap().incompatible);
+    }
+
+    #[test]
+    fn only_a_code_mod_is_said_to_need_skloader() {
+        let dir = tempfile::tempdir().unwrap();
+        for kind in ["class", "code"] {
+            let mut zip = skradle_core::jar::Jar::default();
+            zip.set("mod.json", format!(r#"{{"type":"{kind}"}}"#).into_bytes()).unwrap();
+            zip.set("A.class", b"x".to_vec()).unwrap();
+            std::fs::write(dir.path().join(format!("{kind}.zip")), zip.to_bytes().unwrap()).unwrap();
+        }
+        let l = build_listing(dir.path(), None);
+        let runs: Vec<_> = l.items.iter().filter(|i| i.runs_code).map(|i| i.file.as_str()).collect();
+        assert_eq!(runs, ["code.zip"]);
     }
 
     #[test]

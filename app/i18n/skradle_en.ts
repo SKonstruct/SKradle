@@ -998,6 +998,80 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Code mods are up to date</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n code mod(s) installed</source>
+        <translation>
+            <numerusform>%n code mod installed</numerusform>
+            <numerusform>%n code mods installed</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No code mods were installed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Code mods (trial)…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Code mods (trial)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n code mod(s) need your answer.</source>
+        <translation>
+            <numerusform>%n code mod needs your answer.</numerusform>
+            <numerusform>%n code mods need your answer.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>An update is available.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Installing…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Code mods need another Java</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The Java you chose in Settings cannot run them (they need Java 24 or newer with the java.instrument module), so the game starts without them. Choose another one, or clear the choice.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Downloading Java… %1%</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Installing Java…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not download Java. Check your internet connection and try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>They need Java 24 or newer, and none was found, so the game starts without them. SKradle can download one for you.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open Settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Download Java</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Selecting and switching</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1117,6 +1191,33 @@
         <translation type="unfinished"></translation>
     </message>
     <message numerus="yes">
+        <source>Install %n code mod(s)?</source>
+        <translation>
+            <numerusform>Install %n code mod?</numerusform>
+            <numerusform>Install %n code mods?</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>It wants to %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>These mods run as programs inside the game. They were built from public source code, but nothing confines them: only allow them if you trust SKonstruct.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Allow and install</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Download Java?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Code mods need Java 24 or newer, and none was found on this computer. SKradle can download one now: about 50 MB from Eclipse Adoptium (Temurin), kept in SKradle&apos;s own folder and used only for the game. Nothing else on this computer is changed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
         <source>Remove %n mod(s)?</source>
         <translation>
             <numerusform>Remove %n mod?</numerusform>
@@ -1192,6 +1293,30 @@
     </message>
     <message>
         <source>Problem</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>use the internet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>read and write files</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>start programs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>run native code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>look into other code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>use the game&apos;s own code</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3227,6 +3352,10 @@ Content URL: %4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Could not reach the code mods. Check your internet connection and try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Could not start the updater: %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3336,6 +3465,14 @@ Content URL: %4</source>
     </message>
     <message>
         <source>The archive is password protected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The code mods could not be read. Try again later.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The code mods need a newer SKradle.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

@@ -757,6 +757,10 @@
         <translation>「Sharp HUD (2).zip」として追加されました</translation>
     </message>
     <message>
+        <source>Code mods are up to date</source>
+        <translation>コードModは最新です</translation>
+    </message>
+    <message>
         <source>Could not open the mods folder.</source>
         <translation>Modフォルダーを開けませんでした。</translation>
     </message>
@@ -801,6 +805,16 @@
         <translation>
             <numerusform>%n個のModを無効にしました</numerusform>
         </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n code mod(s) installed</source>
+        <translation>
+            <numerusform>%n個のコードModをインストールしました</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No code mods were installed</source>
+        <translation>コードModはインストールされませんでした</translation>
     </message>
     <message>
         <source>Preset switched</source>
@@ -849,6 +863,10 @@
     <message>
         <source>Open the mods folder</source>
         <translation>Modフォルダーを開きます</translation>
+    </message>
+    <message>
+        <source>Code mods (trial)…</source>
+        <translation>コードMod（試験版）…</translation>
     </message>
     <message>
         <source>Add mods…</source>
@@ -903,6 +921,60 @@
         <translation>%1を削除しました（SirDankのModパックから除外）</translation>
     </message>
     <message>
+        <source>Code mods (trial)</source>
+        <translation>コードMod（試験版）</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n code mod(s) need your answer.</source>
+        <translation>
+            <numerusform>%n個のコードModが確認を求めています。</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>An update is available.</source>
+        <translation>更新があります。</translation>
+    </message>
+    <message>
+        <source>Installing…</source>
+        <translation>インストールしています…</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>更新</translation>
+    </message>
+    <message>
+        <source>Code mods need another Java</source>
+        <translation>コードModには別のJavaが必要です</translation>
+    </message>
+    <message>
+        <source>The Java you chose in Settings cannot run them (they need Java 24 or newer with the java.instrument module), so the game starts without them. Choose another one, or clear the choice.</source>
+        <translation>設定で選択したJavaでは実行できないため（java.instrumentモジュールを備えたJava 24以降が必要）、コードModなしでゲームを起動します。別のJavaを選択するか、選択を解除してください。</translation>
+    </message>
+    <message>
+        <source>Downloading Java… %1%</source>
+        <translation>Javaをダウンロード中…%1%</translation>
+    </message>
+    <message>
+        <source>Installing Java…</source>
+        <translation>Javaをインストール中…</translation>
+    </message>
+    <message>
+        <source>Could not download Java. Check your internet connection and try again.</source>
+        <translation>Javaをダウンロードできませんでした。インターネット接続を確認して、もう一度お試しください。</translation>
+    </message>
+    <message>
+        <source>They need Java 24 or newer, and none was found, so the game starts without them. SKradle can download one for you.</source>
+        <translation>Java 24以降が必要ですが、見つからなかったため、コードModなしでゲームを起動します。SKradleでダウンロードできます。</translation>
+    </message>
+    <message>
+        <source>Open Settings</source>
+        <translation>設定を開く</translation>
+    </message>
+    <message>
+        <source>Download Java</source>
+        <translation>Javaをダウンロード</translation>
+    </message>
+    <message>
         <source>Some files need attention</source>
         <translation>確認が必要なファイルがあります</translation>
     </message>
@@ -929,6 +1001,10 @@
     <message>
         <source>Drag the handle (or press Alt with the arrow keys) to change the order. A mod lower in the list wins when two change the same file.</source>
         <translation>ハンドルをドラッグ（またはAltキーを押しながら矢印キーを押す）して順番を変更します。2つのModが同じファイルを変更する場合は、リストの下にあるものが優先されます。</translation>
+    </message>
+    <message>
+        <source>Code mods need Java 24 or newer, and none was found on this computer. SKradle can download one now: about 50 MB from Eclipse Adoptium (Temurin), kept in SKradle&apos;s own folder and used only for the game. Nothing else on this computer is changed.</source>
+        <translation>コードModにはJava 24以降が必要ですが、このコンピューターでは見つかりませんでした。SKradleで今すぐダウンロードできます。Eclipse Adoptium (Temurin)から約50 MBをダウンロードし、SKradle専用のフォルダーに保存してゲームのみに使用します。このコンピューターの他の部分は一切変更されません。</translation>
     </message>
     <message>
         <source>Installed mods</source>
@@ -1135,6 +1211,28 @@
         <translation>許可してオンにする</translation>
     </message>
     <message numerus="yes">
+        <source>Install %n code mod(s)?</source>
+        <translation>
+            <numerusform>%n個のコードModをインストールしますか？</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>It wants to %1.</source>
+        <translation>次の権限が必要です：%1。</translation>
+    </message>
+    <message>
+        <source>These mods run as programs inside the game. They were built from public source code, but nothing confines them: only allow them if you trust SKonstruct.</source>
+        <translation>これらのModはゲーム内でプログラムとして動作します。公開されたソースコードからビルドされていますが、動作は制限されません。SKonstructを信頼できる場合にのみ許可してください。</translation>
+    </message>
+    <message>
+        <source>Allow and install</source>
+        <translation>許可してインストール</translation>
+    </message>
+    <message>
+        <source>Download Java?</source>
+        <translation>Javaをダウンロードしますか？</translation>
+    </message>
+    <message numerus="yes">
         <source>Remove %n mod(s)?</source>
         <translation>
             <numerusform>%n個のModを削除しますか？</numerusform>
@@ -1174,6 +1272,30 @@
     <message>
         <source>Problem</source>
         <translation>問題あり</translation>
+    </message>
+    <message>
+        <source>use the internet</source>
+        <translation>インターネットの利用</translation>
+    </message>
+    <message>
+        <source>read and write files</source>
+        <translation>ファイルの読み書き</translation>
+    </message>
+    <message>
+        <source>start programs</source>
+        <translation>プログラムの起動</translation>
+    </message>
+    <message>
+        <source>run native code</source>
+        <translation>ネイティブコードの実行</translation>
+    </message>
+    <message>
+        <source>look into other code</source>
+        <translation>他のコードの参照</translation>
+    </message>
+    <message>
+        <source>use the game&apos;s own code</source>
+        <translation>ゲーム自身のコードの利用</translation>
     </message>
     <message>
         <source>%1 MB</source>
@@ -3206,6 +3328,10 @@ Content URL: %4</source>
         <translation>SirDank&apos;s Modpackに接続できませんでした。インターネット接続を確認してもう一度お試しください。</translation>
     </message>
     <message>
+        <source>Could not reach the code mods. Check your internet connection and try again.</source>
+        <translation>コードModに接続できませんでした。インターネット接続を確認してもう一度お試しください。</translation>
+    </message>
+    <message>
         <source>Could not start the updater: %1</source>
         <translation>アップデータを起動できませんでした：%1</translation>
     </message>
@@ -3316,6 +3442,14 @@ Content URL: %4</source>
     <message>
         <source>The archive is password protected</source>
         <translation>アーカイブはパスワードで保護されています</translation>
+    </message>
+    <message>
+        <source>The code mods could not be read. Try again later.</source>
+        <translation>コードModを読み取れませんでした。しばらくしてからもう一度お試しください。</translation>
+    </message>
+    <message>
+        <source>The code mods need a newer SKradle.</source>
+        <translation>コードModには新しいバージョンのSKradleが必要です。</translation>
     </message>
     <message>
         <source>The download did not finish</source>

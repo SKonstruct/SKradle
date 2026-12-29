@@ -767,6 +767,10 @@
         <translation>dodano jako Sharp HUD (2).zip</translation>
     </message>
     <message>
+        <source>Code mods are up to date</source>
+        <translation>Mody z kodem są aktualne</translation>
+    </message>
+    <message>
         <source>Could not open the mods folder.</source>
         <translation>Nie udało się otworzyć folderu modów.</translation>
     </message>
@@ -822,6 +826,18 @@
             <numerusform>Wyłączono %n modów</numerusform>
         </translation>
     </message>
+    <message numerus="yes">
+        <source>%n code mod(s) installed</source>
+        <translation>
+            <numerusform>Zainstalowano %n mod z kodem</numerusform>
+            <numerusform>Zainstalowano %n mody z kodem</numerusform>
+            <numerusform>Zainstalowano %n modów z kodem</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No code mods were installed</source>
+        <translation>Nie zainstalowano żadnych modów z kodem</translation>
+    </message>
     <message>
         <source>Preset switched</source>
         <translation>Zmieniono preset</translation>
@@ -873,6 +889,10 @@
     <message>
         <source>Open the mods folder</source>
         <translation>Otwórz folder z modami</translation>
+    </message>
+    <message>
+        <source>Code mods (trial)…</source>
+        <translation>Mody z kodem (wersja próbna)…</translation>
     </message>
     <message>
         <source>Add mods…</source>
@@ -935,6 +955,62 @@
         <translation>Usunięto %1 (usunięto z paczki modów SirDanka)</translation>
     </message>
     <message>
+        <source>Code mods (trial)</source>
+        <translation>Mody z kodem (wersja próbna)</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n code mod(s) need your answer.</source>
+        <translation>
+            <numerusform>%n mod z kodem wymaga twojej odpowiedzi.</numerusform>
+            <numerusform>%n mody z kodem wymagają twojej odpowiedzi.</numerusform>
+            <numerusform>%n modów z kodem wymaga twojej odpowiedzi.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>An update is available.</source>
+        <translation>Dostępna jest aktualizacja.</translation>
+    </message>
+    <message>
+        <source>Installing…</source>
+        <translation>Instalowanie…</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>Aktualizuj</translation>
+    </message>
+    <message>
+        <source>Code mods need another Java</source>
+        <translation>Mody z kodem wymagają innego środowiska Java</translation>
+    </message>
+    <message>
+        <source>The Java you chose in Settings cannot run them (they need Java 24 or newer with the java.instrument module), so the game starts without them. Choose another one, or clear the choice.</source>
+        <translation>Środowisko Java wybrane w Ustawieniach nie może ich uruchomić (wymagają środowiska Java 24 lub nowszego z modułem java.instrument), więc gra uruchamia się bez nich. Wybierz inne lub wyczyść wybór.</translation>
+    </message>
+    <message>
+        <source>Downloading Java… %1%</source>
+        <translation>Pobieranie środowiska Java… %1%</translation>
+    </message>
+    <message>
+        <source>Installing Java…</source>
+        <translation>Instalowanie środowiska Java…</translation>
+    </message>
+    <message>
+        <source>Could not download Java. Check your internet connection and try again.</source>
+        <translation>Nie udało się pobrać środowiska Java. Sprawdź połączenie z internetem i spróbuj ponownie.</translation>
+    </message>
+    <message>
+        <source>They need Java 24 or newer, and none was found, so the game starts without them. SKradle can download one for you.</source>
+        <translation>Wymagają środowiska Java 24 lub nowszego, którego nie znaleziono, więc gra uruchamia się bez nich. SKradle może je pobrać.</translation>
+    </message>
+    <message>
+        <source>Open Settings</source>
+        <translation>Otwórz Ustawienia</translation>
+    </message>
+    <message>
+        <source>Download Java</source>
+        <translation>Pobierz środowisko Java</translation>
+    </message>
+    <message>
         <source>Some files need attention</source>
         <translation>Niektóre pliki wymagają uwagi</translation>
     </message>
@@ -961,6 +1037,10 @@
     <message>
         <source>Drag the handle (or press Alt with the arrow keys) to change the order. A mod lower in the list wins when two change the same file.</source>
         <translation>Przeciągnij uchwyt (lub naciśnij Alt ze strzałkami), aby zmienić kolejność. Jeśli dwa mody zmieniają ten sam plik, wygrywa ten niżej na liście.</translation>
+    </message>
+    <message>
+        <source>Code mods need Java 24 or newer, and none was found on this computer. SKradle can download one now: about 50 MB from Eclipse Adoptium (Temurin), kept in SKradle&apos;s own folder and used only for the game. Nothing else on this computer is changed.</source>
+        <translation>Mody z kodem wymagają środowiska Java 24 lub nowszego, którego nie znaleziono na tym komputerze. SKradle może je teraz pobrać: około 50 MB z Eclipse Adoptium (Temurin), przechowywane we własnym folderze SKradle i używane wyłącznie na potrzeby gry. Nic innego na tym komputerze nie zostanie zmienione.</translation>
     </message>
     <message>
         <source>Installed mods</source>
@@ -1171,6 +1251,30 @@
         <translation>Zezwól i włącz</translation>
     </message>
     <message numerus="yes">
+        <source>Install %n code mod(s)?</source>
+        <translation>
+            <numerusform>Zainstalować %n mod z kodem?</numerusform>
+            <numerusform>Zainstalować %n mody z kodem?</numerusform>
+            <numerusform>Zainstalować %n modów z kodem?</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>It wants to %1.</source>
+        <translation>Chce: %1.</translation>
+    </message>
+    <message>
+        <source>These mods run as programs inside the game. They were built from public source code, but nothing confines them: only allow them if you trust SKonstruct.</source>
+        <translation>Te mody działają jako programy wewnątrz gry. Zostały zbudowane z publicznego kodu źródłowego, ale nic ich nie ogranicza: zezwól na nie tylko wtedy, gdy ufasz SKonstruct.</translation>
+    </message>
+    <message>
+        <source>Allow and install</source>
+        <translation>Zezwól i zainstaluj</translation>
+    </message>
+    <message>
+        <source>Download Java?</source>
+        <translation>Pobrać środowisko Java?</translation>
+    </message>
+    <message numerus="yes">
         <source>Remove %n mod(s)?</source>
         <translation>
             <numerusform>Usunąć %n mod?</numerusform>
@@ -1212,6 +1316,30 @@
     <message>
         <source>Problem</source>
         <translation>Problem</translation>
+    </message>
+    <message>
+        <source>use the internet</source>
+        <translation>korzystać z internetu</translation>
+    </message>
+    <message>
+        <source>read and write files</source>
+        <translation>odczytywać i zapisywać pliki</translation>
+    </message>
+    <message>
+        <source>start programs</source>
+        <translation>uruchamiać programy</translation>
+    </message>
+    <message>
+        <source>run native code</source>
+        <translation>uruchamiać kod natywny</translation>
+    </message>
+    <message>
+        <source>look into other code</source>
+        <translation>zaglądać do innego kodu</translation>
+    </message>
+    <message>
+        <source>use the game&apos;s own code</source>
+        <translation>korzystać z własnego kodu gry</translation>
     </message>
     <message>
         <source>%1 MB</source>
@@ -3251,6 +3379,10 @@ Content URL: %4</source>
         <translation>Nie udało się połączyć z SirDank&apos;s Modpack. Sprawdź połączenie z internetem i spróbuj ponownie.</translation>
     </message>
     <message>
+        <source>Could not reach the code mods. Check your internet connection and try again.</source>
+        <translation>Nie udało się połączyć z modami z kodem. Sprawdź połączenie z internetem i spróbuj ponownie.</translation>
+    </message>
+    <message>
         <source>Could not start the updater: %1</source>
         <translation>Nie udało się uruchomić programu aktualizującego: %1</translation>
     </message>
@@ -3361,6 +3493,14 @@ Content URL: %4</source>
     <message>
         <source>The archive is password protected</source>
         <translation>Archiwum jest chronione hasłem</translation>
+    </message>
+    <message>
+        <source>The code mods could not be read. Try again later.</source>
+        <translation>Nie udało się odczytać modów z kodem. Spróbuj ponownie później.</translation>
+    </message>
+    <message>
+        <source>The code mods need a newer SKradle.</source>
+        <translation>Mody z kodem wymagają nowszej wersji SKradle.</translation>
     </message>
     <message>
         <source>The download did not finish</source>
