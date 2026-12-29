@@ -90,3 +90,80 @@ appbase = http://a.invalid/%VERSION% #x\n";
         assert_eq!(config, GetdownConfig::default());
     }
 }
+
+#[cfg(test)]
+mod properties {
+    use super::*;
+    use proptest::prelude::*;
+
+    #[derive(Debug, Clone)]
+    struct Line {
+        key: &'static str,
+        value: String,
+        /// The platforms it is for, and whether Linux on `amd64` is one of them.
+        platform: Option<(&'static str, bool)>,
+        comment: Option<String>,
+        spaces: String,
+    }
+
+    fn line() -> impl Strategy<Value = Line> {
+        (
+            prop::sample::select(vec!["version", "appbase", "latest", "java_version", "code"]),
+            prop_oneof!["[0-9]{0,22}", "[a-zA-Z0-9%:/._=-]{0,20}"],
+            prop::option::of(prop::sample::select(vec![
+                ("linux", true),
+                ("Linux-amd64", true),
+                ("windows, linux", true),
+                ("!windows", true),
+                ("windows", false),
+                ("mac os x", false),
+                ("linux-aarch64", false),
+                ("!linux", false),
+            ])),
+            prop::option::of("[a-z =#\\[\\]]{0,10}"),
+            "[ \t]{0,2}",
+        )
+            .prop_map(|(key, value, platform, comment, spaces)| Line { key, value, platform, comment, spaces })
+    }
+
+    fn write(line: &Line) -> String {
+        let Line { key, value, platform, comment, spaces } = line;
+        let platform = platform.map(|(names, _)| format!("[{names}]{spaces}")).unwrap_or_default();
+        let comment = comment.as_ref().map(|c| format!("{spaces}#{c}")).unwrap_or_default();
+        format!("{spaces}{key}{spaces}={spaces}{platform}{value}{comment}")
+    }
+
+    proptest! {
+        #[test]
+        fn the_first_value_for_this_platform_wins(
+            lines in prop::collection::vec(line(), 0..12),
+            newline in prop::sample::select(vec!["\n", "\r\n"]),
+        ) {
+            let text = lines.iter().map(write).collect::<Vec<_>>().join(newline);
+            let expected = |key: &str| {
+                lines
+                    .iter()
+                    .find(|l| l.key == key && !l.value.is_empty() && l.platform.is_none_or(|(_, ours)| ours))
+                    .map(|l| l.value.clone())
+            };
+            let config = GetdownConfig::parse_for(&text, &Target::new("Linux", "amd64"));
+            prop_assert_eq!(config.java_major(), config.java_version.map(|v| v / 1_000_000));
+            prop_assert_eq!(config, GetdownConfig {
+                version: expected("version"),
+                appbase: expected("appbase"),
+                latest: expected("latest"),
+                java_version: expected("java_version").and_then(|v| v.parse().ok()),
+            });
+        }
+
+        #[test]
+        fn any_text_gives_trimmed_values_or_none(
+            text in r"((version|appbase|latest|java_version|strict_comments)|true|[=#\[\]!,\r\n -]|\PC){0,40}",
+        ) {
+            let config = GetdownConfig::parse(&text);
+            for value in [config.version, config.appbase, config.latest].into_iter().flatten() {
+                prop_assert!(!value.is_empty() && value.trim() == value && !value.contains('\n'), "{value:?}");
+            }
+        }
+    }
+}

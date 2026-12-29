@@ -24,7 +24,7 @@ The scripts in [`scripts/`](../scripts) do the same without exporting anything: 
 | `build.sh [--release]` | `cargo build -p skradle-app` |
 | `run.sh [--release] [--dark] [--reduce-motion] [--software] [--scratch] [-- args]` | builds and starts the app; the options are the debug configurations of `scripts/launch.json` (`--scratch` uses a throw-away settings and mods folder) |
 | `selftest.sh [--release] [--reduce-motion\|--full-motion]` | the self-test, in both motion modes by default |
-| `test.sh [core\|app\|all] [filter]` | unit tests |
+| `test.sh [core\|app\|all] [filter]` | unit tests; `PROPTEST_CASES=20000 scripts/test.sh core properties` tries far more generated input, and a failure is saved in `core/proptest-regressions/` (commit it) |
 | `shots.sh [dir]` | screenshots, dark and light, at both window sizes |
 | `ctl.sh start\|snapshot\|click\|...\|stop` | drives a separate, off-screen SKradle by commands ([automation](../docs/automation.md)) |
 | `smoke.sh` | the control-mode smoke test: a few flows, every screenshot state, the MCP server |

@@ -594,3 +594,112 @@ mod tests {
         }
     }
 }
+
+#[cfg(test)]
+mod properties {
+    use super::testutil::snapshot;
+    use super::*;
+    use proptest::prelude::*;
+    use std::collections::BTreeMap;
+
+    #[derive(Debug, Clone)]
+    enum Step {
+        Put(String, Vec<u8>),
+        Delete(String),
+        RemoveDir(String),
+    }
+
+    /// Few names, so that steps meet: a file where a folder was, a folder removed and made again.
+    fn path() -> impl Strategy<Value = String> {
+        prop_oneof![3 => "[ab](/[ab])?", 1 => "[ab]/[ab]/[ab]"]
+    }
+
+    fn content() -> impl Strategy<Value = Vec<u8>> {
+        prop::collection::vec(any::<u8>(), 0..8)
+    }
+
+    fn steps() -> impl Strategy<Value = Vec<Step>> {
+        let step = prop_oneof![
+            3 => (path(), content()).prop_map(|(p, c)| Step::Put(p, c)),
+            3 => path().prop_map(Step::Delete),
+            2 => path().prop_map(Step::RemoveDir),
+        ];
+        prop::collection::vec(step, 1..10)
+    }
+
+    /// A game folder with some files and empty folders; a path that cannot exist beside an earlier one is left out.
+    fn game(files: &[(String, Option<Vec<u8>>)]) -> tempfile::TempDir {
+        let dir = tempfile::tempdir().unwrap();
+        for (rel, content) in files {
+            let path = dir.path().join(rel);
+            match content {
+                Some(content) if !path.exists() && fs::create_dir_all(path.parent().unwrap()).is_ok() => {
+                    fs::write(&path, content).unwrap();
+                }
+                Some(_) => {}
+                None => drop(fs::create_dir_all(&path)),
+            }
+        }
+        dir
+    }
+
+    fn files() -> impl Strategy<Value = Vec<(String, Option<Vec<u8>>)>> {
+        prop::collection::vec((path(), prop::option::weighted(0.7, content())), 0..6)
+    }
+
+    fn run(txn: &mut Txn, step: &Step) -> io::Result<()> {
+        match step {
+            Step::Put(rel, bytes) => txn.put(rel, bytes),
+            Step::Delete(rel) => txn.delete(rel),
+            Step::RemoveDir(rel) => txn.remove_dir_if_empty(rel).map(drop),
+        }
+    }
+
+    fn only_files(all: BTreeMap<String, Vec<u8>>) -> BTreeMap<String, Vec<u8>> {
+        all.into_iter().filter(|(name, _)| !name.ends_with('/')).collect()
+    }
+
+    proptest! {
+        // Every write is synced to the disk, so a quarter of the usual cases (256, or `PROPTEST_CASES`).
+        #![proptest_config(ProptestConfig::with_cases(ProptestConfig::default().cases / 4))]
+
+        /// A step that is refused (a folder in the way) changes nothing; one that fails half way ends the change.
+        #[test]
+        fn a_change_that_is_undone_or_dies_leaves_no_trace(
+            files in files(), steps in steps(), fail_at in prop::option::weighted(0.7, 0usize..5), dies in any::<bool>(),
+        ) {
+            let dir = game(&files);
+            let before = snapshot(dir.path());
+            let mut txn = Txn::begin_with_fault(dir.path(), fail_at).unwrap();
+            for step in &steps {
+                if run(&mut txn, step).is_err() && fail_at.is_some() {
+                    break;
+                }
+            }
+            if dies {
+                std::mem::forget(txn);
+                prop_assert!(recover(dir.path()).unwrap());
+            } else {
+                txn.rollback().unwrap();
+            }
+            prop_assert_eq!(snapshot(dir.path()), before);
+        }
+
+        #[test]
+        fn a_committed_change_is_exactly_the_steps_that_worked(files in files(), steps in steps()) {
+            let dir = game(&files);
+            let mut expected = only_files(snapshot(dir.path()));
+            let mut txn = Txn::begin(dir.path()).unwrap();
+            for step in &steps {
+                match (run(&mut txn, step), step) {
+                    (Ok(()), Step::Put(rel, bytes)) => drop(expected.insert(rel.clone(), bytes.clone())),
+                    (Ok(()), Step::Delete(rel)) => drop(expected.remove(rel)),
+                    _ => {}
+                }
+            }
+            txn.commit().unwrap();
+            prop_assert_eq!(only_files(snapshot(dir.path())), expected);
+            prop_assert!(!dir.path().join(STATE_DIR).exists());
+        }
+    }
+}

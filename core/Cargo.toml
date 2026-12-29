@@ -29,3 +29,5 @@ flate2 = { version = "1", default-features = false, features = ["rust_backend"] 
 
 [dev-dependencies]
 tempfile = "3"
+# Generated input for the code that reads files SKradle did not write (MIT OR Apache-2.0). Without its process forking.
+proptest = { version = "1", default-features = false, features = ["std"] }

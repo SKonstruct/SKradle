@@ -243,3 +243,65 @@ mod tests {
         assert_eq!(parse("  \n// nothing\n").unwrap(), Value::Map(vec![]));
     }
 }
+
+#[cfg(test)]
+mod properties {
+    use super::*;
+    use proptest::prelude::*;
+
+    fn quoted(text: &str) -> String {
+        let escaped = text.replace('\\', r"\\").replace('"', "\\\"").replace('\n', r"\n").replace('\t', r"\t");
+        format!("\"{escaped}\"")
+    }
+
+    fn write(entries: &[(String, Value)], gap: &str, out: &mut String) {
+        for (key, value) in entries {
+            out.push_str(&quoted(key));
+            out.push_str(gap);
+            match value {
+                Value::Str(text) => out.push_str(&quoted(text)),
+                Value::Map(inner) => {
+                    out.push('{');
+                    write(inner, gap, out);
+                    out.push('}');
+                }
+            }
+            out.push_str(gap);
+        }
+    }
+
+    /// Any text, with the characters that are escaped or mean something more often than chance would have them.
+    fn text() -> &'static str {
+        r#"([\\"\n\t{}/ nt]|\PC){0,12}"#
+    }
+
+    fn tree() -> impl Strategy<Value = Vec<(String, Value)>> {
+        let value = text()
+            .prop_map(Value::Str)
+            .prop_recursive(5, 40, 5, |inner| prop::collection::vec((text(), inner), 0..5).prop_map(Value::Map));
+        prop::collection::vec((text(), value), 0..5)
+    }
+
+    proptest! {
+        #[test]
+        fn what_was_written_is_read_back(entries in tree(), gap in r"[ \t\r\n]{0,3}(//[^\n]{0,8}\n)?") {
+            let mut text = String::new();
+            write(&entries, &gap, &mut text);
+            prop_assert_eq!(parse(&text), Ok(Value::Map(entries)));
+        }
+
+        /// Mostly the characters that mean something, so that the text gets far into the parser.
+        #[test]
+        fn any_text_gives_a_value_or_an_error_inside_the_text(text in r#"([{}"\\/ \n]|[a-c]|\PC){0,60}"#) {
+            if let Err(e) = parse(&text) {
+                prop_assert!(e.offset <= text.len());
+            }
+        }
+
+        #[test]
+        fn nesting_is_read_up_to_the_cap_and_refused_beyond_it(depth in 1..MAX_DEPTH + 8) {
+            let text = "a{".repeat(depth) + &"}".repeat(depth);
+            prop_assert_eq!(parse(&text).is_ok(), depth <= MAX_DEPTH);
+        }
+    }
+}

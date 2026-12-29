@@ -842,3 +842,136 @@ mod tests {
         assert_eq!(fs::read(&dest).unwrap(), b"new");
     }
 }
+
+#[cfg(test)]
+mod properties {
+    use super::testutil::simple_zip;
+    use super::*;
+    use proptest::prelude::*;
+    use std::collections::BTreeMap;
+    use std::path::Component;
+
+    /// Names made of the pieces that are dangerous somewhere, next to ordinary ones.
+    fn hostile_name() -> impl Strategy<Value = String> {
+        let piece = prop_oneof![
+            4 => "[a-cA-C]{1,2}",
+            4 => Just("/".to_owned()),
+            3 => prop::sample::select(vec!["..", ".", "\\", ":", "C:", " ", "con", "NUL.txt", "com1", "|", "\0", "\u{7f}"])
+                .prop_map(str::to_owned),
+            1 => "\\PC",
+        ];
+        prop::collection::vec(piece, 1..7).prop_map(|pieces| pieces.concat())
+    }
+
+    fn ordinary_name() -> impl Strategy<Value = String> {
+        prop::collection::vec("[a-cA]", 1..4).prop_map(|parts| parts.join("/"))
+    }
+
+    fn content() -> impl Strategy<Value = Vec<u8>> {
+        prop::collection::vec(any::<u8>(), 0..200)
+    }
+
+    /// What every opened archive promises, whatever its bytes were.
+    fn check_opened(bytes: Vec<u8>, limits: &Limits) -> Result<(), TestCaseError> {
+        let Ok(mut archive) = Archive::from_bytes(bytes, limits) else { return Ok(()) };
+        let entries = archive.entries().to_vec();
+        let mut seen = HashSet::new();
+        for entry in &entries {
+            prop_assert_eq!(safe_entry_path(&entry.path), Ok((entry.path.clone(), false)));
+            let key = if limits.reject_case_collisions { entry.path.to_lowercase() } else { entry.path.clone() };
+            prop_assert!(seen.insert(key), "{} twice", entry.path);
+            if let Ok(data) = archive.read(entry.index) {
+                prop_assert_eq!(data.len() as u64, entry.size);
+            }
+        }
+        Ok(())
+    }
+
+    proptest! {
+        #[test]
+        fn an_accepted_name_stays_inside_its_folder(name in hostile_name()) {
+            if let Ok((path, is_dir)) = safe_entry_path(&name) {
+                prop_assert_eq!(is_dir, name.ends_with('/'));
+                prop_assert!(Path::new(&path).components().all(|c| matches!(c, Component::Normal(_))), "{path:?}");
+                prop_assert_eq!(Path::new(&path).components().count(), path.split('/').count());
+                // Only Windows reads these as more than a character, so `components` does not show them elsewhere.
+                prop_assert!(!path.contains(['\\', ':']), "{path:?}");
+                prop_assert_eq!(safe_entry_path(&path), Ok((path.clone(), false)));
+            }
+        }
+
+        #[test]
+        fn one_unsafe_name_rejects_a_mod_and_is_left_out_of_a_bundle(
+            names in prop::collection::btree_set(hostile_name(), 1..6),
+        ) {
+            let entries: Vec<(&str, &[u8])> = names.iter().map(|n| (n.as_str(), &b""[..])).collect();
+            let bytes = simple_zip(&entries);
+            let safe = names.iter().filter(|n| safe_entry_path(n).is_ok()).count();
+            if safe < names.len() {
+                prop_assert!(Archive::from_bytes(bytes.clone(), &Limits::MOD).is_err());
+            }
+            if let Ok(bundle) = Archive::from_bytes(bytes.clone(), &Limits::BUNDLE) {
+                prop_assert_eq!((bundle.entries().len(), bundle.skipped()), (safe, names.len() - safe));
+            }
+            check_opened(bytes.clone(), &Limits::MOD)?;
+            check_opened(bytes, &Limits::BUNDLE)?;
+        }
+
+        #[test]
+        fn a_damaged_archive_is_an_error_or_still_keeps_its_promises(
+            files in prop::collection::btree_map(ordinary_name(), content(), 1..5),
+            damage in prop::collection::vec((any::<prop::sample::Index>(), any::<u8>()), 0..6),
+            cut in prop::option::of(any::<prop::sample::Index>()),
+        ) {
+            let entries: Vec<(&str, &[u8])> = files.iter().map(|(n, d)| (n.as_str(), d.as_slice())).collect();
+            let mut bytes = simple_zip(&entries);
+            for (at, byte) in damage {
+                let at = at.index(bytes.len());
+                bytes[at] = byte;
+            }
+            if let Some(cut) = cut {
+                bytes.truncate(cut.index(bytes.len()));
+            }
+            check_opened(bytes, &Limits::MOD)?;
+        }
+
+        #[test]
+        fn an_entry_is_only_read_at_the_size_it_declares(data in content(), declared in 0u32..200) {
+            let mut bytes = simple_zip(&[("a", &data)]);
+            // The uncompressed size in the central directory, 24 bytes into the entry's header.
+            let at = bytes.windows(4).rposition(|w| w == b"PK\x01\x02").unwrap() + 24;
+            bytes[at..at + 4].copy_from_slice(&declared.to_le_bytes());
+            if let Ok(mut archive) = Archive::from_bytes(bytes, &Limits::MOD) {
+                prop_assert_eq!(archive.read(0).is_ok(), declared as usize == data.len());
+            }
+        }
+
+        #[test]
+        fn a_jar_that_was_edited_reads_back_the_same(
+            edits in prop::collection::vec((ordinary_name(), prop::option::of(content())), 0..12),
+        ) {
+            let mut jar = Jar::default();
+            let mut expected = BTreeMap::new();
+            for (name, data) in edits {
+                match data {
+                    Some(data) => {
+                        let clash = expected.keys().any(|other: &String| {
+                            other.starts_with(&format!("{name}/")) || name.starts_with(&format!("{other}/"))
+                        });
+                        prop_assert_eq!(jar.set(&name, data.clone()).is_err(), clash);
+                        if !clash {
+                            expected.insert(name, data);
+                        }
+                    }
+                    None => prop_assert_eq!(jar.remove(&name), expected.remove(&name).is_some()),
+                }
+            }
+            let bytes = jar.to_bytes().unwrap();
+            let read = Jar::from_bytes(&bytes, &Limits::CODE_JAR).unwrap();
+            prop_assert_eq!(&read, &jar);
+            prop_assert_eq!(read.to_bytes().unwrap(), bytes);
+            let files: BTreeMap<_, _> = read.entries.into_iter().map(|e| (e.path, e.data)).collect();
+            prop_assert_eq!(files, expected);
+        }
+    }
+}
