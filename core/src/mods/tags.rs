@@ -8,7 +8,7 @@ use super::model::{Container, Kind, Mod, Part};
 pub enum Tag {
     /// A `.modpack`: several mods in one file.
     Modpack,
-    /// A class mod (merged into `code/config.jar`) or a code mod (run by skloader).
+    /// A class mod (merged into `code/config.jar`) or a code mod (run by gethooked).
     Code,
     /// Image files (textures, icons, interface art).
     Textures,

@@ -10,8 +10,8 @@
 //!   means Official, and so does a hidden Servers page),
 //! - the player's mods: `<data dir>/SKradle/mods` (no folder means nothing to apply),
 //! - the graphics agent: `<data dir>/SKradle/skgfx/skgfx-agent.jar` (no file means graphics enhancements are off).
-//!   Downloaded and kept current by `skradle_core::agent` from the `skgfx` GitHub releases while the graphics switch is on.
-//! - skloader, which runs the code mods: `<data dir>/SKradle/skloader` (`skradle_core::codemods`).
+//!   Downloaded and kept current by `skradle_core::agent` from the `gethooked` GitHub releases while the graphics switch is on.
+//! - gethooked, which runs the code mods: `<data dir>/SKradle/gethooked` (`skradle_core::codemods`).
 
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
@@ -45,8 +45,8 @@ pub struct Surroundings {
     pub server: Option<Server>,
     pub mods_dir: Option<PathBuf>,
     pub agent_jar: Option<PathBuf>,
-    /// skloader's folder; `None` leaves the code mods out.
-    pub skloader_dir: Option<PathBuf>,
+    /// gethooked's folder; `None` leaves the code mods out.
+    pub gethooked_dir: Option<PathBuf>,
     /// The newest game version an earlier background check recorded (`launch::pending`). A launch never asks the
     /// network; this is only what is already known locally.
     pub known_remote_version: Option<String>,
@@ -67,7 +67,7 @@ impl Surroundings {
             // The same folder the Mods page manages (it honours SKRADLE_MODS_DIR); no folder means nothing to apply.
             mods_dir: crate::mods_host::mods_dir().filter(|p| p.is_dir()),
             agent_jar: data.as_ref().map(|d| d.join("skgfx").join("skgfx-agent.jar")).filter(|p| p.is_file()),
-            skloader_dir: crate::mods_host::skloader_dir(),
+            gethooked_dir: crate::mods_host::gethooked_dir(),
             known_remote_version: data.as_deref().and_then(pending::read),
             steam_running: false,
             data_dir: data,
@@ -167,8 +167,11 @@ pub fn mod_options(settings: &Settings) -> ApplyOptions {
 
 /// The code mods that are on and allowed. A folder that cannot be read means none (applying the other mods reports it).
 fn code_mods(around: &Surroundings) -> Option<CodeMods> {
-    let (mods_dir, dir) = (around.mods_dir.as_deref()?, around.skloader_dir.as_deref()?);
-    let chosen = codemods::chosen(mods_dir).ok().filter(|c| !c.is_empty())?;
+    let (mods_dir, dir) = (around.mods_dir.as_deref()?, around.gethooked_dir.as_deref()?);
+    if let Err(e) = codemods::take_switches(mods_dir, dir) {
+        skradle_core::log::warn("mods", format!("switches made in the game: {e}"));
+    }
+    let chosen = codemods::chosen(mods_dir, dir).ok().filter(|c| !c.is_empty())?;
     Some(CodeMods {
         jar: codemods::runtime_jar(dir),
         mods_dir: mods_dir.to_owned(),
@@ -202,13 +205,15 @@ pub fn prepare(
     let game_files = Inputs::read(&core_install)
         .map_err(|e| LaunchError::Prepare(format!("could not read the game's files: {e}")))?;
     let options = direct_options(settings);
+    let code_mods = code_mods(around);
+    // Without code mods there is no `/mods` window to change anything in.
+    let live = code_mods.as_ref().map(|m| skradle_core::graphics::live_file(&m.run_dir));
     // The master switch: off means no agent, so the planner keeps the game's own Java.
     let graphics = around
         .agent_jar
         .as_deref()
         .filter(|_| settings.graphics_enabled)
-        .map(|jar| agent_args(jar, &graphics_settings(settings)));
-    let code_mods = code_mods(around);
+        .map(|jar| agent_args(jar, &graphics_settings(settings), live.as_deref()));
     // Only what is known locally: Steam keeps its own install up to date, so it is never "pending".
     let update_pending = install.kind != Kind::Steam
         && pending::is_pending(&game_files.getdown_txt, around.known_remote_version.as_deref());
@@ -220,7 +225,7 @@ pub fn prepare(
             around.server.as_ref().map_or("official", |s| s.host.as_str()),
             around.mods_dir.is_some(),
             around.agent_jar.is_some(),
-            code_mods.as_ref().map_or(0, |c| c.chosen.len()),
+            code_mods.as_ref().map_or(0, |c| c.chosen.iter().filter(|m| m.on).count()),
         ),
     );
 
@@ -350,7 +355,7 @@ pub fn start_alt(mut request: Request) -> Result<(), LaunchError> {
     let machine = Machine::current();
     let mut around = Surroundings::detect();
     around.steam_running = true;
-    around.skloader_dir = None;
+    around.gethooked_dir = None;
     let report = |_: Step| {};
     let mut effects = Deferred { inner: RealEffects, report: &report, cancelled: &|| false };
     let (spec, kind) = prepare(&request, &machine, &around, &mut effects)?;
@@ -798,26 +803,26 @@ mod tests {
     #[test]
     fn only_allowed_code_mods_reach_the_game_and_none_reach_an_alt_client() {
         let w = world();
-        let (mods, dir) = (w.dir.path().join("mods"), w.dir.path().join("skloader"));
+        let (mods, dir) = (w.dir.path().join("mods"), w.dir.path().join("gethooked"));
         fs::create_dir_all(&mods).unwrap();
         fs::create_dir_all(&dir).unwrap();
-        fs::write(dir.join("skloader.jar"), b"jar").unwrap();
+        fs::write(dir.join("gethooked.jar"), b"jar").unwrap();
         let file = "hello.zip".to_owned();
         let mut zip = skradle_core::jar::Jar::default();
         zip.set("mod.json", br#"{"mod":{"type":"code","id":"hello"}}"#.to_vec()).unwrap();
         fs::write(mods.join(&file), zip.to_bytes().unwrap()).unwrap();
-        let around = Surroundings { mods_dir: Some(mods.clone()), skloader_dir: Some(dir.clone()), ..around() };
+        let around = Surroundings { mods_dir: Some(mods.clone()), gethooked_dir: Some(dir.clone()), ..around() };
         let start = |around: &Surroundings| {
             let mut fx = Recorder::default();
             let (spec, _) = prepare(&w.request, &w.machine, around, &mut fx).unwrap();
-            let runs = arg_strings(&spec).iter().any(|a| a.contains("skloader.jar="));
+            let runs = arg_strings(&spec).iter().any(|a| a.contains("gethooked.jar="));
             assert_eq!(runs, fx.calls.contains(&"code mods"));
             runs && dir.join("run").join(&file).is_file()
         };
         assert!(!start(&around), "not allowed yet");
         skradle_core::mods::list::allow_code(&mods, std::slice::from_ref(&file)).unwrap();
         assert!(start(&around));
-        assert!(!start(&Surroundings { skloader_dir: None, ..around.clone() }), "as the alt client asks for it");
+        assert!(!start(&Surroundings { gethooked_dir: None, ..around.clone() }), "as the alt client asks for it");
         skradle_core::mods::list::set_enabled(&mods, &file, false).unwrap();
         assert!(!start(&around), "switched off");
     }

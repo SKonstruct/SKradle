@@ -1,16 +1,64 @@
 //! The graphics agent's JVM arguments, built from the Graphics page's settings.
 //!
-//! The agent (`skgfx-agent.jar`, from the `skgfx` repository) is a Java agent: `-javaagent:<jar>` plus
-//! `-Dskgfx.*` system properties (see that repository's README for what each one does). The page's anti-aliasing
+//! The agent (`skgfx-agent.jar`, from the `gethooked` repository) is a Java agent: `-javaagent:<jar>` plus
+//! `-Dskgfx.*` system properties (see its `docs/skgfx.md` for what each one does). The page's anti-aliasing
 //! choice has no agent property (supersampling is the render scale), so it is not translated here.
 //!
 //! The arguments are passed to the game's direct launch as separate arguments, never through a shell, so a jar
 //! path with spaces needs no quoting.
 
-use std::path::Path;
+use std::io;
+use std::path::{Path, PathBuf};
 
 /// The agent's `skgfx.fx.quality` levels, cheapest first.
 pub const SHADER_QUALITIES: [&str; 4] = ["low", "medium", "high", "ultra"];
+
+/// Where the agent writes what the player changes in the game's `/mods` window (its `skgfx.live` property).
+pub fn live_file(run_dir: &Path) -> PathBuf {
+    run_dir.join("graphics.txt")
+}
+
+/// What the player changed in the game, in the page's own units.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct GraphicsChanges {
+    pub render_scale_percent: Option<u32>,
+    pub sharpening_percent: Option<u32>,
+    pub sharp_hud: Option<bool>,
+    pub shader_effects: Option<bool>,
+    pub shader_quality: Option<u32>,
+    pub show_fps: Option<bool>,
+}
+
+/// Reads the agent's `skgfx.<name>=<value>` lines. Anything unknown or unreadable is left out.
+fn changes(text: &str) -> GraphicsChanges {
+    let mut c = GraphicsChanges::default();
+    for (name, value) in text.lines().filter_map(|l| l.trim().strip_prefix("skgfx.")?.split_once('=')) {
+        let percent =
+            || value.parse::<f32>().ok().filter(|v| (0.0..=4.0).contains(v)).map(|v| (v * 100.0).round() as u32);
+        let on = || value.parse::<bool>().ok();
+        match name {
+            "scale" => c.render_scale_percent = percent(),
+            "sharpen" => c.sharpening_percent = percent(),
+            "hudsplit" => c.sharp_hud = on(),
+            "fx" => c.shader_effects = on(),
+            "fx.quality" => c.shader_quality = SHADER_QUALITIES.iter().position(|q| *q == value).map(|i| i as u32),
+            "counter" => c.show_fps = on(),
+            _ => {}
+        }
+    }
+    c
+}
+
+/// Takes what the player changed in the game over, once: the file is gone afterwards. `None` without one.
+pub fn take_changes(run_dir: &Path) -> io::Result<Option<GraphicsChanges>> {
+    let path = live_file(run_dir);
+    let bytes = match crate::bounded::read_regular(&path, 64 * 1024) {
+        Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(None),
+        other => other?,
+    };
+    std::fs::remove_file(path)?;
+    Ok(Some(changes(&String::from_utf8_lossy(&bytes))))
+}
 
 /// The Graphics page's values, in the page's own units.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -45,8 +93,9 @@ fn fraction(percent: u32) -> String {
 }
 
 /// `-javaagent:<jar>` followed by the properties. Values are clamped to the agent's ranges, so a hand-edited
-/// settings file cannot make the agent refuse to start.
-pub fn agent_args(agent_jar: &Path, settings: &GraphicsSettings) -> Vec<String> {
+/// settings file cannot make the agent refuse to start. `live` lets the game's `/mods` window change them (an agent that
+/// does not know it ignores it).
+pub fn agent_args(agent_jar: &Path, settings: &GraphicsSettings, live: Option<&Path>) -> Vec<String> {
     let mut args = vec![format!("-javaagent:{}", agent_jar.display())];
     args.push(format!("-Dskgfx.scale={}", fraction(settings.render_scale_percent.clamp(25, 400))));
     args.push(format!("-Dskgfx.sharpen={}", fraction(settings.sharpening_percent.min(100))));
@@ -55,6 +104,9 @@ pub fn agent_args(agent_jar: &Path, settings: &GraphicsSettings) -> Vec<String> 
     }
     if settings.shader_effects {
         args.push("-Dskgfx.fx=true".to_owned());
+    }
+    // Also while the effects are off, when the game can switch them on.
+    if settings.shader_effects || live.is_some() {
         let quality = SHADER_QUALITIES[(settings.shader_quality as usize).min(SHADER_QUALITIES.len() - 1)];
         args.push(format!("-Dskgfx.fx.quality={quality}"));
     }
@@ -64,6 +116,9 @@ pub fn agent_args(agent_jar: &Path, settings: &GraphicsSettings) -> Vec<String> 
     if settings.frame_generation {
         args.push("-Dskgfx.fg=true".to_owned());
         args.push(format!("-Dskgfx.fg.target={}", settings.target_fps.min(1000)));
+    }
+    if let Some(file) = live {
+        args.push(format!("-Dskgfx.live={}", file.display()));
     }
     args
 }
@@ -96,7 +151,7 @@ mod tests {
 
     #[test]
     fn the_basic_arguments() {
-        let args = agent_args(&PathBuf::from("/opt/skgfx/skgfx-agent.jar"), &plain());
+        let args = agent_args(&PathBuf::from("/opt/skgfx/skgfx-agent.jar"), &plain(), None);
         assert_eq!(args, ["-javaagent:/opt/skgfx/skgfx-agent.jar", "-Dskgfx.scale=1", "-Dskgfx.sharpen=0"]);
     }
 
@@ -112,7 +167,7 @@ mod tests {
             frame_generation: true,
             target_fps: 144,
         };
-        let args = agent_args(&PathBuf::from("/Users/a b/skgfx agent.jar"), &settings);
+        let args = agent_args(&PathBuf::from("/Users/a b/skgfx agent.jar"), &settings, None);
         assert_eq!(args[0], "-javaagent:/Users/a b/skgfx agent.jar");
         for wanted in [
             "-Dskgfx.scale=1.5",
@@ -129,6 +184,31 @@ mod tests {
     }
 
     #[test]
+    fn changes_made_in_the_game_are_taken_over_once() {
+        let dir = tempfile::tempdir().unwrap();
+        assert_eq!(take_changes(dir.path()).unwrap(), None);
+        let file = live_file(dir.path());
+        assert!(
+            agent_args(Path::new("a.jar"), &plain(), Some(&file)).contains(&format!("-Dskgfx.live={}", file.display()))
+        );
+        std::fs::write(
+            &file,
+            "skgfx.scale=1.1\nskgfx.sharpen=0.35\nskgfx.hudsplit=true\nskgfx.fx=maybe\nskgfx.fx.quality=low\nskgfx.fg=true\nx\n",
+        )
+        .unwrap();
+        let want = GraphicsChanges {
+            render_scale_percent: Some(110),
+            sharpening_percent: Some(35),
+            sharp_hud: Some(true),
+            shader_quality: Some(0),
+            ..GraphicsChanges::default()
+        };
+        assert_eq!(take_changes(dir.path()).unwrap(), Some(want));
+        assert_eq!(take_changes(dir.path()).unwrap(), None);
+        assert_eq!(changes("skgfx.scale=NaN\nskgfx.sharpen=-1\nskgfx.fx.quality=best"), GraphicsChanges::default());
+    }
+
+    #[test]
     fn out_of_range_values_are_clamped() {
         let settings = GraphicsSettings {
             render_scale_percent: 5000,
@@ -140,13 +220,13 @@ mod tests {
             frame_generation: true,
             target_fps: 99_999,
         };
-        let args = agent_args(Path::new("a.jar"), &settings);
+        let args = agent_args(Path::new("a.jar"), &settings, None);
         assert!(args.contains(&"-Dskgfx.scale=4".to_owned()));
         assert!(args.contains(&"-Dskgfx.sharpen=1".to_owned()));
         assert!(args.contains(&"-Dskgfx.fg.target=1000".to_owned()));
         let shaders = GraphicsSettings { shader_effects: true, shader_quality: 9, ..plain() };
-        assert!(agent_args(Path::new("a.jar"), &shaders).contains(&"-Dskgfx.fx.quality=ultra".to_owned()));
+        assert!(agent_args(Path::new("a.jar"), &shaders, None).contains(&"-Dskgfx.fx.quality=ultra".to_owned()));
         let tiny = GraphicsSettings { render_scale_percent: 1, ..plain() };
-        assert!(agent_args(Path::new("a.jar"), &tiny).contains(&"-Dskgfx.scale=0.25".to_owned()));
+        assert!(agent_args(Path::new("a.jar"), &tiny, None).contains(&"-Dskgfx.scale=0.25".to_owned()));
     }
 }

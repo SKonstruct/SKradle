@@ -231,6 +231,111 @@
     </message>
 </context>
 <context>
+    <name>CodeModRow</name>
+    <message>
+        <source>Did not run last time</source>
+        <translation>L’ultima volta non è partita</translation>
+    </message>
+    <message>
+        <source>enabled</source>
+        <translation>attivata</translation>
+    </message>
+    <message>
+        <source>disabled</source>
+        <translation>disattivata</translation>
+    </message>
+    <message>
+        <source>by %1</source>
+        <translation>di %1</translation>
+    </message>
+    <message>
+        <source>Settings of %1</source>
+        <translation>Impostazioni di %1</translation>
+    </message>
+    <message>
+        <source>Remove %1</source>
+        <translation>Rimuovi %1</translation>
+    </message>
+    <message>
+        <source>Enable %1</source>
+        <translation>Attiva %1</translation>
+    </message>
+    <message>
+        <source>Download</source>
+        <translation>Scarica</translation>
+    </message>
+    <message>
+        <source>Download %1</source>
+        <translation>Scarica %1</translation>
+    </message>
+</context>
+<context>
+    <name>CodeModsView</name>
+    <message>
+        <source>Small extras that run inside the game and keep working when it updates. Each one stays off until you switch it on, and a change counts from the next time the game starts. In the game, /mods switches them at once.</source>
+        <translation>Piccoli extra che girano dentro il gioco e continuano a funzionare quando si aggiorna. Ognuno resta disattivato finché non lo attivi, e una modifica vale dal prossimo avvio del gioco. Nel gioco, /mods li cambia subito.</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Riprova</translation>
+    </message>
+    <message>
+        <source>Your code mods</source>
+        <translation>Le tue mod con codice</translation>
+    </message>
+    <message>
+        <source>Available</source>
+        <translation>Disponibili</translation>
+    </message>
+    <message>
+        <source>Downloading…</source>
+        <translation>Download…</translation>
+    </message>
+    <message>
+        <source>Download all</source>
+        <translation>Scarica tutte</translation>
+    </message>
+    <message>
+        <source>Code mods to download</source>
+        <translation>Mod con codice da scaricare</translation>
+    </message>
+    <message>
+        <source>Looking for code mods…</source>
+        <translation>Ricerca delle mod con codice…</translation>
+    </message>
+    <message>
+        <source>No code mods</source>
+        <translation>Nessuna mod con codice</translation>
+    </message>
+    <message>
+        <source>There are none to download right now.</source>
+        <translation>Al momento non ce ne sono da scaricare.</translation>
+    </message>
+    <message>
+        <source>Look again</source>
+        <translation>Cerca di nuovo</translation>
+    </message>
+</context>
+<context>
+    <name>CodeSettingsDialog</name>
+    <message>
+        <source>Settings of %1</source>
+        <translation>Impostazioni di %1</translation>
+    </message>
+    <message>
+        <source>They count at once, also while the game runs.</source>
+        <translation>Valgono subito, anche mentre il gioco è in esecuzione.</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Annulla</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Salva</translation>
+    </message>
+</context>
+<context>
     <name>ConfirmDialog</name>
     <message>
         <source>Confirm</source>
@@ -744,6 +849,27 @@
     </message>
 </context>
 <context>
+    <name>ModUpdates</name>
+    <message>
+        <source>A mod was updated and waits for your OK on the Mods page</source>
+        <translation>Una mod è stata aggiornata e attende la tua conferma nella pagina Mod</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n code mod(s) updated</source>
+        <translation>
+            <numerusform>%n mod con codice aggiornata</numerusform>
+            <numerusform>%n mod con codice aggiornate</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>SirDank’s Modpack was updated (%n file(s))</source>
+        <translation>
+            <numerusform>SirDank’s Modpack è stato aggiornato (%n file)</numerusform>
+            <numerusform>SirDank’s Modpack è stato aggiornato (%n file)</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>ModsPage</name>
     <message>
         <source>All</source>
@@ -760,10 +886,6 @@
     <message>
         <source>added as Sharp HUD (2).zip</source>
         <translation>aggiunto come Sharp HUD (2).zip</translation>
-    </message>
-    <message>
-        <source>Code mods are up to date</source>
-        <translation>Le mod di codice sono aggiornate</translation>
     </message>
     <message>
         <source>Could not open the mods folder.</source>
@@ -816,17 +938,6 @@
             <numerusform>%n mod disabilitate</numerusform>
         </translation>
     </message>
-    <message numerus="yes">
-        <source>%n code mod(s) installed</source>
-        <translation>
-            <numerusform>%n mod di codice installata</numerusform>
-            <numerusform>%n mod di codice installate</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>No code mods were installed</source>
-        <translation>Nessuna mod di codice installata</translation>
-    </message>
     <message>
         <source>Preset switched</source>
         <translation>Preset cambiato</translation>
@@ -876,10 +987,6 @@
     <message>
         <source>Open the mods folder</source>
         <translation>Apri la cartella delle mod</translation>
-    </message>
-    <message>
-        <source>Code mods (trial)…</source>
-        <translation>Mod di codice (prova)…</translation>
     </message>
     <message>
         <source>Add mods…</source>
@@ -936,29 +1043,6 @@
     <message>
         <source>Removed %1 (dropped from SirDank’s Modpack)</source>
         <translation>Rimosso %1 (escluso da SirDank’s Modpack)</translation>
-    </message>
-    <message>
-        <source>Code mods (trial)</source>
-        <translation>Mod di codice (prova)</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n code mod(s) need your answer.</source>
-        <translation>
-            <numerusform>%n mod di codice richiede una tua risposta.</numerusform>
-            <numerusform>%n mod di codice richiedono una tua risposta.</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>An update is available.</source>
-        <translation>È disponibile un aggiornamento.</translation>
-    </message>
-    <message>
-        <source>Installing…</source>
-        <translation>Installazione…</translation>
-    </message>
-    <message>
-        <source>Update</source>
-        <translation>Aggiorna</translation>
     </message>
     <message>
         <source>Code mods need another Java</source>
@@ -1104,6 +1188,48 @@
         <translation>Riprova</translation>
     </message>
     <message>
+        <source>the new version wants more than before, so it is off until you switch it on again</source>
+        <translation>la nuova versione chiede più di prima, quindi resta disattivata finché non la riattivi</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n code mod(s) downloaded. Switch on the ones you want.</source>
+        <translation>
+            <numerusform>%n mod con codice scaricata. Attiva quelle che vuoi.</numerusform>
+            <numerusform>%n mod con codice scaricate. Attiva quelle che vuoi.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n code mod(s) updated</source>
+        <translation>
+            <numerusform>%n mod con codice aggiornata</numerusform>
+            <numerusform>%n mod con codice aggiornate</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Settings saved</source>
+        <translation>Impostazioni salvate</translation>
+    </message>
+    <message>
+        <source>The settings could not be saved</source>
+        <translation>Impossibile salvare le impostazioni</translation>
+    </message>
+    <message>
+        <source>The code mods could not be downloaded</source>
+        <translation>Impossibile scaricare le mod con codice</translation>
+    </message>
+    <message>
+        <source>Kind of mods</source>
+        <translation>Tipo di mod</translation>
+    </message>
+    <message>
+        <source>Resource mods</source>
+        <translation>Mod di risorse</translation>
+    </message>
+    <message>
+        <source>Code mods [WIP]</source>
+        <translation>Mod con codice [WIP]</translation>
+    </message>
+    <message>
         <source>Selecting and switching</source>
         <translation>Selezione e attivazione</translation>
     </message>
@@ -1230,25 +1356,6 @@
         <source>Allow and turn on</source>
         <translation>Autorizza e attiva</translation>
     </message>
-    <message numerus="yes">
-        <source>Install %n code mod(s)?</source>
-        <translation>
-            <numerusform>Installare %n mod di codice?</numerusform>
-            <numerusform>Installare %n mod di codice?</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>It wants to %1.</source>
-        <translation>Vuole %1.</translation>
-    </message>
-    <message>
-        <source>These mods run as programs inside the game. They were built from public source code, but nothing confines them: only allow them if you trust SKonstruct.</source>
-        <translation>Queste mod funzionano come programmi all’interno del gioco. Sono state compilate da codice sorgente pubblico, ma nulla le isola: autorizzale solo se ti fidi di SKonstruct.</translation>
-    </message>
-    <message>
-        <source>Allow and install</source>
-        <translation>Autorizza e installa</translation>
-    </message>
     <message>
         <source>Download Java?</source>
         <translation>Scaricare Java?</translation>
@@ -1318,6 +1425,10 @@
     <message>
         <source>use the game&apos;s own code</source>
         <translation>usare il codice del gioco</translation>
+    </message>
+    <message>
+        <source>It wants to %1.</source>
+        <translation>Vuole %1.</translation>
     </message>
     <message>
         <source>%1 MB</source>
@@ -2562,10 +2673,6 @@ URL del contenuto: %4</translation>
         <translation>Aggiorna automaticamente</translation>
     </message>
     <message>
-        <source>Looks for a newer SKradle a moment after it starts and downloads it in the background. You choose when to install. &quot;Check for updates&quot; in About works either way.</source>
-        <translation>Cerca una versione più recente di SKradle poco dopo l&apos;avvio e la scarica in secondo piano. Scegli tu quando installarla. &quot;Controlla aggiornamenti&quot; in Informazioni funziona in entrambi i casi.</translation>
-    </message>
-    <message>
         <source>Send crash reports</source>
         <translation>Invia segnalazioni di arresto anomalo</translation>
     </message>
@@ -2804,6 +2911,10 @@ URL del contenuto: %4</translation>
     <message>
         <source>Graphics enhancements need Java 24 or newer with the java.instrument module. None was found, so the game starts without them. The game&apos;s own runtime cannot load them. SKradle can download one for you.</source>
         <translation>I miglioramenti grafici richiedono Java 24 o successivo con il modulo java.instrument. Non ne è stato trovato nessuno, quindi il gioco si avvia senza. Il runtime stesso del gioco non può caricarli. SKradle può scaricarne uno per te.</translation>
+    </message>
+    <message>
+        <source>A moment after it starts, SKradle updates the mods it installed (SirDank’s Modpack and code mods) and downloads a newer SKradle in the background. You choose when to install that. &quot;Check for updates&quot; in About works either way.</source>
+        <translation>Poco dopo l&apos;avvio, SKradle aggiorna le mod che ha installato (SirDank’s Modpack e mod con codice) e scarica in secondo piano una versione più recente di SKradle. Scegli tu quando installarla. &quot;Controlla aggiornamenti&quot; in Informazioni funziona in entrambi i casi.</translation>
     </message>
     <message>
         <source>Reset game files</source>
@@ -3061,10 +3172,6 @@ URL del contenuto: %4</translation>
         <translation>Apri %1 qui</translation>
     </message>
     <message>
-        <source>These open inside SKradle and remember your sign-in, like a browser would. The sites are not part of SKradle or the game.</source>
-        <translation>Si aprono all&apos;interno di SKradle e memorizzano il tuo accesso, come farebbe un browser. I siti non fanno parte di SKradle né del gioco.</translation>
-    </message>
-    <message>
         <source>This computer has no built-in web view, so the sites open in your browser, which keeps your sign-in as usual.</source>
         <translation>Questo computer non dispone di una visualizzazione web integrata, quindi i siti si aprono nel tuo browser, che mantiene il tuo accesso come di consueto.</translation>
     </message>
@@ -3241,6 +3348,10 @@ URL del contenuto: %4</translation>
         <translation>Il launcher di Spiral Knights per iPhone e iPad, dallo stesso team di SKradle.</translation>
     </message>
     <message>
+        <source>The experimental Spiral Knights launcher for the Nintendo Switch, from the same team as SKradle.</source>
+        <translation>Il launcher sperimentale di Spiral Knights per Nintendo Switch, dallo stesso team di SKradle.</translation>
+    </message>
+    <message>
         <source>Imports 3D models (.dae, .obj) into the game&apos;s model format. A Windows program (GPL-3.0); other systems run it from source.</source>
         <translation>Importa modelli 3D (.dae, .obj) nel formato dei modelli del gioco. È un programma per Windows (GPL-3.0); sugli altri sistemi va eseguito dal codice sorgente.</translation>
     </message>
@@ -3255,10 +3366,6 @@ URL del contenuto: %4</translation>
     <message>
         <source>Open %1 on GitHub</source>
         <translation>Apri %1 su GitHub</translation>
-    </message>
-    <message>
-        <source>SKapsule and SKapsule-iOS are made by the SKonstruct team. The other tools are made by other people. All of them open in your browser, and none is part of the game.</source>
-        <translation>SKapsule e SKapsule-iOS sono realizzati dal team SKonstruct. Gli altri strumenti sono realizzati da altre persone. Tutti si aprono nel browser e nessuno fa parte del gioco.</translation>
     </message>
     <message>
         <source>Reload the page</source>

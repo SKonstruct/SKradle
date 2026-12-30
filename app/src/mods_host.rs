@@ -8,6 +8,7 @@ use std::sync::Mutex;
 use std::time::{Duration, SystemTime};
 
 use serde::Serialize;
+use skradle_core::codemods;
 use skradle_core::jar::write_atomic;
 use skradle_core::mods::import::import_file;
 use skradle_core::mods::tags::{tags_of, Tag};
@@ -25,10 +26,26 @@ pub fn mods_dir() -> Option<PathBuf> {
     crate::settings::data_dir().map(|d| d.join("SKradle").join("mods"))
 }
 
-/// skloader's folder (`skradle_core::codemods`): next to `SKRADLE_MODS_DIR` when that is set (tests), else in the data
+/// gethooked's folder (`skradle_core::codemods`): next to `SKRADLE_MODS_DIR` when that is set (tests), else in the data
 /// folder.
-pub fn skloader_dir() -> Option<PathBuf> {
-    mods_dir().and_then(|d| d.parent().map(|p| p.join("skloader")))
+pub fn gethooked_dir() -> Option<PathBuf> {
+    mods_dir().and_then(|d| d.parent().map(|p| p.join("gethooked")))
+}
+
+/// Saves what the player changed on the Graphics page of the game's `/mods` window.
+pub fn take_graphics() {
+    if crate::options::get().is_test_run() {
+        return;
+    }
+    let Some(run) = gethooked_dir().map(|d| codemods::run_dir(&d)) else { return };
+    match skradle_core::graphics::take_changes(&run) {
+        Ok(None) => {}
+        Ok(Some(c)) => {
+            skradle_core::log::info("graphics", format!("changed in the game: {c:?}"));
+            crate::settings::global().update(|s| s.apply_graphics(&c));
+        }
+        Err(e) => log_raw("graphics changed in the game", &e.to_string()),
+    }
 }
 
 /// `file:///...` for a local path, percent-encoded, with the drive letter form on Windows.
@@ -150,8 +167,17 @@ pub struct ItemView {
     pub enabled: bool,
     /// It has code the player has not allowed yet: switching it on asks first.
     pub needs_ok: bool,
-    /// A code mod: skloader runs it, which takes a Java that can load an agent.
+    /// A code mod: gethooked runs it, which takes a Java that can load an agent.
     pub runs_code: bool,
+    /// A code mod's name for gethooked.
+    pub id: String,
+    /// What a code mod reaches for beyond the mod API.
+    pub uses: Vec<String>,
+    pub settings: Vec<SettingView>,
+    /// Exactly the file SKradle downloaded from the gethooked project.
+    pub from_pack: bool,
+    /// Why gethooked left this version off the last time the game ran, in its own words.
+    pub last_problem: String,
     /// Why it cannot be used; `None` for a mod that scanned.
     pub error: Option<String>,
     /// The engine's own text for `error`, for a tooltip; empty when there is no error.
@@ -166,6 +192,14 @@ pub struct ItemView {
     pub search: String,
     /// Mods that change some of the same files; the one lower in the list wins those files.
     pub conflicts: Vec<ConflictView>,
+}
+
+/// One choice of a code mod, with what is chosen now.
+#[derive(Debug, Serialize, PartialEq)]
+pub struct SettingView {
+    #[serde(flatten)]
+    pub setting: skradle_core::mods::metadata::Setting,
+    pub value: String,
 }
 
 /// One conflict as seen from one of the two mods.
@@ -297,15 +331,16 @@ pub fn plain_code_mods_error(raw: &str) -> String {
 }
 
 /// What a sync of the code mods did, for the page.
-pub fn code_mods_outcome(report: &skradle_core::codemods::SyncReport) -> Outcome {
+pub fn code_mods_outcome(report: &codemods::SyncReport) -> Outcome {
     for (what, why) in &report.failed {
         log_raw(what, why);
     }
-    let plain = |why: &str| if why.contains("is in the way") { capitalised(why) } else { plain_pack_file(why) };
     Outcome {
         kind: "code-mods",
-        ok: report.installed.len(),
-        failed: report.failed.iter().map(|(what, why)| (what.clone(), plain(why))).collect(),
+        ok: report.added.len(),
+        updated: report.updated.len(),
+        ask_again: report.ask_again.clone(),
+        failed: report.failed.iter().map(|(what, why)| (what.clone(), plain_pack_file(why))).collect(),
         ..Outcome::default()
     }
 }
@@ -369,7 +404,12 @@ pub fn item_view(dir: &Path, m: &InstalledMod, game_version: Option<&str>, cache
         size,
         enabled: m.enabled,
         needs_ok: m.needs_ok,
-        runs_code: m.parsed.as_ref().is_ok_and(Mod::runs_in_skloader),
+        runs_code: m.parsed.as_ref().is_ok_and(Mod::runs_in_gethooked),
+        id: String::new(),
+        uses: Vec::new(),
+        settings: Vec::new(),
+        from_pack: false,
+        last_problem: String::new(),
         error: None,
         error_detail: String::new(),
         warnings: Vec::new(),
@@ -396,6 +436,7 @@ pub fn item_view(dir: &Path, m: &InstalledMod, game_version: Option<&str>, cache
             v.version = info.version.clone().unwrap_or_default();
             v.author = info.author.clone().unwrap_or_default();
             v.description = info.description.clone().unwrap_or_default();
+            v.uses = info.uses.clone();
             v.tags = tags_of(scanned).into_iter().filter(|t| *t != Tag::Broken).map(Tag::id).collect();
             v.parts = scanned.parts.len();
             v.files = scanned.parts.iter().map(|p| p.applicable_files().count()).sum();
@@ -566,12 +607,16 @@ pub fn set_auto_sort(dir: &Path, on: bool) {
 
 /// Scans the folder. A missing folder is an empty list.
 pub fn build_listing(dir: &Path, game_version: Option<&str>) -> Listing {
+    if let Some(Err(e)) = gethooked_dir().map(|d| codemods::take_switches(dir, &d)) {
+        log_raw("switches made in the game", &e.to_string());
+    }
     match mods::list_mods(dir) {
         Ok(found) => {
             let cache = icon_cache_dir();
             let mut items: Vec<ItemView> =
                 found.iter().map(|m| item_view(dir, m, game_version, cache.as_deref())).collect();
             attach_conflicts(&mut items, &mods::conflicts(&found));
+            add_code_facts(dir, &mut items, &found);
             if let Some(cache) = &cache {
                 let used = items.iter().filter_map(|i| i.image.rsplit('/').next().map(str::to_owned)).collect();
                 prune_icon_cache(cache, &used);
@@ -584,7 +629,7 @@ pub fn build_listing(dir: &Path, game_version: Option<&str>) -> Listing {
                     builtin: p.builtin,
                     needs_ok: items
                         .iter()
-                        .filter(|i| i.needs_ok && p.files.contains(&i.file))
+                        .filter(|i| i.needs_ok && !i.runs_code && p.files.contains(&i.file))
                         .map(|i| i.file.clone())
                         .collect(),
                     name: p.name,
@@ -609,12 +654,56 @@ pub fn build_listing(dir: &Path, game_version: Option<&str>) -> Listing {
     }
 }
 
+/// What only code mods have: where they came from, their settings and why one did not run.
+fn add_code_facts(dir: &Path, items: &mut [ItemView], found: &[InstalledMod]) {
+    if !items.iter().any(|i| i.runs_code) {
+        return;
+    }
+    let from_pack = codemods::from_pack(dir);
+    let gethooked = gethooked_dir();
+    let mut problems = gethooked.as_deref().map(codemods::last_problems).unwrap_or_default();
+    for (item, m) in items.iter_mut().zip(found).filter(|(i, _)| i.runs_code) {
+        let Ok(parsed) = &m.parsed else { continue };
+        item.from_pack = from_pack.contains(&item.file);
+        item.id = parsed.info.id.clone().unwrap_or_default();
+        let saved = gethooked.as_deref().map(|d| codemods::settings(d, &item.id)).unwrap_or_default();
+        item.settings = parsed
+            .info
+            .settings
+            .iter()
+            .map(|s| SettingView { value: saved.get(&s.key).unwrap_or(&s.default).clone(), setting: s.clone() })
+            .collect();
+        if item.enabled {
+            item.last_problem = problems.remove(&(item.id.clone(), item.version.clone())).unwrap_or_default();
+        }
+    }
+}
+
+/// Saves what the player set for a code mod; `changes` is a JSON object of key to text.
+pub fn save_code_settings(id: &str, changes: &str) -> Outcome {
+    let mut out = Outcome { kind: "code-settings", ..Outcome::default() };
+    let changes = serde_json::from_str(changes).unwrap_or_default();
+    match gethooked_dir().map(|d| codemods::save_settings(&d, id, &changes)) {
+        Some(Ok(())) => out.ok = 1,
+        Some(Err(e)) => {
+            log_raw(id, &e.to_string());
+            out.failed.push((id.to_owned(), plain_reason(&e.to_string())));
+        }
+        None => {}
+    }
+    out
+}
+
 /// What an action did, for the page's toast and report.
 #[derive(Debug, Default, Serialize, PartialEq)]
 pub struct Outcome {
-    /// `add`, `enable`, `disable`, `remove`, `preset...` or `code-mods`.
+    /// `add`, `enable`, `disable`, `remove`, `preset...`, `code-mods` or `code-settings`.
     pub kind: &'static str,
     pub ok: usize,
+    /// Code mods that were brought up to date.
+    pub updated: usize,
+    /// Updated code mods that want more than before, so they are off until the player switches them on again.
+    pub ask_again: Vec<String>,
     /// The names the added files have in the mods folder.
     pub added: Vec<String>,
     /// Files added under another name: (name asked for, name used).
@@ -742,6 +831,14 @@ fn fixture_png(size: u32, back: [u8; 3], front: [u8; 3]) -> Vec<u8> {
     out
 }
 
+/// As if gethooked had left one of the sample code mods off; needs `SKRADLE_MODS_DIR` to be the sample folder.
+pub fn write_fixture_status() -> std::io::Result<()> {
+    let Some(run) = gethooked_dir().map(|d| codemods::run_dir(&d)) else { return Ok(()) };
+    std::fs::create_dir_all(&run)?;
+    let status = r#"{"mods":{"quiet-doors":{"version":"1.0.0","on":false,"why":"this game build has no sound"}}}"#;
+    std::fs::write(run.join("status.json"), status)
+}
+
 /// Screenshot and self-test runs: a folder with mods in every state the page shows (pictures and none, long
 /// names, a file name that differs from the title, warnings, a broken file), never the player's own.
 pub fn write_fixtures(dir: &Path) -> std::io::Result<()> {
@@ -860,6 +957,34 @@ pub fn write_fixtures(dir: &Path) -> std::io::Result<()> {
         "Half Pack.modpack",
         zip(&[("mod.json", br#"{"mod":{"name":"Half Pack"}}"#), ("good.zip", &inner_a), ("bad.zip", b"not a zip")]),
     )?;
+    // Code mods as a download leaves them, one switched on, one that did not run and one with settings.
+    let code = |id: &str, name: &str, more: &str| {
+        let json = format!(
+            r#"{{"mod":{{"type":"code","api":1,"id":"{id}","name":"{name}","author":"Fixture Author","version":"1.0.0",{more}}}}}"#
+        );
+        zip(&[("mod.json", json.as_bytes()), ("a/B.class", b"class")])
+    };
+    write("room-timer.zip", code("room-timer", "Room timer", r#""description":"Shows how long you have been here.""#))?;
+    write(
+        "quiet-doors.zip",
+        code("quiet-doors", "Quiet doors", r#""description":"Doors open without a sound.","uses":["game"]"#),
+    )?;
+    write(
+        "tea-break.zip",
+        code(
+            "tea-break",
+            "Tea break",
+            r#""description":"Says when it is time for a break.","settings":[
+                {"key":"minutes","name":"Remind me after","hint":"Minutes of play","type":"number","default":60,"min":5,"max":600},
+                {"key":"clock","name":"Show the clock","type":"switch","default":true},
+                {"key":"style","name":"Style","type":"choice","options":["Quiet","Cheerful"],"default":"Quiet"},
+                {"key":"words","name":"What to say","type":"text","default":"Time for tea"}]"#,
+        ),
+    )?;
+    let code_files = ["room-timer.zip", "quiet-doors.zip", "tea-break.zip"].map(str::to_owned);
+    mods::list::switch_off_new(dir, &code_files)?;
+    mods::allow_code(dir, &code_files[1..2])?;
+    mods::set_enabled(dir, "quiet-doors.zip", true)?;
     // Pictures that cannot be used: the page falls back to the placeholder.
     write(
         "Bad Picture.zip",
@@ -999,7 +1124,7 @@ mod tests {
     }
 
     #[test]
-    fn only_a_code_mod_is_said_to_need_skloader() {
+    fn only_a_code_mod_is_said_to_need_gethooked() {
         let dir = tempfile::tempdir().unwrap();
         for kind in ["class", "code"] {
             let mut zip = skradle_core::jar::Jar::default();

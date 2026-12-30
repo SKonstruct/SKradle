@@ -45,6 +45,8 @@ pub mod qobject {
         #[qproperty(QString, pack_name, cxx_name = "packName", READ, WRITE, NOTIFY)]
         /// Files a sync would download or delete, in "update".
         #[qproperty(i32, pack_changes, cxx_name = "packChanges", READ, WRITE, NOTIFY)]
+        /// In "update": some of it comes by itself, see `updatePack`.
+        #[qproperty(bool, pack_due, cxx_name = "packDue", READ, WRITE, NOTIFY)]
         /// JSON report of the last sync (`downloaded`, `skipped`, `deleted`, `failed`, `warnings`, `cancelled`);
         /// empty when there is none to show.
         #[qproperty(QString, pack_report, cxx_name = "packReport", READ, WRITE, NOTIFY)]
@@ -52,8 +54,8 @@ pub mod qobject {
         /// "syncing" or "error" (`codeMessage` says why).
         #[qproperty(QString, code_state, cxx_name = "codeState", READ, WRITE, NOTIFY)]
         #[qproperty(QString, code_message, cxx_name = "codeMessage", READ, WRITE, NOTIFY)]
-        /// In "ready", JSON of `{changes, ask}`: files a sync would change, and the mods (`id`, `name`, `version`,
-        /// `author`, `description`, `uses`) the player must be asked about first.
+        /// In "ready", JSON of `{updates, new}`: files a sync brings up to date, and the mods (`id`, `name`, `version`,
+        /// `author`, `description`, `uses`) that are offered and not here.
         #[qproperty(QString, code_offer, cxx_name = "codeOffer", READ, WRITE, NOTIFY)]
         /// An earlier sync installed code mods.
         #[qproperty(bool, code_installed, cxx_name = "codeInstalled", READ, WRITE, NOTIFY)]
@@ -121,6 +123,16 @@ pub mod qobject {
         #[cxx_name = "syncPack"]
         fn sync_pack(self: Pin<&mut ModsModel>);
 
+        /// Looks for updates of the modpack and of the code mods, each only if it is installed.
+        #[qinvokable]
+        #[cxx_name = "checkInstalled"]
+        fn check_installed(self: Pin<&mut ModsModel>);
+
+        /// Updates the modpack without having been asked: what the player removed or replaced stays as it is.
+        #[qinvokable]
+        #[cxx_name = "updatePack"]
+        fn update_pack(self: Pin<&mut ModsModel>);
+
         /// Stops the sync before the next file.
         #[qinvokable]
         #[cxx_name = "cancelSync"]
@@ -131,11 +143,21 @@ pub mod qobject {
         #[cxx_name = "checkCodeMods"]
         fn check_code_mods(self: Pin<&mut ModsModel>);
 
-        /// Installs and updates the code mods as the last check showed them. `accepted` is a JSON array of the ids the
-        /// player said yes to; a mod that needs a yes and has none is left as it is.
+        /// Brings the code mods up to date as the last check showed them and adds those in `want`, a JSON array of ids.
+        /// What it adds is off until the player switches it on.
         #[qinvokable]
         #[cxx_name = "syncCodeMods"]
-        fn sync_code_mods(self: Pin<&mut ModsModel>, accepted: &QString);
+        fn sync_code_mods(self: Pin<&mut ModsModel>, want: &QString);
+
+        /// Saves settings of a code mod: `changes` is a JSON object of key to text. The mod reads them when it starts.
+        #[qinvokable]
+        #[cxx_name = "saveCodeSettings"]
+        fn save_code_settings(self: Pin<&mut ModsModel>, id: &QString, changes: &QString);
+
+        /// Screenshots only: shows an offer ("new"), "syncing" or "error" whatever is true.
+        #[qinvokable]
+        #[cxx_name = "forceCode"]
+        fn force_code(self: Pin<&mut ModsModel>, state: &QString);
 
         /// Hides the last sync's report.
         #[qinvokable]
@@ -184,6 +206,7 @@ pub struct ModsModelRust {
     pack_total: i32,
     pack_name: QString,
     pack_changes: i32,
+    pack_due: bool,
     pack_report: QString,
     code_state: QString,
     code_message: QString,
@@ -223,6 +246,7 @@ impl Default for ModsModelRust {
             pack_total: 0,
             pack_name: QString::default(),
             pack_changes: 0,
+            pack_due: false,
             pack_report: QString::default(),
             code_state: QString::from("unknown"),
             code_message: QString::default(),
@@ -240,6 +264,12 @@ impl Default for ModsModelRust {
 }
 
 type Thread = CxxQtThread<qobject::ModsModel>;
+type PackSync = fn(
+    &std::path::Path,
+    &dyn sync::PackHttp,
+    &mut dyn FnMut(&sync::SyncProgress),
+    &dyn Fn() -> bool,
+) -> Result<SyncReport, sync::SyncError>;
 
 fn files_from_json(text: &QString) -> Vec<String> {
     serde_json::from_str::<Vec<String>>(&text.to_string()).unwrap_or_default()
@@ -422,6 +452,7 @@ impl qobject::ModsModel {
         let changes = status.to_download.len() + status.to_delete.len();
         self.as_mut().set_pack_changes(changes as i32);
         self.as_mut().set_pack_total(status.total as i32);
+        self.as_mut().set_pack_due(status.due);
         let state = if status.installed && status.has_changes() {
             "update"
         } else if !status.installed && !status.to_download.is_empty() {
@@ -464,7 +495,27 @@ impl qobject::ModsModel {
         }
     }
 
-    pub fn sync_pack(mut self: Pin<&mut Self>) {
+    pub fn check_installed(mut self: Pin<&mut Self>) {
+        let Some(dir) = self.dir.clone() else {
+            return;
+        };
+        if !sync::synced_files(&dir).is_empty() {
+            self.as_mut().check_pack();
+        }
+        if codemods::installed(&dir) {
+            self.check_code_mods();
+        }
+    }
+
+    pub fn sync_pack(self: Pin<&mut Self>) {
+        self.run_pack_sync(sync::sync_cancellable);
+    }
+
+    pub fn update_pack(self: Pin<&mut Self>) {
+        self.run_pack_sync(sync::update_cancellable);
+    }
+
+    fn run_pack_sync(mut self: Pin<&mut Self>, run: PackSync) {
         if self.busy || self.syncing() {
             return;
         }
@@ -487,7 +538,7 @@ impl qobject::ModsModel {
             move || {
                 let progress_thread = thread.clone();
                 let flag = cancel.clone();
-                let result = sync::sync_cancellable(
+                let result = run(
                     &dir,
                     &GithubHttp::new(),
                     &mut |p| {
@@ -537,10 +588,11 @@ impl qobject::ModsModel {
         work: impl FnOnce(&std::path::Path, &std::path::Path) -> Result<T, CodeModsError> + Send + 'static,
         done: impl FnOnce(Pin<&mut Self>, T) + Send + 'static,
     ) {
-        if self.busy || matches!(self.code_state.to_string().as_str(), "checking" | "syncing") {
+        // A check only reads, so it may run beside a scan.
+        if (self.busy && state == "syncing") || matches!(self.code_state.to_string().as_str(), "checking" | "syncing") {
             return;
         }
-        let (Some(mods), Some(dir)) = (self.dir.clone(), mods_host::skloader_dir()) else {
+        let (Some(mods), Some(dir)) = (self.dir.clone(), mods_host::gethooked_dir()) else {
             return;
         };
         self.as_mut().set_code_message(QString::default());
@@ -565,7 +617,7 @@ impl qobject::ModsModel {
     }
 
     fn show_offer(mut self: Pin<&mut Self>, check: &codemods::Check) {
-        let offer = json!({ "changes": check.changes, "ask": check.ask });
+        let offer = json!({ "updates": check.updates, "new": check.new });
         self.as_mut().set_code_installed(check.installed);
         self.as_mut().set_code_offer(QString::from(offer.to_string().as_str()));
         self.as_mut().set_code_state(QString::from("ready"));
@@ -585,16 +637,16 @@ impl qobject::ModsModel {
         );
     }
 
-    pub fn sync_code_mods(self: Pin<&mut Self>, accepted: &QString) {
+    pub fn sync_code_mods(self: Pin<&mut Self>, want: &QString) {
         let Some(index) = self.code_index.clone().filter(|_| !self.syncing()) else {
             return;
         };
-        let accepted = files_from_json(accepted);
+        let want = files_from_json(want);
         let version = self.game_version.clone();
         self.code_mods_then(
             "syncing",
             move |mods, dir| {
-                let report = codemods::sync(&Client::new(), mods, dir, &index, &accepted)?;
+                let report = codemods::sync(&Client::new(), mods, dir, &index, &want)?;
                 let listing = mods_host::build_listing(mods, Some(version.as_str()).filter(|v| !v.is_empty()));
                 Ok((report, codemods::check(mods, dir, &index), listing))
             },
@@ -604,6 +656,34 @@ impl qobject::ModsModel {
                 m.publish(&mods_host::code_mods_outcome(&report));
             },
         );
+    }
+
+    pub fn save_code_settings(mut self: Pin<&mut Self>, id: &QString, changes: &QString) {
+        if self.busy || self.syncing() {
+            return;
+        }
+        let (id, changes) = (id.to_string(), changes.to_string());
+        self.as_mut().scan_then(move |_| Some(mods_host::save_code_settings(&id, &changes)));
+    }
+
+    pub fn force_code(mut self: Pin<&mut Self>, state: &QString) {
+        let state = state.to_string();
+        let entry = |id: &str, name: &str, description: &str, uses: &[&str]| json!({ "id": id, "name": name, "version": "1.0.0", "author": "Fixture Author", "description": description, "uses": uses });
+        let new = [
+            entry("star-map", "Star map", "Names the stars above the camp.", &[]),
+            entry("echo-log", "Echo log", "Keeps what was said in a file on this computer.", &["files"]),
+        ];
+        let offer = if state == "new" { json!({ "updates": 0, "new": new }).to_string() } else { String::new() };
+        self.as_mut().set_code_offer(QString::from(offer.as_str()));
+        let message =
+            if state == "error" { mods_host::plain_code_mods_error("connection failed") } else { String::new() };
+        self.as_mut().set_code_message(QString::from(message.as_str()));
+        let state = match state.as_str() {
+            "new" => "ready",
+            "syncing" | "error" => state.as_str(),
+            _ => "unknown",
+        };
+        self.as_mut().set_code_state(QString::from(state));
     }
 
     pub fn cancel_sync(self: Pin<&mut Self>) {

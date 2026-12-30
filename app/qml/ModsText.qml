@@ -41,6 +41,9 @@ QtObject {
         }
         return id;
     }
+    function rightsLine(uses) {
+        return uses.length > 0 ? qsTr("It wants to %1.").arg(uses.map(u => rightLabel(u)).join(", ")) : "";
+    }
     function sizeText(bytes) {
         if (bytes >= 1048576)
             return qsTr("%1 MB").arg((bytes / 1048576).toFixed(bytes >= 10485760 ? 0 : 1));

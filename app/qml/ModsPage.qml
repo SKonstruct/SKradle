@@ -5,7 +5,8 @@ import QtQuick.Dialogs
 import QtQuick.Layouts
 
 // The player's mods folder: list, switches, tags found in the mods themselves, adding by drop or dialog, bulk actions
-// on a selection, and SirDank's Modpack. Everything shown comes from ModsModel (the core's scan).
+// on a selection, and SirDank's Modpack. Code mods, which run inside the game and replace none of its files, have a view of
+// their own. Everything shown comes from ModsModel (the core's scan).
 Item {
     id: page
 
@@ -22,7 +23,7 @@ Item {
     readonly property int tagsCol: width < 760 ? 132 : 220
     readonly property bool wide: scaffold.width >= 1060 - 224
 
-    readonly property var all: {
+    readonly property var everything: {
         if (shotEmpty)
             return [];
         try {
@@ -31,11 +32,15 @@ Item {
             return [];
         }
     }
+    readonly property var all: everything.filter(m => !m.runs_code)
+    readonly property var codeList: everything.filter(m => m.runs_code)
+    property string view: "mods"           // or "code"
+    readonly property bool codeView: view === "code" && gameOk
     readonly property var tags: {
         if (shotEmpty)
             return [];
         try {
-            return JSON.parse(ModsModel.tags);
+            return JSON.parse(ModsModel.tags).filter(t => all.some(m => m.tags.indexOf(t.id) >= 0));
         } catch (e) {
             return [];
         }
@@ -206,8 +211,10 @@ Item {
         issues = [];
         confirm.close();
         codeDlg.close();
-        offerDlg.close();
+        settingsDlg.close();
         shotJava = false;
+        view = "mods";
+        ModsModel.forceCode("");
         keyboardNav = false;
         ModsModel.forcePack("");
         help.close();
@@ -270,7 +277,24 @@ Item {
             page.setEnabled(all.filter(m => m.needs_ok).map(m => m.file), true);
             break;
         case "java":
+            view = "code";
             shotJava = true;
+            break;
+        case "code-list":
+            view = "code";
+            ModsModel.forceCode("new");
+            break;
+        case "code-error":
+            view = "code";
+            ModsModel.forceCode("error");
+            break;
+        case "code-ask":
+            view = "code";
+            page.setEnabled(codeList.filter(m => m.needs_ok).map(m => m.file), true);
+            break;
+        case "code-settings":
+            view = "code";
+            settingsDlg.start(codeList.find(m => m.settings.length > 0));
             break;
         case "issues":
             issues = [
@@ -314,11 +338,12 @@ Item {
         ModsModel.refresh(GameModel.gameVersion);
     }
     Component.onCompleted: {
+        askLate = ModsModel.packReport !== "";
         load();
-        if (!AppEnv.selftest && !AppEnv.sample && AppEnv.shotDir === "" && gameOk)
+        if (!AppEnv.selftest && !AppEnv.sample && AppEnv.shotDir === "" && gameOk) {
             ModsModel.checkPack();
-        if (!AppEnv.selftest && !AppEnv.sample && AppEnv.shotDir === "" && gameOk && ModsModel.codeInstalled)
             ModsModel.checkCodeMods();
+        }
         GameTools.refresh(GameModel.selectedPath);
     }
     // The files may have changed while another page was shown. Sample data and screenshots keep their forced lists.
@@ -420,14 +445,19 @@ Item {
             return;
         askCode(on ? files : [], allow => ModsModel.setEnabled(JSON.stringify(files), on, JSON.stringify(allow)));
     }
-    // Runs `action` with the files whose code the player allows: at once when none of `files` needs asking, else after
-    // the player says yes. The core keeps such a mod off either way until it is allowed.
+    // Runs `action` with the files whose code the player allows: at once when nothing needs asking, else after the player
+    // says yes. The core keeps such a mod off either way until it is allowed. The first code mod of the gethooked project
+    // asks, and later ones only when they want more than the mod API: the player's own click on the switch is the yes.
     property var codeMods: []
+    property var codeAllow: []
     property var codeAction: null
     function askCode(files, action) {
-        codeMods = all.filter(m => m.needs_ok && files.indexOf(m.file) >= 0);
+        const waiting = everything.filter(m => m.needs_ok && files.indexOf(m.file) >= 0);
+        const told = codeList.some(m => m.from_pack && !m.needs_ok);
+        codeMods = waiting.filter(m => !(told && m.from_pack && m.uses.length === 0));
+        codeAllow = waiting.map(m => m.file);
         if (codeMods.length === 0) {
-            action([]);
+            action(codeAllow);
             return;
         }
         codeAction = action;
@@ -439,7 +469,7 @@ Item {
     readonly property bool javaBusy: GraphicsAgent.javaState === "downloading" || GraphicsAgent.javaState === "installing"
     // The player's own Java always wins, so downloading another would not help.
     readonly property bool javaChosen: GameTools.javaSource === "custom" || GameTools.javaProblem === "invalid" || GameTools.javaProblem === "tooold"
-    readonly property bool codeNeedsJava: shotJava || (gameOk && javaKnown && !GameTools.agentJavaOk && (javaChosen || GraphicsAgent.javaState !== "ready") && all.some(m => m.runs_code && m.enabled))
+    readonly property bool codeNeedsJava: shotJava || (gameOk && javaKnown && !GameTools.agentJavaOk && (javaChosen || GraphicsAgent.javaState !== "ready") && codeList.some(m => m.enabled))
     Connections {
         target: GraphicsAgent
         function onJavaStateChanged() {
@@ -447,41 +477,40 @@ Item {
                 GameTools.refresh(GameModel.selectedPath);
         }
     }
-    // The code mods SKradle offers. `codeWanted`: the player asked for them, so the answer opens the question (or updates).
-    property bool codeWanted: false
+    // Switching a code mod on where no Java can run it goes straight on to the offer to download one.
+    property bool javaWanted: false
+    onCodeNeedsJavaChanged: if (codeNeedsJava && javaWanted) {
+        javaWanted = false;
+        if (!javaChosen)
+            javaDlg.open();
+    }
     readonly property var codeOffer: {
         try {
             return JSON.parse(ModsModel.codeOffer);
         } catch (e) {
             return {
-                changes: 0,
-                ask: []
+                updates: 0,
+                "new": []
             };
         }
     }
-    function wantCodeMods() {
-        codeWanted = true;
-        ModsModel.checkCodeMods();
+    // Mods with code that came with the modpack wait for a yes like any other.
+    function askPackCode() {
+        if (ModsModel.packReport === "")
+            return;
+        const got = JSON.parse(ModsModel.packReport).downloaded;
+        setEnabled(everything.filter(m => m.needs_ok && got.indexOf(m.file) >= 0).map(m => m.file), true);
+    }
+    // Set when an update brought them before the page was opened; asked once the first scan is done.
+    property bool askLate: false
+    onBusyChanged: if (!busy && askLate) {
+        askLate = false;
+        Qt.callLater(askPackCode);
     }
     Connections {
         target: ModsModel
-        function onCodeStateChanged() {
-            if (ModsModel.codeState !== "ready" || !page.codeWanted)
-                return;
-            page.codeWanted = false;
-            if (page.codeOffer.ask.length > 0)
-                offerDlg.open();
-            else if (page.codeOffer.changes > 0)
-                ModsModel.syncCodeMods("[]");
-            else
-                Data.toast(qsTr("Code mods are up to date"));
-        }
-        // Mods with code that came with the modpack wait for a yes like any other.
         function onPackReportChanged() {
-            if (ModsModel.packReport === "")
-                return;
-            const got = JSON.parse(ModsModel.packReport).downloaded;
-            page.setEnabled(page.all.filter(m => m.needs_ok && got.indexOf(m.file) >= 0).map(m => m.file), true);
+            page.askPackCode();
         }
     }
     function switchPreset(name) {
@@ -529,6 +558,12 @@ Item {
                     text: qsTr("added as %1 because that name was taken").arg(p[1]),
                     bad: false
                 });
+            for (const f of r.ask_again)
+                out.push({
+                    file: f,
+                    text: qsTr("the new version wants more than before, so it is off until you switch it on again"),
+                    bad: false
+                });
             for (const f of r.failed)
                 out.push({
                     file: f[0],
@@ -552,7 +587,10 @@ Item {
                 msg = qsTr("%n mod(s) disabled", "", r.ok);
                 break;
             case "code-mods":
-                msg = r.ok > 0 ? qsTr("%n code mod(s) installed", "", r.ok) : qsTr("No code mods were installed");
+                msg = r.ok > 0 ? qsTr("%n code mod(s) downloaded. Switch on the ones you want.", "", r.ok) : r.updated > 0 ? qsTr("%n code mod(s) updated", "", r.updated) : "";
+                break;
+            case "code-settings":
+                msg = r.ok > 0 ? qsTr("Settings saved") : qsTr("The settings could not be saved");
                 break;
             case "preset":
                 msg = qsTr("Preset switched");
@@ -571,11 +609,12 @@ Item {
             }
             if (r.kind.indexOf("preset") === 0 && r.failed.length > 0)
                 msg = r.failed[0][1];
-            else if (r.kind !== "add" && r.failed.length > 0)
-                msg += qsTr(", %n failed", "", r.failed.length);
-            Data.toast(msg);
+            else if (r.kind !== "add" && r.kind !== "code-settings" && r.failed.length > 0)
+                msg = msg === "" ? qsTr("The code mods could not be downloaded") : msg + qsTr(", %n failed", "", r.failed.length);
+            if (msg !== "")
+                Data.toast(msg);
             if (r.kind === "add")
-                page.setEnabled(page.all.filter(m => m.needs_ok && r.added.indexOf(m.file) >= 0).map(m => m.file), true);
+                page.setEnabled(page.everything.filter(m => m.needs_ok && r.added.indexOf(m.file) >= 0).map(m => m.file), true);
         }
     }
 
@@ -583,7 +622,7 @@ Item {
         id: scaffold
         anchors.fill: parent
         title: qsTr("Mods")
-        subtitle: !page.gameOk ? qsTr("Mods are applied when the game starts.") : page.all.length === 0 ? qsTr("Add mods, or install SirDank\u2019s Modpack.") : page.filtering ? qsTr("%1 of %2 shown").arg(page.shown.length).arg(page.all.length) : qsTr("%1 of %2 on").arg(page.enabledCount).arg(page.all.length)
+        subtitle: !page.gameOk ? qsTr("Mods are applied when the game starts.") : page.codeView ? qsTr("%1 of %2 on").arg(page.codeList.filter(m => m.enabled).length).arg(page.codeList.length) : page.all.length === 0 ? qsTr("Add mods, or install SirDank\u2019s Modpack.") : page.filtering ? qsTr("%1 of %2 shown").arg(page.shown.length).arg(page.all.length) : qsTr("%1 of %2 on").arg(page.enabledCount).arg(page.all.length)
         actions: [
             SButton {
                 visible: page.all.length > 0 && page.wide
@@ -599,21 +638,14 @@ Item {
                 tip: qsTr("Open the mods folder")
                 onClicked: page.openFolder()
             },
-            SButton {
-                visible: page.gameOk && page.all.length === 0
-                variant: "ghost"
-                text: qsTr("Code mods (trial)\u2026")
-                enabled: !page.busy
-                onClicked: page.wantCodeMods()
-            },
             PackButton {
                 id: packBtn
-                visible: page.gameOk || page.all.length > 0
+                visible: !page.codeView && (page.gameOk || page.all.length > 0)
                 usable: page.gameOk
                 onCheckRequested: ModsModel.checkPack()
             },
             SButton {
-                visible: page.all.length > 0
+                visible: page.all.length > 0 && !page.codeView
                 variant: "primary"
                 glyph: "plus"
                 text: qsTr("Add mods\u2026")
@@ -625,6 +657,26 @@ Item {
         ColumnLayout {
             Layout.fillWidth: true
             spacing: Theme.s4
+
+            Segmented {
+                Layout.preferredHeight: Theme.hMd
+                visible: page.gameOk
+                label: qsTr("Kind of mods")
+                model: [
+                    {
+                        id: "mods",
+                        label: qsTr("Resource mods"),
+                        badge: String(page.all.length)
+                    },
+                    {
+                        id: "code",
+                        label: qsTr("Code mods [WIP]"),
+                        badge: page.codeList.length > 0 ? String(page.codeList.length) : ""
+                    }
+                ]
+                currentId: page.view
+                onPicked: id => page.view = id
+            }
 
             // No game, but there are mods to look at.
             Banner {
@@ -647,7 +699,7 @@ Item {
                 }
                 readonly property bool failed: ModsModel.packState === "error"
                 readonly property bool bad: failed || (report !== null && report.failed.length > 0)
-                visible: (failed || (report !== null && ModsModel.packState !== "syncing")) && (page.gameOk || page.all.length > 0)
+                visible: !page.codeView && (failed || (report !== null && ModsModel.packState !== "syncing")) && (page.gameOk || page.all.length > 0)
                 kind: bad ? "warn" : "info"
                 title: qsTr("SirDank\u2019s Modpack")
                 text: {
@@ -673,18 +725,6 @@ Item {
                 onDismissed: ModsModel.dismissReport()
             }
 
-            // The code mods: only when they are installed and something changed, or when the player just asked.
-            Banner {
-                readonly property bool failed: ModsModel.codeState === "error"
-                readonly property bool waiting: ModsModel.codeInstalled && ModsModel.codeState === "ready" && page.codeOffer.changes + page.codeOffer.ask.length > 0
-                visible: page.gameOk && (failed || waiting || ModsModel.codeState === "syncing")
-                kind: failed ? "warn" : "info"
-                title: qsTr("Code mods (trial)")
-                text: failed ? ModsModel.codeMessage : waiting ? (page.codeOffer.ask.length > 0 ? qsTr("%n code mod(s) need your answer.", "", page.codeOffer.ask.length) : qsTr("An update is available.")) : qsTr("Installing\u2026")
-                actionText: failed ? qsTr("Try again") : waiting ? (page.codeOffer.ask.length > 0 ? qsTr("Show") : qsTr("Update")) : ""
-                onAction: page.wantCodeMods()
-            }
-
             // Code mods are on, but nothing here can run them.
             Banner {
                 visible: page.codeNeedsJava
@@ -705,12 +745,27 @@ Item {
                 onDismissed: page.issues = []
             }
 
+            CodeModsView {
+                visible: page.codeView
+                mods: page.codeList
+                offered: page.codeOffer["new"]
+                usable: page.gameOk && !page.busy
+                onToggled: (file, on) => {
+                    page.javaWanted = on;
+                    page.setEnabled([file], on);
+                }
+                onDownloadRequested: ids => ModsModel.syncCodeMods(JSON.stringify(ids))
+                onSettingsRequested: item => settingsDlg.start(item)
+                onRemoveRequested: file => page.askRemove([file])
+                onRetry: ModsModel.checkCodeMods()
+            }
+
             // Search and filters in one row (two in a narrow window). With mods selected the bulk bar takes the search
             // row's place, so the list never moves.
             Item {
                 id: toolbar
                 Layout.fillWidth: true
-                visible: page.all.length > 0
+                visible: page.all.length > 0 && !page.codeView
                 implicitHeight: tools.implicitHeight
                 readonly property bool selecting: page.selectedFiles.length > 0
                 GridLayout {
@@ -802,7 +857,7 @@ Item {
 
             // The mods with a problem: which, and a way to see only them and back.
             Banner {
-                visible: page.warnCount > 0
+                visible: page.warnCount > 0 && !page.codeView
                 kind: "warn"
                 text: qsTr("%n mod(s) need a look", "", page.warnCount) + (page.warnCount === 1 ? ": " + page.all.find(m => m.warning).name : "")
                 actionText: page.activeStatus === "warning" ? qsTr("Show all mods") : qsTr("Show")
@@ -818,7 +873,7 @@ Item {
             FocusScope {
                 id: rowsScope
                 Layout.fillWidth: true
-                visible: page.shown.length > 0
+                visible: page.shown.length > 0 && !page.codeView
                 activeFocusOnTab: true
                 implicitHeight: rowCol.implicitHeight
                 Accessible.role: Accessible.List
@@ -907,7 +962,7 @@ Item {
 
             // Search or filter with no result.
             EmptyState {
-                visible: page.all.length > 0 && page.shown.length === 0
+                visible: page.all.length > 0 && page.shown.length === 0 && !page.codeView
                 glyph: "search"
                 title: qsTr("No mods match")
                 text: qsTr("Try a different search or filter.")
@@ -916,7 +971,7 @@ Item {
             }
             // Nothing in the folder.
             EmptyState {
-                visible: page.all.length === 0 && ModsModel.error === "" && page.gameOk
+                visible: page.all.length === 0 && ModsModel.error === "" && page.gameOk && !page.codeView
                 glyph: "mods"
                 title: qsTr("No mods yet")
                 text: qsTr("Drop .zip, .jar or .modpack files anywhere on this page, or choose them. Each file is checked before it is copied in. You can also install SirDank\u2019s Modpack above.")
@@ -1053,11 +1108,6 @@ Item {
         }
         SMenuSeparator {}
         SMenuItem {
-            text: qsTr("Code mods (trial)\u2026")
-            enabled: moreMenu.usable
-            onTriggered: page.wantCodeMods()
-        }
-        SMenuItem {
             text: qsTr("Keyboard shortcuts and order")
             onTriggered: help.open()
         }
@@ -1077,27 +1127,18 @@ Item {
     ConfirmDialog {
         id: codeDlg
         title: qsTr("Turn on %n mod(s) with code?", "", page.codeMods.length)
-        message: page.codeMods.map(m => m.name + (m.author.length > 0 ? " \u00B7 " + qsTr("by %1").arg(m.author) : "")).join("\n") + "\n\n" + qsTr("A mod with code runs as a program: it can read your files and accounts and use the internet, just like you can. Only allow it when you trust who made it and where you got it.")
+        message: page.codeMods.map(m => m.name + (m.author.length > 0 ? " \u00B7 " + qsTr("by %1").arg(m.author) : "") + (m.uses.length > 0 ? "\n" + ModsText.rightsLine(m.uses) : "")).join("\n") + "\n\n" + qsTr("A mod with code runs as a program: it can read your files and accounts and use the internet, just like you can. Only allow it when you trust who made it and where you got it.")
         confirmText: qsTr("Allow and turn on")
-        onConfirmed: page.codeAction(page.codeMods.map(m => m.file))
+        onConfirmed: page.codeAction(page.codeAllow)
         onClosed: {
             presetBox.currentIndex = Qt.binding(() => page.presetNames.indexOf(ModsModel.preset));
-            rowsScope.forceActiveFocus();
+            if (!page.codeView)
+                rowsScope.forceActiveFocus();
         }
     }
-    // One question for all of them, and again only for a new mod or one that wants more than before.
-    ConfirmDialog {
-        id: offerDlg
-        title: qsTr("Install %n code mod(s)?", "", page.codeOffer.ask.length)
-        message: page.codeOffer.ask.map(m => {
-            const lines = [m.name + " " + m.version + (m.author.length > 0 ? " \u00B7 " + qsTr("by %1").arg(m.author) : ""), m.description];
-            if (m.uses.length > 0)
-                lines.push(qsTr("It wants to %1.").arg(m.uses.map(u => ModsText.rightLabel(u)).join(", ")));
-            return lines.filter(l => l.length > 0).join("\n");
-        }).join("\n\n") + "\n\n" + qsTr("These mods run as programs inside the game. They were built from public source code, but nothing confines them: only allow them if you trust SKonstruct.")
-        confirmText: qsTr("Allow and install")
-        onConfirmed: ModsModel.syncCodeMods(JSON.stringify(page.codeOffer.ask.map(m => m.id)))
-        onClosed: rowsScope.forceActiveFocus()
+    CodeSettingsDialog {
+        id: settingsDlg
+        onSaved: (id, changes) => ModsModel.saveCodeSettings(id, JSON.stringify(changes))
     }
     ConfirmDialog {
         id: javaDlg
@@ -1113,6 +1154,7 @@ Item {
         confirmText: qsTr("Remove")
         danger: true
         onConfirmed: ModsModel.remove(JSON.stringify(page.pendingRemove))
-        onClosed: rowsScope.forceActiveFocus()
+        onClosed: if (!page.codeView)
+            rowsScope.forceActiveFocus()
     }
 }

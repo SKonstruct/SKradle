@@ -1,8 +1,8 @@
-//! The graphics agent: `skgfx-agent.jar`, published as a GitHub Release of the `skgfx` project for every version tag.
+//! The graphics agent: `skgfx-agent.jar`, published with every GitHub Release of the `gethooked` project.
 //!
 //! This module finds the newest release, says whether the copy on disk is behind it, and downloads the jar, which is
 //! kept only when its SHA-256 matches the digest GitHub reports for the asset. Only a release's own
-//! `github.com/SKonstruct/skgfx` asset URL is ever downloaded from, and a release without a digest is not offered.
+//! `github.com/SKonstruct/gethooked` asset URL is ever downloaded from, and a release without a digest is not offered.
 //!
 //! On disk (`<dir>`, the app's data folder `skgfx/`): `skgfx-agent.jar`, which the launch planner passes to the game, and
 //! `skgfx-agent.json`, the record of the release it came from. The jar is written first and the record after it, so a
@@ -18,8 +18,8 @@ use serde::{Deserialize, Serialize};
 use crate::net::{Client, DownloadOptions, NetError, Progress};
 use crate::serverhost::engine::EngineVersion;
 
-pub const RELEASES_API: &str = "https://api.github.com/repos/SKonstruct/skgfx/releases?per_page=10";
-const DOWNLOAD_PREFIX: &str = "https://github.com/SKonstruct/skgfx/releases/download/";
+pub const RELEASES_API: &str = "https://api.github.com/repos/SKonstruct/gethooked/releases?per_page=10";
+const DOWNLOAD_PREFIX: &str = "https://github.com/SKonstruct/gethooked/releases/download/";
 pub const JAR_NAME: &str = "skgfx-agent.jar";
 pub const RECORD_NAME: &str = "skgfx-agent.json";
 const MAX_API_BYTES: u64 = 4 * 1024 * 1024;

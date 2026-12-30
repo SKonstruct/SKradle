@@ -13,6 +13,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 
 use serde_json::{Map, Value};
+use skradle_core::graphics::GraphicsChanges;
 
 /// Bounds for the game's memory limit (megabytes). The upper bound is a ceiling for hand-edited files; the Settings
 /// page offers the machine's own memory (see `launch::memory::slider_range`).
@@ -267,6 +268,16 @@ impl Settings {
         };
         s.sanitize();
         s
+    }
+
+    /// What the player changed in the running game.
+    pub fn apply_graphics(&mut self, c: &GraphicsChanges) {
+        self.render_scale = c.render_scale_percent.unwrap_or(self.render_scale);
+        self.sharpening = c.sharpening_percent.unwrap_or(self.sharpening);
+        self.sharp_hud = c.sharp_hud.unwrap_or(self.sharp_hud);
+        self.shader_effects = c.shader_effects.unwrap_or(self.shader_effects);
+        self.shader_quality = c.shader_quality.unwrap_or(self.shader_quality);
+        self.show_fps = c.show_fps.unwrap_or(self.show_fps);
     }
 
     /// Brings every value into its allowed range.
@@ -714,6 +725,24 @@ mod tests {
         assert_eq!(s.theme, Theme::System);
         let low = Settings::from_map(json!({"memoryMb": 1}).as_object().unwrap());
         assert_eq!(low.memory_mb, Some(MEMORY_MIN));
+    }
+
+    #[test]
+    fn graphics_changed_in_the_game_leave_the_rest_alone() {
+        let mut s = Settings { sharpening: 20, ..Settings::default() };
+        let before = s.clone();
+        s.apply_graphics(&GraphicsChanges::default());
+        assert_eq!(s, before);
+        s.apply_graphics(&GraphicsChanges {
+            render_scale_percent: Some(400),
+            shader_effects: Some(true),
+            shader_quality: Some(1),
+            show_fps: Some(false),
+            ..GraphicsChanges::default()
+        });
+        s.sanitize();
+        assert_eq!((s.render_scale, s.sharpening, s.sharp_hud), (200, 20, true));
+        assert_eq!((s.shader_effects, s.shader_quality, s.show_fps), (true, 1, false));
     }
 
     #[test]

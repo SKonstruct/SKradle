@@ -5,6 +5,16 @@ The Tools page lists three Spiral Knights websites that open inside SKradle: the
 dankware.alwaysdata.net). They are not part of SKradle or the game. Each has an **Open** button (inside the
 launcher) and a globe button (your browser).
 
+## It stays open
+
+A site stays loaded, as it was left, while another page of SKradle shows or the window is minimised or in the tray. Only
+*Back to tools* (or quitting) closes it, which also frees its memory. One site is open at a time.
+
+Out of sight it rests: WebKit hides the page by itself, so its timers slow down and its frames and animations stop. Qt
+never tells WebView2 that it is hidden (Qt 6.11: `IsVisible` is not set), so on Windows `WebPane.qml` tells the page what a
+browser tells a background tab (`document.hidden`, `visibilitychange`) and holds its frames and animations. The self-test
+checks that a site keeps its state and rests.
+
 ## Sign-in and data are kept
 
 The sites with accounts (the Auction House and Kozmas), so the embedded view must remember cookies and local storage between runs. It does, because

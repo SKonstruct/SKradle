@@ -622,7 +622,7 @@ pub(crate) fn run(
                 for w in &part.warnings {
                     report.warnings.push(format!("{file_name}: {}: {w}", part.name));
                 }
-                // Nothing of it goes into the game's files: skloader runs it (`crate::codemods`).
+                // Nothing of it goes into the game's files: gethooked runs it (`crate::codemods`).
                 if part.kind == Kind::Code {
                     continue;
                 }

@@ -298,24 +298,57 @@ pub fn allow_code(dir: &Path, file_names: &[String]) -> io::Result<()> {
     write_state(dir, &state)
 }
 
-/// Allows files whose SHA-256 is known already (a download just checked against it), without reading them again.
-pub fn allow_checked(dir: &Path, files: &[(String, String)]) -> io::Result<()> {
-    if files.is_empty() {
+/// Switches mods off and forgets what was allowed for them, before their files arrive: a download never runs unasked,
+/// whatever an older file of that name was allowed.
+pub fn switch_off_new(dir: &Path, file_names: &[String]) -> io::Result<()> {
+    let mut state = read_state(dir)?;
+    let mut changed = false;
+    for name in file_names.iter().filter(|n| is_mod_file_name(n)) {
+        changed |= state.disabled.insert(name.clone());
+        changed |= state.code_allowed.remove(name).is_some();
+    }
+    if !changed {
         return Ok(());
     }
-    let mut state = read_state(dir)?;
-    state.code_allowed.extend(files.iter().filter(|(name, _)| is_mod_file_name(name)).cloned());
     write_state(dir, &state)
 }
 
-/// The code mods that are on and allowed, in apply order, each with the SHA-256 that was allowed.
-pub fn code_mods(dir: &Path) -> io::Result<Vec<(String, String)>> {
-    let allowed = read_state(dir)?.code_allowed;
-    Ok(list(dir)?
-        .into_iter()
-        .filter(|m| m.enabled && m.parsed.as_ref().is_ok_and(Mod::runs_in_skloader))
-        .filter_map(|m| allowed.get(&m.file_name).cloned().map(|sha| (m.file_name, sha)))
-        .collect())
+/// The SHA-256 the player allowed for this file name, if any.
+pub fn allowed_sha(dir: &Path, file_name: &str) -> io::Result<Option<String>> {
+    Ok(read_state(dir)?.code_allowed.remove(file_name))
+}
+
+/// Moves the permission of an updated mod from its old file to the new one. Does nothing without that permission, and
+/// never touches the switch.
+pub fn carry_allowed(dir: &Path, file_name: &str, old_sha: &str, new_sha: &str) -> io::Result<()> {
+    let mut state = read_state(dir)?;
+    match state.code_allowed.get_mut(file_name) {
+        Some(sha) if sha == old_sha => new_sha.clone_into(sha),
+        _ => return Ok(()),
+    }
+    write_state(dir, &state)
+}
+
+/// A code mod the player allowed.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CodeMod {
+    pub file_name: String,
+    /// The SHA-256 that was allowed.
+    pub sha256: String,
+    /// From its `mod.json`; empty when it has none.
+    pub id: String,
+    pub on: bool,
+}
+
+/// The code mods that are allowed, switched on or not, in apply order.
+pub fn code_mods(dir: &Path) -> io::Result<Vec<CodeMod>> {
+    let mut allowed = read_state(dir)?.code_allowed;
+    let one = |m: InstalledMod| {
+        let parsed = m.parsed.as_ref().ok().filter(|p| p.runs_in_gethooked() && !m.needs_ok)?;
+        let id = parsed.info.id.clone().unwrap_or_default();
+        Some(CodeMod { sha256: allowed.remove(&m.file_name)?, id, on: m.enabled, file_name: m.file_name })
+    };
+    Ok(list(dir)?.into_iter().filter_map(one).collect())
 }
 
 fn write_state(dir: &Path, state: &State) -> io::Result<()> {
@@ -356,8 +389,13 @@ fn clean_preset_name(name: &str) -> io::Result<String> {
     Ok(name.to_owned())
 }
 
+fn is_code_mod(m: &InstalledMod) -> bool {
+    m.parsed.as_ref().is_ok_and(Mod::runs_in_gethooked)
+}
+
+/// What is on, without the code mods: presets leave those alone.
 fn enabled_names(mods: &[InstalledMod]) -> BTreeSet<String> {
-    mods.iter().filter(|m| m.enabled).map(|m| m.file_name.clone()).collect()
+    mods.iter().filter(|m| m.enabled && !is_code_mod(m)).map(|m| m.file_name.clone()).collect()
 }
 
 /// The presets, the modpack's first (when a sync has written mods that are still here), then the player's by name.
@@ -383,7 +421,9 @@ pub fn presets(dir: &Path) -> io::Result<Vec<Preset>> {
 /// same); `None` is "custom".
 pub fn current_preset(dir: &Path, mods: &[InstalledMod]) -> io::Result<Option<String>> {
     let now = enabled_names(mods);
-    Ok(presets(dir)?.into_iter().find(|p| p.files == now).map(|p| p.name))
+    let code: BTreeSet<&String> = mods.iter().filter(|m| is_code_mod(m)).map(|m| &m.file_name).collect();
+    let same = |p: &Preset| p.files.iter().filter(|f| !code.contains(f)).eq(now.iter());
+    Ok(presets(dir)?.into_iter().find(same).map(|p| p.name))
 }
 
 /// Keeps what is on now under `name` (replacing a preset of that name of the player's).
@@ -416,14 +456,14 @@ pub fn rename_preset(dir: &Path, from: &str, to: &str) -> io::Result<String> {
     Ok(to)
 }
 
-/// Switches the mods to exactly those of the preset: every mod in the folder that is not in it goes off. Entries
-/// for files that are not in the folder are left alone.
+/// Switches the mods to exactly those of the preset: every mod in the folder that is not in it goes off. Code mods
+/// keep their switches, and entries for files that are not in the folder are left alone.
 pub fn apply_preset(dir: &Path, name: &str) -> io::Result<()> {
     let preset =
         presets(dir)?.into_iter().find(|p| p.name == name).ok_or_else(|| invalid("there is no such preset"))?;
     let mut state = read_state(dir)?;
     let before = state.disabled.clone();
-    for f in mod_file_names(dir)? {
+    for f in list(dir)?.into_iter().filter(|m| !is_code_mod(m)).map(|m| m.file_name) {
         if preset.files.contains(&f) {
             state.disabled.remove(&f);
         } else {
@@ -780,6 +820,28 @@ mod tests {
         apply_preset(dir.path(), "With code").unwrap();
         assert_eq!(one(dir.path(), &name), (false, true));
         assert_eq!(current_preset(dir.path(), &list(dir.path()).unwrap()).unwrap(), None);
+    }
+
+    #[test]
+    fn presets_leave_code_mods_alone() {
+        let dir = tempfile::tempdir().unwrap();
+        fs::write(dir.path().join("a.zip"), simple_zip(&[("ui/a.png", b"1")])).unwrap();
+        let code = simple_zip(&[("mod.json", br#"{"mod":{"type":"code","id":"timer"}}"#), ("a/B.class", b"1")]);
+        fs::write(dir.path().join("timer.zip"), code).unwrap();
+        let on = || -> Vec<String> {
+            list(dir.path()).unwrap().into_iter().filter(|m| m.enabled).map(|m| m.file_name).collect()
+        };
+        save_preset(dir.path(), "Plain").unwrap();
+        allow_code(dir.path(), &["timer.zip".to_owned()]).unwrap();
+        let current = || current_preset(dir.path(), &list(dir.path()).unwrap()).unwrap();
+        assert_eq!(current().as_deref(), Some("Plain"), "a code mod that is on changes nothing about it");
+        set_enabled(dir.path(), "a.zip", false).unwrap();
+        assert_eq!((on(), current()), (vec!["timer.zip".to_owned()], None));
+        apply_preset(dir.path(), "Plain").unwrap();
+        assert_eq!(on().len(), 2);
+        set_enabled(dir.path(), "timer.zip", false).unwrap();
+        apply_preset(dir.path(), "Plain").unwrap();
+        assert_eq!(on(), ["a.zip"]);
     }
 
     #[test]

@@ -452,7 +452,7 @@ Item {
                     Sep {}
                     SettingRow {
                         label: qsTr("Update automatically")
-                        hint: qsTr("Looks for a newer SKradle a moment after it starts and downloads it in the background. You choose when to install. \"Check for updates\" in About works either way.")
+                        hint: qsTr("A moment after it starts, SKradle updates the mods it installed (SirDank\u2019s Modpack and code mods) and downloads a newer SKradle in the background. You choose when to install that. \"Check for updates\" in About works either way.")
                         Item {
                             Layout.fillWidth: true
                         }

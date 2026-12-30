@@ -54,7 +54,54 @@ Item {
         target: view
         function onLoadProgressChanged() {
             root.trySignIn();
+            if (root.asleep)
+                root.rest();
         }
+    }
+    // Out of sight (another page of the app, or the window minimised or in the tray) the page stays loaded but rests.
+    // WebKit does that by itself. Qt never tells WebView2 that it is hidden, so there the page is told the way a
+    // browser tells a background tab, and its animations and frames wait.
+    readonly property bool asleep: !visible || Window.visibility === Window.Minimized || Window.visibility === Window.Hidden
+    onAsleepChanged: rest()
+    function rest() {
+        if (Qt.platform.os !== "windows" || view.loadProgress !== 100)
+            return;
+        view.runJavaScript("(" + restScript + ")(" + asleep + ")");
+    }
+    readonly property string restScript: `function (asleep) {
+        let s = window.__skradleRest;
+        if (!s) {
+            if (!asleep)
+                return;
+            s = window.__skradleRest = { asleep: false, waiting: new Map(), next: -1 };
+            const raf = window.requestAnimationFrame.bind(window), caf = window.cancelAnimationFrame.bind(window);
+            window.requestAnimationFrame = f => {
+                if (!s.asleep)
+                    return raf(f);
+                s.waiting.set(s.next, f);
+                return s.next--;
+            };
+            window.cancelAnimationFrame = id => s.waiting.delete(id) || caf(id);
+            Object.defineProperty(document, "hidden", { configurable: true, get: () => s.asleep });
+            Object.defineProperty(document, "visibilityState", { configurable: true, get: () => s.asleep ? "hidden" : "visible" });
+            s.style = document.createElement("style");
+            s.style.textContent = "*, *::before, *::after { animation-play-state: paused !important; }";
+        }
+        if (s.asleep === asleep)
+            return;
+        s.asleep = asleep;
+        if (asleep) {
+            document.documentElement.append(s.style);
+        } else {
+            s.style.remove();
+            const waiting = [...s.waiting.values()];
+            s.waiting.clear();
+            waiting.forEach(f => window.requestAnimationFrame(f));
+        }
+        document.dispatchEvent(new Event("visibilitychange", { bubbles: true }));
+    }`
+    function run(script, answer) {
+        view.runJavaScript(script, answer);
     }
     readonly property int loadProgress: view.loadProgress
     signal loadFailed(string reason)

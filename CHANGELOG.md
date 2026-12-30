@@ -20,7 +20,9 @@ history has the rest.
 - **Automation**: `skradle ctl` and `skradle mcp` drive a separate, off-screen SKradle by commands, for testing. The one you play with cannot be controlled.
 - **Tools**: a warning when Discord Clips is running, which can make the game's editors lag.
 - **Mods with code** are marked, and stay off until you allow them: they can do anything you can on your computer. SKradle asks once per file, and again if the file changes, also for mods that come with SirDank's Modpack.
-- **Code mods** (trial): small mods that run inside the game and survive its updates, from the `code-mods` project. Mods page, ⋯ menu: one question lists them all, and it asks again only for a new one or one that wants more than before. They need Java 24 or newer; the page offers to download it when none is found.
+- **Tools**: a website stays open, as you left it, while you look at another page or minimise SKradle, and rests meanwhile. *Back to tools* closes it.
+- **Code mods** (work in progress): small mods that run inside the game and survive its updates, from the `gethooked` project. They have their own view on the Mods page: download one or all, and switch on the ones you want. A downloaded mod stays off until you switch it on; updates come by themselves and never switch anything on, and one that wants more than before is off until you allow it. Some have settings, which count at once, and a mod that did not run last time says so. In the game, `/mods` opens a window with the same switches and settings, and with the graphics enhancements on a Graphics page: render scale, sharpening, effects and the FPS counter change while you play, and SKradle keeps what you chose. They need Java 24 or newer; switching one on offers to download it when none is found. Presets leave code mods alone.
+- **Mods update by themselves**: with *Update automatically* on, SirDank's Modpack and the code mods you have are brought up to date a moment after SKradle starts. A pack mod you removed stays removed, and one you changed yourself stays yours.
 - **Mod presets**: save which mods are on as a preset and switch between presets on the Mods page. SirDank's Modpack is a built-in preset that follows the pack after every sync.
 - **Sidebar links**: Discord and Buy me a coffee (brand icons, icon and label, icon only when the sidebar is collapsed) sit at the bottom of the sidebar; the coffee button left Home.
 - **README screenshots**: the Home and Mods images are real (`skradle --shots <dir> --prefix live` uses the live feeds and whatever `SKRADLE_MODS_DIR` holds).
@@ -33,7 +35,7 @@ history has the rest.
   and mod pictures fade in when loaded, news shows quiet placeholders while loading, and dialogs blur the
   window behind them. The Settings tabs' underline slides to the current tab. The fades and the slide are off under reduced motion.
 - **Graphics agent download**: with Settings > Graphics > Enable graphics enhancements on, SKradle downloads the newest
-  `skgfx` release's agent jar (verified against GitHub's SHA-256 of the file) and keeps it up to date by itself, silently;
+  `gethooked` release's graphics agent (verified against GitHub's SHA-256 of the file) and keeps it up to date by itself, silently;
   until a release exists the page says so. A jar placed by hand (`scripts/agent.sh`) is never replaced. Reset buttons
   next to Render scale, Sharpening and Frame cap; the defaults are 100 %, 0 %, the FPS counter on, frame generation off
   and a frame cap of the screen's own refresh rate.
@@ -110,7 +112,7 @@ history has the rest.
   from the Knight Launcher service when it answers (asked once when the dialog opens, nothing about you in the request)
   and from this computer's own record otherwise.
 - **Tools**: *datdec* (export and import the game's `.dat` and `.xml` files) joins the editors, rebuilt by the weekly
-  workflow from its newest release; a *Community tools* list links SKapsule and SKapsule-iOS (in the SKonstruct look: pink tint, logo, pink button), Kozmadeus and ThreeRingsSharp; the Open buttons of the websites and editors show each tool's own icon.
+  workflow from its newest release; a *Community tools* list links SKapsule, SKapsule-iOS and SKapsule-NX (in the SKonstruct look: pink tint, pink button with the logo, to their pages on the website), Kozmadeus and ThreeRingsSharp; the Open buttons of the websites and editors show each tool's own icon.
 - **Packages**: the macOS disk image has the drag-to-Applications window (dmgbuild) with community artwork (credited in the image) and a brand-coloured arrow, and the Windows installer shows the same artwork on its welcome and finish pages (sharp at every display scaling), asks its questions in the language of Windows, clears out the previous version's Qt files when updating over it, and refuses to run twice at once; Linux also gets a `.deb` and an `.rpm`
   (nfpm) next to the AppImage, and the `.deb` is installed and started in CI before it is uploaded.
 - **Tools**: the *Gate map viewer* (a fork SirDank runs on his own server) opens inside the launcher like the other sites.

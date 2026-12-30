@@ -231,6 +231,111 @@
     </message>
 </context>
 <context>
+    <name>CodeModRow</name>
+    <message>
+        <source>Did not run last time</source>
+        <translation>上次没有运行</translation>
+    </message>
+    <message>
+        <source>enabled</source>
+        <translation>已启用</translation>
+    </message>
+    <message>
+        <source>disabled</source>
+        <translation>已禁用</translation>
+    </message>
+    <message>
+        <source>by %1</source>
+        <translation>作者：%1</translation>
+    </message>
+    <message>
+        <source>Settings of %1</source>
+        <translation>%1 的设置</translation>
+    </message>
+    <message>
+        <source>Remove %1</source>
+        <translation>移除 %1</translation>
+    </message>
+    <message>
+        <source>Enable %1</source>
+        <translation>启用%1</translation>
+    </message>
+    <message>
+        <source>Download</source>
+        <translation>下载</translation>
+    </message>
+    <message>
+        <source>Download %1</source>
+        <translation>下载%1</translation>
+    </message>
+</context>
+<context>
+    <name>CodeModsView</name>
+    <message>
+        <source>Small extras that run inside the game and keep working when it updates. Each one stays off until you switch it on, and a change counts from the next time the game starts. In the game, /mods switches them at once.</source>
+        <translation>在游戏内运行的小功能，游戏更新后仍可使用。每一个在你开启之前都保持关闭，更改从下次启动游戏时生效。在游戏内输入 /mods 可立即切换。</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>重试</translation>
+    </message>
+    <message>
+        <source>Your code mods</source>
+        <translation>你的代码模组</translation>
+    </message>
+    <message>
+        <source>Available</source>
+        <translation>可下载</translation>
+    </message>
+    <message>
+        <source>Downloading…</source>
+        <translation>正在下载……</translation>
+    </message>
+    <message>
+        <source>Download all</source>
+        <translation>全部下载</translation>
+    </message>
+    <message>
+        <source>Code mods to download</source>
+        <translation>可下载的代码模组</translation>
+    </message>
+    <message>
+        <source>Looking for code mods…</source>
+        <translation>正在查找代码模组…</translation>
+    </message>
+    <message>
+        <source>No code mods</source>
+        <translation>没有代码模组</translation>
+    </message>
+    <message>
+        <source>There are none to download right now.</source>
+        <translation>目前没有可下载的。</translation>
+    </message>
+    <message>
+        <source>Look again</source>
+        <translation>再查找一次</translation>
+    </message>
+</context>
+<context>
+    <name>CodeSettingsDialog</name>
+    <message>
+        <source>Settings of %1</source>
+        <translation>%1 的设置</translation>
+    </message>
+    <message>
+        <source>They count at once, also while the game runs.</source>
+        <translation>立即生效，游戏运行时也一样。</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>保存</translation>
+    </message>
+</context>
+<context>
     <name>ConfirmDialog</name>
     <message>
         <source>Confirm</source>
@@ -739,6 +844,25 @@
     </message>
 </context>
 <context>
+    <name>ModUpdates</name>
+    <message>
+        <source>A mod was updated and waits for your OK on the Mods page</source>
+        <translation>有模组已更新，请在模组页面确认</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n code mod(s) updated</source>
+        <translation>
+            <numerusform>已更新 %n 个代码模组</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>SirDank’s Modpack was updated (%n file(s))</source>
+        <translation>
+            <numerusform>SirDank的模组包已更新（%n 个文件）</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>ModsPage</name>
     <message>
         <source>All</source>
@@ -755,10 +879,6 @@
     <message>
         <source>added as Sharp HUD (2).zip</source>
         <translation>已作为Sharp HUD (2).zip添加</translation>
-    </message>
-    <message>
-        <source>Code mods are up to date</source>
-        <translation>代码模组已是最新</translation>
     </message>
     <message>
         <source>Could not open the mods folder.</source>
@@ -805,16 +925,6 @@
         <translation>
             <numerusform>已禁用%n个模组</numerusform>
         </translation>
-    </message>
-    <message numerus="yes">
-        <source>%n code mod(s) installed</source>
-        <translation>
-            <numerusform>已安装%n个代码模组</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>No code mods were installed</source>
-        <translation>未安装任何代码模组</translation>
     </message>
     <message>
         <source>Preset switched</source>
@@ -863,10 +973,6 @@
     <message>
         <source>Open the mods folder</source>
         <translation>打开模组文件夹</translation>
-    </message>
-    <message>
-        <source>Code mods (trial)…</source>
-        <translation>代码模组（试用）…</translation>
     </message>
     <message>
         <source>Add mods…</source>
@@ -919,28 +1025,6 @@
     <message>
         <source>Removed %1 (dropped from SirDank’s Modpack)</source>
         <translation>已移除%1（SirDank的模组包已不再包含）</translation>
-    </message>
-    <message>
-        <source>Code mods (trial)</source>
-        <translation>代码模组（试用）</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n code mod(s) need your answer.</source>
-        <translation>
-            <numerusform>%n个代码模组需要您的确认。</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>An update is available.</source>
-        <translation>有可用更新。</translation>
-    </message>
-    <message>
-        <source>Installing…</source>
-        <translation>正在安装……</translation>
-    </message>
-    <message>
-        <source>Update</source>
-        <translation>更新</translation>
     </message>
     <message>
         <source>Code mods need another Java</source>
@@ -1085,6 +1169,46 @@
         <translation>重试</translation>
     </message>
     <message>
+        <source>the new version wants more than before, so it is off until you switch it on again</source>
+        <translation>新版本需要的权限比以前多，因此在你重新开启之前保持关闭</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n code mod(s) downloaded. Switch on the ones you want.</source>
+        <translation>
+            <numerusform>已下载 %n 个代码模组。请开启你想要的。</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n code mod(s) updated</source>
+        <translation>
+            <numerusform>已更新 %n 个代码模组</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Settings saved</source>
+        <translation>设置已保存</translation>
+    </message>
+    <message>
+        <source>The settings could not be saved</source>
+        <translation>无法保存设置</translation>
+    </message>
+    <message>
+        <source>The code mods could not be downloaded</source>
+        <translation>无法下载代码模组</translation>
+    </message>
+    <message>
+        <source>Kind of mods</source>
+        <translation>模组类别</translation>
+    </message>
+    <message>
+        <source>Resource mods</source>
+        <translation>资源模组</translation>
+    </message>
+    <message>
+        <source>Code mods [WIP]</source>
+        <translation>代码模组 [WIP]</translation>
+    </message>
+    <message>
         <source>Selecting and switching</source>
         <translation>选择与切换</translation>
     </message>
@@ -1210,24 +1334,6 @@
         <source>Allow and turn on</source>
         <translation>允许并开启</translation>
     </message>
-    <message numerus="yes">
-        <source>Install %n code mod(s)?</source>
-        <translation>
-            <numerusform>要安装%n个代码模组吗？</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>It wants to %1.</source>
-        <translation>它需要：%1。</translation>
-    </message>
-    <message>
-        <source>These mods run as programs inside the game. They were built from public source code, but nothing confines them: only allow them if you trust SKonstruct.</source>
-        <translation>这些模组会在游戏内作为程序运行。它们由公开源代码构建，但没有任何隔离限制：仅在信任SKonstruct时才允许。</translation>
-    </message>
-    <message>
-        <source>Allow and install</source>
-        <translation>允许并安装</translation>
-    </message>
     <message>
         <source>Download Java?</source>
         <translation>下载Java？</translation>
@@ -1296,6 +1402,10 @@
     <message>
         <source>use the game&apos;s own code</source>
         <translation>使用游戏自身的代码</translation>
+    </message>
+    <message>
+        <source>It wants to %1.</source>
+        <translation>它需要：%1。</translation>
     </message>
     <message>
         <source>%1 MB</source>
@@ -2533,10 +2643,6 @@ Content URL: %4</source>
         <translation>自动更新</translation>
     </message>
     <message>
-        <source>Looks for a newer SKradle a moment after it starts and downloads it in the background. You choose when to install. &quot;Check for updates&quot; in About works either way.</source>
-        <translation>启动后片刻自动检查新版本SKradle并在后台下载，你可以自行决定何时安装。无论是否开启，“关于”中的“检查更新”均可正常使用。</translation>
-    </message>
-    <message>
         <source>Send crash reports</source>
         <translation>发送崩溃报告</translation>
     </message>
@@ -2775,6 +2881,10 @@ Content URL: %4</source>
     <message>
         <source>Graphics enhancements need Java 24 or newer with the java.instrument module. None was found, so the game starts without them. The game&apos;s own runtime cannot load them. SKradle can download one for you.</source>
         <translation>图形增强功能需要包含java.instrument模块的Java 24或更高版本。未找到可用版本，因此游戏将在不启用这些功能的情况下启动。游戏自带的运行时无法加载它们。SKradle可为您下载。</translation>
+    </message>
+    <message>
+        <source>A moment after it starts, SKradle updates the mods it installed (SirDank’s Modpack and code mods) and downloads a newer SKradle in the background. You choose when to install that. &quot;Check for updates&quot; in About works either way.</source>
+        <translation>启动后片刻，SKradle会更新由它安装的模组（SirDank的模组包和代码模组），并在后台下载新版本SKradle，你可以自行决定何时安装新版本。无论是否开启，“关于”中的“检查更新”均可正常使用。</translation>
     </message>
     <message>
         <source>Reset game files</source>
@@ -3031,10 +3141,6 @@ Content URL: %4</source>
         <translation>在此处打开%1</translation>
     </message>
     <message>
-        <source>These open inside SKradle and remember your sign-in, like a browser would. The sites are not part of SKradle or the game.</source>
-        <translation>这些网站会在SKradle内打开，并像浏览器一样记住你的登录状态。这些网站不属于SKradle或游戏本身。</translation>
-    </message>
-    <message>
         <source>This computer has no built-in web view, so the sites open in your browser, which keeps your sign-in as usual.</source>
         <translation>此电脑没有内置网页视图，因此网站将在你的浏览器中打开，并像往常一样保留登录状态。</translation>
     </message>
@@ -3211,6 +3317,10 @@ Content URL: %4</source>
         <translation>适用于iPhone和iPad的Spiral Knights启动器，由SKradle同一团队开发。</translation>
     </message>
     <message>
+        <source>The experimental Spiral Knights launcher for the Nintendo Switch, from the same team as SKradle.</source>
+        <translation>适用于Nintendo Switch的实验性Spiral Knights启动器，由SKradle同一团队开发。</translation>
+    </message>
+    <message>
         <source>Imports 3D models (.dae, .obj) into the game&apos;s model format. A Windows program (GPL-3.0); other systems run it from source.</source>
         <translation>将3D模型（.dae、.obj）导入为游戏的模型格式。这是一个Windows程序（GPL-3.0）；其他系统需从源代码运行。</translation>
     </message>
@@ -3225,10 +3335,6 @@ Content URL: %4</source>
     <message>
         <source>Open %1 on GitHub</source>
         <translation>在GitHub上打开%1</translation>
-    </message>
-    <message>
-        <source>SKapsule and SKapsule-iOS are made by the SKonstruct team. The other tools are made by other people. All of them open in your browser, and none is part of the game.</source>
-        <translation>SKapsule和SKapsule-iOS由SKonstruct团队制作。其他工具均由他人制作。所有工具均在浏览器中打开，且均非游戏本体的一部分。</translation>
     </message>
     <message>
         <source>Reload the page</source>

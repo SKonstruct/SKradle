@@ -9,8 +9,8 @@
 //!    original and would discard the server settings), THEN start the client directly. The updater must not start
 //!    the game after mods are applied: it would see the changed files and put the originals back.
 //! 3. The graphics agent needs a Java that can load it, which the game's trimmed runtime is not; the direct launch
-//!    uses one that can, or goes on without the agent (with a warning) when there is none. Code mods (skloader) need
-//!    such a Java too. The mods that may run are copied into skloader's folder right before the game starts.
+//!    uses one that can, or goes on without the agent (with a warning) when there is none. Code mods (gethooked) need
+//!    such a Java too. The mods that may run are copied into gethooked's folder right before the game starts.
 //!
 //! [`plan`] only decides; [`execute`] runs the steps through an [`Effects`] implementation and stops at the first
 //! failure, so nothing launches on top of a half-applied state. [`RealEffects`] is the real implementation.
@@ -18,7 +18,7 @@
 use std::path::{Path, PathBuf};
 use std::process::Child;
 
-use crate::codemods::{self, Chosen};
+use crate::codemods;
 use crate::extra_txt;
 use crate::game::{GameInstall, Os};
 use crate::getdown::{update_and_launch, CommandSpec};
@@ -26,6 +26,7 @@ use crate::getdown_launch::{LaunchConfig, Target};
 use crate::getdown_txt::GetdownConfig;
 use crate::launch::direct::{self, DirectOptions, Inputs};
 use crate::launch::steam;
+use crate::mods::list::CodeMod;
 use crate::mods::ApplyOptions;
 use crate::runtime::{pick_for_game, pick_for_graphics_agent, Runtime};
 use crate::servers::{self, Server};
@@ -66,11 +67,11 @@ pub struct PlanInputs<'a> {
 /// The code mods of a launch (see [`crate::codemods`]).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CodeMods {
-    /// `skloader.jar`; `None` when it is not installed.
+    /// `gethooked.jar`; `None` when it is not installed.
     pub jar: Option<PathBuf>,
     pub mods_dir: PathBuf,
-    pub chosen: Vec<Chosen>,
-    /// The folder skloader is given.
+    pub chosen: Vec<CodeMod>,
+    /// The folder gethooked is given.
     pub run_dir: PathBuf,
 }
 
@@ -115,10 +116,10 @@ pub enum Warning {
     AgentRuntimeUnavailable,
     /// Code mods were not started because the updater starts the game on its own runtime.
     CodeModsSkippedForUpdate,
-    /// Code mods are on but no Java that can run skloader is available.
+    /// Code mods are on but no Java that can run gethooked is available.
     CodeModsRuntimeUnavailable,
-    /// Code mods are on but skloader is not installed.
-    SkloaderMissing,
+    /// Code mods are on but gethooked is not installed.
+    GethookedMissing,
     /// The game's files were incomplete, so the updater repairs them first.
     RepairingGameFiles(Vec<String>),
 }
@@ -141,8 +142,8 @@ impl std::fmt::Display for Warning {
             Warning::CodeModsRuntimeUnavailable => {
                 write!(f, "Code mods need Java 24 or newer, which was not found; starting without them.")
             }
-            Warning::SkloaderMissing => {
-                write!(f, "Code mods are on, but skloader is not installed; starting without them.")
+            Warning::GethookedMissing => {
+                write!(f, "Code mods are on, but gethooked is not installed; starting without them.")
             }
             Warning::RepairingGameFiles(files) => {
                 write!(f, "Repairing the game first ({} files missing).", files.len())
@@ -263,7 +264,7 @@ pub fn plan(inputs: &PlanInputs<'_>) -> Result<Plan, Refusal> {
     let mut staged = None;
     if let Some(mods) = inputs.code_mods {
         match (&mods.jar, agent_java) {
-            (None, _) => warnings.push(Warning::SkloaderMissing),
+            (None, _) => warnings.push(Warning::GethookedMissing),
             (_, None) => warnings.push(Warning::CodeModsRuntimeUnavailable),
             (Some(jar), Some(found)) => {
                 // After the graphics agent: the order both were tested in.
@@ -308,7 +309,7 @@ pub trait Effects {
     /// Returns notes (skipped mods, warnings) for the player.
     fn apply_mods(&mut self, game_root: &Path, mods_dir: &Path, options: ApplyOptions) -> Result<Vec<String>, String>;
     fn apply_connection(&mut self, game_root: &Path, server: Option<&Server>) -> Result<(), String>;
-    /// Puts exactly the chosen code mods into skloader's folder. Returns notes for the player.
+    /// Puts exactly the chosen code mods into gethooked's folder. Returns notes for the player.
     fn stage_code_mods(&mut self, mods: &CodeMods) -> Result<Vec<String>, String>;
     fn spawn(&mut self, command: &CommandSpec) -> Result<Self::Handle, String>;
 }
@@ -590,9 +591,14 @@ mod tests {
 
     fn code_mods() -> CodeMods {
         CodeMods {
-            jar: Some("/data/skloader.jar".into()),
+            jar: Some("/data/gethooked.jar".into()),
             mods_dir: "/data/mods".into(),
-            chosen: vec![("hello.zip".into(), "ab".repeat(32))],
+            chosen: vec![CodeMod {
+                file_name: "hello.zip".into(),
+                sha256: "ab".repeat(32),
+                id: "hello".into(),
+                on: true,
+            }],
             run_dir: "/data/run".into(),
         }
     }
@@ -612,7 +618,7 @@ mod tests {
         ));
         let a = args(spawn_of(&p));
         let at = |want: &str| a.iter().position(|x| x == want).unwrap_or_else(|| panic!("{want} is not in {a:?}"));
-        assert!(at("-javaagent:/new/skgfx-agent.jar") < at("-javaagent:/data/skloader.jar=/data/run"));
+        assert!(at("-javaagent:/new/skgfx-agent.jar") < at("-javaagent:/data/gethooked.jar=/data/run"));
 
         // Without graphics too the game's own trimmed Java cannot do it.
         let p = plan(&PlanInputs { code_mods: Some(&mods), ..inputs(&f, None, None, None, false) }).unwrap();
@@ -626,11 +632,11 @@ mod tests {
         let check = |f: &Fixture, mods: &CodeMods, pending: bool, want: Warning| {
             let p = plan(&PlanInputs { code_mods: Some(mods), ..inputs(f, None, None, None, pending) }).unwrap();
             assert_eq!(p.warnings, [want]);
-            assert!(!args(spawn_of(&p)).iter().any(|x| x.contains("skloader")));
+            assert!(!args(spawn_of(&p)).iter().any(|x| x.contains("gethooked")));
             assert!(!p.steps.iter().any(|s| matches!(s, Step::StageCodeMods(_))));
         };
         check(&f, &mods, true, Warning::CodeModsSkippedForUpdate);
-        check(&f, &CodeMods { jar: None, ..mods.clone() }, false, Warning::SkloaderMissing);
+        check(&f, &CodeMods { jar: None, ..mods.clone() }, false, Warning::GethookedMissing);
         f.runtimes.truncate(1);
         check(&f, &mods, false, Warning::CodeModsRuntimeUnavailable);
     }

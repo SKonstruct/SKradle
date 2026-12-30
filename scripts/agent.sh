@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# Builds the skgfx graphics agent from the skgfx checkout in SKapsule and installs it where SKradle looks for it
+# Builds the skgfx graphics agent from the sibling gethooked checkout and installs it where SKradle looks for it
 # (<data dir>/SKradle/skgfx/skgfx-agent.jar), so a change in skgfx can be tried in SKradle without a release.
 #   scripts/agent.sh [--force] [--dest DIR]
 #   --force     build again even if this skgfx state was built before
 #   --dest DIR  install into DIR instead of the data folder (the jar is DIR/skgfx-agent.jar)
-# SKGFX_DIR points at another skgfx checkout (default: ../SKapsule/external/skgfx). Needs JDK 24+ on JAVA_HOME or PATH.
-# Built jars are cached in target/skgfx-agent by skgfx's commit, plus a hash of the uncommitted changes under desktop/
+# GETHOOKED_DIR points at another checkout (default: ../gethooked). Needs JDK 24+ on JAVA_HOME or PATH.
+# Built jars are cached in target/skgfx-agent by skgfx's commit, plus a hash of the uncommitted changes under skgfx/desktop/
 # when there are any, so an unchanged skgfx is never rebuilt and the five newest builds are kept. Tests are not run
-# here (skgfx's own CI does); run `./mvnw verify` in skgfx/desktop for that.
+# here (gethooked's own CI does); run `./mvnw verify` in gethooked/skgfx/desktop for that.
 set -euo pipefail
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
@@ -23,12 +23,12 @@ while [ $# -gt 0 ]; do
   shift
 done
 
-skgfx=${SKGFX_DIR:-$root/../SKapsule/external/skgfx}
-if [ ! -f "$skgfx/desktop/mvnw" ]; then
-  echo "agent.sh: no skgfx checkout at $skgfx (set SKGFX_DIR)" >&2
+repo=${GETHOOKED_DIR:-$root/../gethooked}
+if [ ! -f "$repo/skgfx/desktop/mvnw" ]; then
+  echo "agent.sh: no gethooked checkout at $repo (set GETHOOKED_DIR)" >&2
   exit 1
 fi
-skgfx=$(cd "$skgfx" && pwd)
+repo=$(cd "$repo" && pwd)
 
 if [ -z "$dest" ]; then
   case "$(uname -s)" in
@@ -41,14 +41,14 @@ fi
 
 sha() { if command -v shasum >/dev/null 2>&1; then shasum -a 256; else sha256sum; fi; }
 
-# The build identity: the commit, and when desktop/ has uncommitted or new files, a hash of exactly those.
-key=$(git -C "$skgfx" rev-parse --short=12 HEAD)
-if [ -n "$(git -C "$skgfx" status --porcelain -- desktop)" ]; then
+# The build identity: the commit, and when skgfx/desktop/ has uncommitted or new files, a hash of exactly those.
+key=$(git -C "$repo" rev-parse --short=12 HEAD)
+if [ -n "$(git -C "$repo" status --porcelain -- skgfx/desktop)" ]; then
   changes=$(
-    git -C "$skgfx" diff HEAD -- desktop
-    git -C "$skgfx" ls-files -o --exclude-standard desktop | while IFS= read -r f; do
+    git -C "$repo" diff HEAD -- skgfx/desktop
+    git -C "$repo" ls-files -o --exclude-standard skgfx/desktop | while IFS= read -r f; do
       echo "$f"
-      cat "$skgfx/$f"
+      cat "$repo/$f"
     done
   )
   key="$key-$(printf '%s' "$changes" | sha | cut -c1-10)"
@@ -64,9 +64,9 @@ if [ "$force" = 1 ] || [ ! -f "$jar" ]; then
     echo "agent.sh: the agent builds with JDK 24 or newer (found ${major:-none}); set JAVA_HOME" >&2
     exit 1
   fi
-  (cd "$skgfx/desktop" && ./mvnw -B -q -DskipTests package)
+  (cd "$repo/skgfx/desktop" && ./mvnw -B -q -DskipTests package)
   mkdir -p "$cache"
-  cp "$skgfx/desktop/target/skgfx-agent.jar" "$jar"
+  cp "$repo/skgfx/desktop/target/skgfx-agent.jar" "$jar"
   state=built
 fi
 ls -t "$cache"/skgfx-agent-*.jar 2>/dev/null | tail -n +6 | while IFS= read -r old; do rm -f "$old"; done

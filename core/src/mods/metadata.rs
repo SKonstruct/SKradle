@@ -14,6 +14,7 @@
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
+use serde::Serialize;
 use serde_json::Value;
 
 use crate::jar::safe_entry_path;
@@ -36,8 +37,73 @@ pub struct ModInfo {
     pub px_version: Option<String>,
     /// Read from `icon` (or `image`): the archive path of the mod's picture. Checked when the picture is read.
     pub icon: Option<String>,
+    /// Read from `id`: a code mod's name for gethooked.
+    pub id: Option<String>,
+    /// Read from `uses`: what a code mod reaches for beyond the mod API.
+    pub uses: Vec<String>,
+    /// Read from `settings`: what the player can set for a code mod.
+    pub settings: Vec<Setting>,
     /// Bundle name to (key to text).
     pub locale: BTreeMap<String, BTreeMap<String, String>>,
+}
+
+/// One choice a code mod offers. Values are text everywhere: `"true"`, `"15"` or the words themselves.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Setting {
+    pub key: String,
+    pub name: String,
+    pub hint: String,
+    /// `switch`, `number`, `text` or `choice`.
+    pub kind: &'static str,
+    pub default: String,
+    pub min: i64,
+    pub max: i64,
+    /// What a `choice` can be.
+    pub options: Vec<String>,
+}
+
+const MAX_OPTIONS: usize = 50;
+const MAX_SETTINGS: usize = 20;
+const MAX_SETTING_TEXT: usize = 300;
+
+/// The usable settings of a `mod.json`; one that makes no sense is left out.
+fn settings_of(value: Option<&Value>) -> Vec<Setting> {
+    let one = |v: &Value| {
+        let text = |k: &str| text_of(v.get(k)).filter(|s| s.chars().count() <= MAX_SETTING_TEXT).unwrap_or_default();
+        let kind = match v.get("type")?.as_str()? {
+            "switch" => "switch",
+            "number" => "number",
+            "text" => "text",
+            "choice" => "choice",
+            _ => return None,
+        };
+        let (key, name) = (text("key"), text("name"));
+        let word = !key.is_empty() && key.bytes().all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b));
+        let limit = |k: &str, or: i64| v.get(k).and_then(Value::as_i64).map_or(or, |n| n.clamp(-1_000_000, 1_000_000));
+        let (min, max) = (limit("min", 0), limit("max", 1_000_000));
+        let options: Vec<String> = match kind {
+            "choice" => {
+                let all = v.get("options").and_then(Value::as_array).into_iter().flatten();
+                all.filter_map(|o| text_of(Some(o)))
+                    .filter(|o| o.chars().count() <= MAX_SETTING_TEXT)
+                    .take(MAX_OPTIONS)
+                    .collect()
+            }
+            _ => Vec::new(),
+        };
+        let fits = kind != "choice" || options.contains(&text("default"));
+        (word && !name.trim().is_empty() && min <= max && fits).then(|| Setting {
+            options,
+            key,
+            name,
+            hint: text("hint"),
+            kind,
+            default: text("default"),
+            min,
+            max,
+        })
+    };
+    value.and_then(Value::as_array).into_iter().flatten().filter_map(one).take(MAX_SETTINGS).collect()
 }
 
 impl ModInfo {
@@ -45,7 +111,7 @@ impl ModInfo {
         self.mod_type.as_deref().is_some_and(|t| t.trim().eq_ignore_ascii_case("class"))
     }
 
-    /// A code mod: run by skloader inside the game, never unpacked into it (see [`crate::codemods`]).
+    /// A code mod: run by gethooked inside the game, never unpacked into it (see [`crate::codemods`]).
     pub fn is_code(&self) -> bool {
         self.mod_type.as_deref().is_some_and(|t| t.trim().eq_ignore_ascii_case("code"))
     }
@@ -140,6 +206,15 @@ pub fn parse_mod_json(bytes: &[u8]) -> Result<(ModInfo, Vec<String>), MetaError>
             .or_else(|| text_of(obj.get("image")))
             .map(|s| s.trim().to_owned())
             .filter(|s| !s.is_empty()),
+        id: text_of(obj.get("id")),
+        uses: obj
+            .get("uses")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(|u| text_of(Some(u)))
+            .collect(),
+        settings: settings_of(obj.get("settings")),
         locale: BTreeMap::new(),
     };
     match obj.get("locale") {
@@ -224,6 +299,63 @@ pub fn set_properties(existing: &[u8], changes: &BTreeMap<String, String>) -> Ve
     out.chars().map(|c| c as u32 as u8).collect()
 }
 
+/// Every key and value of a `.properties` file in UTF-8 text; the last definition of a key counts, as in Java.
+pub fn read_properties(text: &str) -> BTreeMap<String, String> {
+    fn unescape(s: &str) -> String {
+        let mut units: Vec<u16> = Vec::with_capacity(s.len());
+        let mut chars = s.chars();
+        while let Some(c) = chars.next() {
+            let c = if c != '\\' {
+                c
+            } else {
+                match chars.next() {
+                    Some('u') => {
+                        let hex: String = chars.by_ref().take(4).collect();
+                        units.push(u16::from_str_radix(&hex, 16).unwrap_or(0xFFFD));
+                        continue;
+                    }
+                    Some('t') => '\t',
+                    Some('n') => '\n',
+                    Some('r') => '\r',
+                    Some('f') => '\u{c}',
+                    Some(other) => other,
+                    None => break,
+                }
+            };
+            units.extend_from_slice(c.encode_utf16(&mut [0; 2]));
+        }
+        String::from_utf16_lossy(&units)
+    }
+    let blank = [' ', '\t', '\u{c}'];
+    let mut out = BTreeMap::new();
+    let mut whole = String::new();
+    for line in text.lines() {
+        let line = line.trim_start_matches(blank);
+        if whole.is_empty() && (line.is_empty() || line.starts_with(['#', '!'])) {
+            continue;
+        }
+        if line.chars().rev().take_while(|&c| c == '\\').count() % 2 == 1 {
+            whole.push_str(&line[..line.len() - 1]);
+            continue;
+        }
+        whole.push_str(line);
+        let mut escaped = false;
+        let end = whole
+            .char_indices()
+            .find(|&(_, c)| {
+                let stop = !escaped && (c == '=' || c == ':' || blank.contains(&c));
+                escaped = c == '\\' && !escaped;
+                stop
+            })
+            .map_or(whole.len(), |(i, _)| i);
+        let rest = whole[end..].trim_start_matches(blank);
+        let rest = rest.strip_prefix(['=', ':']).unwrap_or(rest).trim_start_matches(blank);
+        out.insert(unescape(&whole[..end]), unescape(rest));
+        whole.clear();
+    }
+    out
+}
+
 /// The key a logical properties line defines, or `None` for blank and comment lines.
 fn logical_key(group: &str) -> Option<String> {
     let first = group.trim_start_matches([' ', '\t', '\u{c}']);
@@ -285,6 +417,48 @@ fn escape(s: &str, is_key: bool) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn properties_are_read_as_java_writes_them_and_survive_a_round_trip() {
+        let text = "#Wed\n\n a\\ b = one\nwords=caf\u{e9} \\u00e9\\ud83d\\ude00\nlong=x\\\n   y\nempty=\npath=c\\:\\\\x\nwords2:v\n";
+        let got = read_properties(text);
+        let want = [
+            ("a b", "one"),
+            ("words", "caf\u{e9} \u{e9}\u{1f600}"),
+            ("long", "xy"),
+            ("empty", ""),
+            ("path", "c:\\x"),
+            ("words2", "v"),
+        ];
+        assert_eq!(got, want.iter().map(|(k, v)| ((*k).to_owned(), (*v).to_owned())).collect());
+        let again = set_properties(b"", &got);
+        assert_eq!(read_properties(std::str::from_utf8(&again).unwrap()), got);
+    }
+
+    #[test]
+    fn settings_that_make_no_sense_are_left_out() {
+        let info = parse(
+            r#"{"mod":{"id":"clock","uses":["files"],"settings":[
+                {"key":"minutes","name":"Remind me after","type":"number","default":60,"min":5,"max":600},
+                {"key":"sound","name":"Sound","type":"switch","default":true},
+                {"key":"style","name":"Style","type":"choice","options":["a","b"],"default":"b"},
+                {"key":"d","name":"x","type":"choice","options":["a"],"default":"z"},
+                {"key":"bad key","name":"x","type":"text"}, {"key":"a","name":"x","type":"slider"},
+                {"key":"b","name":" ","type":"text"}, {"key":"c","name":"x","type":"number","min":9,"max":1}, 7]}}"#,
+        );
+        assert_eq!((info.id.as_deref(), info.uses.len()), (Some("clock"), 1));
+        let got: Vec<_> =
+            info.settings.iter().map(|s| (s.key.as_str(), s.kind, s.default.as_str(), s.min, s.max)).collect();
+        assert_eq!(
+            got,
+            [
+                ("minutes", "number", "60", 5, 600),
+                ("sound", "switch", "true", 0, 1_000_000),
+                ("style", "choice", "b", 0, 1_000_000)
+            ]
+        );
+        assert_eq!(info.settings[2].options, ["a", "b"]);
+    }
 
     fn parse(json: &str) -> ModInfo {
         parse_mod_json(json.as_bytes()).unwrap().0

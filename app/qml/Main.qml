@@ -243,7 +243,9 @@ ApplicationWindow {
         }
         Component {
             id: modsC
-            ModsPage {}
+            ModsPage {
+                Component.onCompleted: modUpdates.pageOpen = true
+            }
         }
         Component {
             id: toolsC
@@ -345,6 +347,7 @@ ApplicationWindow {
         target: LaunchModel
         function onStateChanged() {
             const st = LaunchModel.state;
+            Settings.takeFromGame();
             if (st === "running" && Settings.minimizeWhilePlaying && !AppEnv.control && !AppEnv.selftest && AppEnv.shotDir === "") {
                 win.visibilityBeforeMinimize = win.visibility === Window.Maximized ? Window.Maximized : Window.Windowed;
                 win.minimizedByUs = true;
@@ -373,7 +376,7 @@ ApplicationWindow {
     }
 
     // Screenshot driver: skradle --shots <dir> [--prefix name].
-    readonly property var shotNames: AppEnv.shotPrefix === "live" ? ["live-home", "live-mods"] : ["home-ready", "home-updating", "home-launching", "home-launch-steam", "home-launch-mods", "home-launch-server", "home-launch-starting", "home-running", "home-error", "home-firstrun", "home-collapsed", "home-scrolled", "home-offline", "home-nonews", "home-noevents", "home-events-offline", "home-event-change", "home-players-down", "home-notice", "home-players", "home-players-service", "home-players-hover", "home-notes", "home-notes-all", "home-notes-min", "servers", "servers-dialog", "servers-locked", "mods", "mods-search", "mods-drop", "settings-general", "settings-game", "settings-files", "settings-graphics", "settings-graphics-running", "settings-integrations", "tools", "tools-community", "tools-clips", "tools-web", "settings-about", "settings-reset", "toast-error", "toast-info", "focus", "focus-controls", "servers-menu", "settings-combo", "servers-myserver", "mods-selected", "mods-focus", "mods-tag", "mods-empty", "mods-nogame", "mods-confirm", "mods-code", "mods-java", "mods-issues", "mods-pack-update", "mods-pack-syncing", "mods-pack-report", "mods-pack-error", "mods-help", "mods-preset-save", "mods-preset-menu", "mods-enabled", "mods-disabled", "mods-warning", "mods-combo", "mods-long", "mods-nomatch", "mods-scroll1", "mods-scroll2", "srv-notinstalled", "srv-offline", "srv-install", "srv-busy", "srv-nojava", "srv-stopped", "srv-starting", "srv-running", "srv-running-lan", "srv-failed", "srv-manage", "srv-portbusy", "srv-backup", "srv-console", "srv-add", "srv-add-errors", "srv-edit", "srv-info", "srv-delete", "srv-selected-menu"]
+    readonly property var shotNames: AppEnv.shotPrefix === "live" ? ["live-home", "live-mods"] : ["home-ready", "home-updating", "home-launching", "home-launch-steam", "home-launch-mods", "home-launch-server", "home-launch-starting", "home-running", "home-error", "home-firstrun", "home-collapsed", "home-scrolled", "home-offline", "home-nonews", "home-noevents", "home-events-offline", "home-event-change", "home-players-down", "home-notice", "home-players", "home-players-service", "home-players-hover", "home-notes", "home-notes-all", "home-notes-min", "servers", "servers-dialog", "servers-locked", "mods", "mods-search", "mods-drop", "settings-general", "settings-game", "settings-files", "settings-graphics", "settings-graphics-running", "settings-integrations", "tools", "tools-community", "tools-clips", "tools-web", "settings-about", "settings-reset", "toast-error", "toast-info", "focus", "focus-controls", "servers-menu", "settings-combo", "servers-myserver", "mods-selected", "mods-focus", "mods-tag", "mods-empty", "mods-nogame", "mods-confirm", "mods-code", "mods-java", "mods-code-list", "mods-code-ask", "mods-code-error", "mods-code-settings", "mods-issues", "mods-pack-update", "mods-pack-syncing", "mods-pack-report", "mods-pack-error", "mods-help", "mods-preset-save", "mods-preset-menu", "mods-enabled", "mods-disabled", "mods-warning", "mods-combo", "mods-long", "mods-nomatch", "mods-scroll1", "mods-scroll2", "srv-notinstalled", "srv-offline", "srv-install", "srv-busy", "srv-nojava", "srv-stopped", "srv-starting", "srv-running", "srv-running-lan", "srv-failed", "srv-manage", "srv-portbusy", "srv-backup", "srv-console", "srv-add", "srv-add-errors", "srv-edit", "srv-info", "srv-delete", "srv-selected-menu"]
     property int shotIndex: 0
     property int shotsFailed: 0
     function nextShot() {
@@ -414,6 +417,10 @@ ApplicationWindow {
             done = true;
             UpdateModel.checkAutomatically();
         }
+    }
+
+    ModUpdates {
+        id: modUpdates
     }
 
     function setupShot(name) {
@@ -720,6 +727,10 @@ ApplicationWindow {
         case "mods-confirm":
         case "mods-code":
         case "mods-java":
+        case "mods-code-list":
+        case "mods-code-ask":
+        case "mods-code-error":
+        case "mods-code-settings":
         case "mods-issues":
         case "mods-pack-update":
         case "mods-pack-syncing":
@@ -763,6 +774,46 @@ ApplicationWindow {
         }
     }
 
+    // Self-test, last part: a website on the Tools page rests while another page shows, and is the same page after.
+    Timer {
+        id: webTest
+        property int step: 0
+        property int ticks: 0
+        property string resting: ""
+        property string kept: ""
+        interval: 250
+        repeat: true
+        onTriggered: {
+            const tools = win.pageItem(3);
+            const pane = tools.webPane;
+            if (++ticks > 80) {
+                AppEnv.finishSelftest(false, "the Tools page's website: stuck at step " + step + ", resting '" + resting + "', kept '" + kept + "'");
+            } else if (step === 0) {
+                win.go(3);
+                tools.webTool = tools.webTools[0].id;
+                step = 1;
+            } else if (step === 1 && pane && pane.pageTitle === "script ran") {
+                pane.run("window.kept = 'kept'");
+                win.go(0);
+                step = 2;
+            } else if (step === 2 && !tools.visible) {
+                pane.run("String(document.hidden)", r => webTest.resting = String(r));
+                if (resting.indexOf("true") >= 0) {
+                    win.go(3);
+                    step = 3;
+                }
+            } else if (step === 3 && tools.visible) {
+                pane.run("String(window.kept) + document.hidden", r => webTest.kept = String(r));
+                // WebKit also counts a window that others cover as hidden, so only the page's own state is checked there.
+                if (kept.indexOf(Qt.platform.os === "windows" ? "keptfalse" : "kept") >= 0)
+                    step = 4;
+            } else if (step === 4) {
+                stop();
+                AppEnv.finishSelftest(true, "window and " + win.navItems.length + " pages loaded, Qt " + AppEnv.qtVersion + ", web view embedded, a website kept its state while it rested");
+            }
+        }
+    }
+
     // Self-test driver: skradle --selftest visits every page, checks each loaded, reports, exits.
     property int selftestStep: 0
     property int selftestWait: 0
@@ -770,7 +821,7 @@ ApplicationWindow {
     Timer {
         interval: 250
         repeat: true
-        running: AppEnv.selftest
+        running: AppEnv.selftest && win.selftestStep >= 0
         onTriggered: {
             const i = win.selftestStep;
             if (i === 0 && LaunchModel.state !== "ready") {
@@ -812,6 +863,12 @@ ApplicationWindow {
                 const mode = servers.hostMode;
                 const title = servers.hostTitle;
                 servers.showHost = false;
+                // A website on the Tools page is still the same page after a look at Home, and was told to rest.
+                if (mode === "embedded" && title === "script ran") {
+                    webTest.start();
+                    win.selftestStep = -1;
+                    return;
+                }
                 AppEnv.finishSelftest(mode !== "loading" && (mode !== "embedded" || title === "script ran"), "window and " + win.navItems.length + " pages loaded, Qt " + AppEnv.qtVersion + ", web view backend: " + AppEnv.webViewAvailable + ", my-server view: " + mode + (mode === "embedded" ? " (page title: " + title + ")" : ""));
                 return;
             }

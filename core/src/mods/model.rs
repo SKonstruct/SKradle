@@ -4,7 +4,7 @@
 //! - `.zip` and `.jar`: one mod. The archive root is the game's `rsrc/` folder: `item/x/model.dat` replaces
 //!   `rsrc/item/x/model.dat`. A `mod.json` at the root (or, failing that, the first one in a folder) describes it.
 //!   Its `type` decides where the files go: a **resource** mod (the default) writes loose files into `rsrc/`, a
-//!   **class** mod merges its files into `code/config.jar`, a **code** mod changes no file (skloader runs it). Locale changes in `mod.json` are merged into
+//!   **class** mod merges its files into `code/config.jar`, a **code** mod changes no file (gethooked runs it). Locale changes in `mod.json` are merged into
 //!   `code/projectx-config.jar` for both. `mod.json` and `mod.png` never reach the game.
 //! - `.modpack`: an archive of mods. Every `.zip` or `.jar` at its root is a mod of its own, read like the above; a
 //!   modpack inside a modpack is ignored.
@@ -61,7 +61,7 @@ pub enum Kind {
     Resource,
     /// Files merged into `code/config.jar`.
     Class,
-    /// Nothing is written into the game: skloader runs the whole file (see [`crate::codemods`]).
+    /// Nothing is written into the game: gethooked runs the whole file (see [`crate::codemods`]).
     Code,
 }
 
@@ -313,8 +313,8 @@ impl Mod {
         self.parts.iter().any(|p| matches!(p.kind, Kind::Class | Kind::Code))
     }
 
-    /// True for a code mod that skloader can run: a file of its own, not one inside a modpack.
-    pub fn runs_in_skloader(&self) -> bool {
+    /// True for a code mod that gethooked can run: a file of its own, not one inside a modpack.
+    pub fn runs_in_gethooked(&self) -> bool {
         self.container != Container::Modpack && self.parts.iter().any(|p| p.kind == Kind::Code)
     }
 

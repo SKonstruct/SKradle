@@ -8,8 +8,11 @@ import QtQuick.Layouts
 Item {
     id: page
 
-    // The website shown full page ("" for the list).
+    // The website shown full page ("" for the list). It stays open, as it was left, until "Back to tools".
     property string webTool: ""
+    // The self-test opens its own page instead of a real site.
+    readonly property url webAddress: !current ? "" : AppEnv.selftest ? ServerHost.url : current.url
+    readonly property var webPane: webLoader.item
     readonly property var webTools: [
         {
             id: "sk-ah",
@@ -85,8 +88,6 @@ Item {
     onVisibleChanged: {
         if (visible)
             refreshTools();
-        else
-            webTool = "";
     }
     Connections {
         target: GameModel
@@ -179,7 +180,8 @@ Item {
                 Layout.rightMargin: Theme.s5
                 Layout.topMargin: Theme.s1
                 Layout.bottomMargin: Theme.s2
-                text: AppEnv.webViewAvailable ? qsTr("These open inside SKradle and remember your sign-in, like a browser would. The sites are not part of SKradle or the game.") : qsTr("This computer has no built-in web view, so the sites open in your browser, which keeps your sign-in as usual.")
+                visible: !AppEnv.webViewAvailable
+                text: qsTr("This computer has no built-in web view, so the sites open in your browser, which keeps your sign-in as usual.")
                 kind: "caption"
                 paragraph: true
             }
@@ -289,15 +291,21 @@ Item {
                 model: [
                     {
                         label: "SKapsule",
-                        url: "https://github.com/SKonstruct/SKapsule",
+                        url: "https://skonstruct.github.io/skapsule/",
                         brand: true,
                         hint: qsTr("The Spiral Knights launcher for Android, from the same team as SKradle.")
                     },
                     {
                         label: "SKapsule-iOS",
-                        url: "https://github.com/SKonstruct/SKapsule-iOS",
+                        url: "https://skonstruct.github.io/skapsule/#ios",
                         brand: true,
                         hint: qsTr("The Spiral Knights launcher for iPhone and iPad, from the same team as SKradle.")
+                    },
+                    {
+                        label: "SKapsule-NX",
+                        url: "https://skonstruct.github.io/skapsule-nx/",
+                        brand: true,
+                        hint: qsTr("The experimental Spiral Knights launcher for the Nintendo Switch, from the same team as SKradle.")
                     },
                     {
                         label: "Kozmadeus",
@@ -343,32 +351,17 @@ Item {
                             Item {
                                 Layout.fillWidth: true
                             }
-                            Logo {
-                                visible: community.modelData.brand
-                                size: 28
-                                Accessible.ignored: true
-                            }
                             SButton {
-                                text: qsTr("Open on GitHub")
-                                glyph: "github"
+                                text: community.modelData.brand ? qsTr("Open") : qsTr("Open on GitHub")
+                                iconSource: community.modelData.brand ? "qrc:/qt/qml/com/skradle/app/icons/skradle-64.png" : ""
+                                glyph: community.modelData.brand ? "" : "github"
                                 variant: community.modelData.brand ? "primary" : "ghost"
-                                Accessible.name: qsTr("Open %1 on GitHub").arg(community.modelData.label)
+                                Accessible.name: (community.modelData.brand ? qsTr("Open %1 in your browser") : qsTr("Open %1 on GitHub")).arg(community.modelData.label)
                                 onClicked: Qt.openUrlExternally(community.modelData.url)
                             }
                         }
                     }
                 }
-            }
-            Txt {
-                Layout.fillWidth: true
-                Layout.leftMargin: Theme.s5
-                Layout.rightMargin: Theme.s5
-                Layout.topMargin: Theme.s1
-                Layout.bottomMargin: Theme.s2
-                kind: "caption"
-                color: Theme.textSecondary
-                paragraph: true
-                text: qsTr("SKapsule and SKapsule-iOS are made by the SKonstruct team. The other tools are made by other people. All of them open in your browser, and none is part of the game.")
             }
         }
     }
@@ -444,7 +437,7 @@ Item {
             Loader {
                 id: webLoader
                 anchors.fill: parent
-                active: page.visible && page.webTool !== "" && AppEnv.webViewAvailable && !webView.failed
+                active: page.webTool !== "" && AppEnv.webViewAvailable && !webView.failed
                 source: "qrc:/qt/qml/com/skradle/app/web/WebPane.qml"
                 onLoaded: item.loadFailed.connect(why => {
                     console.warn("web view: " + why);
@@ -453,7 +446,7 @@ Item {
                 Binding {
                     target: webLoader.item
                     property: "address"
-                    value: page.current ? page.current.url : ""
+                    value: page.webAddress
                     when: webLoader.status === Loader.Ready
                 }
             }

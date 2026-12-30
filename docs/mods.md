@@ -93,24 +93,43 @@ can. SKradle does not sandbox it, so the player decides:
   forgets the answer. The rule is in `list::list`, so apply, conflicts and presets all follow it.
 - The page asks when such a mod is added, switched on or part of a chosen preset. Cancel changes nothing.
 - SirDank's Modpack asks too: when a sync brought a mod with code, the page asks about it right after.
-- Code mods count as well. Those of the `code-mods` project ask once, see "Code mods".
+- Code mods count as well, see "Code mods".
 - Of the other two kinds only class mods count: a `.class` in a resource mod is a loose file in `rsrc/`, which is not on the game's class path.
 
 ### Code mods
 
-A mod with `"type": "code"` is run inside the game by [skloader](https://github.com/SKonstruct/skloader) and changes no
+A mod with `"type": "code"` is run inside the game by [gethooked](https://github.com/SKonstruct/gethooked) and changes no
 file of it (`Kind::Code`; `core/src/codemods.rs`). It keeps working across game updates, unlike a class mod. **Trial.**
 
-- **Source.** `github.com/SKonstruct/code-mods` publishes `index.json` and the zips as the rolling `index` release, read as
+- **Source.** The same repository publishes `index.json` and the zips as the rolling `mods` release, read as
   plain files (no GitHub API). It is separate from SirDank's Modpack on purpose: other launchers read that folder too.
-- **Installing.** Mods page, ⋯ > *Code mods (trial)*. One question lists the mods with what each wants beyond the mod API;
-  a sync then installs exactly the index the player was shown, plus skloader. It asks again only for a new mod, one that
-  wants more than before, or one whose file was changed or deleted here. `.codemods-synced` records what was agreed.
+- **Page.** They have a view of their own on the Mods page (*Code mods [WIP]*, next to *Resource mods*), without the filters, order and presets of the other mods: first
+  the ones that are here, then the ones that can be downloaded.
+- **Off until switched on** (owner, 2026-12-30). A download is written as switched off and not allowed, before its file
+  lands. Only the player's switch turns it on. The first code mod from the project asks the usual question; later ones ask
+  only when they want something beyond the mod API, because the click on that mod's switch is the answer.
+- **Updates** of mods that are here come by themselves: a moment after SKradle starts (Settings > General > *Update
+  automatically*) and, whatever that setting says, when the page first opens. The permission moves to the new file only when
+  the old one had it and the new version wants nothing more; else the mod is off until it is switched on again. New mods
+  are never added by an update. `.codemods-synced` records each file with its rights; a file the player put there or
+  changed is left alone.
+- **Settings.** `settings` in `mod.json` (`key`, `name`, `hint`, `type`: `switch`, `number` with `min` and `max`, `text` or
+  `choice` with `options`, and `default`) become a dialog. The values go to `run/settings/<id>.properties`.
+- **Problems.** gethooked writes `run/status.json`; a mod it left off says so on its row until the next start.
 - **In the folder** they are `<id>.zip` files with the usual switches, presets and permission, so a code mod from elsewhere
   can be dropped in too. One inside a `.modpack` does not run, with a warning.
-- **At launch** the mods that are on are copied into `<data dir>/SKradle/skloader/run`, each only if it still has the
-  SHA-256 that was allowed. skloader runs everything it finds, so it is never given the mods folder. It keeps its cache
-  and the mods' settings there. See `docs/launching.md` for Java and the launch order.
+- **At launch** the mods that are allowed are copied into `<data dir>/SKradle/gethooked/run`, each only if it still has the
+  SHA-256 that was allowed, once at least one is on. Those that are off are named in `run/off.txt`: gethooked starts none
+  of them. A gethooked too old for that list only gets the ones that are on. It is never given the mods folder. It keeps
+  its cache and each mod's own settings and files next to them.
+- **In the game** `/mods` opens gethooked's window with the switches and settings; both count at once. What the player
+  switches there is written to `run/switched.txt` and applied to the mods folder when the page is next read or the game
+  next starts. Settings saved in SKradle reach a running game within a second; its switches count from the next start.
+  See `docs/launching.md` for Java and the launch order.
+- **Graphics in the game.** `/mods` has a Graphics page: render scale, sharpening, Sharp HUD, shader effects and quality,
+  FPS counter, all at once. It needs the graphics enhancements on and a skgfx that knows `skgfx.live`. skgfx writes what was
+  changed to `run/graphics.txt`; SKradle saves it (`core/src/graphics.rs`, `mods_host::take_graphics`) when the game
+  closes, when SKradle starts and before the next launch. Without a code mod that is on there is no `/mods`.
 - **Java.** While a code mod is on and no Java 24 or newer is found, the page says that the game starts without it and
   offers the same download as Settings > Graphics. A Java the player chose is never overruled: the page points to it.
 
@@ -250,6 +269,11 @@ link (a link at the target is replaced, never followed); a file where a folder i
   player's file with the same name as a pack file is replaced by the pack's version.
 - An empty or unreadable listing is an error and changes nothing. One failing file is reported and does not stop the
   others.
+- **By itself** (`sync::update_cancellable`, `ModUpdates.qml`): with *Update automatically* on, an installed pack is brought up to
+  date a moment after SKradle starts and whenever the page's check finds changes. Nothing is written while a launch reads
+  the folder. Unlike the button, it leaves a pack file the player removed away and a file of theirs with a pack file's
+  name in place, also an edited copy of one of ours (`.modpack-hashes` has the hash of each file as a sync left it).
+  `PackStatus::due` says whether anything else is left to do. Failures stay quiet until the page opens.
 - GitHub's unauthenticated API allows 60 requests per hour per address; a refused request (403 or 429) is reported as "GitHub is limiting requests from this connection", not as a network problem; the count resets after an hour.
 
 ## In the app
@@ -281,7 +305,7 @@ The Mods page (`ModsPage.qml`, bridge `ModsModel`, logic in `app/src/mods_host.r
 - **Selection and keys:** click, Ctrl/Cmd+click, Shift+click; Ctrl/Cmd+A, Esc; Up/Down, Shift+Up/Down, Home/End;
   Space switches the selected (else focused) mods, Delete removes after a confirmation. The list is one tab stop.
 - **Presets:** a picker next to the search field (shown once a preset exists) switches to a preset; the ⋯ menu (which also has the keyboard shortcuts) saves what is on now as a preset and, while one of the player's is current, renames or deletes it. See "Presets" above.
-- **Remove** deletes the file and its switch entry. A file the modpack sync wrote returns at the next sync while the pack still lists it.
+- **Remove** deletes the file and its switch entry. A file the modpack sync wrote returns when the player updates the pack with the button, not by an automatic update.
 - **SirDank's Modpack:** `sync::status` (one listing request) decides "install", "update (N files)" or "up to date"; the button
   runs `sync::sync_cancellable` on a worker thread with file n of total, then shows the report (downloaded, current,
   removed, failed with reasons). Cancel stops before the next file (the running download completes), deletes nothing

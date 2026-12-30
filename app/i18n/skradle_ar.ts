@@ -231,6 +231,111 @@
     </message>
 </context>
 <context>
+    <name>CodeModRow</name>
+    <message>
+        <source>Did not run last time</source>
+        <translation>لم يعمل في المرة السابقة</translation>
+    </message>
+    <message>
+        <source>enabled</source>
+        <translation>مفعّل</translation>
+    </message>
+    <message>
+        <source>disabled</source>
+        <translation>معطّل</translation>
+    </message>
+    <message>
+        <source>by %1</source>
+        <translation>بواسطة %1</translation>
+    </message>
+    <message>
+        <source>Settings of %1</source>
+        <translation>إعدادات %1</translation>
+    </message>
+    <message>
+        <source>Remove %1</source>
+        <translation>إزالة %1</translation>
+    </message>
+    <message>
+        <source>Enable %1</source>
+        <translation>تفعيل %1</translation>
+    </message>
+    <message>
+        <source>Download</source>
+        <translation>تنزيل</translation>
+    </message>
+    <message>
+        <source>Download %1</source>
+        <translation>تنزيل %1</translation>
+    </message>
+</context>
+<context>
+    <name>CodeModsView</name>
+    <message>
+        <source>Small extras that run inside the game and keep working when it updates. Each one stays off until you switch it on, and a change counts from the next time the game starts. In the game, /mods switches them at once.</source>
+        <translation>إضافات صغيرة تعمل داخل اللعبة وتبقى تعمل بعد تحديثها. تبقى كل واحدة متوقفة حتى تشغّلها، ويسري التغيير من التشغيل التالي للعبة. داخل اللعبة، يبدّلها الأمر /mods فورًا.</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>حاول مرة أخرى</translation>
+    </message>
+    <message>
+        <source>Your code mods</source>
+        <translation>تعديلاتك البرمجية</translation>
+    </message>
+    <message>
+        <source>Available</source>
+        <translation>متاحة</translation>
+    </message>
+    <message>
+        <source>Downloading…</source>
+        <translation>جارٍ التنزيل…</translation>
+    </message>
+    <message>
+        <source>Download all</source>
+        <translation>تنزيل الكل</translation>
+    </message>
+    <message>
+        <source>Code mods to download</source>
+        <translation>تعديلات برمجية للتنزيل</translation>
+    </message>
+    <message>
+        <source>Looking for code mods…</source>
+        <translation>جارٍ البحث عن تعديلات برمجية…</translation>
+    </message>
+    <message>
+        <source>No code mods</source>
+        <translation>لا توجد تعديلات برمجية</translation>
+    </message>
+    <message>
+        <source>There are none to download right now.</source>
+        <translation>لا يوجد ما يمكن تنزيله الآن.</translation>
+    </message>
+    <message>
+        <source>Look again</source>
+        <translation>البحث مرة أخرى</translation>
+    </message>
+</context>
+<context>
+    <name>CodeSettingsDialog</name>
+    <message>
+        <source>Settings of %1</source>
+        <translation>إعدادات %1</translation>
+    </message>
+    <message>
+        <source>They count at once, also while the game runs.</source>
+        <translation>تسري فورًا، حتى أثناء تشغيل اللعبة.</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>إلغاء</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>حفظ</translation>
+    </message>
+</context>
+<context>
     <name>ConfirmDialog</name>
     <message>
         <source>Confirm</source>
@@ -764,6 +869,35 @@
     </message>
 </context>
 <context>
+    <name>ModUpdates</name>
+    <message>
+        <source>A mod was updated and waits for your OK on the Mods page</source>
+        <translation>تم تحديث تعديل وهو ينتظر موافقتك في صفحة التعديلات</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n code mod(s) updated</source>
+        <translation>
+            <numerusform>تم تحديث %n تعديل برمجي</numerusform>
+            <numerusform>تم تحديث تعديل برمجي واحد</numerusform>
+            <numerusform>تم تحديث تعديلان برمجيان</numerusform>
+            <numerusform>تم تحديث %n تعديلات برمجية</numerusform>
+            <numerusform>تم تحديث %n تعديلًا برمجيًا</numerusform>
+            <numerusform>تم تحديث %n تعديل برمجي</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>SirDank’s Modpack was updated (%n file(s))</source>
+        <translation>
+            <numerusform>تم تحديث حزمة تعديلات SirDank (%n ملف)</numerusform>
+            <numerusform>تم تحديث حزمة تعديلات SirDank (ملف واحد)</numerusform>
+            <numerusform>تم تحديث حزمة تعديلات SirDank (ملفان)</numerusform>
+            <numerusform>تم تحديث حزمة تعديلات SirDank (%n ملفات)</numerusform>
+            <numerusform>تم تحديث حزمة تعديلات SirDank (%n ملفًا)</numerusform>
+            <numerusform>تم تحديث حزمة تعديلات SirDank (%n ملف)</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>ModsPage</name>
     <message>
         <source>All</source>
@@ -780,10 +914,6 @@
     <message>
         <source>added as Sharp HUD (2).zip</source>
         <translation>تمت إضافته باسم Sharp HUD (2).zip</translation>
-    </message>
-    <message>
-        <source>Code mods are up to date</source>
-        <translation>تعديلات الكود محدَّثة</translation>
     </message>
     <message>
         <source>Could not open the mods folder.</source>
@@ -856,21 +986,6 @@
             <numerusform>تم تعطيل %n تعديل</numerusform>
         </translation>
     </message>
-    <message numerus="yes">
-        <source>%n code mod(s) installed</source>
-        <translation>
-            <numerusform>لم يتم تثبيت أي تعديل كود (%n)</numerusform>
-            <numerusform>تم تثبيت تعديل كود واحد (%n)</numerusform>
-            <numerusform>تم تثبيت تعديلَي كود (%n)</numerusform>
-            <numerusform>تم تثبيت %n تعديلات كود</numerusform>
-            <numerusform>تم تثبيت %n تعديل كود</numerusform>
-            <numerusform>تم تثبيت %n تعديل كود</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>No code mods were installed</source>
-        <translation>لم يتم تثبيت أي تعديلات كود</translation>
-    </message>
     <message>
         <source>Preset switched</source>
         <translation>تم تبديل الإعداد المسبق</translation>
@@ -928,10 +1043,6 @@
     <message>
         <source>Open the mods folder</source>
         <translation>افتح مجلد التعديلات</translation>
-    </message>
-    <message>
-        <source>Code mods (trial)…</source>
-        <translation>تعديلات الكود (تجريبي)…</translation>
     </message>
     <message>
         <source>Add mods…</source>
@@ -1004,33 +1115,6 @@
     <message>
         <source>Removed %1 (dropped from SirDank’s Modpack)</source>
         <translation>تمت إزالة %1 (أُزيل من حزمة تعديلات SirDank)</translation>
-    </message>
-    <message>
-        <source>Code mods (trial)</source>
-        <translation>تعديلات الكود (تجريبي)</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n code mod(s) need your answer.</source>
-        <translation>
-            <numerusform>لا توجد تعديلات كود تنتظر قرارك (%n).</numerusform>
-            <numerusform>تعديل كود واحد (%n) ينتظر قرارك.</numerusform>
-            <numerusform>تعديلا كود (%n) ينتظران قرارك.</numerusform>
-            <numerusform>%n تعديلات كود تنتظر قرارك.</numerusform>
-            <numerusform>%n تعديل كود ينتظر قرارك.</numerusform>
-            <numerusform>%n تعديل كود ينتظر قرارك.</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>An update is available.</source>
-        <translation>يتوفر تحديث.</translation>
-    </message>
-    <message>
-        <source>Installing…</source>
-        <translation>جارٍ التثبيت…</translation>
-    </message>
-    <message>
-        <source>Update</source>
-        <translation>تحديث</translation>
     </message>
     <message>
         <source>Code mods need another Java</source>
@@ -1180,6 +1264,56 @@
         <translation>حاول مجددًا</translation>
     </message>
     <message>
+        <source>the new version wants more than before, so it is off until you switch it on again</source>
+        <translation>يطلب الإصدار الجديد أكثر من ذي قبل، لذلك يبقى متوقفًا حتى تشغّله من جديد</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n code mod(s) downloaded. Switch on the ones you want.</source>
+        <translation>
+            <numerusform>تم تنزيل %n تعديل برمجي. شغّل ما تريده منها.</numerusform>
+            <numerusform>تم تنزيل تعديل برمجي واحد. شغّل ما تريده منها.</numerusform>
+            <numerusform>تم تنزيل تعديلان برمجيان. شغّل ما تريده منها.</numerusform>
+            <numerusform>تم تنزيل %n تعديلات برمجية. شغّل ما تريده منها.</numerusform>
+            <numerusform>تم تنزيل %n تعديلًا برمجيًا. شغّل ما تريده منها.</numerusform>
+            <numerusform>تم تنزيل %n تعديل برمجي. شغّل ما تريده منها.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n code mod(s) updated</source>
+        <translation>
+            <numerusform>تم تحديث %n تعديل برمجي</numerusform>
+            <numerusform>تم تحديث تعديل برمجي واحد</numerusform>
+            <numerusform>تم تحديث تعديلان برمجيان</numerusform>
+            <numerusform>تم تحديث %n تعديلات برمجية</numerusform>
+            <numerusform>تم تحديث %n تعديلًا برمجيًا</numerusform>
+            <numerusform>تم تحديث %n تعديل برمجي</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Settings saved</source>
+        <translation>حُفظت الإعدادات</translation>
+    </message>
+    <message>
+        <source>The settings could not be saved</source>
+        <translation>تعذّر حفظ الإعدادات</translation>
+    </message>
+    <message>
+        <source>The code mods could not be downloaded</source>
+        <translation>تعذّر تنزيل التعديلات البرمجية</translation>
+    </message>
+    <message>
+        <source>Kind of mods</source>
+        <translation>نوع التعديلات</translation>
+    </message>
+    <message>
+        <source>Resource mods</source>
+        <translation>تعديلات الموارد</translation>
+    </message>
+    <message>
+        <source>Code mods [WIP]</source>
+        <translation>تعديلات برمجية [WIP]</translation>
+    </message>
+    <message>
         <source>Selecting and switching</source>
         <translation>التحديد والتبديل</translation>
     </message>
@@ -1310,29 +1444,6 @@
         <source>Allow and turn on</source>
         <translation>السماح والتشغيل</translation>
     </message>
-    <message numerus="yes">
-        <source>Install %n code mod(s)?</source>
-        <translation>
-            <numerusform>هل تريد تثبيت %n تعديل كود؟</numerusform>
-            <numerusform>هل تريد تثبيت تعديل كود واحد (%n)؟</numerusform>
-            <numerusform>هل تريد تثبيت تعديلَي كود (%n)؟</numerusform>
-            <numerusform>هل تريد تثبيت %n تعديلات كود؟</numerusform>
-            <numerusform>هل تريد تثبيت %n تعديل كود؟</numerusform>
-            <numerusform>هل تريد تثبيت %n تعديل كود؟</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>It wants to %1.</source>
-        <translation>يطلب ما يلي: %1.</translation>
-    </message>
-    <message>
-        <source>These mods run as programs inside the game. They were built from public source code, but nothing confines them: only allow them if you trust SKonstruct.</source>
-        <translation>تعمل هذه التعديلات كبرامج داخل اللعبة. لقد بُنيت من كود مصدري عام، لكن لا يوجد ما يقيّدها: لا تسمح بها إلا إذا كنت تثق بـ SKonstruct.</translation>
-    </message>
-    <message>
-        <source>Allow and install</source>
-        <translation>السماح والتثبيت</translation>
-    </message>
     <message>
         <source>Download Java?</source>
         <translation>تنزيل Java؟</translation>
@@ -1406,6 +1517,10 @@
     <message>
         <source>use the game&apos;s own code</source>
         <translation>استخدام كود اللعبة نفسه</translation>
+    </message>
+    <message>
+        <source>It wants to %1.</source>
+        <translation>يطلب ما يلي: %1.</translation>
     </message>
     <message>
         <source>%1 MB</source>
@@ -2666,10 +2781,6 @@ Content URL: %4</source>
         <translation>التحديث تلقائيًا</translation>
     </message>
     <message>
-        <source>Looks for a newer SKradle a moment after it starts and downloads it in the background. You choose when to install. &quot;Check for updates&quot; in About works either way.</source>
-        <translation>يبحث عن إصدار أحدث من SKradle بعد لحظة من بدئه وينزّله في الخلفية. يمكنك اختيار وقت التثبيت. يعمل خيار «التحقق من التحديثات» في قسم حول في كلتا الحالتين.</translation>
-    </message>
-    <message>
         <source>Send crash reports</source>
         <translation>إرسال تقارير الأعطال</translation>
     </message>
@@ -2908,6 +3019,10 @@ Content URL: %4</source>
     <message>
         <source>Graphics enhancements need Java 24 or newer with the java.instrument module. None was found, so the game starts without them. The game&apos;s own runtime cannot load them. SKradle can download one for you.</source>
         <translation>تتطلّب تحسينات الرسوميات وجود Java 24 أو أحدث مع وحدة java.instrument. لم يُعثر على أيٍّ منها، لذا ستبدأ اللعبة بدونها. لا يمكن لبيئة تشغيل اللعبة نفسها تحميلها. يمكن لـ SKradle تنزيل نسخة لك.</translation>
+    </message>
+    <message>
+        <source>A moment after it starts, SKradle updates the mods it installed (SirDank’s Modpack and code mods) and downloads a newer SKradle in the background. You choose when to install that. &quot;Check for updates&quot; in About works either way.</source>
+        <translation>بعد لحظة من بدئه، يحدّث SKradle التعديلات التي ثبّتها (حزمة تعديلات SirDank والتعديلات البرمجية) وينزّل إصدارًا أحدث من SKradle في الخلفية. يمكنك اختيار وقت تثبيته. يعمل خيار «التحقق من التحديثات» في قسم حول في كلتا الحالتين.</translation>
     </message>
     <message>
         <source>Reset game files</source>
@@ -3169,10 +3284,6 @@ Content URL: %4</source>
         <translation>فتح %1 هنا</translation>
     </message>
     <message>
-        <source>These open inside SKradle and remember your sign-in, like a browser would. The sites are not part of SKradle or the game.</source>
-        <translation>تفتح هذه المواقع داخل SKradle وتحفظ تسجيل دخولك كما يفعل المتصفح. هذه المواقع ليست جزءًا من SKradle أو اللعبة.</translation>
-    </message>
-    <message>
         <source>This computer has no built-in web view, so the sites open in your browser, which keeps your sign-in as usual.</source>
         <translation>لا يحتوي هذا الجهاز على عارض ويب مدمج، لذا تفتح المواقع في متصفحك، مما يحفظ تسجيل دخولك كالمعتاد.</translation>
     </message>
@@ -3349,6 +3460,10 @@ Content URL: %4</source>
         <translation>مشغّل Spiral Knights لأجهزة iPhone وiPad، من الفريق نفسه الذي طوّر SKradle.</translation>
     </message>
     <message>
+        <source>The experimental Spiral Knights launcher for the Nintendo Switch, from the same team as SKradle.</source>
+        <translation>مشغّل Spiral Knights التجريبي لجهاز Nintendo Switch، من الفريق نفسه الذي طوّر SKradle.</translation>
+    </message>
+    <message>
         <source>Imports 3D models (.dae, .obj) into the game&apos;s model format. A Windows program (GPL-3.0); other systems run it from source.</source>
         <translation>يستورد النماذج ثلاثية الأبعاد (.dae, .obj) إلى صيغة نماذج اللعبة. برنامج لنظام Windows (برخصة GPL-3.0)؛ الأنظمة الأخرى تشغّله من المصدر.</translation>
     </message>
@@ -3363,10 +3478,6 @@ Content URL: %4</source>
     <message>
         <source>Open %1 on GitHub</source>
         <translation>فتح %1 على GitHub</translation>
-    </message>
-    <message>
-        <source>SKapsule and SKapsule-iOS are made by the SKonstruct team. The other tools are made by other people. All of them open in your browser, and none is part of the game.</source>
-        <translation>طوّر فريق SKonstruct كلاً من SKapsule وSKapsule-iOS، بينما طوّر أشخاص آخرون الأدوات الأخرى. تُفتح جميعها في متصفحك، وليس أيٌّ منها جزءًا من اللعبة.</translation>
     </message>
     <message>
         <source>Reload the page</source>

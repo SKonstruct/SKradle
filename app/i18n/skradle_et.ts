@@ -231,6 +231,111 @@
     </message>
 </context>
 <context>
+    <name>CodeModRow</name>
+    <message>
+        <source>Did not run last time</source>
+        <translation>Eelmisel korral ei käivitunud</translation>
+    </message>
+    <message>
+        <source>enabled</source>
+        <translation>lubatud</translation>
+    </message>
+    <message>
+        <source>disabled</source>
+        <translation>keelatud</translation>
+    </message>
+    <message>
+        <source>by %1</source>
+        <translation>autor %1</translation>
+    </message>
+    <message>
+        <source>Settings of %1</source>
+        <translation>Seaded: %1</translation>
+    </message>
+    <message>
+        <source>Remove %1</source>
+        <translation>Eemalda %1</translation>
+    </message>
+    <message>
+        <source>Enable %1</source>
+        <translation>Luba %1</translation>
+    </message>
+    <message>
+        <source>Download</source>
+        <translation>Laadi alla</translation>
+    </message>
+    <message>
+        <source>Download %1</source>
+        <translation>Laadi alla %1</translation>
+    </message>
+</context>
+<context>
+    <name>CodeModsView</name>
+    <message>
+        <source>Small extras that run inside the game and keep working when it updates. Each one stays off until you switch it on, and a change counts from the next time the game starts. In the game, /mods switches them at once.</source>
+        <translation>Väikesed lisad, mis töötavad mängu sees ka pärast selle uuendamist. Igaüks on väljas, kuni sa selle sisse lülitad, ja muudatus kehtib mängu järgmisest käivitamisest. Mängus lülitab /mods neid kohe.</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Proovi uuesti</translation>
+    </message>
+    <message>
+        <source>Your code mods</source>
+        <translation>Sinu koodimodid</translation>
+    </message>
+    <message>
+        <source>Available</source>
+        <translation>Saadaval</translation>
+    </message>
+    <message>
+        <source>Downloading…</source>
+        <translation>Allalaadimine…</translation>
+    </message>
+    <message>
+        <source>Download all</source>
+        <translation>Laadi kõik alla</translation>
+    </message>
+    <message>
+        <source>Code mods to download</source>
+        <translation>Allalaaditavad koodimodid</translation>
+    </message>
+    <message>
+        <source>Looking for code mods…</source>
+        <translation>Koodimodide otsimine…</translation>
+    </message>
+    <message>
+        <source>No code mods</source>
+        <translation>Koodimode pole</translation>
+    </message>
+    <message>
+        <source>There are none to download right now.</source>
+        <translation>Praegu pole midagi alla laadida.</translation>
+    </message>
+    <message>
+        <source>Look again</source>
+        <translation>Otsi uuesti</translation>
+    </message>
+</context>
+<context>
+    <name>CodeSettingsDialog</name>
+    <message>
+        <source>Settings of %1</source>
+        <translation>Seaded: %1</translation>
+    </message>
+    <message>
+        <source>They count at once, also while the game runs.</source>
+        <translation>Need kehtivad kohe, ka siis, kui mäng töötab.</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Tühista</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Salvesta</translation>
+    </message>
+</context>
+<context>
     <name>ConfirmDialog</name>
     <message>
         <source>Confirm</source>
@@ -744,6 +849,27 @@
     </message>
 </context>
 <context>
+    <name>ModUpdates</name>
+    <message>
+        <source>A mod was updated and waits for your OK on the Mods page</source>
+        <translation>Üks mod uuendati ja ootab modide lehel sinu nõusolekut</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n code mod(s) updated</source>
+        <translation>
+            <numerusform>%n koodimod uuendatud</numerusform>
+            <numerusform>%n koodimodi uuendatud</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>SirDank’s Modpack was updated (%n file(s))</source>
+        <translation>
+            <numerusform>SirDanki modipakk uuendati (%n fail)</numerusform>
+            <numerusform>SirDanki modipakk uuendati (%n faili)</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>ModsPage</name>
     <message>
         <source>All</source>
@@ -760,10 +886,6 @@
     <message>
         <source>added as Sharp HUD (2).zip</source>
         <translation>lisatud nimega Sharp HUD (2).zip</translation>
-    </message>
-    <message>
-        <source>Code mods are up to date</source>
-        <translation>Koodimodid on ajakohased</translation>
     </message>
     <message>
         <source>Could not open the mods folder.</source>
@@ -816,17 +938,6 @@
             <numerusform>%n modi keelatud</numerusform>
         </translation>
     </message>
-    <message numerus="yes">
-        <source>%n code mod(s) installed</source>
-        <translation>
-            <numerusform>Paigaldatud %n koodimod</numerusform>
-            <numerusform>Paigaldatud %n koodimodi</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>No code mods were installed</source>
-        <translation>Ühtegi koodimodi ei paigaldatud</translation>
-    </message>
     <message>
         <source>Preset switched</source>
         <translation>Eelseadistus vahetatud</translation>
@@ -876,10 +987,6 @@
     <message>
         <source>Open the mods folder</source>
         <translation>Ava modide kaust</translation>
-    </message>
-    <message>
-        <source>Code mods (trial)…</source>
-        <translation>Koodimodid (prooviversioon)…</translation>
     </message>
     <message>
         <source>Add mods…</source>
@@ -936,29 +1043,6 @@
     <message>
         <source>Removed %1 (dropped from SirDank’s Modpack)</source>
         <translation>%1 eemaldatud (eemaldati SirDanki modipakist)</translation>
-    </message>
-    <message>
-        <source>Code mods (trial)</source>
-        <translation>Koodimodid (prooviversioon)</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n code mod(s) need your answer.</source>
-        <translation>
-            <numerusform>%n koodimod ootab sinu vastust.</numerusform>
-            <numerusform>%n koodimodi ootavad sinu vastust.</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>An update is available.</source>
-        <translation>Saadaval on uuendus.</translation>
-    </message>
-    <message>
-        <source>Installing…</source>
-        <translation>Paigaldamine…</translation>
-    </message>
-    <message>
-        <source>Update</source>
-        <translation>Uuenda</translation>
     </message>
     <message>
         <source>Code mods need another Java</source>
@@ -1104,6 +1188,48 @@
         <translation>Proovi uuesti</translation>
     </message>
     <message>
+        <source>the new version wants more than before, so it is off until you switch it on again</source>
+        <translation>uus versioon tahab rohkem kui varem, seega on see väljas, kuni sa selle uuesti sisse lülitad</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n code mod(s) downloaded. Switch on the ones you want.</source>
+        <translation>
+            <numerusform>%n koodimod alla laaditud. Lülita soovitud sisse.</numerusform>
+            <numerusform>%n koodimodi alla laaditud. Lülita soovitud sisse.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n code mod(s) updated</source>
+        <translation>
+            <numerusform>%n koodimod uuendatud</numerusform>
+            <numerusform>%n koodimodi uuendatud</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Settings saved</source>
+        <translation>Seaded salvestatud</translation>
+    </message>
+    <message>
+        <source>The settings could not be saved</source>
+        <translation>Seadeid ei saanud salvestada</translation>
+    </message>
+    <message>
+        <source>The code mods could not be downloaded</source>
+        <translation>Koodimode ei saanud alla laadida</translation>
+    </message>
+    <message>
+        <source>Kind of mods</source>
+        <translation>Modide liik</translation>
+    </message>
+    <message>
+        <source>Resource mods</source>
+        <translation>Ressursimodid</translation>
+    </message>
+    <message>
+        <source>Code mods [WIP]</source>
+        <translation>Koodimodid [WIP]</translation>
+    </message>
+    <message>
         <source>Selecting and switching</source>
         <translation>Valimine ja lülitamine</translation>
     </message>
@@ -1230,25 +1356,6 @@
         <source>Allow and turn on</source>
         <translation>Luba ja lülita sisse</translation>
     </message>
-    <message numerus="yes">
-        <source>Install %n code mod(s)?</source>
-        <translation>
-            <numerusform>Kas paigaldada %n koodimod?</numerusform>
-            <numerusform>Kas paigaldada %n koodimodi?</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>It wants to %1.</source>
-        <translation>See soovib %1.</translation>
-    </message>
-    <message>
-        <source>These mods run as programs inside the game. They were built from public source code, but nothing confines them: only allow them if you trust SKonstruct.</source>
-        <translation>Need modid töötavad mängu sees programmidena. Need on ehitatud avalikust lähtekoodist, kuid miski ei piira neid: luba neid ainult siis, kui usaldad SKonstructi.</translation>
-    </message>
-    <message>
-        <source>Allow and install</source>
-        <translation>Luba ja paigalda</translation>
-    </message>
     <message>
         <source>Download Java?</source>
         <translation>Kas laadida Java alla?</translation>
@@ -1318,6 +1425,10 @@
     <message>
         <source>use the game&apos;s own code</source>
         <translation>kasutada mängu enda koodi</translation>
+    </message>
+    <message>
+        <source>It wants to %1.</source>
+        <translation>See soovib %1.</translation>
     </message>
     <message>
         <source>%1 MB</source>
@@ -2559,10 +2670,6 @@ Content URL: %4</source>
         <translation>Uuenda automaatselt</translation>
     </message>
     <message>
-        <source>Looks for a newer SKradle a moment after it starts and downloads it in the background. You choose when to install. &quot;Check for updates&quot; in About works either way.</source>
-        <translation>Otsib hetk pärast käivitamist uuemat SKradle&apos;i versiooni ja laadib selle taustal alla. Sina valid, millal paigaldada. „Otsi uuendusi“ jaotises Teave töötab igal juhul.</translation>
-    </message>
-    <message>
         <source>Send crash reports</source>
         <translation>Saada krahhiraporteid</translation>
     </message>
@@ -2801,6 +2908,10 @@ Content URL: %4</source>
     <message>
         <source>Graphics enhancements need Java 24 or newer with the java.instrument module. None was found, so the game starts without them. The game&apos;s own runtime cannot load them. SKradle can download one for you.</source>
         <translation>Graafikaparandused vajavad Java 24 või uuemat versiooni koos mooduliga java.instrument. Sobivat ei leitud, seega käivitub mäng ilma nendeta. Mängu enda käituskeskkond ei saa neid laadida. SKradle saab selle sinu eest alla laadida.</translation>
+    </message>
+    <message>
+        <source>A moment after it starts, SKradle updates the mods it installed (SirDank’s Modpack and code mods) and downloads a newer SKradle in the background. You choose when to install that. &quot;Check for updates&quot; in About works either way.</source>
+        <translation>Hetk pärast käivitamist uuendab SKradle enda paigaldatud modid (SirDanki modipakk ja koodimodid) ning laadib uuema SKradle&apos;i versiooni taustal alla. Sina valid, millal see paigaldada. „Otsi uuendusi“ jaotises Teave töötab igal juhul.</translation>
     </message>
     <message>
         <source>Reset game files</source>
@@ -3058,10 +3169,6 @@ Content URL: %4</source>
         <translation>Ava %1 siin</translation>
     </message>
     <message>
-        <source>These open inside SKradle and remember your sign-in, like a browser would. The sites are not part of SKradle or the game.</source>
-        <translation>Need avanevad SKradle&apos;is ja jätavad sinu sisselogimise meelde nagu brauser. Need lehed ei kuulu SKradle&apos;i ega mängu koosseisu.</translation>
-    </message>
-    <message>
         <source>This computer has no built-in web view, so the sites open in your browser, which keeps your sign-in as usual.</source>
         <translation>Sellel arvutil puudub sisseehitatud veebivaade, seega avanevad lehed sinu brauseris, mis säilitab sisselogimise nagu tavaliselt.</translation>
     </message>
@@ -3238,6 +3345,10 @@ Content URL: %4</source>
         <translation>Spiral Knightsi käiviti iPhone&apos;ile ja iPadile, samalt meeskonnalt nagu SKradle.</translation>
     </message>
     <message>
+        <source>The experimental Spiral Knights launcher for the Nintendo Switch, from the same team as SKradle.</source>
+        <translation>Spiral Knightsi katseline käiviti Nintendo Switchile, samalt meeskonnalt nagu SKradle.</translation>
+    </message>
+    <message>
         <source>Imports 3D models (.dae, .obj) into the game&apos;s model format. A Windows program (GPL-3.0); other systems run it from source.</source>
         <translation>Impordib 3D-mudeleid (.dae, .obj) mängu mudelivormingusse. Windowsi programm (GPL-3.0); teistes süsteemides tuleb seda käivitada lähtekoodist.</translation>
     </message>
@@ -3252,10 +3363,6 @@ Content URL: %4</source>
     <message>
         <source>Open %1 on GitHub</source>
         <translation>Ava %1 GitHubis</translation>
-    </message>
-    <message>
-        <source>SKapsule and SKapsule-iOS are made by the SKonstruct team. The other tools are made by other people. All of them open in your browser, and none is part of the game.</source>
-        <translation>SKapsule ja SKapsule-iOS on SKonstructi meeskonna loodud. Ülejäänud tööriistad on teinud teised inimesed. Kõik need avanevad sinu brauseris ning ükski neist ei ole mängu osa.</translation>
     </message>
     <message>
         <source>Reload the page</source>

@@ -25,8 +25,12 @@
 //!
 //! A player's own file with the same name as a pack file is replaced by the pack's version (the name is the
 //! identity) and from then on counts as synced.
+//!
+//! An update nobody asked for ([`update_cancellable`]) is more careful: a pack file the player removed stays away, and
+//! a file of theirs with a pack file's name stays as it is, also one they put in the place of ours: `.modpack-hashes`
+//! has the hash of each file as a sync left it.
 
-use std::collections::{BTreeSet, HashSet};
+use std::collections::{BTreeSet, HashMap, HashSet};
 use std::fmt;
 use std::fs;
 use std::io::{self, Read};
@@ -44,6 +48,8 @@ use super::model::Container;
 pub const LISTING_URL: &str = "https://api.github.com/repos/SirDank/Spiral-Knights-Modpack/contents/mods";
 /// The file in the mods folder that records what a sync wrote.
 pub const MANIFEST: &str = ".modpack-synced";
+/// Beside it, `<hash> <name>` for each of those files. Its own file: other versions and SKapsule read the names alone.
+const HASHES: &str = ".modpack-hashes";
 const MAX_LISTING_BYTES: u64 = 4 * 1024 * 1024;
 /// Largest mod file downloaded (the biggest is 84 MB).
 pub const MAX_MOD_BYTES: u64 = 256 * 1024 * 1024;
@@ -312,6 +318,16 @@ pub fn decide(local: &Local, published_sha: &str) -> Decision {
     }
 }
 
+/// Whether the player made a pack file differ: `ours` (a sync wrote it) and gone or changed since, or theirs and in its
+/// place. Without the hash we `left` (a sync by an older version), one of ours counts as unchanged.
+fn players_choice(local: &Local, ours: bool, left: Option<&String>) -> bool {
+    match local {
+        Local::Absent => ours,
+        Local::Regular { sha } => !ours || left.is_some_and(|left| left != sha),
+        Local::Link | Local::Other => !ours,
+    }
+}
+
 fn classify(path: &Path) -> io::Result<Local> {
     match fs::symlink_metadata(path) {
         Ok(m) if m.file_type().is_symlink() => Ok(Local::Link),
@@ -320,6 +336,23 @@ fn classify(path: &Path) -> io::Result<Local> {
         Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(Local::Absent),
         Err(e) => Err(e),
     }
+}
+
+/// The hash of each file as the last sync left it, by [`name_key`].
+fn read_hashes(dir: &Path, fold_case: bool) -> HashMap<String, String> {
+    let Ok(bytes) = crate::bounded::read_regular(&dir.join(HASHES), 1024 * 1024) else {
+        return HashMap::new();
+    };
+    String::from_utf8_lossy(&bytes)
+        .lines()
+        .filter_map(|line| line.split_once(' '))
+        .map(|(sha, name)| (name_key(name, fold_case), sha.to_owned()))
+        .collect()
+}
+
+fn write_hashes(dir: &Path, owned: &BTreeSet<String>, hashes: &HashMap<String, String>, fold: bool) -> io::Result<()> {
+    let line = |name: &String| hashes.get(&name_key(name, fold)).map(|sha| format!("{sha} {name}\n"));
+    write_atomic(&dir.join(HASHES), owned.iter().filter_map(line).collect::<String>().as_bytes())
 }
 
 /// The names a sync recorded earlier. Anything that is not a safe mod name is dropped, so a hand-edited or hostile
@@ -373,7 +406,18 @@ pub fn sync_cancellable(
     progress: &mut dyn FnMut(&SyncProgress),
     cancel: &dyn Fn() -> bool,
 ) -> Result<SyncReport, SyncError> {
-    sync_inner(mods_dir, http, progress, CASE_INSENSITIVE_FS, cancel)
+    sync_inner(mods_dir, http, progress, CASE_INSENSITIVE_FS, cancel, false)
+}
+
+/// [`sync_cancellable`] for an update nobody asked for: it leaves what the player removed or put in place themselves.
+/// `progress` is told only of the files that are downloaded.
+pub fn update_cancellable(
+    mods_dir: &Path,
+    http: &dyn PackHttp,
+    progress: &mut dyn FnMut(&SyncProgress),
+    cancel: &dyn Fn() -> bool,
+) -> Result<SyncReport, SyncError> {
+    sync_inner(mods_dir, http, progress, CASE_INSENSITIVE_FS, cancel, true)
 }
 
 /// What a sync would do, without doing it.
@@ -387,6 +431,8 @@ pub struct PackStatus {
     pub to_delete: Vec<String>,
     /// An earlier sync wrote at least one file that is still here.
     pub installed: bool,
+    /// An update that nobody asked for would change something.
+    pub due: bool,
 }
 
 impl PackStatus {
@@ -405,25 +451,32 @@ pub fn status(mods_dir: &Path, http: &dyn PackHttp) -> Result<PackStatus, SyncEr
         return Err(SyncError::EmptyListing);
     }
     let previous = read_manifest(mods_dir);
+    let previous_keys: HashSet<String> = previous.iter().map(|n| name_key(n, fold_case)).collect();
+    let hashes = read_hashes(mods_dir, fold_case);
     let remote_keys: HashSet<String> = remote.iter().map(|f| name_key(&f.name, fold_case)).collect();
     let mut out = PackStatus { total: remote.len(), ..PackStatus::default() };
     for file in &remote {
         let dest = mods_dir.join(&file.name);
         if let Ok(local) = classify(&dest) {
             if matches!(decide(&local, &file.sha), Decision::Download(_)) {
+                let key = name_key(&file.name, fold_case);
+                out.due |= !players_choice(&local, previous_keys.contains(&key), hashes.get(&key));
                 out.to_download.push(file.name.clone());
             }
         }
     }
     for name in &previous {
-        let exists = fs::symlink_metadata(mods_dir.join(name)).is_ok_and(|m| m.is_file());
-        if exists {
+        let path = mods_dir.join(name);
+        if fs::symlink_metadata(&path).is_ok_and(|m| m.is_file()) {
             out.installed = true;
-            if !remote_keys.contains(&name_key(name, fold_case)) {
+            let key = name_key(name, fold_case);
+            if !remote_keys.contains(&key) {
+                out.due |= !classify(&path).is_ok_and(|local| players_choice(&local, true, hashes.get(&key)));
                 out.to_delete.push(name.clone());
             }
         }
     }
+    out.due &= out.installed;
     Ok(out)
 }
 
@@ -448,7 +501,7 @@ fn sync_with(
     progress: &mut dyn FnMut(&SyncProgress),
     fold_case: bool,
 ) -> Result<SyncReport, SyncError> {
-    sync_inner(mods_dir, http, progress, fold_case, &|| false)
+    sync_inner(mods_dir, http, progress, fold_case, &|| false, false)
 }
 
 fn sync_inner(
@@ -457,6 +510,7 @@ fn sync_inner(
     progress: &mut dyn FnMut(&SyncProgress),
     fold_case: bool,
     cancel: &dyn Fn() -> bool,
+    unasked: bool,
 ) -> Result<SyncReport, SyncError> {
     fs::create_dir_all(mods_dir)?;
     let listing = http.listing().map_err(SyncError::Listing)?;
@@ -467,6 +521,7 @@ fn sync_inner(
     let mut report = SyncReport { warnings, ..SyncReport::default() };
     let previous = read_manifest(mods_dir);
     let previous_keys: HashSet<String> = previous.iter().map(|n| name_key(n, fold_case)).collect();
+    let mut hashes = read_hashes(mods_dir, fold_case);
     let remote_keys: HashSet<String> = remote.iter().map(|f| name_key(&f.name, fold_case)).collect();
     let mut owned: BTreeSet<String> = BTreeSet::new();
 
@@ -475,14 +530,27 @@ fn sync_inner(
             report.cancelled = true;
             break;
         }
-        progress(&SyncProgress { current: i + 1, total: remote.len(), name: file.name.clone() });
+        let step = SyncProgress { current: i + 1, total: remote.len(), name: file.name.clone() };
+        if !unasked {
+            progress(&step);
+        }
         let dest = mods_dir.join(&file.name);
+        let key = name_key(&file.name, fold_case);
+        let ours = previous_keys.contains(&key);
+        let mut current = false;
         let outcome = (|| -> Result<bool, String> {
             let local = classify(&dest).map_err(|e| e.to_string())?;
             match decide(&local, &file.sha) {
-                Decision::Skip => Ok(false),
+                Decision::Skip => {
+                    current = true;
+                    Ok(false)
+                }
+                _ if unasked && players_choice(&local, ours, hashes.get(&key)) => Ok(false),
                 Decision::Blocked => Err("a folder is in the way".to_owned()),
                 Decision::Download(_) => {
+                    if unasked {
+                        progress(&step);
+                    }
                     // Streamed to a temporary file next to the target, hashed from disk in chunks, then renamed
                     // over it: a mod is never held whole in memory and `dest` is only ever old or complete.
                     let tmp = temp_path(&dest);
@@ -502,19 +570,22 @@ fn sync_inner(
                 }
             }
         })();
+        if current || outcome == Ok(true) {
+            hashes.insert(key, file.sha.clone());
+        }
         match outcome {
             Ok(true) => {
                 owned.insert(file.name.clone());
                 report.downloaded.push(file.name.clone());
             }
             Ok(false) => {
-                if previous_keys.contains(&name_key(&file.name, fold_case)) {
+                if ours {
                     owned.insert(file.name.clone());
                 }
                 report.skipped.push(file.name.clone());
             }
             Err(why) => {
-                if previous_keys.contains(&name_key(&file.name, fold_case)) && dest.exists() {
+                if ours && dest.exists() {
                     owned.insert(file.name.clone());
                 }
                 report.failed.push((file.name.clone(), why));
@@ -526,6 +597,7 @@ fn sync_inner(
         // Stopped on request: keep every earlier claim, delete nothing.
         owned.extend(previous.iter().cloned());
         write_manifest(mods_dir, &owned)?;
+        write_hashes(mods_dir, &owned, &hashes, fold_case)?;
         return Ok(report);
     }
 
@@ -535,7 +607,12 @@ fn sync_inner(
             continue;
         }
         let path = mods_dir.join(name);
+        let left = hashes.get(&name_key(name, fold_case));
+        let theirs = || classify(&path).is_ok_and(|local| players_choice(&local, true, left));
         match fs::symlink_metadata(&path) {
+            Ok(m) if m.is_file() && unasked && theirs() => {
+                owned.insert(name.clone());
+            }
             Ok(m) if m.is_file() => match fs::remove_file(&path) {
                 Ok(()) => report.deleted.push(name.clone()),
                 Err(e) => {
@@ -549,6 +626,7 @@ fn sync_inner(
     }
 
     write_manifest(mods_dir, &owned)?;
+    write_hashes(mods_dir, &owned, &hashes, fold_case)?;
     Ok(report)
 }
 
@@ -1003,6 +1081,69 @@ mod tests {
         // A player's own file is never offered for deletion.
         fs::write(dir.path().join("mine.zip"), b"M").unwrap();
         assert!(!status(dir.path(), &newer).unwrap().to_delete.contains(&"mine.zip".to_owned()));
+    }
+
+    fn update(dir: &Path, pack: &FakePack) -> SyncReport {
+        let due = status(dir, pack).unwrap().due;
+        let report = update_cancellable(dir, pack, &mut |_| {}, &|| false).unwrap();
+        assert_eq!(due, !report.downloaded.is_empty() || !report.deleted.is_empty(), "{report:?}");
+        report
+    }
+
+    #[test]
+    fn an_update_nobody_asked_for_leaves_the_players_own_choices() {
+        let dir = tempfile::tempdir().unwrap();
+        let has = |name: &str| fs::read(dir.path().join(name)).ok();
+        fs::write(dir.path().join("mine.zip"), b"the player's").unwrap();
+        run(dir.path(), &FakePack::with(&[("a.zip", b"A"), ("gone.zip", b"G"), ("dropped.zip", b"D")]));
+        fs::remove_file(dir.path().join("gone.zip")).unwrap();
+
+        let files: &[(&str, &[u8])] =
+            &[("a.zip", b"A2"), ("gone.zip", b"G2"), ("mine.zip", b"pack's"), ("new.zip", b"N")];
+        let newer = FakePack::with(files);
+        let report = update(dir.path(), &newer);
+        assert_eq!(report.downloaded, ["a.zip", "new.zip"]);
+        assert_eq!(report.deleted, ["dropped.zip"]);
+        assert_eq!(has("a.zip").unwrap(), b"A2");
+        assert_eq!(has("mine.zip").unwrap(), b"the player's");
+        assert!(has("gone.zip").is_none());
+
+        // It stays that way until the player asks for the whole pack.
+        assert!(update(dir.path(), &newer).downloaded.is_empty());
+        assert!(status(dir.path(), &newer).unwrap().has_changes());
+        assert_eq!(run(dir.path(), &newer).downloaded, ["gone.zip", "mine.zip"]);
+    }
+
+    #[test]
+    fn an_update_nobody_asked_for_leaves_a_pack_file_the_player_replaced() {
+        let dir = tempfile::tempdir().unwrap();
+        let has = |name: &str| fs::read(dir.path().join(name)).ok();
+        run(dir.path(), &FakePack::with(&[("a.zip", b"A"), ("edited.zip", b"E"), ("dropped.zip", b"D")]));
+        fs::write(dir.path().join("edited.zip"), b"the player's edit").unwrap();
+        fs::write(dir.path().join("dropped.zip"), b"their edit too").unwrap();
+
+        let newer = FakePack::with(&[("a.zip", b"A2"), ("edited.zip", b"E2")]);
+        let report = update(dir.path(), &newer);
+        assert_eq!((report.downloaded, report.deleted), (vec!["a.zip".to_owned()], vec![]));
+        assert!(update(dir.path(), &newer).downloaded.is_empty());
+        assert_eq!(has("edited.zip").unwrap(), b"the player's edit");
+        assert_eq!(has("dropped.zip").unwrap(), b"their edit too");
+
+        // The button takes the pack's, and from then on it is ours again.
+        assert_eq!(run(dir.path(), &newer).downloaded, ["edited.zip"]);
+        assert_eq!(
+            update(dir.path(), &FakePack::with(&[("a.zip", b"A2"), ("edited.zip", b"E3")])).downloaded,
+            ["edited.zip"]
+        );
+        // A folder an older version left has no hashes: what it wrote counts as unchanged.
+        fs::remove_file(dir.path().join(HASHES)).unwrap();
+        assert_eq!(update(dir.path(), &newer).downloaded, ["edited.zip"]);
+    }
+
+    #[test]
+    fn an_update_nobody_asked_for_needs_an_installed_pack() {
+        let dir = tempfile::tempdir().unwrap();
+        assert!(!status(dir.path(), &FakePack::with(&[("a.zip", b"A")])).unwrap().due);
     }
 
     #[test]

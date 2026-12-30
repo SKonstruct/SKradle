@@ -231,6 +231,111 @@
     </message>
 </context>
 <context>
+    <name>CodeModRow</name>
+    <message>
+        <source>Did not run last time</source>
+        <translation>前回は動作しませんでした</translation>
+    </message>
+    <message>
+        <source>enabled</source>
+        <translation>有効</translation>
+    </message>
+    <message>
+        <source>disabled</source>
+        <translation>無効</translation>
+    </message>
+    <message>
+        <source>by %1</source>
+        <translation>作者：%1</translation>
+    </message>
+    <message>
+        <source>Settings of %1</source>
+        <translation>%1 の設定</translation>
+    </message>
+    <message>
+        <source>Remove %1</source>
+        <translation>%1 を削除</translation>
+    </message>
+    <message>
+        <source>Enable %1</source>
+        <translation>%1を有効にする</translation>
+    </message>
+    <message>
+        <source>Download</source>
+        <translation>ダウンロード</translation>
+    </message>
+    <message>
+        <source>Download %1</source>
+        <translation>%1をダウンロード</translation>
+    </message>
+</context>
+<context>
+    <name>CodeModsView</name>
+    <message>
+        <source>Small extras that run inside the game and keep working when it updates. Each one stays off until you switch it on, and a change counts from the next time the game starts. In the game, /mods switches them at once.</source>
+        <translation>ゲーム内で動く小さな追加機能です。ゲームが更新されても動き続けます。オンにするまではオフのままで、変更は次にゲームを起動したときから有効になります。ゲーム内では /mods ですぐに切り替えられます。</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>再試行</translation>
+    </message>
+    <message>
+        <source>Your code mods</source>
+        <translation>あなたのコード Mod</translation>
+    </message>
+    <message>
+        <source>Available</source>
+        <translation>利用可能</translation>
+    </message>
+    <message>
+        <source>Downloading…</source>
+        <translation>ダウンロードしています…</translation>
+    </message>
+    <message>
+        <source>Download all</source>
+        <translation>すべてダウンロード</translation>
+    </message>
+    <message>
+        <source>Code mods to download</source>
+        <translation>ダウンロードできるコード Mod</translation>
+    </message>
+    <message>
+        <source>Looking for code mods…</source>
+        <translation>コード Mod を探しています…</translation>
+    </message>
+    <message>
+        <source>No code mods</source>
+        <translation>コード Mod はありません</translation>
+    </message>
+    <message>
+        <source>There are none to download right now.</source>
+        <translation>今ダウンロードできるものはありません。</translation>
+    </message>
+    <message>
+        <source>Look again</source>
+        <translation>もう一度探す</translation>
+    </message>
+</context>
+<context>
+    <name>CodeSettingsDialog</name>
+    <message>
+        <source>Settings of %1</source>
+        <translation>%1 の設定</translation>
+    </message>
+    <message>
+        <source>They count at once, also while the game runs.</source>
+        <translation>ゲームの実行中でも、すぐに有効になります。</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>キャンセル</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>保存</translation>
+    </message>
+</context>
+<context>
     <name>ConfirmDialog</name>
     <message>
         <source>Confirm</source>
@@ -739,6 +844,25 @@
     </message>
 </context>
 <context>
+    <name>ModUpdates</name>
+    <message>
+        <source>A mod was updated and waits for your OK on the Mods page</source>
+        <translation>更新されたModがあります。Modページで許可してください</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n code mod(s) updated</source>
+        <translation>
+            <numerusform>%n 個のコード Mod を更新しました</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>SirDank’s Modpack was updated (%n file(s))</source>
+        <translation>
+            <numerusform>SirDankのModパックを更新しました（%n 個のファイル）</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>ModsPage</name>
     <message>
         <source>All</source>
@@ -755,10 +879,6 @@
     <message>
         <source>added as Sharp HUD (2).zip</source>
         <translation>「Sharp HUD (2).zip」として追加されました</translation>
-    </message>
-    <message>
-        <source>Code mods are up to date</source>
-        <translation>コードModは最新です</translation>
     </message>
     <message>
         <source>Could not open the mods folder.</source>
@@ -805,16 +925,6 @@
         <translation>
             <numerusform>%n個のModを無効にしました</numerusform>
         </translation>
-    </message>
-    <message numerus="yes">
-        <source>%n code mod(s) installed</source>
-        <translation>
-            <numerusform>%n個のコードModをインストールしました</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>No code mods were installed</source>
-        <translation>コードModはインストールされませんでした</translation>
     </message>
     <message>
         <source>Preset switched</source>
@@ -863,10 +973,6 @@
     <message>
         <source>Open the mods folder</source>
         <translation>Modフォルダーを開きます</translation>
-    </message>
-    <message>
-        <source>Code mods (trial)…</source>
-        <translation>コードMod（試験版）…</translation>
     </message>
     <message>
         <source>Add mods…</source>
@@ -919,28 +1025,6 @@
     <message>
         <source>Removed %1 (dropped from SirDank’s Modpack)</source>
         <translation>%1を削除しました（SirDankのModパックから除外）</translation>
-    </message>
-    <message>
-        <source>Code mods (trial)</source>
-        <translation>コードMod（試験版）</translation>
-    </message>
-    <message numerus="yes">
-        <source>%n code mod(s) need your answer.</source>
-        <translation>
-            <numerusform>%n個のコードModが確認を求めています。</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>An update is available.</source>
-        <translation>更新があります。</translation>
-    </message>
-    <message>
-        <source>Installing…</source>
-        <translation>インストールしています…</translation>
-    </message>
-    <message>
-        <source>Update</source>
-        <translation>更新</translation>
     </message>
     <message>
         <source>Code mods need another Java</source>
@@ -1085,6 +1169,46 @@
         <translation>再試行</translation>
     </message>
     <message>
+        <source>the new version wants more than before, so it is off until you switch it on again</source>
+        <translation>新しいバージョンは以前より多くのことを求めるため、もう一度オンにするまでオフです</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n code mod(s) downloaded. Switch on the ones you want.</source>
+        <translation>
+            <numerusform>%n 個のコード Mod をダウンロードしました。使いたいものをオンにしてください。</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n code mod(s) updated</source>
+        <translation>
+            <numerusform>%n 個のコード Mod を更新しました</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Settings saved</source>
+        <translation>設定を保存しました</translation>
+    </message>
+    <message>
+        <source>The settings could not be saved</source>
+        <translation>設定を保存できませんでした</translation>
+    </message>
+    <message>
+        <source>The code mods could not be downloaded</source>
+        <translation>コード Mod をダウンロードできませんでした</translation>
+    </message>
+    <message>
+        <source>Kind of mods</source>
+        <translation>Mod の種類</translation>
+    </message>
+    <message>
+        <source>Resource mods</source>
+        <translation>リソース Mod</translation>
+    </message>
+    <message>
+        <source>Code mods [WIP]</source>
+        <translation>コード Mod [WIP]</translation>
+    </message>
+    <message>
         <source>Selecting and switching</source>
         <translation>選択と切り替え</translation>
     </message>
@@ -1210,24 +1334,6 @@
         <source>Allow and turn on</source>
         <translation>許可してオンにする</translation>
     </message>
-    <message numerus="yes">
-        <source>Install %n code mod(s)?</source>
-        <translation>
-            <numerusform>%n個のコードModをインストールしますか？</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>It wants to %1.</source>
-        <translation>次の権限が必要です：%1。</translation>
-    </message>
-    <message>
-        <source>These mods run as programs inside the game. They were built from public source code, but nothing confines them: only allow them if you trust SKonstruct.</source>
-        <translation>これらのModはゲーム内でプログラムとして動作します。公開されたソースコードからビルドされていますが、動作は制限されません。SKonstructを信頼できる場合にのみ許可してください。</translation>
-    </message>
-    <message>
-        <source>Allow and install</source>
-        <translation>許可してインストール</translation>
-    </message>
     <message>
         <source>Download Java?</source>
         <translation>Javaをダウンロードしますか？</translation>
@@ -1296,6 +1402,10 @@
     <message>
         <source>use the game&apos;s own code</source>
         <translation>ゲーム自身のコードの利用</translation>
+    </message>
+    <message>
+        <source>It wants to %1.</source>
+        <translation>次の権限が必要です：%1。</translation>
     </message>
     <message>
         <source>%1 MB</source>
@@ -2536,10 +2646,6 @@ Content URL: %4</source>
         <translation>自動アップデート</translation>
     </message>
     <message>
-        <source>Looks for a newer SKradle a moment after it starts and downloads it in the background. You choose when to install. &quot;Check for updates&quot; in About works either way.</source>
-        <translation>起動してしばらくすると新しいSKradleを確認し、バックグラウンドでダウンロードします。インストールのタイミングは選択できます。「バージョン情報」の「アップデートを確認」は設定にかかわらず利用できます。</translation>
-    </message>
-    <message>
         <source>Send crash reports</source>
         <translation>クラッシュレポートを送信する</translation>
     </message>
@@ -2778,6 +2884,10 @@ Content URL: %4</source>
     <message>
         <source>Graphics enhancements need Java 24 or newer with the java.instrument module. None was found, so the game starts without them. The game&apos;s own runtime cannot load them. SKradle can download one for you.</source>
         <translation>グラフィック強化にはjava.instrumentモジュールを備えたJava 24以降が必要です。見つからなかったため、これらを使用せずにゲームを起動します。ゲーム独自のランタイムでは読み込めません。SKradleが代わりにダウンロードできます。</translation>
+    </message>
+    <message>
+        <source>A moment after it starts, SKradle updates the mods it installed (SirDank’s Modpack and code mods) and downloads a newer SKradle in the background. You choose when to install that. &quot;Check for updates&quot; in About works either way.</source>
+        <translation>起動してしばらくすると、SKradleがインストールしたMod（SirDankのModパックとコード Mod）を更新し、新しいSKradleをバックグラウンドでダウンロードします。SKradleのインストールのタイミングは選択できます。「バージョン情報」の「アップデートを確認」は設定にかかわらず利用できます。</translation>
     </message>
     <message>
         <source>Reset game files</source>
@@ -3034,10 +3144,6 @@ Content URL: %4</source>
         <translation>ここで%1を開く</translation>
     </message>
     <message>
-        <source>These open inside SKradle and remember your sign-in, like a browser would. The sites are not part of SKradle or the game.</source>
-        <translation>これらはSKradle内で開き、ブラウザと同様にサインイン状態を記憶します。これらのサイトはSKradleやゲームの一部ではありません。</translation>
-    </message>
-    <message>
         <source>This computer has no built-in web view, so the sites open in your browser, which keeps your sign-in as usual.</source>
         <translation>このコンピューターには内蔵Webビューがないため、サイトはブラウザで開かれ、サインイン状態も通常通り保持されます。</translation>
     </message>
@@ -3214,6 +3320,10 @@ Content URL: %4</source>
         <translation>SKradleと同じチームによるiPhoneおよびiPad向けのSpiral Knightsランチャーです。</translation>
     </message>
     <message>
+        <source>The experimental Spiral Knights launcher for the Nintendo Switch, from the same team as SKradle.</source>
+        <translation>SKradleと同じチームによるNintendo Switch向けの実験的なSpiral Knightsランチャーです。</translation>
+    </message>
+    <message>
         <source>Imports 3D models (.dae, .obj) into the game&apos;s model format. A Windows program (GPL-3.0); other systems run it from source.</source>
         <translation>3Dモデル（.dae、.obj）をゲームのモデル形式にインポートします。Windows用プログラム（GPL-3.0）で、他のシステムではソースから実行します。</translation>
     </message>
@@ -3228,10 +3338,6 @@ Content URL: %4</source>
     <message>
         <source>Open %1 on GitHub</source>
         <translation>GitHubで%1を開く</translation>
-    </message>
-    <message>
-        <source>SKapsule and SKapsule-iOS are made by the SKonstruct team. The other tools are made by other people. All of them open in your browser, and none is part of the game.</source>
-        <translation>SKapsuleとSKapsule-iOSはSKonstructチームによって制作されています。その他のツールは他の開発者によって制作されたものです。いずれもブラウザで開かれ、ゲームの一部ではありません。</translation>
     </message>
     <message>
         <source>Reload the page</source>

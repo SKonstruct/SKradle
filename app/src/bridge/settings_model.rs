@@ -46,6 +46,11 @@ pub mod qobject {
         /// "" when the settings were read cleanly; otherwise a sentence for the player.
         #[qproperty(QString, load_warning, cxx_name = "loadWarning")]
         type Settings = super::SettingsRust;
+
+        /// Takes over what the player changed inside the game, and shows it.
+        #[qinvokable]
+        #[cxx_name = "takeFromGame"]
+        fn take_from_game(self: Pin<&mut Settings>);
     }
 
     impl cxx_qt::Initialize for Settings {}
@@ -145,6 +150,11 @@ fn unsigned(value: i32) -> u32 {
 }
 
 impl qobject::Settings {
+    pub fn take_from_game(self: Pin<&mut Self>) {
+        crate::mods_host::take_graphics();
+        self.pull(&settings::global().get());
+    }
+
     /// Copies the stored settings into the properties.
     fn pull(mut self: Pin<&mut Self>, s: &Stored) {
         self.as_mut().rust_mut().pulling = true;
@@ -254,6 +264,7 @@ impl qobject::Settings {
 impl Initialize for qobject::Settings {
     fn initialize(mut self: Pin<&mut Self>) {
         let store = settings::global();
+        crate::mods_host::take_graphics();
         let loaded = store.get();
         self.as_mut().rust_mut().applied_language = language_for(&loaded.language);
         self.as_mut().pull(&loaded);

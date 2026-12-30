@@ -143,6 +143,7 @@ impl qobject::LaunchModel {
         if crate::options::get().is_test_run() {
             return;
         }
+        crate::mods_host::take_graphics();
         let path = path.to_string();
         self.as_mut().rust_mut().launch_id += 1;
         let id = self.launch_id;

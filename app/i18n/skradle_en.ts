@@ -231,6 +231,111 @@
     </message>
 </context>
 <context>
+    <name>CodeModRow</name>
+    <message>
+        <source>Did not run last time</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>enabled</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>disabled</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>by %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Settings of %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enable %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Download</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Download %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CodeModsView</name>
+    <message>
+        <source>Small extras that run inside the game and keep working when it updates. Each one stays off until you switch it on, and a change counts from the next time the game starts. In the game, /mods switches them at once.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Your code mods</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Available</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Downloading…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Download all</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Code mods to download</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Looking for code mods…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No code mods</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>There are none to download right now.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Look again</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CodeSettingsDialog</name>
+    <message>
+        <source>Settings of %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>They count at once, also while the game runs.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>ConfirmDialog</name>
     <message>
         <source>Confirm</source>
@@ -744,6 +849,27 @@
     </message>
 </context>
 <context>
+    <name>ModUpdates</name>
+    <message>
+        <source>A mod was updated and waits for your OK on the Mods page</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n code mod(s) updated</source>
+        <translation type="unfinished">
+            <numerusform>%n code mod updated</numerusform>
+            <numerusform>%n code mods updated</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>SirDank’s Modpack was updated (%n file(s))</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+</context>
+<context>
     <name>ModsPage</name>
     <message>
         <source>not a .zip, .jar or .modpack file</source>
@@ -759,6 +885,10 @@
     </message>
     <message>
         <source>added as %1 because that name was taken</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the new version wants more than before, so it is off until you switch it on again</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -805,6 +935,28 @@
         </translation>
     </message>
     <message numerus="yes">
+        <source>%n code mod(s) downloaded. Switch on the ones you want.</source>
+        <translation>
+            <numerusform>%n code mod downloaded. Switch it on if you want it.</numerusform>
+            <numerusform>%n code mods downloaded. Switch on the ones you want.</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n code mod(s) updated</source>
+        <translation>
+            <numerusform>%n code mod updated</numerusform>
+            <numerusform>%n code mods updated</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Settings saved</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The settings could not be saved</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
         <source>%n mod(s) removed</source>
         <translation>
             <numerusform>%n mod removed</numerusform>
@@ -817,6 +969,10 @@
             <numerusform>, %n failed</numerusform>
             <numerusform>, %n failed</numerusform>
         </translation>
+    </message>
+    <message>
+        <source>The code mods could not be downloaded</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Mods</source>
@@ -836,6 +992,18 @@
     </message>
     <message>
         <source>Open the mods folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Kind of mods</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Resource mods</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Code mods [WIP]</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -998,48 +1166,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Code mods are up to date</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n code mod(s) installed</source>
-        <translation>
-            <numerusform>%n code mod installed</numerusform>
-            <numerusform>%n code mods installed</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>No code mods were installed</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Code mods (trial)…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Code mods (trial)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message numerus="yes">
-        <source>%n code mod(s) need your answer.</source>
-        <translation>
-            <numerusform>%n code mod needs your answer.</numerusform>
-            <numerusform>%n code mods need your answer.</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>An update is available.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Installing…</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Update</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Code mods need another Java</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1190,25 +1316,6 @@
         <source>Allow and turn on</source>
         <translation type="unfinished"></translation>
     </message>
-    <message numerus="yes">
-        <source>Install %n code mod(s)?</source>
-        <translation>
-            <numerusform>Install %n code mod?</numerusform>
-            <numerusform>Install %n code mods?</numerusform>
-        </translation>
-    </message>
-    <message>
-        <source>It wants to %1.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>These mods run as programs inside the game. They were built from public source code, but nothing confines them: only allow them if you trust SKonstruct.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Allow and install</source>
-        <translation type="unfinished"></translation>
-    </message>
     <message>
         <source>Download Java?</source>
         <translation type="unfinished"></translation>
@@ -1317,6 +1424,10 @@
     </message>
     <message>
         <source>use the game&apos;s own code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>It wants to %1.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2511,6 +2622,10 @@ Content URL: %4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>A moment after it starts, SKradle updates the mods it installed (SirDank’s Modpack and code mods) and downloads a newer SKradle in the background. You choose when to install that. &quot;Check for updates&quot; in About works either way.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Send crash reports</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2676,10 +2791,6 @@ Content URL: %4</source>
     </message>
     <message>
         <source>Update automatically</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Looks for a newer SKradle a moment after it starts and downloads it in the background. You choose when to install. &quot;Check for updates&quot; in About works either way.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3206,10 +3317,6 @@ Content URL: %4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>These open inside SKradle and remember your sign-in, like a browser would. The sites are not part of SKradle or the game.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>This computer has no built-in web view, so the sites open in your browser, which keeps your sign-in as usual.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3238,6 +3345,10 @@ Content URL: %4</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>The experimental Spiral Knights launcher for the Nintendo Switch, from the same team as SKradle.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Imports 3D models (.dae, .obj) into the game&apos;s model format. A Windows program (GPL-3.0); other systems run it from source.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3251,10 +3362,6 @@ Content URL: %4</source>
     </message>
     <message>
         <source>Open %1 on GitHub</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>SKapsule and SKapsule-iOS are made by the SKonstruct team. The other tools are made by other people. All of them open in your browser, and none is part of the game.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
