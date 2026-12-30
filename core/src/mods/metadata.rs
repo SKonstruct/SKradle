@@ -43,6 +43,8 @@ pub struct ModInfo {
     pub uses: Vec<String>,
     /// Read from `settings`: what the player can set for a code mod.
     pub settings: Vec<Setting>,
+    /// Read from `commands`: what a code mod answers to in the game's chat.
+    pub commands: Vec<Command>,
     /// Bundle name to (key to text).
     pub locale: BTreeMap<String, BTreeMap<String, String>>,
 }
@@ -60,6 +62,30 @@ pub struct Setting {
     pub max: i64,
     /// What a `choice` can be.
     pub options: Vec<String>,
+}
+
+/// One chat command of a code mod.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Command {
+    /// As it is typed, with what may follow: `/trades add <item>`.
+    pub command: String,
+    pub does: String,
+}
+
+const MAX_COMMANDS: usize = 20;
+const MAX_COMMAND_TEXT: usize = 60;
+
+/// The usable commands of a `mod.json`; one that makes no sense is left out.
+fn commands_of(value: Option<&Value>) -> Vec<Command> {
+    let one = |v: &Value| {
+        let text = |k: &str, most: usize| {
+            text_of(v.get(k)).filter(|s| s.chars().count() <= most && !s.contains(char::is_control)).unwrap_or_default()
+        };
+        let (command, does) = (text("command", MAX_COMMAND_TEXT), text("does", MAX_SETTING_TEXT));
+        let typed = command.strip_prefix('/').is_some_and(|c| c.starts_with(|c: char| c.is_ascii_lowercase()));
+        typed.then_some(Command { command, does })
+    };
+    value.and_then(Value::as_array).into_iter().flatten().filter_map(one).take(MAX_COMMANDS).collect()
 }
 
 const MAX_OPTIONS: usize = 50;
@@ -215,6 +241,7 @@ pub fn parse_mod_json(bytes: &[u8]) -> Result<(ModInfo, Vec<String>), MetaError>
             .filter_map(|u| text_of(Some(u)))
             .collect(),
         settings: settings_of(obj.get("settings")),
+        commands: commands_of(obj.get("commands")),
         locale: BTreeMap::new(),
     };
     match obj.get("locale") {
@@ -458,6 +485,17 @@ mod tests {
             ]
         );
         assert_eq!(info.settings[2].options, ["a", "b"]);
+    }
+
+    #[test]
+    fn only_what_can_be_typed_in_chat_is_a_command() {
+        let info = parse(
+            r#"{"mod":{"commands":[{"command":"/splits best","does":"Best times"},{"command":"/loot"},
+                {"command":"loot","does":"x"},{"command":"/ x","does":"x"},{"command":"/a\nb","does":"x"},{"does":"x"},7]}}"#,
+        );
+        let got: Vec<_> = info.commands.iter().map(|c| (c.command.as_str(), c.does.as_str())).collect();
+        assert_eq!(got, [("/splits best", "Best times"), ("/loot", "")]);
+        assert!(parse(r#"{"mod":{"commands":"/loot"}}"#).commands.is_empty());
     }
 
     fn parse(json: &str) -> ModInfo {

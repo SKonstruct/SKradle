@@ -272,6 +272,10 @@
 <context>
     <name>CodeModsView</name>
     <message>
+        <source>The switches and settings of your mods, and the graphics settings</source>
+        <translation>Przełączniki i ustawienia modów oraz ustawienia grafiki</translation>
+    </message>
+    <message>
         <source>Small extras that run inside the game and keep working when it updates. Each one stays off until you switch it on, and a change counts from the next time the game starts. In the game, /mods switches them at once.</source>
         <translation>Małe dodatki, które działają w grze i nadal działają po jej aktualizacji. Każdy jest wyłączony, dopóki go nie włączysz, a zmiana obowiązuje od następnego uruchomienia gry. W grze /mods przełącza je od razu.</translation>
     </message>
@@ -282,6 +286,14 @@
     <message>
         <source>Your code mods</source>
         <translation>Twoje mody z kodem</translation>
+    </message>
+    <message>
+        <source>Commands</source>
+        <translation>Polecenia</translation>
+    </message>
+    <message>
+        <source>Type them in the game’s chat. The list follows the mods that are on.</source>
+        <translation>Wpisuj je na czacie gry. Lista zależy od włączonych modów.</translation>
     </message>
     <message>
         <source>Available</source>

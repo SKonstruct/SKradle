@@ -272,6 +272,10 @@
 <context>
     <name>CodeModsView</name>
     <message>
+        <source>The switches and settings of your mods, and the graphics settings</source>
+        <translation>Modのオン/オフと設定、グラフィック設定</translation>
+    </message>
+    <message>
         <source>Small extras that run inside the game and keep working when it updates. Each one stays off until you switch it on, and a change counts from the next time the game starts. In the game, /mods switches them at once.</source>
         <translation>ゲーム内で動く小さな追加機能です。ゲームが更新されても動き続けます。オンにするまではオフのままで、変更は次にゲームを起動したときから有効になります。ゲーム内では /mods ですぐに切り替えられます。</translation>
     </message>
@@ -282,6 +286,14 @@
     <message>
         <source>Your code mods</source>
         <translation>あなたのコード Mod</translation>
+    </message>
+    <message>
+        <source>Commands</source>
+        <translation>コマンド</translation>
+    </message>
+    <message>
+        <source>Type them in the game’s chat. The list follows the mods that are on.</source>
+        <translation>ゲームのチャットに入力します。オンになっているModに応じて一覧が変わります。</translation>
     </message>
     <message>
         <source>Available</source>

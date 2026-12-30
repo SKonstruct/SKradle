@@ -18,6 +18,18 @@ ColumnLayout {
     readonly property string state_: ModsModel.codeState
     readonly property bool working: state_ === "syncing"
     readonly property bool looking: state_ === "checking"
+    readonly property var running: mods.filter(m => m.enabled)
+    readonly property var commands: running.length === 0 ? [] : [
+        {
+            command: "/mods",
+            does: qsTr("The switches and settings of your mods, and the graphics settings"),
+            mod: ""
+        }
+    ].concat(...running.map(m => m.commands.map(c => ({
+                        command: c.command,
+                        does: c.does,
+                        mod: m.name
+                    }))))
     spacing: Theme.s4
 
     Txt {
@@ -25,7 +37,7 @@ ColumnLayout {
         Layout.maximumWidth: Theme.readMeasure
         paragraph: true
         color: Theme.textSecondary
-        text: qsTr("Small extras that run inside the game and keep working when it updates. Each one stays off until you switch it on, and a change counts from the next time the game starts. In the game, /mods switches them at once.")
+        text: qsTr("Small extras that run inside the game and keep working when it updates. Each one stays off until you switch it on, and a change counts from the next time the game starts. In the game, /mods switches them at once.").replace("/mods", "/\u2060mods")
     }
     Banner {
         visible: root.state_ === "error"
@@ -59,6 +71,92 @@ ColumnLayout {
                     onToggled: on => root.toggled(modelData.file, on)
                     onSettingsRequested: root.settingsRequested(modelData)
                     onRemoveRequested: root.removeRequested(modelData.file)
+                }
+            }
+        }
+    }
+
+    ColumnLayout {
+        Layout.fillWidth: true
+        Layout.topMargin: Theme.s2
+        visible: root.commands.length > 0
+        spacing: 2
+        Txt {
+            text: qsTr("Commands")
+            kind: "heading"
+            Accessible.role: Accessible.Heading
+            Accessible.name: text
+        }
+        Txt {
+            Layout.fillWidth: true
+            text: qsTr("Type them in the game\u2019s chat. The list follows the mods that are on.")
+            kind: "caption"
+            color: Theme.textSecondary
+        }
+    }
+    Item {
+        Layout.fillWidth: true
+        visible: root.commands.length > 0
+        implicitHeight: list.implicitHeight + 2 * Theme.s3
+        Accessible.role: Accessible.List
+        Accessible.name: qsTr("Commands")
+        Card {
+            anchors.fill: parent
+        }
+        GridLayout {
+            id: list
+            x: Theme.s5
+            y: Theme.s3
+            width: parent.width - 2 * Theme.s5
+            columns: 3
+            columnSpacing: Theme.s5
+            rowSpacing: Theme.s2
+            Repeater {
+                model: root.commands
+                delegate: Txt {
+                    required property var modelData
+                    required property int index
+                    Layout.row: index
+                    Layout.column: 0
+                    Layout.alignment: Qt.AlignTop
+                    text: modelData.command
+                    textFormat: Text.PlainText
+                    mono: true
+                    wrapMode: Text.NoWrap
+                    Accessible.role: Accessible.ListItem
+                    Accessible.name: [text, modelData.does, modelData.mod].filter(t => t.length > 0).join(", ")
+                }
+            }
+            Repeater {
+                model: root.commands
+                delegate: Txt {
+                    required property var modelData
+                    required property int index
+                    Layout.row: index
+                    Layout.column: 1
+                    Layout.fillWidth: true
+                    Layout.preferredWidth: 0
+                    text: modelData.does
+                    textFormat: Text.PlainText
+                    color: Theme.textSecondary
+                    Accessible.name: text
+                }
+            }
+            Repeater {
+                model: root.commands
+                delegate: Txt {
+                    required property var modelData
+                    required property int index
+                    Layout.row: index
+                    Layout.column: 2
+                    Layout.alignment: Qt.AlignTop | Qt.AlignRight
+                    text: modelData.mod
+                    visible: text.length > 0
+                    textFormat: Text.PlainText
+                    kind: "caption"
+                    color: Theme.textSecondary
+                    wrapMode: Text.NoWrap
+                    Accessible.name: text
                 }
             }
         }

@@ -272,6 +272,10 @@
 <context>
     <name>CodeModsView</name>
     <message>
+        <source>The switches and settings of your mods, and the graphics settings</source>
+        <translation>مفاتيح تشغيل تعديلاتك وإعداداتها، وإعدادات الرسومات</translation>
+    </message>
+    <message>
         <source>Small extras that run inside the game and keep working when it updates. Each one stays off until you switch it on, and a change counts from the next time the game starts. In the game, /mods switches them at once.</source>
         <translation>إضافات صغيرة تعمل داخل اللعبة وتبقى تعمل بعد تحديثها. تبقى كل واحدة متوقفة حتى تشغّلها، ويسري التغيير من التشغيل التالي للعبة. داخل اللعبة، يبدّلها الأمر /mods فورًا.</translation>
     </message>
@@ -282,6 +286,14 @@
     <message>
         <source>Your code mods</source>
         <translation>تعديلاتك البرمجية</translation>
+    </message>
+    <message>
+        <source>Commands</source>
+        <translation>الأوامر</translation>
+    </message>
+    <message>
+        <source>Type them in the game’s chat. The list follows the mods that are on.</source>
+        <translation>اكتبها في دردشة اللعبة. تتبع القائمة التعديلات المفعّلة.</translation>
     </message>
     <message>
         <source>Available</source>

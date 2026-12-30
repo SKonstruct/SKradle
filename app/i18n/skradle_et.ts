@@ -272,6 +272,10 @@
 <context>
     <name>CodeModsView</name>
     <message>
+        <source>The switches and settings of your mods, and the graphics settings</source>
+        <translation>Modide lülitid ja seaded ning graafikaseaded</translation>
+    </message>
+    <message>
         <source>Small extras that run inside the game and keep working when it updates. Each one stays off until you switch it on, and a change counts from the next time the game starts. In the game, /mods switches them at once.</source>
         <translation>Väikesed lisad, mis töötavad mängu sees ka pärast selle uuendamist. Igaüks on väljas, kuni sa selle sisse lülitad, ja muudatus kehtib mängu järgmisest käivitamisest. Mängus lülitab /mods neid kohe.</translation>
     </message>
@@ -282,6 +286,14 @@
     <message>
         <source>Your code mods</source>
         <translation>Sinu koodimodid</translation>
+    </message>
+    <message>
+        <source>Commands</source>
+        <translation>Käsud</translation>
+    </message>
+    <message>
+        <source>Type them in the game’s chat. The list follows the mods that are on.</source>
+        <translation>Kirjuta need mängu vestlusesse. Loend sõltub sisselülitatud modidest.</translation>
     </message>
     <message>
         <source>Available</source>

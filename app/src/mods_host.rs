@@ -174,6 +174,8 @@ pub struct ItemView {
     /// What a code mod reaches for beyond the mod API.
     pub uses: Vec<String>,
     pub settings: Vec<SettingView>,
+    /// What a code mod answers to in the game's chat.
+    pub commands: Vec<skradle_core::mods::metadata::Command>,
     /// Exactly the file SKradle downloaded from the gethooked project.
     pub from_pack: bool,
     /// Why gethooked left this version off the last time the game ran, in its own words.
@@ -408,6 +410,7 @@ pub fn item_view(dir: &Path, m: &InstalledMod, game_version: Option<&str>, cache
         id: String::new(),
         uses: Vec::new(),
         settings: Vec::new(),
+        commands: Vec::new(),
         from_pack: false,
         last_problem: String::new(),
         error: None,
@@ -666,6 +669,7 @@ fn add_code_facts(dir: &Path, items: &mut [ItemView], found: &[InstalledMod]) {
         let Ok(parsed) = &m.parsed else { continue };
         item.from_pack = from_pack.contains(&item.file);
         item.id = parsed.info.id.clone().unwrap_or_default();
+        item.commands = parsed.info.commands.clone();
         let saved = gethooked.as_deref().map(|d| codemods::settings(d, &item.id)).unwrap_or_default();
         item.settings = parsed
             .info
@@ -967,7 +971,11 @@ pub fn write_fixtures(dir: &Path) -> std::io::Result<()> {
     write("room-timer.zip", code("room-timer", "Room timer", r#""description":"Shows how long you have been here.""#))?;
     write(
         "quiet-doors.zip",
-        code("quiet-doors", "Quiet doors", r#""description":"Doors open without a sound.","uses":["game"]"#),
+        code(
+            "quiet-doors",
+            "Quiet doors",
+            r#""description":"Doors open without a sound.","uses":["game"],"commands":[{"command":"/doors","does":"Switches the sound of doors"}]"#,
+        ),
     )?;
     write(
         "tea-break.zip",

@@ -272,6 +272,10 @@
 <context>
     <name>CodeModsView</name>
     <message>
+        <source>The switches and settings of your mods, and the graphics settings</source>
+        <translation>模组的开关和设置，以及图形设置</translation>
+    </message>
+    <message>
         <source>Small extras that run inside the game and keep working when it updates. Each one stays off until you switch it on, and a change counts from the next time the game starts. In the game, /mods switches them at once.</source>
         <translation>在游戏内运行的小功能，游戏更新后仍可使用。每一个在你开启之前都保持关闭，更改从下次启动游戏时生效。在游戏内输入 /mods 可立即切换。</translation>
     </message>
@@ -282,6 +286,14 @@
     <message>
         <source>Your code mods</source>
         <translation>你的代码模组</translation>
+    </message>
+    <message>
+        <source>Commands</source>
+        <translation>命令</translation>
+    </message>
+    <message>
+        <source>Type them in the game’s chat. The list follows the mods that are on.</source>
+        <translation>在游戏聊天中输入。列表随已启用的模组变化。</translation>
     </message>
     <message>
         <source>Available</source>

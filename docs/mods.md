@@ -115,6 +115,8 @@ file of it (`Kind::Code`; `core/src/codemods.rs`). It keeps working across game 
   changed is left alone.
 - **Settings.** `settings` in `mod.json` (`key`, `name`, `hint`, `type`: `switch`, `number` with `min` and `max`, `text` or
   `choice` with `options`, and `default`) become a dialog. The values go to `run/settings/<id>.properties`.
+- **Commands.** `commands` in `mod.json` (`command`, `does`) are listed on the page while that mod is on, with `/mods`
+  first. gethooked's `mods/build.py` fails when the list and the code differ.
 - **Problems.** gethooked writes `run/status.json`; a mod it left off says so on its row until the next start.
 - **In the folder** they are `<id>.zip` files with the usual switches, presets and permission, so a code mod from elsewhere
   can be dropped in too. One inside a `.modpack` does not run, with a warning.
