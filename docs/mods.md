@@ -115,6 +115,8 @@ file of it (`Kind::Code`; `core/src/codemods.rs`). It keeps working across game 
   changed is left alone.
 - **Settings.** `settings` in `mod.json` (`key`, `name`, `hint`, `type`: `switch`, `number` with `min` and `max`, `text` or
   `choice` with `options`, and `default`) become a dialog. The values go to `run/settings/<id>.properties`.
+  A mod with `parts` has a switch per part, the setting with the part's key; the settings of a part (`<key>.<name>`) are
+  indented under it and hidden while it is off. At most 60 settings and 40 commands per mod are read.
 - **Commands.** `commands` in `mod.json` (`command`, `does`) are listed on the page while that mod is on, with `/mods`
   first. gethooked's `mods/build.py` fails when the list and the code differ.
 - **Problems.** gethooked writes `run/status.json`; a mod it left off says so on its row until the next start.

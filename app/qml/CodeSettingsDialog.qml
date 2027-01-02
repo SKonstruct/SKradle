@@ -22,6 +22,15 @@ ServerDialog {
         next[key] = value;
         changed = next;
     }
+    // A mod of several parts has a switch for each; "clock.minutes" belongs to the switch "clock".
+    function partOf(key) {
+        const dot = key.indexOf("."), part = dot < 0 ? "" : key.slice(0, dot);
+        return item && part ? item.settings.find(s => s.key === part && s.kind === "switch") ?? null : null;
+    }
+    function shows(key) {
+        const part = partOf(key);
+        return !part || (changed[part.key] ?? part.value) === "true";
+    }
     onFocusFirst: cancelBtn.forceActiveFocus()
 
     Repeater {
@@ -29,7 +38,8 @@ ServerDialog {
         delegate: SettingRow {
             id: row
             required property var modelData
-            Layout.leftMargin: 0
+            visible: dlg.shows(modelData.key)
+            Layout.leftMargin: dlg.partOf(modelData.key) ? 24 : 0
             Layout.rightMargin: 0
             label: modelData.name
             hint: modelData.hint

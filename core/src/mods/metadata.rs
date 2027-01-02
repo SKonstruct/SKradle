@@ -72,7 +72,7 @@ pub struct Command {
     pub does: String,
 }
 
-const MAX_COMMANDS: usize = 20;
+const MAX_COMMANDS: usize = 40;
 const MAX_COMMAND_TEXT: usize = 60;
 
 /// The usable commands of a `mod.json`; one that makes no sense is left out.
@@ -89,7 +89,7 @@ fn commands_of(value: Option<&Value>) -> Vec<Command> {
 }
 
 const MAX_OPTIONS: usize = 50;
-const MAX_SETTINGS: usize = 20;
+const MAX_SETTINGS: usize = 60;
 const MAX_SETTING_TEXT: usize = 300;
 
 /// The usable settings of a `mod.json`; one that makes no sense is left out.
